@@ -47,5 +47,5 @@ observer.observe(tool,{childList:true,subtree:true});
 // Sliders moved programmatically by a simulation still need their numeric readout refreshed.
 setInterval(()=>{for(const [range,edit] of editors)if(document.activeElement!==edit&&edit.value!==range.value)edit.value=range.value},250);
 // Full reset restores the original page state, including all internal simulation histories.
-const reset=document.createElement('button');reset.type='button';reset.className='osc-reset';reset.textContent='Restore default settings';reset.addEventListener('click',()=>location.reload());tool.insertBefore(reset,nav);
+const reset=document.createElement('button');reset.type='button';reset.className='osc-reset';reset.textContent='Restore default settings';reset.addEventListener('click',()=>{for(const input of tool.querySelectorAll('input,select,textarea'))input.setAttribute('autocomplete','off');const url=new URL(location.href);url.searchParams.set('_reset',String(Date.now()));url.hash='';location.replace(url.href)});tool.insertBefore(reset,nav);
 })();
