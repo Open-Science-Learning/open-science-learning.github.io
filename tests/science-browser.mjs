@@ -6,6 +6,8 @@ const browserName=process.env.PW_BROWSER||'chromium';
 if(!browserTypes[browserName])throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserTypes[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
 const page=await browser.newPage({reducedMotion:'reduce'});
+// Isolate laboratory calculations from third-party telemetry in the local test environment.
+await page.route('https://static.cloudflareinsights.com/**',route=>route.abort());
 let count=0, failures=[], coverage=new Set();
 const pageErrors=[];
 page.on('pageerror',e=>pageErrors.push(e.message));

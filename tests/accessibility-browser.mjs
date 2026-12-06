@@ -18,8 +18,8 @@ try{
      await page.goto(base+path,{waitUntil:'domcontentloaded'});
      if(path!=='index.html')await page.locator('.osc-nav').waitFor();
      const result=await page.evaluate(()=>{
-       const visible=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return !e.closest('[aria-hidden="true"]')&&s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0};
-       const name=e=>{const labelled=e.getAttribute('aria-label');if(labelled?.trim())return true;const ids=e.getAttribute('aria-labelledby');if(ids&&ids.split(/\s+/).some(id=>document.getElementById(id)?.textContent.trim()))return true;if(e.labels?.length&&[...e.labels].some(l=>l.textContent.trim()))return true;if(e.placeholder?.trim()||e.title?.trim())return true;if(/^(BUTTON|A)$/.test(e.tagName)&&e.innerText.trim())return true;return false};
+       const visible=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();if(e.closest('[aria-hidden="true"],[hidden]')||s.display==='none'||s.visibility==='hidden'||r.width<=0||r.height<=0)return false;for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open&&!p.querySelector(':scope > summary')?.contains(e))return false;return true};
+       const name=e=>{const labelled=e.getAttribute('aria-label');if(labelled?.trim())return true;const ids=e.getAttribute('aria-labelledby');if(ids&&ids.split(/\s+/).some(id=>document.getElementById(id)?.textContent.trim()))return true;if(e.labels?.length&&[...e.labels].some(l=>l.textContent.trim()))return true;if(e.placeholder?.trim()||e.title?.trim())return true;if(/^(BUTTON|A)$/.test(e.tagName)&&e.textContent.trim())return true;return false};
        const contrastText=[];
        const rgb=value=>{const m=value.match(/rgba?\(([^)]+)\)/);if(!m)return null;const p=m[1].split(',').map(x=>parseFloat(x));return [p[0],p[1],p[2],p[3]??1]};
        const composite=(fg,bg)=>{const a=fg[3];return [0,1,2].map(i=>fg[i]*a+bg[i]*(1-a)).concat(1)};
