@@ -12,4 +12,6 @@ Batch 2: same exact-prefix CSS migration in `acoustic-impedance.html`, `collisio
 
 Batch 3: exact-prefix CSS migration in `energy.html`, `first-law.html`, `gas-laws.html`, `hubble-law.html`, `interference.html`. Source round-trip verified for all five; CI passed: run 47655730061, all 12 required steps. Total migrated: 14/43 (14 CI verified). No visual or performance certification yet.
 
-Batch 4: exact-prefix CSS migration in `lenses.html`, `line-spectra.html`, `nuclear-decay.html`. Source round-trip verified for each. CI pending. Total migrated: 17/43 (14 CI verified). No visual or performance certification yet.
+Batch 4: exact-prefix CSS migration in `lenses.html`, `line-spectra.html`, `nuclear-decay.html`. Source round-trip verified for each. CI passed: run 47663832239, all 12 required steps across three browser jobs. Total migrated: 17/43 (17 CI verified). No visual or performance certification yet.
+
+Batch 5: exact-prefix CSS migration in `pet-scanning.html`, `photoelectric.html`, `polarization.html`, `projectile-motion.html`, `radioactive-decay.html`. Source round-trip verified for each. CI pending. Total migrated: 22/43 (17 CI verified). No visual or performance certification yet.
