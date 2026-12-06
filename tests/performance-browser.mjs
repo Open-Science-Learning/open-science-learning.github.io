@@ -47,5 +47,5 @@ try{
  const result={benchmark:'first-law 500 SVG redraws x 5; 100 laboratory resets; 20 page reloads; induction playback 1.2s',browser:'chromium',redrawMs,repeatedResetMs:{count:100,total:repeatedResetMs,mean:repeatedResetMs/100,dom:afterRepeatedResets},resetReloadMs:{samples:resetTimes,median:resetSorted[10]},postResetDom:resetDom,animation};
  const serialized=JSON.stringify(result,null,2);
  console.log(serialized);
- if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,['','## Open Science Classroom performance baseline','',serialized,''].join(String.fromCharCode(10)));
+ if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,['','## Open Science Learning performance baseline','',serialized,''].join(String.fromCharCode(10)));
 }finally{await browser.close()}

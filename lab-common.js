@@ -26,7 +26,7 @@ link('All tools','index.html#tools');
 if(idx<group.labs.length-1)link(group.labs[idx+1][1]+' →',group.labs[idx+1][0]);
 const related=document.createElement('select');related.setAttribute('aria-label','Other '+group.name+' laboratories');
 related.append(new Option('More '+group.name.toLowerCase()+' tools',''));for(const [url,name] of group.labs)if(url!==page)related.append(new Option(name,url));related.onchange=()=>{if(related.value)location.href=related.value};nav.append(related);
-const labTitle=tool.querySelector('h3')?.textContent.trim()||document.title.replace(/\s*\|\s*Open Science Classroom$/,'').trim();
+const labTitle=tool.querySelector('h3')?.textContent.trim()||document.title.replace(/\s*\|\s*Open Science Learning$/,'').trim();
 const feedback=document.createElement('a');feedback.className='osc-lab-feedback';feedback.textContent='Feedback about this lab';feedback.href='https://docs.google.com/forms/d/e/1FAIpQLSclkk9ji47DVlyEZXpznxDci9oNni22uIK0XmsCZvtg6NJVTA/viewform?usp=pp_url&entry.2048646645='+encodeURIComponent(labTitle);feedback.target='_blank';feedback.rel='noopener noreferrer';nav.append(feedback);tool.append(nav);
 const editors=new Map();let uid=0;
 function attach(range){
