@@ -98,6 +98,16 @@ try{
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
+ await page.waitForFunction(()=>document.querySelectorAll('#batteryControls .osc-exact-row input').length===1);
+ assert.equal(await page.locator('#batteryControls input[type=number]').count(),1,'One exact EMF field per battery');
+ const emf=page.locator('#batteryControls .osc-exact-row input');
+ await emf.fill('3.456');await emf.press('Tab');
+ assert.equal(Number(await page.locator('#battery-emf-1').inputValue()),3.456);
+ assert.equal(Number(await emf.inputValue()),3.456);
+ assert.equal(await page.evaluate(()=>parts.find(p=>p.t==='Battery').emf),3.456);
+ assert.match(await page.locator('#result').innerText(),/0\.345 A/);
+ await emf.fill('6');await emf.press('Tab');assert.match(await page.locator('#result').innerText(),/0\.599 A/);
+
  await page.locator('#move').click();let part=page.locator('[data-part="1"]').first(),r=await part.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2,r.y+r.height/2+60,{steps:8});await page.mouse.up();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
  await page.goto(base+'induction.html');await page.locator('#restart').click();await page.locator('#slower').click();assert.match(await page.locator('#rateLabel').innerText(),/0\.5/);await page.locator('#freeze').click();let before=await page.locator('#magnet').getAttribute('transform');await page.waitForTimeout(300);assert.equal(await page.locator('#magnet').getAttribute('transform'),before);
  await page.goto(base+'lenses.html');await page.locator('#zoomOut').click();assert.match(await page.locator('#rangeLabel').innerText(),/80/);await page.locator('#zoomIn').click();assert.match(await page.locator('#rangeLabel').innerText(),/40/);
