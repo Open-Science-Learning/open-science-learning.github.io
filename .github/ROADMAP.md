@@ -16,4 +16,6 @@ Batch 4: exact-prefix CSS migration in `lenses.html`, `line-spectra.html`, `nucl
 
 Batch 5: exact-prefix CSS migration in `pet-scanning.html`, `photoelectric.html`, `polarization.html`, `projectile-motion.html`, `radioactive-decay.html`. Source round-trip verified for each. CI passed: run 47677500836, all 12 required steps. Total migrated: 22/43 (22 CI verified). No visual or performance certification yet.
 
-Batch 6: Exact-prefix CSS migration in `refraction.html`, `rms-speed.html`, `stellar-radius.html`, `xray.html`. Source round-trip verified; CI pending. Total migrated: 26/43 (22 CI verified). No visual or performance certification yet.
+Batch 6: Exact-prefix CSS migration in `refraction.html`, `rms-speed.html`, `stellar-radius.html`, `xray.html`. Source round-trip verified; CI passed: run 47681326330, all 12 required steps. Total newly migrated: 26/43 (26 CI verified). No visual or performance certification yet.
+
+Batch 7: Ohm’s law and resistivity already used shared CSS; reuse existing OSCUtils DOM lookup in both and clamp in resistivity, with exact source round-trip verified. Potential divider and potentiometer already use these utilities and were left unchanged. CI pending. CSS migration counts refer to newly migrated pages, not total shared stylesheet coverage. No visual or performance certification yet.
