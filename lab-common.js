@@ -17,6 +17,7 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:800px){.osc-workspace{grid-template-columns:1fr;padding:10px}}
 `;document.head.append(style);
 const tool=document.querySelector('main .tool');if(!tool)return;
+const pageHeading=tool.querySelector('h1,h2,h3,h4,h5,h6');if(pageHeading)pageHeading.setAttribute('aria-level','1');
 const nav=document.createElement('nav');nav.className='osc-nav';nav.setAttribute('aria-label','Related laboratories');const idx=group.labs.findIndex(l=>l[0]===page);
 function link(label,url){let a=document.createElement('a');a.textContent=label;a.href=url;nav.append(a)}
 if(idx>0)link('← '+group.labs[idx-1][1],group.labs[idx-1][0]);
