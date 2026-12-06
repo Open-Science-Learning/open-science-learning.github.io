@@ -85,8 +85,8 @@ try{
        const faster=p.locator('button').filter({hasText:/Faster/i}).first();
        if(await faster.count()&&await faster.isEnabled())await faster.click();
        const reset=p.locator('.osc-reset');
-       if(viewport.width<=768){await reset.scrollIntoViewIfNeeded();const box=await reset.boundingBox();await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)])}
-       else await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),reset.click()]);
+       await reset.scrollIntoViewIfNeeded();
+       await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),reset.click()]);
        await p.locator('.osc-nav').waitFor({timeout:5000});
        const resetValues=await p.locator('main input[type=range]').evaluateAll(a=>Object.fromEntries(a.map(x=>[x.id,x.value])));
        assert.deepEqual(resetValues,initialValues,path+' reset restores default slider values');
@@ -112,6 +112,13 @@ try{
  await board.dispatchEvent('pointermove',{...pointer,clientX:x+boardBox.width*50/720});
  await board.dispatchEvent('pointerup',{...pointer,buttons:0});
  assert.equal(await touchPage.evaluate(()=>parts[1].x),originalX+1,'Touch pointer drag moves circuit component by one grid cell');
+ if(browserName==='chromium'){
+   await touchPage.goto(base+'ohms-law.html');
+   await touchPage.evaluate(()=>{const e=document.getElementById('r');e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}))});
+   const touchReset=touchPage.locator('.osc-reset');await touchReset.scrollIntoViewIfNeeded();const touchBox=await touchReset.boundingBox();
+   await Promise.all([touchPage.waitForNavigation({waitUntil:'domcontentloaded'}),touchPage.touchscreen.tap(touchBox.x+touchBox.width/2,touchBox.y+touchBox.height/2)]);
+   assert.equal(await touchPage.locator('#r').inputValue(),'10','Touchscreen tap resets a laboratory on mobile');
+ }
  await touchContext.close();
  await page.close();
 }catch(e){errors.push('Targeted browser checks: '+e.message)}
