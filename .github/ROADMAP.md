@@ -14,4 +14,6 @@ Batch 3: exact-prefix CSS migration in `energy.html`, `first-law.html`, `gas-law
 
 Batch 4: exact-prefix CSS migration in `lenses.html`, `line-spectra.html`, `nuclear-decay.html`. Source round-trip verified for each. CI passed: run 47663832239, all 12 required steps across three browser jobs. Total migrated: 17/43 (17 CI verified). No visual or performance certification yet.
 
-Batch 5: exact-prefix CSS migration in `pet-scanning.html`, `photoelectric.html`, `polarization.html`, `projectile-motion.html`, `radioactive-decay.html`. Source round-trip verified for each. CI pending. Total migrated: 22/43 (17 CI verified). No visual or performance certification yet.
+Batch 5: exact-prefix CSS migration in `pet-scanning.html`, `photoelectric.html`, `polarization.html`, `projectile-motion.html`, `radioactive-decay.html`. Source round-trip verified for each. CI passed: run 47677500836, all 12 required steps. Total migrated: 22/43 (22 CI verified). No visual or performance certification yet.
+
+Batch 6: Exact-prefix CSS migration in `refraction.html`, `rms-speed.html`, `stellar-radius.html`, `xray.html`. Source round-trip verified; CI pending. Total migrated: 26/43 (22 CI verified). No visual or performance certification yet.
