@@ -85,7 +85,7 @@ try{
        const faster=p.locator('button').filter({hasText:/Faster/i}).first();
        if(await faster.count()&&await faster.isEnabled())await faster.click();
        const reset=p.locator('.osc-reset');
-       if(viewport.width<=768){const box=await reset.boundingBox();await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)])}
+       if(viewport.width<=768){await reset.scrollIntoViewIfNeeded();const box=await reset.boundingBox();await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)])}
        else await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),reset.click()]);
        await p.locator('.osc-nav').waitFor({timeout:5000});
        const resetValues=await p.locator('main input[type=range]').evaluateAll(a=>Object.fromEntries(a.map(x=>[x.id,x.value])));
