@@ -78,15 +78,16 @@ try{
          }
        }
        await p.waitForTimeout(100);
-       if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+8))errors.push(path+' '+viewport.width+' horizontal overflow');
+       const overflow=await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+8?{viewport:innerWidth,root:document.documentElement.scrollWidth,nodes:[...document.querySelectorAll('body *')].map(e=>{const r=e.getBoundingClientRect();return {tag:e.tagName,id:e.id,className:typeof e.className==='string'?e.className:'',text:e.innerText?.trim().slice(0,35)||'',left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:e.scrollWidth}}).filter(e=>e.right>innerWidth+1||e.left< -1).sort((a,b)=>b.right-a.right).slice(0,8)}:null);
+       if(overflow)errors.push(path+' '+viewport.width+' horizontal overflow '+JSON.stringify(overflow));
        const slower=p.locator('button').filter({hasText:/Slower/i}).first();
        if(await slower.count()&&await slower.isEnabled())await slower.click();
        const faster=p.locator('button').filter({hasText:/Faster/i}).first();
        if(await faster.count()&&await faster.isEnabled())await faster.click();
        const reset=p.locator('.osc-reset');
-       if(viewport.width<=768){const box=await reset.boundingBox();await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)}
-       else await reset.click();
-       await p.waitForLoadState('domcontentloaded');await p.locator('.osc-nav').waitFor({timeout:5000});
+       if(viewport.width<=768){const box=await reset.boundingBox();await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)])}
+       else await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),reset.click()]);
+       await p.locator('.osc-nav').waitFor({timeout:5000});
        const resetValues=await p.locator('main input[type=range]').evaluateAll(a=>Object.fromEntries(a.map(x=>[x.id,x.value])));
        assert.deepEqual(resetValues,initialValues,path+' reset restores default slider values');
        count++;console.log('PASS',path,viewport.width);
