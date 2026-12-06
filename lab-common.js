@@ -15,6 +15,7 @@ const style=document.createElement('style');style.textContent=`
 .osc-workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:18px;align-items:start;background:#eef5f4;padding:14px;border-radius:10px;margin:14px 0}
 .osc-workspace>div{min-width:0}.osc-workspace svg,.osc-workspace canvas{max-width:100%;height:auto;display:block}
 @media(max-width:800px){.osc-workspace{grid-template-columns:1fr;padding:10px}}
+@media(max-width:520px){.tool-page,.tool-page .tool,.circuit-stage{min-width:0;max-width:100%}}
 `;document.head.append(style);
 const tool=document.querySelector('main .tool');if(!tool)return;
 const pageHeading=tool.querySelector('h1,h2,h3,h4,h5,h6');if(pageHeading)pageHeading.setAttribute('aria-level','1');
