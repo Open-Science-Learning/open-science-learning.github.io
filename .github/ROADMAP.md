@@ -10,4 +10,6 @@ Batch 1: replace byte-identical inline base CSS prefix with existing shared styl
 
 Batch 2: same exact-prefix CSS migration in `acoustic-impedance.html`, `collisions.html`, `diffraction-grating.html`, `doppler.html`. Source round-trip verified; CI passed: run 47644266063, all 12 required validation steps across three browser jobs. Total migrated: 9/43. No visual or performance certification yet.
 
-Batch 3: exact-prefix CSS migration in `energy.html`, `first-law.html`, `gas-laws.html`, `hubble-law.html`, `interference.html`. Source round-trip verified for all five; CI pending. Total migrated: 14/43 (9 CI verified). No visual or performance certification yet.
+Batch 3: exact-prefix CSS migration in `energy.html`, `first-law.html`, `gas-laws.html`, `hubble-law.html`, `interference.html`. Source round-trip verified for all five; CI passed: run 47655730061, all 12 required steps. Total migrated: 14/43 (14 CI verified). No visual or performance certification yet.
+
+Batch 4: exact-prefix CSS migration in `lenses.html`, `line-spectra.html`, `nuclear-decay.html`. Source round-trip verified for each. CI pending. Total migrated: 17/43 (14 CI verified). No visual or performance certification yet.
