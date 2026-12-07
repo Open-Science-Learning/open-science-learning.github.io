@@ -1,0 +1,48 @@
+name: Stage 3 paired performance comparison
+on:
+  push:
+    branches: [qa/stage-3-performance]
+    paths:
+      - 'tests/performance-comparison.mjs'
+      - '.github/workflows/performance-comparison.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OSC_BASELINE_SHA: 4b5de0639c068120f0ca4c5f424e81259d0bf4a2
+      OSC_REFACTORED_SHA: cd73dfaba23408726346a0938a7397f9abd9d2e0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.2
+          npx playwright install --with-deps chromium
+      - name: Prepare immutable revisions
+        run: |
+          git worktree add --detach /tmp/osc-baseline "$OSC_BASELINE_SHA"
+          git worktree add --detach /tmp/osc-refactored "$OSC_REFACTORED_SHA"
+          test "$(git -C /tmp/osc-baseline rev-parse HEAD)" = "$OSC_BASELINE_SHA"
+          test "$(git -C /tmp/osc-refactored rev-parse HEAD)" = "$OSC_REFACTORED_SHA"
+          python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/osc-baseline >/tmp/osc-baseline.log 2>&1 &
+          python3 -m http.server 8002 --bind 127.0.0.1 --directory /tmp/osc-refactored >/tmp/osc-refactored.log 2>&1 &
+          for port in 8001 8002; do
+            for i in {1..20}; do curl -fsS "http://127.0.0.1:$port/index.html" >/dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/index.html" >/dev/null
+          done
+      - name: Measure paired revisions
+        run: node tests/performance-comparison.mjs
+      - name: Retain raw samples and per-laboratory comparisons
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-comparison
+          path: performance-comparison.json
+          if-no-files-found: error
