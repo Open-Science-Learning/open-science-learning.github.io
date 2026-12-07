@@ -51,3 +51,6 @@ Coverage: 0/43 certified. Inventory from main index.html. Batches group related 
 | 4H | hubble-law.html | Pending | Pending | Pending | Pending | Pending |
 
 For each laboratory append evidence: source SHA, references, assumptions, independent calculations, screenshot paths and actual observations, browser/interaction evidence, severity and confirmed/suspected/idealisation classification, corrections, tests, remaining limitations, commit and exact CI run. Pending is not certified. Preserve discovery, all URLs and existing tests. Require full regression on production changes; documentation-only evidence review does not require fresh CI. Final consistency review, main divergence check and post-integration certification before closure. No Stage 5 work.
+
+## 4A entry
+Initialization exact head bccd6cfc724258960ff9ce264455f1db08b3308d: run 47839590137, all three browser jobs and 39 applicable steps passed; configured anonymity scan passed on all three. Seven mechanics HTML sources retrieved for inspection; no scientific or visual certification yet. Hourly automation resumed per user authorization. Proceed with 4A as a whole batch.
