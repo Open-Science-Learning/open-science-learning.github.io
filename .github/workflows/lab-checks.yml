@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main]
+    branches: [main, qa/stage-3-performance]
   pull_request:
     branches: [main]
   workflow_dispatch:
