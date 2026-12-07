@@ -42,7 +42,9 @@ jobs:
       - name: Run scientific references, boundaries and deterministic random checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
-        run: node tests/science-browser.mjs
+        run: |
+          node tests/science-models.mjs
+          node tests/science-browser.mjs
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}

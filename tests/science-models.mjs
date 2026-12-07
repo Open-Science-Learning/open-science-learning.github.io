@@ -1,0 +1,46 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {performance} from 'node:perf_hooks';
+const window={};
+runInNewContext(readFileSync(new URL('../lab-models.js',import.meta.url),'utf8'),{window},{filename:'lab-models.js'});
+function checkModels(window){
+const q=window.OSCModels;let count=0;
+const near=(x,y,label)=>{if(!Number.isFinite(x)||Math.abs(x-y)>1e-9*Math.max(1,Math.abs(y)))throw Error(label+': '+x+' expected '+y);count++};
+for(let i=1;i<=20;i++){
+ const a=i,b=i+2,u=3,v=-2,e=i/20,z=q.collision1D(a,b,u,v,e);
+ near(a*z.x+b*z.y,a*u+b*v,'1D momentum');near(z.y-z.x,e*(u-v),'restitution');
+ const p=q.collision2D(a,b,u,i/30);
+ near(a*p.vx+b*p.wx,a*u,'2D x momentum');near(a*p.vy+b*p.wy,0,'2D y momentum');near(a*(p.vx**2+p.vy**2)+b*(p.wx**2+p.wy**2),a*u*u,'elastic energy');
+ const [h,vv]=q.dragStep(10,i,.1,false,9.81,.2);near(h,10+i*.1-.5*9.81*.01,'ballistic height');near(vv,i-.981,'ballistic velocity');near(q.dragAcceleration(-i,true,9.81,.2),-9.81+.2*i*i,'drag sign');
+ const x=q.projectile(i,45);near(x.R,i*i/9.81,'range');near(x.H,i*i/(4*9.81),'peak');
+ const y=q.mechanicalEnergy(a,10,e,9.81);near(y.U+y.K,a*9.81*10,'total energy');near(y.K,a*9.81*10*e,'kinetic energy');
+}
+if(count!==240)throw Error('Mechanics count');
+for(let i=1;i<=20;i++){
+ const f=i/10,z=i/20,t=i/20;
+ near(q.dampedDisplacement(t,0,f),Math.cos(2*Math.PI*f*t),'undamped');near(q.dampedDisplacement(0,z,f),1,'initial displacement');near(q.dampedDisplacement(0,2+z,f),1,'overdamped initial');
+ near(q.drivenAmplitude(f,f,z),1/(2*z),'resonance amplitude');near(q.drivenLag(f,f,z),Math.PI/2,'resonance lag');near(q.pendulumPeriod(4*i,9.81)/q.pendulumPeriod(i,9.81),2,'pendulum scaling');near(q.travelingWave(i+2,2,.3),q.travelingWave(i,2,.3),'periodicity');
+ const a=q.acousticCoefficients(i,2*i);near(a.R,1/9,'reflection');near(a.T,8/9,'transmission');near(a.R+a.T,1,'acoustic conservation');
+ const o=q.diffractionOrders(2*i,i);near(o.length,5,'order count');near(o[0].theta,-Math.PI/2,'negative grazing');near(o[4].theta,Math.PI/2,'positive grazing');
+ for(const left of [false,true]){const s=q.standingSamples(2,10,2*Math.PI*f,left,false);near(s[320].re,0,'fixed real');near(s[320].im,0,'fixed imaginary');if(!left){near(s[0].re,.002,'driven real');near(s[0].im,0,'driven imaginary')}}
+}
+if(count!==620)throw Error('Original coverage count');
+near(q.collision1D(1,1,2,0,0).x,1,'inelastic equal masses');
+near(q.collision1D(1,1,2,0,1).y,2,'elastic transfer');
+near(q.dragAcceleration(-Math.sqrt(9.81/.2),true,9.81,.2),0,'terminal velocity');
+near(q.projectile(0,45).R,0,'zero launch');
+near(q.projectile(20,90).R,0,'vertical launch');
+near(q.mechanicalEnergy(2,10,0,9.81).K,0,'top energy');
+near(q.mechanicalEnergy(2,10,1,9.81).U,0,'bottom energy');
+near(q.dampedDisplacement(1/(2*Math.PI),1,1),2/Math.E,'critical damping');
+near(q.drivenAmplitude(0,1,.2),1,'static response');
+near(q.pendulumPeriod(1,Math.PI**2),2,'pendulum reference');
+near(q.acousticCoefficients(1,1).R,0,'matched reflection');
+near(q.acousticCoefficients(1,1).T,1,'matched transmission');
+near(Object.values(q.acousticCoefficients(1,1e12)).reduce((a,b)=>a+b,0),1,'extreme impedance');
+near(q.diffractionOrders(1,2).length,1,'subwavelength grating');
+return count;
+}
+const start=performance.now();
+const assertions=checkModels(window);
+console.log(JSON.stringify({suite:'direct scientific models',assertions,elapsedMs:performance.now()-start}));

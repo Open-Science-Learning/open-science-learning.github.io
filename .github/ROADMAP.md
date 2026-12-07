@@ -42,3 +42,6 @@ Batch 9H: extract collision1D, collision2D, dragAcceleration, dragStep (RK4), pr
 
 Batch 9H certification: exact head 95fe4838af85466b961cf0c414fb886e021002b5, run 47723607588, all 12 required steps passed.
 Batch 9I: extract eight pure wave/oscillation functions across damping, driven-resonance, pendulum, standing-waves, wave-explorer, acoustic-impedance and diffraction-grating. Preserve sampling, complex arithmetic, damping branches, UI and playback. Seven exact source round-trips and inline syntax checks passed; 380 direct reference assertions passed (not yet permanent CI). Retain local resonance labels, wave speed and unused basis helper, and other UI-local calculations. CI pending; next 9J after certification. Add direct model checks from 9H/9I to permanent regression coverage before merge.
+
+Batch 9I certification: exact head ad3d409f8aea5d3de40abf1bfb0ca8b58f250967, run 47724958489, all 12 required steps passed.
+Batch 9I.1: permanent direct model regression suite tests/science-models.mjs loads actual lab-models.js; retains 620 original assertions plus 14 boundaries (634 total), runs before unchanged browser science suite in each matrix job. Preparation assertions passed; CI pending. Future model extractions/corrections must include tests in the same batch. Revised denominator 14 sub-batches.
