@@ -31,6 +31,12 @@ for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
  if(name==='forces'){await set('mass',2);await set('push',10);await set('opp',10);assert.match(await page.locator('#acc').innerText(),/0\.00 m\/s/);}
  if(name==='collisions'){
  await set('m1',1);await set('m2',10);await set('u1',5);await set('u2',-5);await set('e',1);
+ const bounds=await page.evaluate(()=>{
+ const {u,v,x,y}=OSCModels.collision1D(1,10,5,-5,1);
+ const scale=Math.min(22,250/(2*Math.max(1,Math.abs(u),Math.abs(v),Math.abs(x),Math.abs(y))));
+ return [320-2*u*scale,360-2*v*scale,320+2*x*scale,360+2*y*scale];
+ });
+ assert.ok(bounds.every(x=>x>=50&&x<=670));
  await page.locator('#run').click();
  await page.waitForFunction(()=>document.getElementById('playPause').textContent==='Replay',{},{timeout:20000});
  await page.screenshot({path:dir+'/collisions-extreme-'+label+'.png',fullPage:true});
