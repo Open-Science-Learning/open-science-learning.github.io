@@ -1,0 +1,82 @@
+name: Stage 3D paired stability comparison
+on:
+  push:
+    branches: [main, qa/stage-3-performance]
+    paths:
+      - 'tests/**'
+      - '.github/workflows/**'
+      - '.github/STAGE-3-PERFORMANCE.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paired-stability:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            label: chromium
+            retention: ''
+          - engine: firefox
+            label: firefox
+            retention: ''
+          - engine: webkit
+            label: webkit
+            retention: ''
+          - engine: chromium
+            label: chromium-ac-rlc
+            retention: ac-rlc.html
+          - engine: chromium
+            label: chromium-standing-waves
+            retention: standing-waves.html
+          - engine: chromium
+            label: chromium-wave-explorer
+            retention: wave-explorer.html
+          - engine: chromium
+            label: chromium-rms-speed
+            retention: rms-speed.html
+          - engine: chromium
+            label: chromium-polarization
+            retention: polarization.html
+          - engine: chromium
+            label: chromium-stellar-radius
+            retention: stellar-radius.html
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OSC_ENGINE: ${{ matrix.engine }}
+      OSC_RETENTION_PATH: ${{ matrix.retention }}
+      OSC_BASELINE_SHA: 4b5de0639c068120f0ca4c5f424e81259d0bf4a2
+      OSC_REFACTORED_SHA: cd73dfaba23408726346a0938a7397f9abd9d2e0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '22'
+      - name: Install Playwright and browser
+        run: |
+          npm install --no-save --package-lock=false playwright@1.65.2
+          npx playwright install --with-deps $OSC_ENGINE
+      - name: Prepare immutable revisions
+        run: |
+          git worktree add --detach /tmp/osc-baseline "$OSC_BASELINE_SHA"
+          git worktree add --detach /tmp/osc-refactored "$OSC_REFACTORED_SHA"
+          test "$(git -C /tmp/osc-baseline rev-parse HEAD)" = "$OSC_BASELINE_SHA"
+          test "$(git -C /tmp/osc-refactored rev-parse HEAD)" = "$OSC_REFACTORED_SHA"
+          python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/osc-baseline >/tmp/osc-baseline.log 2>&1 &
+          python3 -m http.server 8002 --bind 127.0.0.1 --directory /tmp/osc-refactored >/tmp/osc-refactored.log 2>&1 &
+          for port in 8001 8002; do
+            for i in {1..20}; do curl -fsS "http://127.0.0.1:$port/index.html" >/dev/null && break; sleep 1; done
+            curl -fsS "http://127.0.0.1:$port/index.html" >/dev/null
+          done
+      - name: Measure paired revisions
+        run: node tests/performance-stability.mjs
+      - name: Retain raw samples and per-laboratory comparisons
+        uses: actions/upload-artifact@v4
+        with:
+          name: stability-${{ matrix.label }}
+          path: stability-${{ matrix.label }}.json
+          if-no-files-found: error
