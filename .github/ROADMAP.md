@@ -156,3 +156,7 @@ After 4B exact-candidate certification, include in 4C: alphabetically sort homep
 
 ### Stage 4B closure
 Bounded audit passed for seven oscillation and wave laboratories; cumulative 14/43. Candidate 7e9976ac35e2345fdccae7d0e6e0432cc09bcfc8, CI 47878198443, audit ledger 94bc69b6999eaa5ea4cd71b2a59c9fbc96612df1. All 84 screenshots CRC checked and overview reviewed; limitations recorded. 4C eligible; main unchanged.
+
+
+### Stage 4C closure
+Six optics labs bounded audit passed; cumulative 20/43. Candidate 8085bb7b2608f4b61d8cd8a6f0e112affde49658, CI 47930732185, ledger 23b0146cedeab863599e50d5a8d3a607eb86f562. All 102 screenshots overview reviewed and CRC checked. 4D eligible. Main unchanged.
