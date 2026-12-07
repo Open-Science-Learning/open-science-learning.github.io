@@ -30,8 +30,11 @@ async function measure(t,v,path,repeat){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const n=performance.getEntriesByType('navigation')[0];
  const paints=Object.fromEntries(performance.getEntriesByType('paint').map(p=>[p.name,p.startTime]));
- return {domContentLoadedMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,readyTwoFramesMs:performance.now(),firstContentfulPaintMs:paints['first-contentful-paint']??null,transferBytes:n.transferSize+performance.getEntriesByType('resource').reduce((a,r)=>a+r.transferSize,0)};
+ const resources=[n,...performance.getEntriesByType('resource')].map(r=>({url:r.name,initiator:r.initiatorType??'navigation',transferBytes:r.transferSize,encodedBytes:r.encodedBodySize,decodedBytes:r.decodedBodySize,overheadBytes:r.transferSize>0?r.transferSize-r.encodedBodySize:0}));
+ return {resources,domContentLoadedMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,readyTwoFramesMs:performance.now(),firstContentfulPaintMs:paints['first-contentful-paint']??null,transferBytes:n.transferSize+performance.getEntriesByType('resource').reduce((a,r)=>a+r.transferSize,0)};
  });
+ assert.equal(timing.resources.reduce((sum,r)=>sum+r.transferBytes,0),timing.transferBytes);
+ assert.ok(timing.resources.every(r=>[r.transferBytes,r.encodedBytes,r.decodedBytes].every(x=>Number.isFinite(x)&&x>=0)));
  const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
  assert.deepEqual(errors,[],t.name+' '+path+' runtime errors');
  return {target:t.name,viewport:v.name,path,repeat,...timing,scriptMs:m.ScriptDuration*1000,taskMs:m.TaskDuration*1000,jsHeapBytes:m.JSHeapUsedSize,layoutCount:m.LayoutCount};
