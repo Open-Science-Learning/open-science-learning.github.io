@@ -103,12 +103,12 @@ try{
  const animationCases=[['pendulum.html',null,'pause'],['damping.html','run','pause'],['driven-resonance.html',null,'pause'],['standing-waves.html',null,'pause'],['wave-explorer.html',null,'pause'],['ac-rlc.html',null,'pause'],['capacitor-rc.html','charge','pause'],['rms-speed.html',null,'pause'],['induction.html','restart','freeze']];
  const animationSamples=[],animationRepeats=3,windowMs=1500;
  async function animationMeasure(t,v,entry,repeat){
- const [path,start,pause]=entry,c=await context(v);try{
+ const [path,start,pause,options={}]=entry,c=await context(v);try{
  const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{
  const original=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
  const counts={callbacks:0,canvasClears:0,canvasStrokes:0};
- window.__oscBench=counts;
+ window.__oscBench=counts;window.__oscBenchFrame=original;
  window.requestAnimationFrame=fn=>original(ts=>{counts.callbacks++;fn(ts)});
  for(const [name,key] of [['clearRect','canvasClears'],['stroke','canvasStrokes']]){
  const old=CanvasRenderingContext2D.prototype[name];CanvasRenderingContext2D.prototype[name]=function(...args){counts[key]++;return old.apply(this,args)};
@@ -116,11 +116,12 @@ try{
  });
  const response=await p.goto(new URL(path,t.url).href,{waitUntil:'load'});assert.ok(response?.ok());await p.locator('.osc-nav').waitFor();
  const cdp=await c.newCDPSession(p);await cdp.send('Performance.enable');
+ if(options.slow)for(let i=0;i<options.slow;i++)await p.locator('#'+options.slowId).click();
  if(start)await p.locator('#'+start).click();
  else if(!/^Pause/i.test(await p.locator('#'+pause).innerText()))await p.locator('#'+pause).click();
- assert.match(await p.locator('#'+pause).innerText(),/pause/i);
+ if(!options.fixedLabel)assert.match(await p.locator('#'+pause).innerText(),/pause/i);
  for(const state of ['active','paused']){
- if(state==='paused'){await p.locator('#'+pause).click();assert.match(await p.locator('#'+pause).innerText(),/play|resume|unfreeze/i);}
+ if(state==='paused'){await p.locator('#'+pause).click();if(!options.fixedLabel)assert.match(await p.locator('#'+pause).innerText(),/play|resume|unfreeze|start/i);}
  await p.waitForTimeout(150);
  const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
  const before=await metrics();
@@ -133,13 +134,14 @@ try{
  const po=supported?new PerformanceObserver(list=>longTasks.push(...list.getEntries().map(e=>e.duration))):null;
  po?.observe({entryTypes:['longtask']});
  let previous=0;const begin=performance.now();
- function frame(now){if(previous)frames.push(now-previous);previous=now;if(performance.now()-begin<ms)requestAnimationFrame(frame);else{
+ function frame(now){if(previous)frames.push(now-previous);previous=now;if(performance.now()-begin<ms)window.__oscBenchFrame(frame);else{
  observer.disconnect();if(po){longTasks.push(...po.takeRecords().map(e=>e.duration));po.disconnect();}
  resolve({elapsedMs:performance.now()-begin,frames,longTasks,longTaskSupported:supported,svgMutations:mutations,svgAdded:added,svgRemoved:removed,rafCallbacks:counts.callbacks-initial.callbacks,canvasClears:counts.canvasClears-initial.canvasClears,canvasStrokes:counts.canvasStrokes-initial.canvasStrokes,svgNodes:roots.reduce((a,r)=>a+r.querySelectorAll('*').length,0)});
  }}
- requestAnimationFrame(frame);
- }),windowMs);
- const after=await metrics();assert.ok(data.frames.length>0);assert.deepEqual(errors,[]);
+ window.__oscBenchFrame(frame);
+ }),options.ms??windowMs);
+ const after=await metrics();assert.ok(data.frames.length>0);
+ if(options.verifyActivity){const activity=data.svgMutations+data.canvasClears+data.canvasStrokes;assert.ok(state==='active'?activity>0:activity===0,path+' '+state+' scene activity '+activity);}assert.deepEqual(errors,[]);
  animationSamples.push({target:t.name,viewport:v.name,path,repeat,state,...data,medianFrameMs:median(data.frames),p95FrameMs:quantile(data.frames,.95),taskMs:(after.TaskDuration-before.TaskDuration)*1000,scriptMs:(after.ScriptDuration-before.ScriptDuration)*1000,layoutMs:(after.LayoutDuration-before.LayoutDuration)*1000,heapBefore:before.JSHeapUsedSize,heapAfter:after.JSHeapUsedSize});
  }
  }finally{await c.close();}
@@ -154,7 +156,21 @@ try{
  row[key]={baseline:pair[0],refactored:pair[1],delta:pair[1]-pair[0]};
  }animationSummaries.push(row);
  }
- const report={animationSamples,animationSummaries,animationRepeats,windowMs,outlierRepeats,outlierSamples,outlierSummaries,warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
+ const extendedCases=[
+ ['bridge-rectifier.html','run','run'],['collisions.html','run','playPause'],['doppler.html',null,'playPause',{slow:2,slowId:'playSlower'}],['energy.html','run','run'],['gas-laws.html',null,'pauseGas'],['interference.html',null,'pause'],['momentum-2d.html','run','playPause',{slow:2,slowId:'playSlower'}],['motion-graphs.html','throw','pause',{slow:2,slowId:'slower'}],['pet-scanning.html','run','run',{ms:2500}],['photoelectric.html',null,'pause'],['polarization.html',null,'pause'],['radioactive-decay.html','run','pause',{fixedLabel:true}]];
+ const initialAnimationCount=animationSamples.length;
+ for(const v of views)for(let r=0;r<3;r++)for(const [i,entry] of extendedCases.entries())for(const t of ((i+r)%2?[...targets].reverse():targets)){
+ const [path,start,pause,options={}]=entry;await animationMeasure(t,v,[path,start,pause,{...options,verifyActivity:true}],r);
+ }
+ const extendedAnimationSamples=animationSamples.splice(initialAnimationCount);
+ assert.equal(extendedAnimationSamples.length,288);
+ const mobileView=views.find(v=>/mobile/i.test(v.name));assert.ok(mobileView);
+ for(let r=0;r<15;r++)for(const t of (r%2?[...targets].reverse():targets))await animationMeasure(t,mobileView,['pendulum.html',null,'pause',{verifyActivity:true}],r);
+ const pendulumRepeatSamples=animationSamples.splice(initialAnimationCount);
+ assert.equal(pendulumRepeatSamples.length,60);
+ for(const rows of [extendedAnimationSamples,pendulumRepeatSamples])assert.equal(new Set(rows.map(s=>[s.target,s.viewport,s.path,s.repeat,s.state].join('|'))).size,rows.length);
+ const animationCoverageExclusions=[{path:'hubble-law.html',reason:'unused animate helper; static event-driven diagram'},{path:'nuclear-decay.html',reason:'unused animate helper; immediate state change on trigger'},{path:'stellar-radius.html',reason:'static event-driven diagram; no sustained playback'}];
+ const report={extendedAnimationSamples,pendulumRepeatSamples,animationCoverageExclusions,animationSamples,animationSummaries,animationRepeats,windowMs,outlierRepeats,outlierSamples,outlierSummaries,warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
  await writeFile('performance-comparison.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({sampleCount:samples.length,labCount:paths.length,baselineCommit:report.baselineCommit,refactoredCommit:report.refactoredCommit,browser:report.browser,aggregate:views.map(v=>({viewport:v.name,medianDeltaPct:Object.fromEntries(metrics.map(k=>[k,median(summaries.filter(s=>s.viewport===v.name).map(s=>s[k].deltaPct))]))}))},null,2));
 }finally{await browser.close();}
