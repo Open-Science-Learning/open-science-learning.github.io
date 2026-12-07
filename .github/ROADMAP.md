@@ -152,3 +152,7 @@ Entry gate independently verified; rollback `baseline/stage-4-entry`, working br
 
 ### Stage 4C — user-authorized homepage catalogue ordering
 After 4B exact-candidate certification, include in 4C: alphabetically sort homepage domain sections by displayed domain name and all tool tiles within each domain by displayed tool title (case-insensitive A–Z). Prefer static DOM/source ordering so keyboard, screen-reader and visual order agree; preserve all 43 tool URLs, domain membership, labels, descriptions, icons, level filters, search, expand/collapse behavior, branding, analytics and feedback. Add regression assertions for domain and per-domain title ordering and unchanged unique tool inventory; verify filtering and desktop/mobile rendering across Chromium, Firefox and WebKit in full 4C CI. Do not modify homepage during active 4B certification; this is a documentation-only scheduling note, not implementation or certification.
+
+
+### Stage 4B closure
+Bounded audit passed for seven oscillation and wave laboratories; cumulative 14/43. Candidate 7e9976ac35e2345fdccae7d0e6e0432cc09bcfc8, CI 47878198443, audit ledger 94bc69b6999eaa5ea4cd71b2a59c9fbc96612df1. All 84 screenshots CRC checked and overview reviewed; limitations recorded. 4C eligible; main unchanged.
