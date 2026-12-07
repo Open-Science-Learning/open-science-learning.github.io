@@ -160,3 +160,6 @@ Bounded audit passed for seven oscillation and wave laboratories; cumulative 14/
 
 ### Stage 4C closure
 Six optics labs bounded audit passed; cumulative 20/43. Candidate 8085bb7b2608f4b61d8cd8a6f0e112affde49658, CI 47930732185, ledger 23b0146cedeab863599e50d5a8d3a607eb86f562. All 102 screenshots overview reviewed and CRC checked. 4D eligible. Main unchanged.
+
+### Stage 4D closure
+Six circuits labs bounded audit passed; cumulative 26/43. Candidate 299f1afc421d4147fdb7aabe0b74172f38e25c26, CI 47944647156, ledger d0de3f664571031027e79196fb1ea3826687e690. Corrected mobile screenshots verified. 4E eligible; main unchanged.
