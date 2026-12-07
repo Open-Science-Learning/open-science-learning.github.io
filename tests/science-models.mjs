@@ -39,6 +39,37 @@ near(q.acousticCoefficients(1,1).R,0,'matched reflection');
 near(q.acousticCoefficients(1,1).T,1,'matched transmission');
 near(Object.values(q.acousticCoefficients(1,1e12)).reduce((a,b)=>a+b,0),1,'extreme impedance');
 near(q.diffractionOrders(1,2).length,1,'subwavelength grating');
+if(count!==634)throw Error('Prior coverage count');
+for(let i=1;i<=20;i++){
+ const tau=q.rcTau(i,1000);near(tau,i,'RC units');
+ near(q.rcVoltage(0,10,tau,tau),10*(1-1/Math.E),'RC charging one tau');
+ near(q.rcVoltage(10,0,tau,tau),10/Math.E,'RC discharging one tau');
+ near(q.rcVoltage(3,10,0,tau),3,'RC initial');
+ const K=8.9875517923e9,c=[[0,i]];
+ near(q.electricValue(2,c,true,K),q.electricValue(1,c,true,K)/4,'inverse square');
+ near(q.electricValue(-1,c,true,K),-q.electricValue(1,c,true,K),'field direction');
+ near(q.electricValue(2,c,false,K),q.electricValue(1,c,false,K)/2,'inverse distance');
+ near(q.electricValue(0,[[-1,i],[1,i]],true,K),0,'field symmetry');
+ near(q.electricValue(0,[[-1,i],[1,-i]],false,K),0,'potential cancellation');
+ near(q.inducedVoltage(i,1,.5,0),0,'stationary induction');
+ near(q.inducedVoltage(i,1,-.5,2),-q.inducedVoltage(i,1,.5,2),'induction symmetry');
+ near(q.inducedVoltage(i,1,.5,-2),-q.inducedVoltage(i,1,.5,2),'velocity reversal');
+ near(q.magneticValues(.5,i,.2,90).F,.1*i,'perpendicular force');
+ near(q.magneticValues(.5,i,.2,180).F,0,'parallel force');
+ near(q.magneticValues(.5,-i,.2,90).F,-.1*i,'current reversal');
+ near(q.rmsSpeed(4*i,28)/q.rmsSpeed(i,28),2,'RMS temperature scaling');
+ near(q.rmsSpeed(300,4*i)/q.rmsSpeed(300,i),.5,'RMS mass scaling');
+ near(q.potentiometer(i,i/2,50).I,0,'potentiometer null');
+ near(q.potentiometer(i,0,100).d,i,'wire full drop');
+ near(q.adiabaticTemperature(300,i,8*i),75,'adiabatic expansion');
+ near(q.adiabaticTemperature(300,8*i,i),1200,'adiabatic compression');
+}
+near(q.polarization(0,90,45,false,false).out,0,'crossed polarizers');
+near(q.polarization(0,90,45,true,false).out,.125,'middle polarizer');
+near(q.polarization(0,0,0,false,true).out,1,'parallel linear');
+near(q.polarization(0,0,0,false,false).out,.5,'unpolarized half');
+if(!Number.isNaN(q.electricValue(0,[[0,1]],true,8.9875517923e9)))throw Error('singular field');count++;
+if(count!==1059)throw Error('New coverage count');
 return count;
 }
 const start=performance.now();

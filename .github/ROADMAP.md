@@ -45,3 +45,6 @@ Batch 9I: extract eight pure wave/oscillation functions across damping, driven-r
 
 Batch 9I certification: exact head ad3d409f8aea5d3de40abf1bfb0ca8b58f250967, run 47724958489, all 12 required steps passed.
 Batch 9I.1: permanent direct model regression suite tests/science-models.mjs loads actual lab-models.js; retains 620 original assertions plus 14 boundaries (634 total), runs before unchanged browser science suite in each matrix job. Preparation assertions passed; CI pending. Future model extractions/corrections must include tests in the same batch. Revised denominator 14 sub-batches.
+
+Batch 9I.1 certification: exact head d466af1d09ed703d68bba7d8bfe55851e55899d4, run 47726069162, all 12 required steps passed.
+Batch 9J: nine pure functions extracted across capacitor-rc, electric-field, induction, magnetic-force, polarization, rms-speed, potentiometer and first-law. Eight source round-trips and syntax checks passed. Permanent direct suite extended by 425 assertions to 1059; preparation execution passed all. Retain UI-local charge grouping, graph formulas, RC current and energy, RMS distribution, first-law state updates, and other non-extracted calculations. CI pending. Next 9K after certification.
