@@ -59,6 +59,17 @@ jobs:
           name: stage4a-screenshots-${{ matrix.browser }}
           path: stage4a-screenshots/
           if-no-files-found: error
+      - name: Run Stage 4B waves audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4b-audit.mjs
+      - name: Upload Stage 4B screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4b-screenshots-${{ matrix.browser }}
+          path: stage4b-screenshots/
+          if-no-files-found: error
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
