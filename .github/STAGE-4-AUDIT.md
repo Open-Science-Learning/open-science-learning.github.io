@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 7/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 14/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -13,13 +13,13 @@ Coverage: 7/43 bounded batch audit passed. Inventory from main index.html. Batch
 | 4A | collisions.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
 | 4A | momentum-2d.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
 | 4A | energy.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
-| 4B | pendulum.html | Pending | Pending | Pending | Pending | Pending |
-| 4B | damping.html | Pending | Pending | Pending | Pending | Pending |
-| 4B | driven-resonance.html | Pending | Pending | Pending | Pending | Pending |
-| 4B | standing-waves.html | Pending | Pending | Pending | Pending | Pending |
-| 4B | wave-explorer.html | Pending | Pending | Pending | Pending | Pending |
-| 4B | doppler.html | Pending | Pending | Pending | Pending | Pending |
-| 4B | acoustic-impedance.html | Pending | Pending | Pending | Pending | Pending |
+| 4B | pendulum.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4B | damping.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4B | driven-resonance.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4B | standing-waves.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4B | wave-explorer.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4B | doppler.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4B | acoustic-impedance.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4C | interference.html | Pending | Pending | Pending | Pending | Pending |
 | 4C | double-slit.html | Pending | Pending | Pending | Pending | Pending |
 | 4C | polarization.html | Pending | Pending | Pending | Pending | Pending |
@@ -61,3 +61,14 @@ Candidate 0e00e738f205651a340459a77bf486e0f4e2fd69, run 47852536680: all three b
 
 ## 4A final bounded audit
 Candidate a975355f4856d40a6bc690401240a70316f9e496; run 47874006031: 45 applicable steps passed, three fork notices skipped. Archives 16085431065, 16084921355, 16082504966 each opened and CRC checked (20 entries each). Actual contact sheets reviewed for 42 default and 12 motion/collision boundary screenshots. Both collision blocks and arrows visible at sampled final state; downward launch graph shows positive acceleration and downward velocity. Default apparatus and controls visible across engines and viewports at overview resolution. Six extreme moments screenshots not re-reviewed in this checkpoint. Reference cases from earlier checkpoint plus equal-mass 2D head-on transfer (2 m/s to stationary equal mass) passed dedicated CI. Collision common travel and arrow scales preserve relative displacement and arrow magnitude ratios at each instant; schematic scales vary. Tests of collision bounds duplicate rendering arithmetic, not direct canvas pixel assertions; visual snapshots complement them. Motion test directly verifies SVG coordinate at launch, not all pointer gestures. Bounded audit passes; not exhaustive visual or numerical proof. Proceed to 4B with existing regression coverage retained.
+
+## 4B final bounded audit
+Candidate 7e9976ac35e2345fdccae7d0e6e0432cc09bcfc8, run 47878198443, all three browser jobs successful, fork notice skipped. Archives 16087416028 (Firefox), 16086985959 (Chromium), 16086930465 (WebKit) opened and CRC checked: 28 PNGs each, 84 total. All default/boundary desktop/mobile contact sheets visually examined; 14 Chromium mobile images additionally examined enlarged. Paths engine/lab[-boundary]-desktop.png or -mobile.png. No major clipping apparent at sampled states. Per-lab evidence:
+- Pendulum: small-angle 15-degree idealization; periods 6.283 s at L=g=1 and 1.987 s at L=2,g=20; maximum length fits apparatus.
+- Damping: zero initial velocity, linear viscous model; critical displacement 2/e at dimensionless time 1; overdamped monotonic and underdamped oscillatory plots visible.
+- Driven resonance: steady-state linear response; f=f0, z=.05 gives amplitude 10 and lag 90 degrees; peak visible.
+- Standing waves: L=2 m, mu=.1 kg/m, T=1.6 N gives v=4 m/s, fixed-fixed fundamental 1 Hz; finite samples all four boundary combinations and zero fixed-right displacement checked. Screenshot states fixed-fixed only; paused phase near flat is not proof of absence of resonance. Prior retention variability remains monitored.
+- Wave explorer: v=1 m/s, f=4 Hz gives wavelength .25 m, quarter-wavelength displacement .5 m at phase zero; dense short-wave graph visible, crest measurement on narrow displays limited by scale.
+- Doppler: stationary 400 Hz both sides; source +150 and listeners -100 m/s yields 400*243/493=197.16 Hz left and 400*443/193=918.13 Hz right, consistent with screenshot. Subsonic constant velocities, stationary medium. Extreme test checks finite output; screenshot supplies rounded numeric comparison.
+- Acoustic impedance: normal incidence lossless intensity coefficients; ratio 4 gives R=.36,T=.64, matched gives R=0; extreme ratio shows nearly total reflection with small nonzero transmission, consistent with readout.
+Bounded pass, not exhaustive dynamic/gesture or pixel-level validation. Existing regression retained. No new production correction required by these sampled images. Proceed to 4C.
