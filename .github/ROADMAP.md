@@ -4,7 +4,7 @@
 
 Baseline `4b5de0639c068120f0ca4c5f424e81259d0bf4a2`, regression run 47620013796: Chromium, Firefox and WebKit browser, scientific, accessibility and configured anonymity steps passed. Rollback: `baseline/2026-12-06`.
 
-## Stage 2 — in progress
+## Stage 2 — certified and integrated
 
 Batch 1: replace byte-identical inline base CSS prefix with existing shared stylesheet in `pendulum.html`, `damping.html`, `driven-resonance.html`, `standing-waves.html`, `wave-explorer.html`. Page-specific CSS remains in original order; scripts and markup otherwise unchanged. Exact source round-trip verified for each edited page. Shared stylesheet also contains feedback-section rules; check browser regressions before expanding. CI passed: run 47635904170, all 12 required validation steps across three browser jobs. No merge authorized until full green CI and completion of refactoring. Next: inventory remaining pages and extract only verified identical CSS/formatting/control helpers in bounded batches. Performance and visual equivalence not yet measured.
 
@@ -60,3 +60,17 @@ Batch 9L: corrected AC RLC horizontal graph mapping (1600 intervals formerly div
 
 Batch 9L certification: exact head 62285eb37be391aeee3122dced424ba582ce2fac, run 47730147530, all 12 required steps passed.
 Batch 9M pre-merge review: baseline/main 4b5de0639c068120f0ca4c5f424e81259d0bf4a2; refactor 22 commits ahead, zero behind; 51 changed files, no removed files, all 43 laboratory URLs retained. LICENSE, index.html, lab-common.js, site-analytics.js and three original browser test files byte-identical to baseline. Workflow retains original checks and adds four direct suites (4628 assertions). Prior exact-head CI passed. This documentation-only final review commit must pass exact-head CI before fast-forwarding main; preserve baseline branch. Require post-integration main CI before Stage 2 completion. Performance and comprehensive visual/scientific certification remain Stages 3 and 4; live deployment not independently verified.
+
+
+Stage 2 final certification (2026-12-07): main and refactor/shared-lab-assets both at cd73dfaba23408726346a0938a7397f9abd9d2e0 before Stage 3 work. Pre-merge run 47730961987 and post-integration main push run 47731385445 completed successfully; all 12 required validation steps passed across Chromium, Firefox and WebKit. Baseline 4b5de0639c068120f0ca4c5f424e81259d0bf4a2 retained. No live deployment claim.
+
+## Stage 3 — performance benchmarking in progress
+
+Work on qa/stage-3-performance; retain certified main unchanged during measurement. Compare immutable baseline and integrated Stage 2 revisions on the same runner. Preserve original targeted performance-browser.mjs and all existing regression suites.
+
+3A: add tests/performance-comparison.mjs and .github/workflows/performance-comparison.yml. Three alternating paired cold-load repeats for every laboratory at desktop and mobile viewport sizes (516 measured navigations plus warmups), headless Chromium, fresh contexts, cache disabled, telemetry blocked. Record navigation, first contentful paint, two-frame readiness proxy, transfer bytes, script/task time, JS heap and layout counts. Save raw samples and per-lab medians/deltas as an artifact. Workflow committed at 5b4c16558f84412c7a72ec7a8b632ead9f6a7cd6; run result pending. Syntax checked; no performance improvement claimed before measurements. Mobile viewport is not physical mobile hardware; task time is a CPU proxy, heap snapshot is not peak memory.
+
+3B: verify report completeness and quantify load regressions; repeat noisy or extreme cases and record uncertainty.
+3C: paired active/paused animation benchmark (frame intervals, long tasks, renderer task time, heap, scene updates) across applicable laboratories, including the optimised playback loops and graph caches.
+3D: repeated interactions, reset and long-run memory/DOM stability; cross-browser and desktop/mobile checks, investigate regressions before any optimisation.
+3E: publish measured comparison, limitations, regression evidence and stage closure; only then advance to Stage 4 comprehensive visual/scientific audit. No numerical threshold invented as a user requirement; report measured regressions and investigate repeatable material ones.
