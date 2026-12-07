@@ -85,3 +85,5 @@ Work on qa/stage-3-performance; retain certified main unchanged during measureme
 - 3E and integration into main: require benchmark certification and full scientific, cross-browser, accessibility and configured anonymity regression CI.
 - Stage 4 onward: retain full regression certification whenever laboratory code changes.
 - Hourly automation advances immediately after applicable checks are verified. Benchmark workflow success alone does not establish satisfactory performance. Preserve all existing regression suites and certified main until integration gates are met.
+
+3B.1 implementation: commit 8fb76a5fc5c7e4652c8d7149d8262c19150ebb1c adds per-navigation and per-resource URL, initiator, transfer, encoded/decoded body and estimated overhead fields to the existing paired benchmark, with reconciliation assertions. Benchmark CI and artifact analysis pending; overhead is a Resource Timing estimate, not packet-level measurement. No production changes. Next: verify exact implementation run and analyze resource deltas before 3B.2.
