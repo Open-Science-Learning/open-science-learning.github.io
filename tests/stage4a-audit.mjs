@@ -1,0 +1,38 @@
+import { chromium, firefox, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const engine=process.env.PW_BROWSER||'chromium';
+const browser=await ({chromium,firefox,webkit}[engine]).launch();
+const names=['motion-graphs','projectile-motion','forces','moments','collisions','momentum-2d','energy'];
+const dir='stage4a-screenshots/'+engine;
+await mkdir(dir,{recursive:true});
+try {
+for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
+ const page=await browser.newPage({viewport,deviceScaleFactor:1});
+ for(const name of names){
+ await page.goto('http://127.0.0.1:8000/'+name+'.html');
+ await page.locator('main').waitFor();
+ await page.screenshot({path:dir+'/'+name+'-'+label+'.png',fullPage:true});
+ const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},String(v));
+ if(name==='motion-graphs'){
+ const a=await page.evaluate(()=>({a:OSCModels.dragAcceleration(-15,true,9.81,.06),terminal:Math.sqrt(9.81/.06),labels:document.getElementById('graphs').textContent}));
+ assert.ok(Math.abs(a.a-3.69)<1e-10);assert.ok(a.terminal<15);assert.ok(a.labels.includes('5'));
+ }
+ if(name==='moments'){
+ await set('p',0);await set('w1',100);await set('x1',4);await set('w2',100);await set('x2',4);
+ for(let i=3;i<=5;i++){await page.locator('#add').click();await set('w'+i,100);await set('x'+i,4);}
+ assert.match(await page.locator('#result').innerText(),/2000/);
+ const transform=await page.locator('#viz g[transform]').getAttribute('transform');
+ const angle=Number(transform.match(/rotate\(([-\d.]+)/)[1]);assert.ok(angle>0&&angle<=30);
+ await page.screenshot({path:dir+'/moments-extreme-'+label+'.png',fullPage:true});
+ }
+ if(name==='projectile-motion'){await set('speed',25);await set('angle',45);assert.match(await page.locator('#range').innerText(),/63\.7 m/);}
+ if(name==='forces'){await set('mass',2);await set('push',10);await set('opp',10);assert.match(await page.locator('#acc').innerText(),/0\.00 m\/s/);}
+ if(name==='collisions'){await set('m1',2);await set('m2',2);await set('u1',3);await set('u2',-1);await set('e',1);assert.match(await page.locator('#result').innerText(),/-1\.00, 3\.00/);}
+ if(name==='momentum-2d'){await set('m1',.2);await set('m2',.2);await set('u',2);await set('a',0);const z=await page.evaluate(()=>OSCModels.collision2D(.2,.2,2,0));assert.ok(Math.abs(z.vx)<1e-10&&Math.abs(z.wx-2)<1e-10);}
+ if(name==='energy'){await set('mass',2);await set('height',20);await set('fraction',100);assert.match(await page.locator('#result').innerText(),/392\.40 J/);}
+ }
+ await page.close();
+}
+}finally{await browser.close();}
+console.log('Stage 4A reference checks and screenshots completed: '+engine);
