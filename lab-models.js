@@ -10,5 +10,13 @@ function dragAcceleration(v,drag,g,k){return -g-(drag?k*v*Math.abs(v):0)}
 function dragStep(h,v,dt,drag,g,k){let accel=v=>dragAcceleration(v,drag,g,k);let a1=accel(v),v2=v+a1*dt/2,a2=accel(v2),v3=v+a2*dt/2,a3=accel(v3),v4=v+a3*dt,a4=accel(v4);return [h+dt*(v+2*v2+2*v3+v4)/6,v+dt*(a1+2*a2+2*a3+a4)/6]}
 function projectile(s,a){let t=a*Math.PI/180,g=9.81,T=2*s*Math.sin(t)/g,R=s*Math.cos(t)*T,H=(s*Math.sin(t))**2/(2*g);return {t,g,T,R,H}}
 function mechanicalEnergy(m,H,s,g){let h=H*(1-s),E=m*g*H,U=m*g*h,K=E-U;return {h,E,U,K}}
-window.OSCModels=Object.freeze({resistance,acRlc:model,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy});
+function dampedDisplacement(t,z,f){let w=2*Math.PI*f;if(Math.abs(z-1)<1e-6)return Math.exp(-w*t)*(1+w*t);if(z<1){let a=w*Math.sqrt(1-z*z);return Math.exp(-z*w*t)*(Math.cos(a*t)+z*w/a*Math.sin(a*t))}let a=w*Math.sqrt(z*z-1),r1=-z*w+a,r2=-z*w-a;return (-r2*Math.exp(r1*t)+r1*Math.exp(r2*t))/(r1-r2)}
+function drivenAmplitude(q,f0,z){return 1/Math.hypot(1-(q/f0)**2,2*z*q/f0)}
+function drivenLag(f,f0,z){return Math.atan2(2*z*f/f0,1-(f/f0)**2)}
+function pendulumPeriod(L,g){return 2*Math.PI*Math.sqrt(L/g)}
+function standingSamples(L,v,w,leftFree,rightFree){let kr=w/v,ki=-.035*kr;function cs(x){return [Math.cos(kr*x)*Math.cosh(ki*x),-Math.sin(kr*x)*Math.sinh(ki*x)]}function sn(x){return [Math.sin(kr*x)*Math.cosh(ki*x),Math.cos(kr*x)*Math.sinh(ki*x)]}function div(a,b){let den=b[0]**2+b[1]**2;return [(a[0]*b[0]+a[1]*b[1])/den,(a[1]*b[0]-a[0]*b[1])/den]}function mul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]]}return Array.from({length:321},(_,i)=>{let x=L*i/320,num=rightFree?cs(L-x):sn(L-x),den=leftFree?(rightFree?sn(L):cs(L)):(rightFree?cs(L):sn(L)),q=div(num,den);if(leftFree)q=div(q,rightFree?[kr,ki]:[-kr,-ki]);let A=leftFree?.006:.002;return {x,re:A*q[0],im:A*q[1]}});}
+function travelingWave(x,lambda,phase){return .5*Math.sin(2*Math.PI*(x/lambda-phase))}
+function acousticCoefficients(z1,z2){let R=((z2-z1)/(z2+z1))**2,T=4*z1*z2/(z1+z2)**2;return {R,T}}
+function diffractionOrders(d,l){let N=Math.floor(d/l+1e-10),out=[];for(let m=-N;m<=N;m++){let q=m*l/d,theta=Math.asin(Math.max(-1,Math.min(1,q)));out.push({m,theta,deg:theta*180/Math.PI})}return out}
+window.OSCModels=Object.freeze({resistance,acRlc:model,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders});
 })();
