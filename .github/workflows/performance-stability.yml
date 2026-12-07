@@ -1,10 +1,11 @@
 name: Stage 3D paired stability comparison
 on:
   push:
-    branches: [qa/stage-3-performance]
+    branches: [main, qa/stage-3-performance]
     paths:
-      - 'tests/performance-stability.mjs'
-      - '.github/workflows/performance-stability.yml'
+      - 'tests/**'
+      - '.github/workflows/**'
+      - '.github/STAGE-3-PERFORMANCE.md'
   workflow_dispatch:
 permissions:
   contents: read
