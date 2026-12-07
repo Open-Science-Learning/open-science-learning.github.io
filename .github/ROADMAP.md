@@ -70,7 +70,18 @@ Work on qa/stage-3-performance; retain certified main unchanged during measureme
 
 3A: add tests/performance-comparison.mjs and .github/workflows/performance-comparison.yml. Three alternating paired cold-load repeats for every laboratory at desktop and mobile viewport sizes (516 measured navigations plus warmups), headless Chromium, fresh contexts, cache disabled, telemetry blocked. Record navigation, first contentful paint, two-frame readiness proxy, transfer bytes, script/task time, JS heap and layout counts. Save raw samples and per-lab medians/deltas as an artifact. Workflow committed at 5b4c16558f84412c7a72ec7a8b632ead9f6a7cd6; run result pending. Syntax checked; no performance improvement claimed before measurements. Mobile viewport is not physical mobile hardware; task time is a CPU proxy, heap snapshot is not peak memory.
 
-3B: verify report completeness and quantify load regressions; repeat noisy or extreme cases and record uncertainty.
+3B: verify report completeness and quantify load regressions.
+- 3B.1: attribute cold-load transfer bytes to individual resources, encoded/decoded bodies and response overhead.
+- 3B.2: measure warm-cache navigation across all 43 laboratories.
+- 3B.3: repeat noisy or extreme load and heap cases and record uncertainty.
 3C: paired active/paused animation benchmark (frame intervals, long tasks, renderer task time, heap, scene updates) across applicable laboratories, including the optimised playback loops and graph caches.
 3D: repeated interactions, reset and long-run memory/DOM stability; cross-browser and desktop/mobile checks, investigate regressions before any optimisation.
 3E: publish measured comparison, limitations, regression evidence and stage closure; only then advance to Stage 4 comprehensive visual/scientific audit. No numerical threshold invented as a user requirement; report measured regressions and investigate repeatable material ones.
+
+### Stage 3 certification policy (approved 2026-12-07)
+
+- 3B.1–3B.3, 3C and 3D: require successful relevant benchmark CI and review actual artifacts for completeness, validity and measured regressions. Full regression CI is additionally required whenever laboratory code or shared production assets change.
+- Documentation-only changes: verify recorded evidence against actual results; no fresh CI required.
+- 3E and integration into main: require benchmark certification and full scientific, cross-browser, accessibility and configured anonymity regression CI.
+- Stage 4 onward: retain full regression certification whenever laboratory code changes.
+- Hourly automation advances immediately after applicable checks are verified. Benchmark workflow success alone does not establish satisfactory performance. Preserve all existing regression suites and certified main until integration gates are met.
