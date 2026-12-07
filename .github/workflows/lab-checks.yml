@@ -92,6 +92,17 @@ jobs:
           name: stage4d-screenshots-${{ matrix.browser }}
           path: stage4d-screenshots/
           if-no-files-found: error
+      - name: Run Stage 4E electromagnetism audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4e-audit.mjs
+      - name: Upload Stage 4E screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4e-screenshots-${{ matrix.browser }}
+          path: stage4e-screenshots/
+          if-no-files-found: error
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
