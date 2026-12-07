@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 14/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 20/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -20,12 +20,12 @@ Coverage: 14/43 bounded batch audit passed. Inventory from main index.html. Batc
 | 4B | wave-explorer.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4B | doppler.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4B | acoustic-impedance.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
-| 4C | interference.html | Pending | Pending | Pending | Pending | Pending |
-| 4C | double-slit.html | Pending | Pending | Pending | Pending | Pending |
-| 4C | polarization.html | Pending | Pending | Pending | Pending | Pending |
-| 4C | diffraction-grating.html | Pending | Pending | Pending | Pending | Pending |
-| 4C | refraction.html | Pending | Pending | Pending | Pending | Pending |
-| 4C | lenses.html | Pending | Pending | Pending | Pending | Pending |
+| 4C | interference.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4C | double-slit.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4C | polarization.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4C | diffraction-grating.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4C | refraction.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4C | lenses.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4D | ohms-law.html | Pending | Pending | Pending | Pending | Pending |
 | 4D | resistivity.html | Pending | Pending | Pending | Pending | Pending |
 | 4D | internal-resistance.html | Pending | Pending | Pending | Pending | Pending |
@@ -72,3 +72,6 @@ Candidate 7e9976ac35e2345fdccae7d0e6e0432cc09bcfc8, run 47878198443, all three b
 - Doppler: stationary 400 Hz both sides; source +150 and listeners -100 m/s yields 400*243/493=197.16 Hz left and 400*443/193=918.13 Hz right, consistent with screenshot. Subsonic constant velocities, stationary medium. Extreme test checks finite output; screenshot supplies rounded numeric comparison.
 - Acoustic impedance: normal incidence lossless intensity coefficients; ratio 4 gives R=.36,T=.64, matched gives R=0; extreme ratio shows nearly total reflection with small nonzero transmission, consistent with readout.
 Bounded pass, not exhaustive dynamic/gesture or pixel-level validation. Existing regression retained. No new production correction required by these sampled images. Proceed to 4C.
+
+## 4C final bounded audit
+Candidate 8085bb7b2608f4b61d8cd8a6f0e112affde49658, run 47930732185: 57 applicable steps passed, three fork notices skipped. Archives Chromium 16110071403, Firefox 16110150895, WebKit 16109487371 each CRC checked, 34 PNGs each. All 102 images actually viewed in 12 lab-by-viewport contact sheets. Paths engine/lab-state-viewport.png. Interference: equal 1 m waves yield 2 m at zero phase and zero at 180 degrees; sum curves agree. Double slit: central normalized intensity 1, symmetric first minima, default spacing 2.75 mm and extreme .2 mm; dense fringes visually merge at extreme, a resolution limitation. Polarization: ideal Malus law, unpolarized input gives 25% at 45 degrees, zero crossed, 12.5% with middle 45 degrees; screen brightness and beam segments consistent. Grating: d=1000 nm, lambda=500 nm gives orders 0, ±30, ±90 degrees; d=500 nm, lambda=700 nm only zero; diagrams agree. Refraction: n1=2,n2=1 gives critical 30 degrees, grazing ray at 30 and TIR at 31; roundoff guard 5eba3b97c5b95a6cfd4a0a5992e7d6a1c708eb4f passed. Lenses: thin lens f=10 cm, u=20 gives v=20,m=-1; u=10 parallel rays; u=5 gives v=-10,m=2; diagrams agree. No gross clipping observed in overview; mobile apparatus labels small, not native-resolution readability certification. Reduced-motion snapshots do not certify every animation phase, touch gesture or parameter combination. Existing tests retained. Bounded audit passed.
