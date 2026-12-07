@@ -145,3 +145,7 @@ Certified production revision `225f66d321486b8b768084a9ae4a2aa4d6de95b7` (PR #4)
 ## Stage 4 — started
 
 Entry gate independently verified; rollback `baseline/stage-4-entry`, working branch `qa/stage-4-scientific-visual`. See [Stage 4 audit ledger](STAGE-4-AUDIT.md) for 43-lab inventory and eight batches. Regression push trigger extended; first eligible batch 4A mechanics, beginning motion graphs. Coverage 0/43. Hourly automation remains paused during manual work; no duplicate. Main unchanged.
+
+
+### Stage 4A closure / 4B entry
+4A bounded mechanics audit passed (7/43); candidate a975355f4856d40a6bc690401240a70316f9e496, CI 47874006031, evidence ledger 9dd7b56c405b01a5651f1b417b9932ab69dc2f4d. Limitations retained in ledger. Begin 4B oscillations and waves; main remains unchanged.
