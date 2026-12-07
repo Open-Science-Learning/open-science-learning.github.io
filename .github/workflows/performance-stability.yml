@@ -47,8 +47,8 @@ jobs:
     env:
       OSC_ENGINE: ${{ matrix.engine }}
       OSC_RETENTION_PATH: ${{ matrix.retention }}
-      OSC_BASELINE_SHA: 4b5de0639c068120f0ca4c5f424e81259d0bf4a2
-      OSC_REFACTORED_SHA: cd73dfaba23408726346a0938a7397f9abd9d2e0
+      OSC_BASELINE_SHA: 787b15fc862485aba29a6729fed2565dcc8aaed5
+      OSC_REFACTORED_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
