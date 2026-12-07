@@ -2,17 +2,17 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 0/43 certified. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 7/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
-| 4A | motion-graphs.html | Pending | Pending | Pending | Pending | Pending |
-| 4A | projectile-motion.html | Pending | Pending | Pending | Pending | Pending |
-| 4A | forces.html | Pending | Pending | Pending | Pending | Pending |
-| 4A | moments.html | Pending | Pending | Pending | Pending | Pending |
-| 4A | collisions.html | Pending | Pending | Pending | Pending | Pending |
-| 4A | momentum-2d.html | Pending | Pending | Pending | Pending | Pending |
-| 4A | energy.html | Pending | Pending | Pending | Pending | Pending |
+| 4A | motion-graphs.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
+| 4A | projectile-motion.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
+| 4A | forces.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
+| 4A | moments.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
+| 4A | collisions.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
+| 4A | momentum-2d.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
+| 4A | energy.html | Reviewed | Reference case passed | Default overview reviewed | CI passed | Bounded audit passed |
 | 4B | pendulum.html | Pending | Pending | Pending | Pending | Pending |
 | 4B | damping.html | Pending | Pending | Pending | Pending | Pending |
 | 4B | driven-resonance.html | Pending | Pending | Pending | Pending | Pending |
@@ -57,3 +57,7 @@ Initialization exact head bccd6cfc724258960ff9ce264455f1db08b3308d: run 47839590
 
 ## 4A evidence checkpoint
 Candidate 0e00e738f205651a340459a77bf486e0f4e2fd69, run 47852536680: all three browser jobs passed including dedicated mechanics audit, scientific, accessibility and configured anonymity steps. Downloaded and CRC-checked archives 16075730839 (WebKit), 16075685498 (Chromium), 16074833021 (Firefox), each containing 16 PNGs. Actual contact-sheet visual inspection of all 48 images: all seven default apparatus and controls visible in desktop and mobile; no obvious gross clipping or missing apparatus; moments extreme five-load stack and tilted beam remain visible across engines. Mobile moments is long but controls stack vertically. This is overview inspection, not pixel-level or dynamic-state certification. Motion graphs positive acceleration axis correction and moments bounded schematic tilt implemented; tilt is a presentation improvement, not a physical equilibrium model. Numerical reference values: downward 15 m/s with k=.06 gives +3.69 m/s², terminal speed 12.787 m/s; projectile 25 m/s at 45 degrees gives 63.71 m range; balanced forces give zero acceleration; five 100 N loads at 4 m give 2000 N m; equal-mass elastic head-on collision exchanges velocities; 2 kg at 20 m gives 392.4 J. Existing conservation suites and dedicated tests passed per CI. Remaining: inspect dynamic motion graph and collision boundary states at native resolution, verify dedicated test selectors and independent numerical coverage against actual source, reconcile per-lab ledger before closure. No 4B authorization gate satisfied yet.
+
+
+## 4A final bounded audit
+Candidate a975355f4856d40a6bc690401240a70316f9e496; run 47874006031: 45 applicable steps passed, three fork notices skipped. Archives 16085431065, 16084921355, 16082504966 each opened and CRC checked (20 entries each). Actual contact sheets reviewed for 42 default and 12 motion/collision boundary screenshots. Both collision blocks and arrows visible at sampled final state; downward launch graph shows positive acceleration and downward velocity. Default apparatus and controls visible across engines and viewports at overview resolution. Six extreme moments screenshots not re-reviewed in this checkpoint. Reference cases from earlier checkpoint plus equal-mass 2D head-on transfer (2 m/s to stationary equal mass) passed dedicated CI. Collision common travel and arrow scales preserve relative displacement and arrow magnitude ratios at each instant; schematic scales vary. Tests of collision bounds duplicate rendering arithmetic, not direct canvas pixel assertions; visual snapshots complement them. Motion test directly verifies SVG coordinate at launch, not all pointer gestures. Bounded audit passes; not exhaustive visual or numerical proof. Proceed to 4B with existing regression coverage retained.
