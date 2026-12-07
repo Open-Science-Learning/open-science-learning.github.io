@@ -82,7 +82,25 @@ try{
  }
  assert.equal(warmSamples.length,43*2*2*repeats);
  assert.equal(warmSessions.length,2*2*repeats);
- const report={warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
+ const outlierPaths=['collisions.html','rms-speed.html','wave-explorer.html','polarization.html','stellar-radius.html'];
+ const outlierRepeats=15,outlierSamples=[],outlierSummaries=[];
+ assert.ok(outlierPaths.every(p=>paths.includes(p)));
+ for(const v of views)for(let r=0;r<outlierRepeats;r++)for(const [i,path] of outlierPaths.entries()){
+ const order=(i+r)%2?[...targets].reverse():targets;
+ for(const t of order)outlierSamples.push(await measure(t,v,path,r));
+ }
+ assert.equal(outlierSamples.length,5*2*2*outlierRepeats);
+ assert.equal(new Set(outlierSamples.map(s=>[s.target,s.viewport,s.path,s.repeat].join('|'))).size,outlierSamples.length);
+ const quantile=(a,q)=>{const b=[...a].sort((x,y)=>x-y),i=(b.length-1)*q,j=Math.floor(i);return b[j]+(b[Math.ceil(i)]-b[j])*(i-j);};
+ for(const v of views)for(const path of outlierPaths)for(const metric of ['loadMs','readyTwoFramesMs','jsHeapBytes','taskMs','domContentLoadedMs','scriptMs']){
+ const rows=targets.map(t=>outlierSamples.filter(s=>s.target===t.name&&s.viewport===v.name&&s.path===path).sort((a,b)=>a.repeat-b.repeat));
+ assert.ok(rows.every(a=>a.length===outlierRepeats&&a.every(s=>Number.isFinite(s[metric]))));
+ const values=rows.map(a=>a.map(s=>s[metric]));
+ const deltas=values[1].map((x,i)=>x-values[0][i]);
+ const describe=a=>({median:median(a),q1:quantile(a,.25),q3:quantile(a,.75),min:Math.min(...a),max:Math.max(...a)});
+ outlierSummaries.push({viewport:v.name,path,metric,baseline:describe(values[0]),refactored:describe(values[1]),pairedDelta:describe(deltas),positivePairs:deltas.filter(x=>x>0).length,negativePairs:deltas.filter(x=>x<0).length});
+ }
+ const report={outlierRepeats,outlierSamples,outlierSummaries,warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
  await writeFile('performance-comparison.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({sampleCount:samples.length,labCount:paths.length,baselineCommit:report.baselineCommit,refactoredCommit:report.refactoredCommit,browser:report.browser,aggregate:views.map(v=>({viewport:v.name,medianDeltaPct:Object.fromEntries(metrics.map(k=>[k,median(summaries.filter(s=>s.viewport===v.name).map(s=>s[k].deltaPct))]))}))},null,2));
 }finally{await browser.close();}
