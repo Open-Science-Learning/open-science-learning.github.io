@@ -48,6 +48,17 @@ jobs:
           node tests/playback-models.mjs
           node tests/science-models.mjs
           node tests/science-browser.mjs
+      - name: Run Stage 4A mechanics audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4a-audit.mjs
+      - name: Upload Stage 4A screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4a-screenshots-${{ matrix.browser }}
+          path: stage4a-screenshots/
+          if-no-files-found: error
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
