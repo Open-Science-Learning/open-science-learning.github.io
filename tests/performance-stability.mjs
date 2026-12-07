@@ -1,0 +1,64 @@
+import {chromium,firefox,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+const targets=[{name:'baseline',url:'http://127.0.0.1:8001/'},{name:'refactored',url:'http://127.0.0.1:8002/'}];
+const views=[{name:'desktop',width:1280,height:900},{name:'mobile',width:390,height:844}];
+const engine=process.env.OSC_ENGINE||'chromium',type={chromium,firefox,webkit}[engine];assert.ok(type);
+const browser=await type.launch({headless:true}),samples=[];
+const seed=20261207,rounds=5,cycles=20;
+const longCases={'wave-explorer.html':[null,'pause'],'rms-speed.html':[null,'pause'],'polarization.html':[null,'pause'],'ac-rlc.html':[null,'pause'],'stellar-radius.html':[null,null]};
+async function context(v){const c=await browser.newContext({viewport:{width:v.width,height:v.height},hasTouch:v.name==='mobile'});await c.route('https://static.cloudflareinsights.com/**',r=>r.abort());return c}
+async function catalogue(t){const c=await context(views[0]);try{const p=await c.newPage();await p.goto(t.url);return (await p.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).sort()}finally{await c.close()}}
+async function measure(t,v,path,repeat){
+ const c=await context(v);try{
+ const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const cdp=engine==='chromium'?await c.newCDPSession(p):null;
+ if(cdp)await cdp.send('Performance.enable');
+ const response=await p.goto(new URL(path,t.url).href,{waitUntil:'load'});assert.ok(response?.ok());await p.locator('.osc-nav').waitFor();
+ const readiness=await p.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {readyMs:performance.now(),loadMs:performance.getEntriesByType('navigation')[0].loadEventEnd}});
+ const controls=await p.locator('main input[type=range],main select').evaluateAll(es=>es.map(e=>({id:e.id,tag:e.tagName,value:e.value})).filter(e=>e.id));
+ const reset=await p.locator('main button#reset').count();
+ async function snapshot(label){
+  const dom=await p.evaluate(()=>({nodes:document.querySelectorAll('*').length,svgNodes:document.querySelectorAll('main svg *').length,canvasCount:document.querySelectorAll('main canvas').length,canvasPixels:[...document.querySelectorAll('main canvas')].reduce((a,e)=>a+e.width*e.height,0),controls:[...document.querySelectorAll('main input,main select,main button')].length}));
+  let heap=null,documents=null,listeners=null;
+  if(cdp){await cdp.send('HeapProfiler.collectGarbage');const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));heap=m.JSHeapUsedSize;documents=m.Documents;listeners=m.JSEventListeners;assert.ok(Number.isFinite(heap)&&heap>0)}
+  return {label,...dom,heap,documents,listeners};
+ }
+ const checkpoints=[await snapshot('initial')],timings=[];
+ for(let round=0;round<rounds;round++){
+  const start=Date.now();
+  const operations=await p.evaluate(({controls,cycles,seed,round})=>{
+   let state=(seed+round)>>>0,count=0;const rand=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
+   for(let i=0;i<cycles;i++)for(const item of controls){const e=document.getElementById(item.id);if(!e||e.disabled)continue;
+    if(e.tagName==='SELECT'){const opts=[...e.options].filter(o=>!o.disabled);if(!opts.length)continue;e.value=opts[Math.floor(rand()*opts.length)].value}
+    else{const lo=Number(e.min),hi=Number(e.max),step=Number(e.step)||1;if(!Number.isFinite(lo+hi)||hi<lo)continue;e.value=String(Math.min(hi,lo+Math.floor(rand()*(Math.floor((hi-lo)/step)+1))*step))}
+    e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));count++;
+   }
+   for(const item of controls){const e=document.getElementById(item.id);if(e&&!e.disabled){e.value=item.value;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));}}
+   return count;
+  },{controls,cycles,seed,round});
+  if(reset)await p.locator('main button#reset').evaluate(e=>e.click());
+  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  timings.push({round,operations,elapsedMs:Date.now()-start});checkpoints.push(await snapshot('round-'+round));
+ }
+ const longRun=[];
+ if(engine==='chromium'&&path in longCases){
+  const [start,pause]=longCases[path];if(start)await p.locator('#'+start).click();
+  if(pause&&!/^Pause/i.test(await p.locator('#'+pause).innerText()))await p.locator('#'+pause).click();
+  for(let i=0;i<3;i++){await p.waitForTimeout(10000);longRun.push(await snapshot('long-'+(i+1)*10))}
+  if(pause&&/^Pause/i.test(await p.locator('#'+pause).innerText()))await p.locator('#'+pause).click();
+  longRun.push(await snapshot('settled'));
+ }
+ assert.deepEqual(errors,[],t.name+' '+path+' runtime errors');
+ assert.ok(checkpoints.every(x=>x.nodes>0&&x.controls>0));
+ return {target:t.name,viewport:v.name,path,repeat,readiness,controls:controls.map(x=>x.id),reset:!!reset,timings,checkpoints,longRun};
+ }finally{await c.close()}
+}
+try{
+ const paths=await catalogue(targets[0]);assert.equal(paths.length,43);assert.equal(new Set(paths).size,43);assert.deepEqual(await catalogue(targets[1]),paths);
+ for(const v of views)for(const [i,path] of paths.entries())for(const t of (i%2?[...targets].reverse():targets))samples.push(await measure(t,v,path,0));
+ assert.equal(samples.length,172);assert.equal(new Set(samples.map(s=>[s.target,s.viewport,s.path].join('|'))).size,172);
+ const summaries=[];for(const v of views)for(const path of paths){const pair=targets.map(t=>samples.find(s=>s.target===t.name&&s.viewport===v.name&&s.path===path));const row={viewport:v.name,path};for(const k of ['nodes','svgNodes','canvasPixels','heap','documents','listeners']){const delta=pair.map(s=>s.checkpoints[0][k]===null?null:s.checkpoints.at(-1)[k]-s.checkpoints[0][k]);row[k]={baseline:delta[0],refactored:delta[1],difference:delta.some(x=>x===null)?null:delta[1]-delta[0]}}summaries.push(row)}
+ await writeFile('stability-'+engine+'.json',JSON.stringify({engine,browser:browser.version(),baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,seed,rounds,cycles,samples,summaries},null,2));
+ console.log(engine+' '+samples.length+' paired-revision sessions; '+summaries.length+' comparisons');
+}finally{await browser.close()}
