@@ -13,11 +13,39 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        include:
+          - engine: chromium
+            label: chromium
+            retention: ''
+          - engine: firefox
+            label: firefox
+            retention: ''
+          - engine: webkit
+            label: webkit
+            retention: ''
+          - engine: chromium
+            label: chromium-ac-rlc
+            retention: ac-rlc.html
+          - engine: chromium
+            label: chromium-standing-waves
+            retention: standing-waves.html
+          - engine: chromium
+            label: chromium-wave-explorer
+            retention: wave-explorer.html
+          - engine: chromium
+            label: chromium-rms-speed
+            retention: rms-speed.html
+          - engine: chromium
+            label: chromium-polarization
+            retention: polarization.html
+          - engine: chromium
+            label: chromium-stellar-radius
+            retention: stellar-radius.html
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       OSC_ENGINE: ${{ matrix.engine }}
+      OSC_RETENTION_PATH: ${{ matrix.retention }}
       OSC_BASELINE_SHA: 4b5de0639c068120f0ca4c5f424e81259d0bf4a2
       OSC_REFACTORED_SHA: cd73dfaba23408726346a0938a7397f9abd9d2e0
     steps:
@@ -48,6 +76,6 @@ jobs:
       - name: Retain raw samples and per-laboratory comparisons
         uses: actions/upload-artifact@v4
         with:
-          name: stability-${{ matrix.engine }}
-          path: stability-${{ matrix.engine }}.json
+          name: stability-${{ matrix.label }}
+          path: stability-${{ matrix.label }}.json
           if-no-files-found: error
