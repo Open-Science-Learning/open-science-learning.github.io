@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 20/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 26/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -26,12 +26,12 @@ Coverage: 20/43 bounded batch audit passed. Inventory from main index.html. Batc
 | 4C | diffraction-grating.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4C | refraction.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4C | lenses.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
-| 4D | ohms-law.html | Pending | Pending | Pending | Pending | Pending |
-| 4D | resistivity.html | Pending | Pending | Pending | Pending | Pending |
-| 4D | internal-resistance.html | Pending | Pending | Pending | Pending | Pending |
-| 4D | potential-divider.html | Pending | Pending | Pending | Pending | Pending |
-| 4D | potentiometer.html | Pending | Pending | Pending | Pending | Pending |
-| 4D | circuit-builder.html | Pending | Pending | Pending | Pending | Pending |
+| 4D | ohms-law.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4D | resistivity.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4D | internal-resistance.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4D | potential-divider.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4D | potentiometer.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4D | circuit-builder.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4E | electric-field.html | Pending | Pending | Pending | Pending | Pending |
 | 4E | magnetic-force.html | Pending | Pending | Pending | Pending | Pending |
 | 4E | induction.html | Pending | Pending | Pending | Pending | Pending |
@@ -78,3 +78,6 @@ Candidate 8085bb7b2608f4b61d8cd8a6f0e112affde49658, run 47930732185: 57 applicab
 
 ## 4D visual checkpoint
 Run 47943013235 candidate e1aee0514bcbbd4ca71bf3edfbb4e4fa288bed47: 63 applicable steps passed. CRC verified 36 PNGs each in archives 16116105901, 16114959544, 16113504975; all 108 reviewed in 12 contact sheets. Confirmed mobile Ohm law numeric inputs overlap circuit and result across all engines; corrected with mobile stacked layout and geometry assertion at 64001e4da11b414a24f7cc4256a8bbf2cdc6289f. Other five labs overview acceptable: copper 1.68 ohm thin and .0336 thick; internal resistance 20 A, 10 V terminal, 2 V internal drop and range warning visible; divider 9 V at 3/9 kOhm and sensor reference 6 V; potentiometer zero at 50 cm and +300 microA at 100 cm; series and parallel wiring visible, currents .599 and 1.198 A. Mobile circuit labels small; no exhaustive gesture certification. 4D remains pending exact corrected candidate CI and screenshot review.
+
+## 4D closure
+Corrected candidate 299f1afc421d4147fdb7aabe0b74172f38e25c26, run 47944647156: all 63 applicable steps passed. Archives 16116458267, 16116588018, 16115029431 CRC verified, 36 PNGs each. Nine corrected Ohm law mobile screenshots (default, zero and maximum across three engines) visually inspected: stacked controls clear of circuit and result, readings .60, 0 and 6 A. Other five labs previously reviewed, unchanged by scoped correction. Bounded pass, cumulative 26/43; limitations from checkpoint retained.
