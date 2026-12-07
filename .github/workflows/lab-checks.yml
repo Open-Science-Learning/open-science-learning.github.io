@@ -43,6 +43,7 @@ jobs:
         env:
           PW_BROWSER: ${{ matrix.browser }}
         run: |
+          node tests/graph-coordinates.mjs
           node tests/render-cache.mjs
           node tests/playback-models.mjs
           node tests/science-models.mjs

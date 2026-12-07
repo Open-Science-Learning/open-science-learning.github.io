@@ -54,3 +54,6 @@ Batch 9K: bounded paused-frame scheduling optimisation in pendulum, damping, dri
 
 Batch 9K certification: exact head 456542cafe5c79c1a697743af3c8e103b9ad716f, run 47728247410, all 12 required steps passed.
 Batch 9K.1: AC RLC updates only existing cursor coordinates during animation; damping and driven resonance cache graph SVG groups by scientific inputs; capacitor RC traces read history columns directly without intermediate arrays. Four inline syntax checks and seven deterministic cache assertions passed in preparation; permanent cache tests added to CI. Existing graph geometry, timing, scientific formulas retained (AC RLC known scaling defect deferred to 9L). Other idle loops remain; no measured performance or visual equivalence claimed. CI pending; next 9L after certification.
+
+Batch 9K.1 certification: exact head c81d55da98eed26503635addf77bcaf4ede16aec, run 47729163678, all 12 required steps passed.
+Batch 9L: corrected AC RLC horizontal graph mapping (1600 intervals formerly divided by 160). Extracted clippedPath into shared SVG helper; preserves sample density and clipping, excludes nonfinite values. 3552 direct coordinate assertions passed in preparation; permanent CI added. Scope limited to confirmed graph defect; broader visual/scientific audit and remaining idle loops deferred to subsequent stages. CI pending; next 9M after certification.
