@@ -6,7 +6,7 @@ const views=[{name:'desktop',width:1280,height:900},{name:'mobile',width:390,hei
 const engine=process.env.OSC_ENGINE||'chromium',type={chromium,firefox,webkit}[engine];assert.ok(type);
 const browser=await type.launch({headless:true}),samples=[];
 const seed=20261207,rounds=5,cycles=20;
-const followup=[];
+const followup=[],shard=process.env.OSC_RETENTION_PATH||'';
 const longCases={'wave-explorer.html':[null,'pause'],'rms-speed.html':[null,'pause'],'polarization.html':[null,'pause'],'ac-rlc.html':[null,'pause'],'stellar-radius.html':[null,null]};
 async function context(v){const c=await browser.newContext({viewport:{width:v.width,height:v.height},hasTouch:v.name==='mobile'});await c.route('https://static.cloudflareinsights.com/**',r=>r.abort());return c}
 async function catalogue(t){const c=await context(views[0]);try{const p=await c.newPage();await p.goto(t.url);return (await p.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).sort()}finally{await c.close()}}
@@ -86,15 +86,15 @@ async function targeted(t,v,path,repeat){
 }
 try{
  const paths=await catalogue(targets[0]);assert.equal(paths.length,43);assert.equal(new Set(paths).size,43);assert.deepEqual(await catalogue(targets[1]),paths);
- for(const v of views)for(const [i,path] of paths.entries())for(const t of (i%2?[...targets].reverse():targets))samples.push(await measure(t,v,path,0));
- assert.equal(samples.length,172);assert.equal(new Set(samples.map(s=>[s.target,s.viewport,s.path].join('|'))).size,172);
- const summaries=[];for(const v of views)for(const path of paths){const pair=targets.map(t=>samples.find(s=>s.target===t.name&&s.viewport===v.name&&s.path===path));const row={viewport:v.name,path};for(const k of ['nodes','svgNodes','canvasPixels','heap','documents','listeners']){const delta=pair.map(s=>s.checkpoints[0][k]===null?null:s.checkpoints.at(-1)[k]-s.checkpoints[0][k]);row[k]={baseline:delta[0],refactored:delta[1],difference:delta.some(x=>x===null)?null:delta[1]-delta[0]}}summaries.push(row)}
+ if(!shard)for(const v of views)for(const [i,path] of paths.entries())for(const t of (i%2?[...targets].reverse():targets))samples.push(await measure(t,v,path,0));
+ assert.equal(samples.length,shard?0:172);assert.equal(new Set(samples.map(s=>[s.target,s.viewport,s.path].join('|'))).size,shard?0:172);
+ const summaries=[];if(!shard)for(const v of views)for(const path of paths){const pair=targets.map(t=>samples.find(s=>s.target===t.name&&s.viewport===v.name&&s.path===path));const row={viewport:v.name,path};for(const k of ['nodes','svgNodes','canvasPixels','heap','documents','listeners']){const delta=pair.map(s=>s.checkpoints[0][k]===null?null:s.checkpoints.at(-1)[k]-s.checkpoints[0][k]);row[k]={baseline:delta[0],refactored:delta[1],difference:delta.some(x=>x===null)?null:delta[1]-delta[0]}}summaries.push(row)}
  const interactionPaths=['motion-graphs.html','polarization.html','pet-scanning.html','radioactive-decay.html','hubble-law.html','circuit-builder.html','photoelectric.html','gas-laws.html'];
  const retentionPaths=['ac-rlc.html','standing-waves.html','wave-explorer.html','rms-speed.html','polarization.html','stellar-radius.html'];
- for(const v of views)for(const [i,path] of interactionPaths.entries())for(const t of (i%2?[...targets].reverse():targets))followup.push(await targeted(t,v,path,0));
- if(engine==='chromium')for(let r=1;r<=2;r++)for(const v of views)for(const [i,path] of retentionPaths.entries())for(const t of ((i+r)%2?[...targets].reverse():targets))followup.push(await targeted(t,v,path,r));
- assert.equal(followup.length,engine==='chromium'?80:32);
+ if(!shard)for(const v of views)for(const [i,path] of interactionPaths.entries())for(const t of (i%2?[...targets].reverse():targets))followup.push(await targeted(t,v,path,0));
+ if(shard)for(let r=1;r<=2;r++)for(const v of views)for(const [i,path] of retentionPaths.entries())if(path===shard)for(const t of ((i+r)%2?[...targets].reverse():targets))followup.push(await targeted(t,v,path,r));
+ assert.equal(followup.length,shard?8:32);
  assert.equal(new Set(followup.map(s=>[s.target,s.viewport,s.path,s.repeat].join('|'))).size,followup.length);
- await writeFile('stability-'+engine+'.json',JSON.stringify({engine,browser:browser.version(),baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,seed,rounds,cycles,samples,summaries,followup},null,2));
+ await writeFile('stability-'+engine+(shard?'-'+shard.replace('.html',''):'')+'.json',JSON.stringify({engine,shard,browser:browser.version(),baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,seed,rounds,cycles,samples,summaries,followup},null,2));
  console.log(engine+' '+samples.length+' paired-revision sessions; '+summaries.length+' comparisons');
 }finally{await browser.close()}
