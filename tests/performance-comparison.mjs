@@ -6,9 +6,9 @@ const views=[{name:'desktop',width:1280,height:900},{name:'mobile',width:390,hei
 const repeats=3;
 const browser=await chromium.launch({headless:true});
 const samples=[];
-async function context(v){
+async function context(v,warm=false){
  const c=await browser.newContext({viewport:{width:v.width,height:v.height},hasTouch:v.name==='mobile'});
- await c.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ if(!warm) await c.route('https://static.cloudflareinsights.com/**',r=>r.abort());
  return c;
 }
 async function catalogue(t){
@@ -17,11 +17,12 @@ async function catalogue(t){
  return (await p.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')))).sort();
  }finally{await c.close();}
 }
-async function measure(t,v,path,repeat){
- const c=await context(v);try{
- const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+async function measure(t,v,path,repeat,session=null){
+ const c=session?.context??await context(v);try{
+ const p=session?.page??await c.newPage(),errors=[];const onError=e=>errors.push(e.message);p.on('pageerror',onError);
  const cdp=await c.newCDPSession(p);
- await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+ await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:!session});
+ if(session) await cdp.send('Network.setBlockedURLs',{urls:['https://static.cloudflareinsights.com/*']});
  await cdp.send('Performance.enable');
  const response=await p.goto(new URL(path,t.url).href,{waitUntil:'load',timeout:30000});
  assert.ok(response?.ok(),t.name+' '+path+' HTTP failure');
@@ -37,8 +38,9 @@ async function measure(t,v,path,repeat){
  assert.ok(timing.resources.every(r=>[r.transferBytes,r.encodedBytes,r.decodedBytes].every(x=>Number.isFinite(x)&&x>=0)));
  const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
  assert.deepEqual(errors,[],t.name+' '+path+' runtime errors');
+ p.off('pageerror',onError);await cdp.detach();
  return {target:t.name,viewport:v.name,path,repeat,...timing,scriptMs:m.ScriptDuration*1000,taskMs:m.TaskDuration*1000,jsHeapBytes:m.JSHeapUsedSize,layoutCount:m.LayoutCount};
- }finally{await c.close();}
+ }finally{if(!session)await c.close();}
 }
 function median(values){const a=values.filter(Number.isFinite).sort((a,b)=>a-b);return !a.length?null:a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;}
 try{
@@ -59,7 +61,28 @@ try{
  }
  summaries.push(row);
  }
- const report={baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
+ const warmSamples=[],warmSessions=[];
+ for(const v of views)for(let r=0;r<repeats;r++){
+ const sequence=r===1?[...paths].reverse():r===2?[...paths.slice(21),...paths.slice(0,21)]:paths;
+ const order=r%2?[...targets].reverse():targets;
+ for(const t of order){
+ const c=await context(v,true);try{
+ const p=await c.newPage();const session={context:c,page:p};
+ const rows=[];
+ for(const [position,path] of sequence.entries()){
+ const sample=await measure(t,v,path,r,session);
+ const row={...sample,position};rows.push(row);warmSamples.push(row);
+ }
+ const local=rows.flatMap(x=>x.resources).filter(x=>x.url.startsWith(t.url)&&x.initiator!=='navigation');
+ const reused=local.filter(x=>x.transferBytes===0&&x.encodedBytes>0);
+ assert.ok(reused.length>0,'No observed cache reuse: '+t.name+' '+v.name);
+ warmSessions.push({target:t.name,viewport:v.name,repeat:r,transferBytes:rows.reduce((a,x)=>a+x.transferBytes,0),cachedResources:reused.length,resourceCount:local.length});
+ }finally{await c.close();}
+ }
+ }
+ assert.equal(warmSamples.length,43*2*2*repeats);
+ assert.equal(warmSessions.length,2*2*repeats);
+ const report={warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
  await writeFile('performance-comparison.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({sampleCount:samples.length,labCount:paths.length,baselineCommit:report.baselineCommit,refactoredCommit:report.refactoredCommit,browser:report.browser,aggregate:views.map(v=>({viewport:v.name,medianDeltaPct:Object.fromEntries(metrics.map(k=>[k,median(summaries.filter(s=>s.viewport===v.name).map(s=>s[k].deltaPct))]))}))},null,2));
 }finally{await browser.close();}
