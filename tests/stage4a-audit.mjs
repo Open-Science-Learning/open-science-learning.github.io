@@ -17,6 +17,7 @@ for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
  if(name==='motion-graphs'){
  const a=await page.evaluate(()=>({a:OSCModels.dragAcceleration(-15,true,9.81,.06),terminal:Math.sqrt(9.81/.06),labels:document.getElementById('graphs').textContent}));
  assert.ok(Math.abs(a.a-3.69)<1e-10);assert.ok(a.terminal<15);assert.ok(a.labels.includes('5'));
+ await page.locator('#drag').check(); await page.locator('#throw').click(); await page.waitForTimeout(600); await page.locator('#pause').click(); await page.screenshot({path:dir+'/motion-graphs-flight-'+label+'.png',fullPage:true});
  }
  if(name==='moments'){
  await set('p',0);await set('w1',100);await set('x1',4);await set('w2',100);await set('x2',4);
@@ -28,7 +29,12 @@ for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
  }
  if(name==='projectile-motion'){await set('speed',25);await set('angle',45);assert.match(await page.locator('#range').innerText(),/63\.7 m/);}
  if(name==='forces'){await set('mass',2);await set('push',10);await set('opp',10);assert.match(await page.locator('#acc').innerText(),/0\.00 m\/s/);}
- if(name==='collisions'){await set('m1',2);await set('m2',2);await set('u1',3);await set('u2',-1);await set('e',1);assert.match(await page.locator('#result').innerText(),/-1\.00, 3\.00/);}
+ if(name==='collisions'){
+ await set('m1',1);await set('m2',10);await set('u1',5);await set('u2',-5);await set('e',1);
+ await page.locator('#run').click();
+ await page.waitForFunction(()=>document.getElementById('playPause').textContent==='Replay',{},{timeout:20000});
+ await page.screenshot({path:dir+'/collisions-extreme-'+label+'.png',fullPage:true});
+ await set('m1',2);await set('m2',2);await set('u1',3);await set('u2',-1);await set('e',1);assert.match(await page.locator('#result').innerText(),/-1\.00, 3\.00/);}
  if(name==='momentum-2d'){await set('m1',.2);await set('m2',.2);await set('u',2);await set('a',0);const z=await page.evaluate(()=>OSCModels.collision2D(.2,.2,2,0));assert.ok(Math.abs(z.vx)<1e-10&&Math.abs(z.wx-2)<1e-10);}
  if(name==='energy'){await set('mass',2);await set('height',20);await set('fraction',100);assert.match(await page.locator('#result').innerText(),/392\.40 J/);}
  }
