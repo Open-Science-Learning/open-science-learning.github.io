@@ -343,6 +343,30 @@ try{
    }
  }
  await thermalContext.close();
+ await mkdir('stage5h-screenshots',{recursive:true});
+ const modernContext=await browser.newContext({reducedMotion:'reduce'});
+ await modernContext.addInitScript(()=>{let now=0,queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceModernFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
+ const modern=await modernContext.newPage();
+ await modern.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const [name,phrase] of [['nuclear-decay','total charge conservation'],['pet-scanning','one line locate'],['radioactive-decay','5 s and 10 s'],['xray','same fraction'],['line-spectra','upper levels 3, 4 and 5'],['photoelectric','double intensity']]){
+   for(const width of [1280,768,390]){
+     await modern.setViewportSize({width,height:900});
+     await modern.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+     await modern.locator('.osc-nav').waitFor();
+     assert.ok((await modern.locator('.challenge').innerText()).includes(phrase));
+     await modern.evaluate(name=>{
+       const click=id=>document.getElementById(id).click(),set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))},near=(a,b)=>{if(Math.abs(a-b)>1e-8)throw Error(name+' '+a+' != '+b)};
+       if(name==='nuclear-decay'){for(const mode of ['alpha','minus','plus','gamma']){set('mode',mode);click('run');if(!done||!document.getElementById('result').textContent.includes(data[mode][1]))throw Error('daughter missing');}set('mode','minus');click('run');}
+       if(name==='pet-scanning'){near(playbackRate,1);advanceModernFrame(40);near(totalEvents,0);click('event');near(totalEvents,1);for(let i=0;i<10;i++)click('event');near(totalEvents,11);set('x',-25);near(totalEvents,0);for(let i=0;i<11;i++)click('event');near(events.length,11);}
+       if(name==='radioactive-decay'){near(playbackRate,.5);const original=life.slice();click('run');advanceModernFrame(40);near(t,.02);click('pause');advanceModernFrame(40);near(t,.02);click('run');click('playFaster');advanceModernFrame(40);near(t,.06);if(life.some((v,i)=>v!==original[i]))throw Error('decay lifetimes changed');click('playSlower');for(let i=0;i<247;i++)advanceModernFrame(40);near(t,5);click('pause');near(200*2**(-t/5),100);click('reset');near(t,0);near(remaining,200);}
+       if(name==='xray'){set('mu',1);const transmission=()=>parseFloat(document.getElementById('result').textContent.split(':')[1])/100;set('d',0);near(transmission(),1);set('d',1);const first=transmission();set('d',2);const second=transmission();if(Math.abs(second-first*first)>.002)throw Error('attenuation ratio');set('mu',2);set('d',1);near(transmission(),second);}
+       if(name==='line-spectra'){click('balmer');const before=data().map(d=>d.l);const lines=data().sort((a,b)=>a.b-b.b);if(!(lines[0].l>lines[1].l&&lines[1].l>lines[2].l))throw Error('Balmer order');set('mode','absorption');if(JSON.stringify(before)!==JSON.stringify(data().map(d=>d.l)))throw Error('wavelength changed');}
+       if(name==='photoelectric'){near(playbackRate,.5);set('f',4);near(current(),0);set('f',8);set('i',2);const k=energy(),I=current();set('i',4);near(current(),2*I);near(energy(),k);near(current(-k),0);click('single');advanceModernFrame(40);near(photons[0].t,.034);click('pause');advanceModernFrame(40);near(photons[0].t,.034);click('pause');click('playFaster');advanceModernFrame(40);near(photons[0].t,.102);near(energy(),k);click('playSlower');click('reset');near(photons.length,0);near(n('f'),8);}
+     },name);
+     await modern.screenshot({path:'stage5h-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await modernContext.close();
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
