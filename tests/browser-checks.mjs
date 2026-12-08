@@ -128,6 +128,21 @@ try{
    await page.locator(motion?'#slower':'#playSlower').click();
    assert.ok((await label.textContent()).includes(expected+'×'),path+' slower');
  }
+ // Deterministic flight timing and graph/animation agreement at the slower default.
+ await page.goto(base+'motion-graphs.html');
+ const flight=await page.evaluate(()=>{
+   launch(12);const start=last;frame(start+40);
+   const p=history.at(-1),expectedH=2+12*t-.5*9.81*t*t;
+   const result={t,h,v,a,p,expectedH,readout:$('result').textContent};
+   $('pause').click();const paused=t;frame(last+40);result.pausedUnchanged=t===paused;
+   $('pause').click();frame(last+40);result.resumed=t>paused;
+   reset();result.reset=t===0&&history.length===0&&state==='ready';return result;
+ });
+ assert.ok(Math.abs(flight.t-.01)<1e-8,'Quarter speed simulated time');
+ assert.ok(Math.abs(flight.h-flight.expectedH)<1e-8,'Ballistic height at simulated time');
+ assert.ok(Math.abs(flight.v-(12-9.81*flight.t))<1e-8);
+ assert.deepEqual(flight.p,[flight.t,flight.h,flight.v,flight.a]);
+ assert.ok(flight.pausedUnchanged&&flight.resumed&&flight.reset);
  for(const path of paths){
    const initialValues={};
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){
