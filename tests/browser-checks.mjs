@@ -382,6 +382,24 @@ try{
 
  await page.locator('#move').click();let part=page.locator('[data-part="1"]').first(),r=await part.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2,r.y+r.height/2+60,{steps:8});await page.mouse.up();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
  await page.goto(base+'induction.html');await page.locator('#restart').click();await page.locator('#slower').click();assert.match(await page.locator('#rateLabel').innerText(),/0\.25/);await page.locator('#freeze').focus();await page.locator('#freeze').press('Space');assert.equal(await page.locator('#freeze').innerText(),'Resume playback','Induction pause control must acknowledge activation');const before=await page.evaluate(()=>({transform:document.getElementById('magnet').getAttribute('transform'),x,simNow,frozen}));assert.equal(before.frozen,true);await page.waitForTimeout(300);const after=await page.evaluate(()=>({transform:document.getElementById('magnet').getAttribute('transform'),x,simNow,frozen}));assert.deepEqual(after,before,'Induction pause must freeze rendered position and simulation clock');
+// Independently exercise real pointer activation and resume at each layout.
+for(const width of [1280,768,390]){
+ const pc=await browser.newContext({viewport:{width,height:900}});
+ const pp=await pc.newPage();
+ await pp.goto(base+'induction.html');
+ await pp.locator('#restart').click();
+ const freeze=pp.locator('#freeze');
+ await freeze.scrollIntoViewIfNeeded();
+ await freeze.click();
+ assert.equal(await freeze.innerText(),'Resume playback','Pointer pause acknowledgement at '+width);
+ const snap=()=>pp.evaluate(()=>({x,simNow,frozen,transform:document.getElementById('magnet').getAttribute('transform')}));
+ const paused=await snap();assert.equal(paused.frozen,true);
+ await pp.waitForTimeout(300);assert.deepEqual(await snap(),paused,'Pointer pause stability at '+width);
+ await freeze.click();assert.equal(await freeze.innerText(),'Pause playback','Pointer resume acknowledgement at '+width);
+ await pp.waitForFunction(old=>simNow>old.simNow&&x>old.x,paused);
+ await pc.close();
+}
+
  await page.goto(base+'lenses.html');await page.locator('#zoomOut').click();assert.match(await page.locator('#rangeLabel').innerText(),/80/);await page.locator('#zoomIn').click();assert.match(await page.locator('#rangeLabel').innerText(),/40/);
  const touchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
  const touchPage=await touchContext.newPage();
