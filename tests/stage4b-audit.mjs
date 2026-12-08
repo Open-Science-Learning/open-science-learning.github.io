@@ -22,9 +22,9 @@ if(name==='standing-waves'){
    for(const f of [.25,left===right?1:.5,12]){
      await set('frequency',f);
      const a=await page.evaluate(([l,r,f])=>OSCModels.standingSamples(2,4,2*Math.PI*f,l==='free',r==='free'),[left,right,f]);
-     if(left==='fixed'){near(a[0].re,.008);near(a[0].im,0);}
-     else if(f<=1){const h=a[1].x-a[0].x;near((-3*a[0].re+4*a[1].re-a[2].re)/(2*h),.006,0.00002);near((-3*a[0].im+4*a[1].im-a[2].im)/(2*h),0,0.00002);}
-     if(right==='fixed'){near(a[320].re,0);near(a[320].im,0);}
+     if(left==='fixed'){near(a[0].re,.006);near(a[0].im,0);}
+     else if(f<=1){const h=a[1].x-a[0].x;near((-3*a[0].re+4*a[1].re-a[2].re)/(2*h),.005,0.00002);near((-3*a[0].im+4*a[1].im-a[2].im)/(2*h),0,0.00002);}
+     assert.ok(a.every(s=>Math.hypot(s.re,s.im)<.13),'Unclipped physical envelope');if(right==='fixed'){near(a[320].re,0);near(a[320].im,0);}
      for(const ph of [0,Math.PI/2]){
        const geometry=await page.evaluate(ph=>{phase=ph;draw();const points=document.getElementById('string').getAttribute('d').match(/[ML][\d.]+ [-\d.]+/g).map(s=>Number(s.split(' ')[1]));return {first:points[0],last:points.at(-1),min:Math.min(...points),max:Math.max(...points),tip:Number($('driveTip').getAttribute('cy')),left:$('leftRing')?Number($('leftRing').getAttribute('cy')):null,right:$('rightRing')?Number($('rightRing').getAttribute('cy')):null}},ph);
        assert.ok(geometry.min>=25&&geometry.max<=285);near(geometry.first,geometry.tip,.006);
