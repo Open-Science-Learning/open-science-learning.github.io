@@ -100,6 +100,21 @@ try{
  }
  await page.setViewportSize({width:1280,height:900});
 
+ // Stage 5C: inspect Waves inquiry prompts and explanations.
+ await mkdir('stage5c-screenshots',{recursive:true});
+ for(const path of ['driven-resonance.html','damping.html','doppler.html','pendulum.html','standing-waves.html','acoustic-impedance.html','wave-explorer.html','interference.html']){
+   await page.goto(base+path);
+   const explanation=page.locator('details').filter({hasText:'Explain the science'}).first();
+   assert.equal(await explanation.getAttribute('open'),null);
+   await explanation.locator('summary').click();
+   for(const width of [1280,768,390]){
+     await page.setViewportSize({width,height:900});
+     assert.ok(await page.locator('.challenge').first().isVisible(),path+' challenge visible');
+     assert.ok(await explanation.isVisible(),path+' explanation visible');
+     await page.screenshot({path:'stage5c-screenshots/'+path.replace('.html','')+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await page.setViewportSize({width:1280,height:900});
  for(const path of paths){
    const initialValues={};
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){
