@@ -228,3 +228,6 @@ Exact candidate 4896149ed428c46a166b0fe150ed1fc85446b027 passed run 48006990686:
 
 ### Stage 5 supplementary checkpoint
 Bounded 5A homepage and 5B/5C playback reopened; standing-wave no-clipping correction implemented. 15 per-lab playback decisions recorded in audit ledger; nine changed, two active retained, four static. Remaining 28 to be assessed within 5D–5I. Exact candidate CI and actual rendering/timing reconciliation pending before supplementary closure. Existing branch only; no production change.
+
+### Supplementary evidence reconciliation
+Candidate 1cfe065 passed run 48009680638 in all three engines. Standing envelope log: 57584 cases; maxima in metres .0545732598, .1091424628, .1161178263, .0664591317 (fixed-fixed, fixed-free, free-fixed, free-free); minimum clearance .0138821737 m. Homepage five-width review and standing-wave visual review recorded; remaining Firefox Mechanics 16144826995, WebKit Mechanics 16144914179, Firefox Waves 16145076340, WebKit Waves 16145700928 actually inspected at contact-sheet scale, 90 images, no new blocking layout defect. All 135 general lab screenshots reviewed. New deterministic motion graph timing/history and pause/resume/reset check 7bd525b pending CI. Detailed timing coverage for other changed labs remains outstanding; supplementary closure not yet authorized by evidence. No main changes.
