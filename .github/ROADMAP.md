@@ -169,3 +169,6 @@ Six electromagnetism labs bounded audit passed; cumulative 32/43. Candidate 1b36
 
 ### Stage 4F closure
 Three thermal labs bounded audit passed; cumulative 35/43. Candidate a046febf831dcd822be84fbfe1ea33b4bf48e3e9, CI 47956335168, ledger 255d23b2e2a1c74debdeab20f86da56cd3fef1f9. Corrected gas-law screenshots verified across three engines; all 54 artifact hashes verified. 4G eligible; main unchanged.
+
+### Stage 4G closure
+Six modern/nuclear laboratories bounded audit passed; cumulative 41/43. Candidate 6d423990c8f9fefd9d3aa1ff8b0ac14863114cf9, CI 47959369690, ledger 694a034027c254b0a20e47bd6aba56d1347f30f1. All 144 screenshot hashes verified and twelve comparison sheets manually examined; limitations recorded. 4H eligible; main unchanged.
