@@ -114,6 +114,17 @@ jobs:
           name: stage4f-screenshots-${{ matrix.browser }}
           path: stage4f-screenshots/
           if-no-files-found: error
+      - name: Run Stage 4G modern physics audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4g-audit.mjs
+      - name: Upload Stage 4G evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4g-screenshots-${{ matrix.browser }}
+          path: stage4g-screenshots/
+          if-no-files-found: error
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
