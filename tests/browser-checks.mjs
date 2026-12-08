@@ -253,6 +253,28 @@ try{
      await context.close();
    }
  }
+ await mkdir('stage5d-screenshots',{recursive:true});
+ const opticsContext=await browser.newContext({reducedMotion:'reduce'});
+ await opticsContext.addInitScript(()=>{let now=0;let queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceOpticsFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
+ const optics=await opticsContext.newPage();
+ await optics.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const [name,phrase] of [['diffraction-grating','Keep wavelength fixed'],['double-slit','vary slit width alone'],['lenses','20 cm, 10 cm and 5 cm'],['polarization','0°, 45° and 90°'],['refraction','Estimate the critical angle']]){
+   for(const width of [1280,768,390]){
+     await optics.setViewportSize({width,height:900});
+     await optics.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+     assert.ok((await optics.locator('.challenge').innerText()).includes(phrase));
+     await optics.locator('.osc-nav').waitFor();
+     if(name==='polarization'){
+       assert.equal(await optics.locator('#rate').innerText(),'0.5×');
+       assert.equal(await optics.locator('#pause').innerText(),'Resume');
+       const result=await optics.evaluate(()=>{const click=id=>document.getElementById(id).click();click('three');const intensity=document.getElementById('result').textContent;const initial=phase;advanceOpticsFrame(40);const pausedPhase=phase;click('pause');advanceOpticsFrame(40);const running=phase;click('fast');advanceOpticsFrame(40);const faster=phase;click('pause');return {initial,pausedPhase,running,faster,intensity,after:document.getElementById('result').textContent}});
+       assert.equal(result.initial,result.pausedPhase);assert.ok(Math.abs(result.running-result.initial-.04)<1e-9);assert.ok(Math.abs(result.faster-result.running-.08)<1e-9);assert.equal(result.intensity,result.after);
+       await optics.locator('#slow').click();
+     }
+     await optics.screenshot({path:'stage5d-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await opticsContext.close();
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
