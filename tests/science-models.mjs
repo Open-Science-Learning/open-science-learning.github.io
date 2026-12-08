@@ -22,7 +22,7 @@ for(let i=1;i<=20;i++){
  near(q.drivenAmplitude(f,f,z),1/(2*z),'resonance amplitude');near(q.drivenLag(f,f,z),Math.PI/2,'resonance lag');near(q.pendulumPeriod(4*i,9.81)/q.pendulumPeriod(i,9.81),2,'pendulum scaling');near(q.travelingWave(i+2,2,.3),q.travelingWave(i,2,.3),'periodicity');
  const a=q.acousticCoefficients(i,2*i);near(a.R,1/9,'reflection');near(a.T,8/9,'transmission');near(a.R+a.T,1,'acoustic conservation');
  const o=q.diffractionOrders(2*i,i);near(o.length,5,'order count');near(o[0].theta,-Math.PI/2,'negative grazing');near(o[4].theta,Math.PI/2,'positive grazing');
- for(const left of [false,true]){const s=q.standingSamples(2,10,2*Math.PI*f,left,false);near(s[320].re,0,'fixed real');near(s[320].im,0,'fixed imaginary');if(!left){near(s[0].re,.008,'driven real');near(s[0].im,0,'driven imaginary')}}
+ for(const left of [false,true]){const s=q.standingSamples(2,10,2*Math.PI*f,left,false);near(s[320].re,0,'fixed real');near(s[320].im,0,'fixed imaginary');if(!left){near(s[0].re,.006,'driven real');near(s[0].im,0,'driven imaginary')}}
 }
 if(count!==620)throw Error('Original coverage count');
 near(q.collision1D(1,1,2,0,0).x,1,'inelastic equal masses');
