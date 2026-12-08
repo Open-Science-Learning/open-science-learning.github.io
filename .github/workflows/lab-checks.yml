@@ -103,6 +103,17 @@ jobs:
           name: stage4e-screenshots-${{ matrix.browser }}
           path: stage4e-screenshots/
           if-no-files-found: error
+      - name: Run Stage 4F thermal audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4f-audit.mjs
+      - name: Upload Stage 4F evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4f-screenshots-${{ matrix.browser }}
+          path: stage4f-screenshots/
+          if-no-files-found: error
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
@@ -115,3 +126,40 @@ jobs:
       - name: Explain fork pull request limitation
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         run: echo 'Anonymity secret scan is skipped for fork pull requests because repository secrets are not available to them.'
+
+  stage4f-evidence:
+    needs: browser
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stage4f-screenshots-*
+          path: evidence
+      - name: Reconcile exact revision audit evidence
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,os
+          root=pathlib.Path('evidence')
+          reports=list(root.rglob('evidence.json'))
+          assert len(reports)==3
+          engines=set()
+          for p in reports:
+              d=json.loads(p.read_text())
+              assert d['revision']==os.environ['GITHUB_SHA']
+              assert d['scientific']==d['visualGeometry']=='passed'
+              assert len(d['evidence'])==18
+              assert len({e['file'] for e in d['evidence']})==18
+              engines.add(d['engine'])
+              for e in d['evidence']:
+                  assert hashlib.sha256((p.parent/e['file']).read_bytes()).hexdigest()==e['sha256']
+          assert engines=={'chromium','firefox','webkit'}
+          summary={'revision':os.environ['GITHUB_SHA'],'run':os.environ['GITHUB_RUN_ID'],'screenshots':54,'engines':sorted(engines),'automatedEvidence':'passed','semanticVisualReview':'pending'}
+          pathlib.Path('stage4f-reconciliation.json').write_text(json.dumps(summary,indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Stage 4F evidence reconciliation\\n\\n54 screenshots verified; scientific and geometry checks passed on all engines. Semantic visual review remains pending.\\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage4f-reconciliation
+          path: stage4f-reconciliation.json
+          if-no-files-found: error
