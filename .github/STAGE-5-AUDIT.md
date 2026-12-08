@@ -116,3 +116,7 @@ Eight learner-facing sources inspected. Guided inquiry rationale from 5A literat
 | Wave explorer / introductory | Controlled frequency/speed comparisons and crest measurement | Retain; short-wavelength measurement limitation carried forward |
 | Interference / intermediate | Equal-amplitude cancellation challenge; possible generalization to unequal amplitudes | Minor: test unequal amplitudes at cancellation phase, ac6f253 |
 Four prompts modified, four retained. No scientific model or URL changes. Added collapsed explanation and visible challenge checks and 24 screenshots per engine (72 total), 38c1488; upload 2182155. Existing tests retained. All eight inspected, four implemented, technical and visual certification pending. 7/43 labs previously certified. 5C open; 5D not commenced; production unchanged.
+
+
+### 5C user-authorized standing-wave visibility correction
+Supersedes standing-wave retain decision: increase prescribed fixed-type driving displacement from 0.002 m to 0.008 m. No magnification control or automatic normalization. Preserve resonance frequencies, damping, boundary conditions and calibrated axis; inspect free-end forcing separately, clipping and all endpoint combinations on desktop/mobile. Update explanation and independent numerical tests; keep string, envelopes, driver and endpoint rings consistent. Include in next 5C candidate and repeat exact-candidate CI and visual review before closure. Requested change only, not implementation or certification. No separate branch or main edits.
