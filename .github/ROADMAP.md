@@ -243,3 +243,6 @@ SEO-1 formally closed 2026-12-08 with user-approved qualification: independent p
 
 ### SEO-1 / Stage 5 reconciliation gate
 Preserve both histories; main 45f30dd, Stage 5 79c5c0f. SEO-2 remains separate; no metadata enhancements in this reconciliation. Combined branch certification required before 5D.
+
+### Stage 5 / SEO-1 combined certification — 2026-12-08
+Genuine merge d68ad52e22b7cb8848beb22411cf49d78c8471fb preserves reconciled tree 1ac3852d2712687299eda92f69637ef90cbc7ec3 with ordered parents 59d6f778 and 45f30dd; non-force Stage 5 update, main unchanged and ancestor (80 ahead/0 behind at merge). Combined CI 48017678367 passed Chromium, Firefox and WebKit (99 successful steps, three expected skips); SEO 44/44 canonical technically indexable HTTP pages, sitemap/robots, scientific and existing accessibility/anonymity safeguards passed. Targeted visual overview: 255 screenshots across catalogue, Mechanics, Waves and standing-wave boundaries; no new blocking defect reported. Remaining 21 Stage 4 archives not independently reinspected; automated checks passed. Small mobile graph labels/scrolling and limits of contact-sheet, physical-device and empirical validation remain. Full numerical evidence and artifact IDs in STAGE-5-AUDIT.md. PR 7 closure pending; 5D not commenced. SEO-2 suspended until formal Stage 5 closure. Documentation only; no redundant CI.
