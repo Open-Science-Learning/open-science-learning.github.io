@@ -53,6 +53,13 @@ jobs:
           name: stage5b-screenshots-${{ matrix.browser }}
           path: stage5b-screenshots/
           if-no-files-found: error
+      - name: Upload Stage 5C Waves screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5c-screenshots-${{ matrix.browser }}
+          path: stage5c-screenshots/
+          if-no-files-found: error
       - name: Run scientific references, boundaries and deterministic random checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
