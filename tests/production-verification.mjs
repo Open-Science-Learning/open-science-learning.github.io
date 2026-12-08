@@ -1,3 +1,4 @@
+import { verifySocial, verifyPreview } from './seo-social.mjs';
 import { chromium } from 'playwright';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -41,6 +42,7 @@ try {
     const context=await browser.newContext({reducedMotion:'reduce'});
     await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
     try{
+     await verifyPreview(context,base);
      const titles=new Set(), descriptions=new Set();
      for(const f of ['index.html',...tiles]){
       const page=await context.newPage(), errors=[];
@@ -50,6 +52,7 @@ try {
       page.on('requestfailed',r=>{if(r.url().startsWith(base))errors.push('resource request failed');});
       try{
        await page.goto(new URL(f,base).href,{waitUntil:'load',timeout:30000});
+       await verifySocial(page,f);
        const metadata=await page.evaluate(()=>({titles:[...document.querySelectorAll('title')].map(n=>({head:document.head.contains(n),value:n.textContent.trim()})),descriptions:[...document.querySelectorAll('meta[name]')].filter(n=>n.name.toLowerCase()==='description').map(n=>({head:document.head.contains(n),value:n.content.trim()}))}));
        for(const [entries,seen] of [[metadata.titles,titles],[metadata.descriptions,descriptions]]){
         assert.equal(entries.length,1);
