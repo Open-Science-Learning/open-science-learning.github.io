@@ -83,3 +83,16 @@ Runs 47994258352 and 47994283916 cancelled; replacement 47994306223 completed fa
 
 ### Batch 5A closure — 2026-12-08
 Batch 5A formally closed at technically verified candidate 2c810d8c6a8443c182bda2f8b0f1855845826985. Run 47996794491 succeeded on Chromium (147242148286), Firefox (147242148784), WebKit (147242148889); superseded 47996756773 cancelled. Corrected archives 16139672723, 16139104704, 16140011629 each contain 12 PNGs (1280/768/390 widths, default/level/empty/expanded). All 36 reviewed at overview scale; Firefox expanded mobile crop inspected at native scale. Text containment passes automated checks; row alignment preserved, occasional awkward long-word wraps remain minor. No additional blocking visual defect observed within sampled evidence. Educational literature and shared navigation assessment complete; no empirical classroom validation claimed. No production integration; exact final Stage 5 performance/stability and production certification remain 5J obligations. 5B Mechanics eligible to commence; 0/43 individual laboratory audits completed at 5A closure. Documentation-only closure does not alter certified runtime content.
+
+### 5B Mechanics — initial source inspection and implementation
+All seven inspected for learner-facing prompts, controls and explanations. Evidence: Stage 5A guided inquiry synthesis (Lazonder & Harmsen; Alfieri et al.; Smetana & Bell); specific prompt design is professional judgement, not demonstrated learning gain. No model changes.
+| Lab / level | Strength and misconception risk | Severity / action | Status |
+|---|---|---|---|
+| Collision / intermediate | Momentum conservation and restitution; uncontrolled comparisons may confuse kinetic energy with momentum | Minor: fixed initial conditions and prediction, dc626b1 | Implemented, pending verification |
+| Energy / introductory | Energy bars, mass and height inquiry, ideal elastic bounce stated | None identified in source; retain | Inspected, visual pending |
+| Forces / introductory | Balanced forces not necessarily rest; challenge previously only zero net force | Minor: fixed net force and mass prediction, c2ca590 | Implemented, pending verification |
+| Moments / introductory | Multiple loads, signed moments, illustrative tilt explicitly distinguished from equilibrium | None identified in source; retain | Inspected, visual pending |
+| Motion graphs / introductory | Synchronized graphs, apex misconception, drag assumptions | None identified in source; retain | Inspected, visual pending |
+| Projectile / intermediate | Grid estimation and equal range; comparison needs fixed speed and height/time evidence | Minor: controlled comparison b13e108 and existing calculated flight time exposed 0d44308 | Implemented, pending verification |
+| 2D momentum / intermediate | Contact geometry and component conservation; prompt lacks explicit transverse prediction | Minor: prediction and angle comparison, 76ede67 | Implemented, pending verification |
+New browser regression dd6a6f3 checks complementary-angle range equality and height/time ordering, collapsed explanation default, prompt visibility, captures 21 screenshots per engine. Existing checks retained. Full visual and technical certification pending; no empirical validation. 5B open; 5C not commenced.
