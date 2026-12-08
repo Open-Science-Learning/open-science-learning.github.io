@@ -1,0 +1,66 @@
+# Stage 5 pedagogical audit
+
+Opened 2026-12-08 under explicit user authorization. Base main 0107bad1e3dbca00ab135f34c825aa92502a3508; certified ancestor 2330ddd20b6d06f13a7cdc89cc6a16e86b733147. Compare: two commits ahead, zero behind, only ROADMAP and STAGE-4-AUDIT changed. Retrieved actual jobs: regression 47988596585 (87 successful steps, 3 expected fork skips), stability 47988596759 (90), performance 47988596645 (10), production 47988596605 (11), Pages 47988595893 (13); all 17 jobs successful. Prior artifact reconciliation recorded in Stage 4 ledger, not independently repeated here.
+
+## Criteria and decision rules
+For each lab inspect A conceptual goals, representations and misconceptions; B prediction, variables, fair comparisons, observation and explanation; C cognitive load, terminology and progressive disclosure; D prior knowledge, suggested level, international/NZ suitability without unsupported alignment; E demonstration, discussion, individual/collaborative inquiry, formative assessment, extension and revision under device/time constraints; F explanation accuracy, depth, assumptions and exploration-first access; G optional resources only where justified; H navigation and related concepts. Rate issues critical (misleading/blocking), major (material learning barrier), minor (local friction), or none; record rationale, evidence type (empirical literature, theory, professional judgement), action or no-change justification. Track inspected, implemented, technically verified and classroom validated separately. No classroom validation claimed. Preserve all existing regression suites and discovery-first design. Exact candidate three-engine regression, science, accessibility, anonymity, performance and relevant actual screenshots required for production changes; documentation-only commits need no fresh CI. No autonomous orchestration.
+
+## Batches
+5A Website-wide assessment and evidence framework; 5B Mechanics (7); 5C Waves (8); 5D Optics (5); 5E Electricity circuits (6: circuit builder, Ohm, resistivity, internal resistance, divider, potentiometer); 5F Electricity fields and dynamic circuits (6 remaining); 5G Thermodynamics (3); 5H Nuclear and quantum physics (6); 5I Astrophysics (2); 5J cross-site reconciliation, exact-candidate certification, integration, production verification and closure.
+
+## 5A initial homepage source assessment
+Inspected index.html at base. Eight alphabetical domains and 43 tiles, descriptions, three suggested levels with explicit non-curriculum caveat, native details groups, search and level controls, no mandatory sequence. Strengths: concise discovery-first framing, direct access, optional filters, no accounts. Findings (professional judgement, source inspection only): level-only filtering does not snapshot/restore prior expanded groups and status reports only text searches (minor usability/accessibility); motion graphs tile describes dragging, whereas Stage 4 records launch controls (candidate mismatch, verify actual lab before editing); exact-level filtering may obscure useful adjacent-level tools (evaluate before changing); related concepts across domains not explicitly connected (candidate, avoid indiscriminate links). Fixed-height tiles and small labels require actual rendered assessment. Preserve alphabetical ordering and default Electricity expansion unless justified. Next inspect shared explanation/navigation conventions and actual homepage states, research evidence, prioritize and test justified changes. No production changes yet.
+
+## Evidence register
+Research review pending; do not treat unverified references as evidence. Inherited Stage 4 limitations: mobile label size, dense fringes/spectra, sampled PV history, illustrative gas particles, schematic nuclear/PET geometry, low-redshift approximation, unbounded Hubble history, bounded visual and physical-device coverage, standing/RMS retention variability. Evaluate educational significance in respective batches.
+
+## Laboratory inventory
+Catalogue metadata only; not a completed pedagogical inspection. Each row requires concepts, strengths, weaknesses/misconceptions, severity, rationale, recommendations, implemented changes, verification, remaining limitations, SHAs/run IDs and final status in its batch entry.
+
+| Domain | Laboratory | Path | Suggested level | Status |
+|---|---|---|---|---|
+| Astrophysics | Hubble’s law | hubble-law.html | Advanced | Pending |
+| Astrophysics | Stellar radius: Wien and Stefan–Boltzmann laws | stellar-radius.html | Advanced | Pending |
+| Electricity | AC circuits: capacitors and inductors | ac-rlc.html | Advanced | Pending |
+| Electricity | Bridge rectifier | bridge-rectifier.html | Advanced | Pending |
+| Electricity | Capacitor charging and discharging | capacitor-rc.html | Intermediate | Pending |
+| Electricity | Circuit builder | circuit-builder.html | Introductory | Pending |
+| Electricity | Electric field and potential | electric-field.html | Advanced | Pending |
+| Electricity | Electromagnetic induction | induction.html | Intermediate | Pending |
+| Electricity | Force on a current-carrying wire | magnetic-force.html | Intermediate | Pending |
+| Electricity | Internal resistance | internal-resistance.html | Intermediate | Pending |
+| Electricity | Ohm’s law | ohms-law.html | Introductory | Pending |
+| Electricity | Potential divider | potential-divider.html | Intermediate | Pending |
+| Electricity | Potentiometer and null point | potentiometer.html | Advanced | Pending |
+| Electricity | Resistance and resistivity | resistivity.html | Intermediate | Pending |
+| Mechanics | Collision laboratory | collisions.html | Intermediate | Pending |
+| Mechanics | Energy conservation laboratory | energy.html | Introductory | Pending |
+| Mechanics | Forces and acceleration | forces.html | Introductory | Pending |
+| Mechanics | Moments of forces | moments.html | Introductory | Pending |
+| Mechanics | Motion graphs | motion-graphs.html | Introductory | Pending |
+| Mechanics | Projectile laboratory | projectile-motion.html | Intermediate | Pending |
+| Mechanics | Two-dimensional momentum | momentum-2d.html | Intermediate | Pending |
+| Nuclear physics | Alpha, beta and gamma decay | nuclear-decay.html | Intermediate | Pending |
+| Nuclear physics | PET scanning laboratory | pet-scanning.html | Advanced | Pending |
+| Nuclear physics | Radioactive decay and half-life | radioactive-decay.html | Intermediate | Pending |
+| Nuclear physics | X-ray attenuation | xray.html | Intermediate | Pending |
+| Optics | Diffraction grating | diffraction-grating.html | Intermediate | Pending |
+| Optics | Double-slit interference | double-slit.html | Intermediate | Pending |
+| Optics | Lens laboratory | lenses.html | Intermediate | Pending |
+| Optics | Polarisation | polarization.html | Intermediate | Pending |
+| Optics | Refraction laboratory | refraction.html | Introductory | Pending |
+| Quantum physics | Atomic emission and absorption spectra | line-spectra.html | Advanced | Pending |
+| Quantum physics | Photoelectric effect | photoelectric.html | Advanced | Pending |
+| Thermodynamics | First law of thermodynamics | first-law.html | Advanced | Pending |
+| Thermodynamics | Gas law laboratory | gas-laws.html | Introductory | Pending |
+| Thermodynamics | Molecular RMS speed | rms-speed.html | Advanced | Pending |
+| Waves | Damping and resonance | driven-resonance.html | Advanced | Pending |
+| Waves | Damping of oscillations | damping.html | Advanced | Pending |
+| Waves | Doppler effect | doppler.html | Intermediate | Pending |
+| Waves | Pendulum laboratory | pendulum.html | Intermediate | Pending |
+| Waves | Standing waves | standing-waves.html | Advanced | Pending |
+| Waves | Ultrasound: acoustic impedance | acoustic-impedance.html | Advanced | Pending |
+| Waves | Wave explorer | wave-explorer.html | Introductory | Pending |
+| Waves | Wave interference | interference.html | Intermediate | Pending |
+
+Coverage: 0/43 completed; 5A source inspection commenced.
