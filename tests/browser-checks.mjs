@@ -31,6 +31,43 @@ try{
  assert.equal(catalogueOrder.length,8);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
  for(const d of catalogueOrder)assert.deepEqual(d.titles,alphabetical(d.titles),'Alphabetical tools in '+d.name);
 
+ // Stage 5A: preserve catalogue browsing context across combined filters.
+ const openGroups=()=>page.locator('.domain').evaluateAll(ds=>ds.map(d=>d.open));
+ const visibleTiles=()=>page.locator('.tile:not([hidden])').count();
+ const initialOpen=await openGroups();
+ const search=page.locator('#searchTools'),level=page.locator('#level'),status=page.locator('#searchStatus');
+ for(const width of [1280,768,390]){
+   await page.setViewportSize({width,height:900});
+   await level.selectOption('intro');
+   const introCount=await visibleTiles();
+   assert.ok(introCount>0&&introCount<43);
+   assert.equal(await status.textContent(),introCount+' matching tools');
+   await search.fill('wave');
+   assert.equal(await visibleTiles(),1);
+   assert.equal(await status.textContent(),'1 matching tool');
+   await search.fill('no-such-laboratory');
+   assert.equal(await visibleTiles(),0);
+   assert.equal(await status.textContent(),'0 matching tools');
+   await search.fill('');
+   assert.equal(await visibleTiles(),introCount);
+   await level.selectOption('');
+   assert.deepEqual(await openGroups(),initialOpen);
+   assert.equal(await visibleTiles(),43);
+   assert.equal(await status.textContent(),'');
+   await search.fill('wave');
+   await level.selectOption('intro');
+   await level.selectOption('');
+   await search.fill('');
+   assert.deepEqual(await openGroups(),initialOpen);
+   await page.locator('#expandAll').click();
+   assert.ok(await page.locator('.domain .tile-copy').evaluateAll(es=>es.every(e=>e.scrollHeight<=e.clientHeight+2)),'Catalogue tile text fits');
+   await page.locator('#collapseAll').click();
+   await page.locator('.domain summary').nth(1).focus();
+   await page.keyboard.press('Enter');
+   assert.deepEqual(await openGroups(),initialOpen);
+ }
+ await page.setViewportSize({width:1280,height:900});
+
  for(const path of paths){
    const initialValues={};
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){
