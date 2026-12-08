@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -48,6 +48,94 @@ jobs:
           node tests/playback-models.mjs
           node tests/science-models.mjs
           node tests/science-browser.mjs
+      - name: Run Stage 4A mechanics audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4a-audit.mjs
+      - name: Upload Stage 4A screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4a-screenshots-${{ matrix.browser }}
+          path: stage4a-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4B waves audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4b-audit.mjs
+      - name: Upload Stage 4B screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4b-screenshots-${{ matrix.browser }}
+          path: stage4b-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4C optics audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4c-audit.mjs
+      - name: Upload Stage 4C screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4c-screenshots-${{ matrix.browser }}
+          path: stage4c-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4D circuits audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4d-audit.mjs
+      - name: Upload Stage 4D screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4d-screenshots-${{ matrix.browser }}
+          path: stage4d-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4E electromagnetism audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4e-audit.mjs
+      - name: Upload Stage 4E screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4e-screenshots-${{ matrix.browser }}
+          path: stage4e-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4F thermal audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4f-audit.mjs
+      - name: Upload Stage 4F evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4f-screenshots-${{ matrix.browser }}
+          path: stage4f-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4G modern physics audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4g-audit.mjs
+      - name: Upload Stage 4G evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4g-screenshots-${{ matrix.browser }}
+          path: stage4g-screenshots/
+          if-no-files-found: error
+      - name: Run Stage 4H astrophysics audit
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: node tests/stage4h-audit.mjs
+      - name: Upload Stage 4H evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage4h-screenshots-${{ matrix.browser }}
+          path: stage4h-screenshots/
+          if-no-files-found: error
       - name: Run accessibility and responsive layout checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
@@ -60,3 +148,4 @@ jobs:
       - name: Explain fork pull request limitation
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         run: echo 'Anonymity secret scan is skipped for fork pull requests because repository secrets are not available to them.'
+

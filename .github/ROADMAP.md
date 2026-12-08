@@ -141,3 +141,43 @@ Dedicated corrected production artifact verification: run 47817824053, workflow 
 
 ### Final Stage 3 closure
 Certified production revision `225f66d321486b8b768084a9ae4a2aa4d6de95b7` (PR #4). All 16 post-integration jobs passed: deployment 47834630396, regression 47834631077, performance 47834631046, stability 47834631053. Final ten archives independently opened, CRC checked and revision identifiers verified against corrected reference `787b15fc862485aba29a6729fed2565dcc8aaed5` and integrated main. Performance artifact 16068780370: 1896 samples, 1332 resource transfer sums reconciled, identical cold means 26398.23 B and warm totals 382182 B. Stability artifacts 16068061725, 16067956210, 16067553894, 16067432553, 16067342101, 16066759146, 16066462593, 16065834301, 16065599671: 516 ordinary, 96 targeted and 48 retention sessions, 172800 operations and 1134 targeted actions. Final settled heap differences desktop/mobile B: AC RLC -94/-204, stellar +24/+4, polarization +48/0, wave +780/+2, standing +8/+2, RMS -770/-1362. No material new retained-heap or transfer regression in bounded measurements. Historical Stage 2 evidence retained; corrected reference established for active benchmarks. No claim of indefinite memory stability or zero future intermittent failures. Stage 3 CLOSED. Stage 4 NOT STARTED; explicit user authorization required before any Stage 4 work. Hourly roadmap automation paused. This closure is documentation-only; production certification applies to the identical production assets at the certified revision above.
+
+## Stage 4 — started
+
+Entry gate independently verified; rollback `baseline/stage-4-entry`, working branch `qa/stage-4-scientific-visual`. See [Stage 4 audit ledger](STAGE-4-AUDIT.md) for 43-lab inventory and eight batches. Regression push trigger extended; first eligible batch 4A mechanics, beginning motion graphs. Coverage 0/43. Hourly automation remains paused during manual work; no duplicate. Main unchanged.
+
+
+### Stage 4A closure / 4B entry
+4A bounded mechanics audit passed (7/43); candidate a975355f4856d40a6bc690401240a70316f9e496, CI 47874006031, evidence ledger 9dd7b56c405b01a5651f1b417b9932ab69dc2f4d. Limitations retained in ledger. Begin 4B oscillations and waves; main remains unchanged.
+
+### Stage 4C — user-authorized homepage catalogue ordering
+After 4B exact-candidate certification, include in 4C: alphabetically sort homepage domain sections by displayed domain name and all tool tiles within each domain by displayed tool title (case-insensitive A–Z). Prefer static DOM/source ordering so keyboard, screen-reader and visual order agree; preserve all 43 tool URLs, domain membership, labels, descriptions, icons, level filters, search, expand/collapse behavior, branding, analytics and feedback. Add regression assertions for domain and per-domain title ordering and unchanged unique tool inventory; verify filtering and desktop/mobile rendering across Chromium, Firefox and WebKit in full 4C CI. Do not modify homepage during active 4B certification; this is a documentation-only scheduling note, not implementation or certification.
+
+
+### Stage 4B closure
+Bounded audit passed for seven oscillation and wave laboratories; cumulative 14/43. Candidate 7e9976ac35e2345fdccae7d0e6e0432cc09bcfc8, CI 47878198443, audit ledger 94bc69b6999eaa5ea4cd71b2a59c9fbc96612df1. All 84 screenshots CRC checked and overview reviewed; limitations recorded. 4C eligible; main unchanged.
+
+
+### Stage 4C closure
+Six optics labs bounded audit passed; cumulative 20/43. Candidate 8085bb7b2608f4b61d8cd8a6f0e112affde49658, CI 47930732185, ledger 23b0146cedeab863599e50d5a8d3a607eb86f562. All 102 screenshots overview reviewed and CRC checked. 4D eligible. Main unchanged.
+
+### Stage 4D closure
+Six circuits labs bounded audit passed; cumulative 26/43. Candidate 299f1afc421d4147fdb7aabe0b74172f38e25c26, CI 47944647156, ledger d0de3f664571031027e79196fb1ea3826687e690. Corrected mobile screenshots verified. 4E eligible; main unchanged.
+
+### Stage 4E closure
+Six electromagnetism labs bounded audit passed; cumulative 32/43. Candidate 1b367fc830e4ccc5a84fcfedf60bb03b9e4829d2, CI 47949495139, ledger d72d848c9f579d525664699398964fe5a36e8216. All 132 screenshot overviews reviewed across manual sessions; limitations recorded. 4F eligible; main unchanged.
+
+### Stage 4F closure
+Three thermal labs bounded audit passed; cumulative 35/43. Candidate a046febf831dcd822be84fbfe1ea33b4bf48e3e9, CI 47956335168, ledger 255d23b2e2a1c74debdeab20f86da56cd3fef1f9. Corrected gas-law screenshots verified across three engines; all 54 artifact hashes verified. 4G eligible; main unchanged.
+
+### Stage 4G closure
+Six modern/nuclear laboratories bounded audit passed; cumulative 41/43. Candidate 6d423990c8f9fefd9d3aa1ff8b0ac14863114cf9, CI 47959369690, ledger 694a034027c254b0a20e47bd6aba56d1347f30f1. All 144 screenshot hashes verified and twelve comparison sheets manually examined; limitations recorded. 4H eligible; main unchanged.
+
+### Stage 4H closure
+Both astrophysics laboratories passed bounded audit. Candidate 814ec1cf77272b568731fd4a0df39652ea446786, CI 47962046736 (87/87), ledger 8d284bc5c0744e1978241e8b1fc91811730540b3. All 48 PNG hashes and archives verified; four comparison sheets manually inspected. Batch coverage 43/43; overall evidence reconciliation, integration and post-integration certification remain pending. Main unchanged; Stage 5 not authorized.
+
+### Overall Stage 4 evidence reconciliation
+Outstanding 4C/4D/4F comparison-sheet examination completed; 264 PNGs across nine archives reconciled at overview scale. Ledger 1ea23daafd854d39785d6292afb2f8c262bc1fcc. Original hash manifests unavailable for 4C/4D; limitations retained. Coverage 43/43. Final limitations review, homepage ordering verification and integration certification pending. Main unchanged.
+
+### Stage 4 final pre-integration checkpoint
+Final recorded limitations classified; no additional blocking defect established. Homepage alphabetical static DOM correction and permanent cross-browser assertions implemented. Ledger e5ec9cfd456f6d07adfccc8a0701ff51144339e9. Coverage 43/43; exact candidate full CI, main divergence review, integration and post-integration certification pending. No Stage 5 authorization.

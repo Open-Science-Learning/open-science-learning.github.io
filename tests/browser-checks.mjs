@@ -26,6 +26,11 @@ try{
  await page.setViewportSize({width:1280,height:900});
  const paths=await page.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
  assert.equal(paths.length,43);assert.equal(new Set(paths).size,43);
+ const catalogueOrder=await page.locator('.domain').evaluateAll(ds=>ds.map(d=>({name:d.querySelector('.domain-name').textContent.trim(),titles:[...d.querySelectorAll('.tile h3')].map(t=>t.textContent.trim())})));
+ const alphabetical=xs=>[...xs].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+ assert.equal(catalogueOrder.length,8);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
+ for(const d of catalogueOrder)assert.deepEqual(d.titles,alphabetical(d.titles),'Alphabetical tools in '+d.name);
+
  for(const path of paths){
    const initialValues={};
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){

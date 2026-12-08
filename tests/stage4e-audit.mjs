@@ -1,0 +1,24 @@
+import {chromium,firefox,webkit} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+const engine=process.env.PW_BROWSER||'chromium',browser=await ({chromium,firefox,webkit}[engine]).launch(),dir='stage4e-screenshots/'+engine;
+await mkdir(dir,{recursive:true});
+const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
+try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
+const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','bridge-rectifier']){
+await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
+const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
+const read=id=>page.locator('#'+id).innerText();
+const shot=tag=>page.screenshot({path:dir+'/'+name+'-'+tag+'-'+label+'.png',fullPage:true});
+await shot('default');
+if(name==='electric-field'){await page.locator('#reference').click();const a=await page.evaluate(()=>[...document.querySelectorAll('[data-probe]')].map(e=>Number(e.dataset.value)));assert.equal(a.length,2);a.forEach(v=>near(v,8.9875517923));await shot('reference');await set('p',0);assert.match(await read('result'),/undefined/);await shot('singularity');await set('b',0);await set('q2',-1);assert.match(await read('result'),/Potential: 0 V.*Electric field: 0 N\/C/);}
+if(name==='magnetic-force'){await set('b',1);await set('i',5);await set('l',.2);await set('a',90);assert.match(await read('result'),/Wire force: 1 N/);await shot('maximum');await set('i',-5);assert.match(await read('result'),/Wire force: -1 N/);await shot('reversed');await set('a',180);assert.match(await read('result'),/Wire force: 0 N/);}
+if(name==='induction'){await set('turns',500);await set('strength',2);await set('speed',1);const a=await page.evaluate(()=>[voltage(.5,1),voltage(-.5,1),voltage(0,1),voltage(.5,0)]);near(a[0],2*Math.exp(-.5));near(a[1],-2*Math.exp(-.5));near(a[2],0);near(a[3],0);await page.evaluate(()=>{frozen=true;move(.5,1000,1);sample(1000,emf,true);draw()});await shot('moving');await page.locator('#reset').click();assert.match(await read('result'),/0\.000 V/);}
+if(name==='capacitor-rc'){await set('v',10);await set('r',10);await set('c',100);const a=await page.evaluate(()=>[tau(),OSCModels.rcVoltage(0,10,1,1),OSCModels.rcVoltage(10,0,1,1)]);near(a[0],1);near(a[1],10*(1-1/Math.E));near(a[2],10/Math.E);await page.evaluate(()=>{switchTo('charge');paused=true;t=1;vc=OSCModels.rcVoltage(0,10,1,tau());i=(10-vc)/10;history.push([t,vc,i]);update()});await shot('charged');await page.locator('#reset').click();}
+if(name==='ac-rlc'){const a=await page.evaluate(()=>OSCModels.acRlc(1/(2*Math.PI*Math.sqrt(.2*50e-6)),50,.2,50e-6,10,'RLC'));near(a.Z,50);near(a.I,.2);near(a.phi,0);near(a.P,2);await set('f',50.3);await set('r',10);await set('v',20);await shot('near-resonance');await set('f',500);await shot('high-frequency');}
+if(name==='bridge-rectifier'){assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
+await shot('boundary');
+}await page.close();
+}}finally{await browser.close()}
+console.log('Stage 4E audit complete: '+engine);
