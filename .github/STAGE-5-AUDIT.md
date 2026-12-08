@@ -102,3 +102,17 @@ Run 48000381546 cancelled; replacement 48000414880 at bdf414a0f5108922416b7e9d71
 
 ### Batch 5B formal closure — 2026-12-08
 Certified candidate e1542b0c1464e683437fc26ae667aba56637b7ee; run 48002575266 completed successfully in Firefox 147261155864, WebKit 147261156130, Chromium 147261156306 (32 listed steps each). Superseded run 48002541261 cancelled. Compare against previously certified checkpoint bdf414a0f5108922416b7e9d71238f67a708e17e confirms only collisions.html, forces.html and audit ledger changed. Corrected archives Firefox 16142591053, WebKit 16142551358, Chromium 16142021529 downloaded, 21 PNGs each; all 18 corrected Forces/Collision screenshots reviewed at contact-sheet scale across 1280/768/390. Revised prompts visible without observed clipping/overlap. Other five labs retain prior 45-image visual evidence and pass latest CI. All seven Mechanics labs formally technically certified: collisions, energy, forces, moments, motion graphs, projectile, 2D momentum. Four modified, three retained. Small mobile labels and vertical scrolling remain nonblocking; no physical-device or empirical learning validation claimed. 7/43 individual labs certified; 5A and 5B closed, 5C Waves eligible but not commenced. Final Stage 5 performance/stability and production certification remain 5J obligations. Documentation-only closure does not change runtime content; main unchanged.
+
+### Batch 5C Waves — source audit and implementation checkpoint
+Eight learner-facing sources inspected. Guided inquiry rationale from 5A literature synthesis; specific wording professional judgement, no empirical validation. Levels reflect catalogue, not formal curriculum alignment.
+| Lab / level | Strength / risk | Severity and decision |
+|---|---|---|
+| Damping and resonance / advanced | Live frequency response; uncontrolled comparisons obscure damping effect | Minor: fix natural frequency, predict peak height/width, a6bc057 |
+| Damping of oscillations / advanced | Critical damping challenge distinguishes fastest return without overshoot | No source defect identified; retain |
+| Doppler / intermediate | Wavefronts and independent source/listener controls; original challenge omits observer motion | Minor: isolate source and observer motion, 7c57cf2 |
+| Pendulum / intermediate | Ten-cycle measurement and length scaling; gravity confound and period calculation implicit | Minor: fix gravity, divide by ten, predict and repeat, 2f65af5 |
+| Standing waves / advanced | Controlled tension/frequency investigation and explicit driven boundary assumptions | Retain; dense explanation and near-flat phase limitations carried forward |
+| Acoustic impedance / advanced | Matching and tissue presets, intensity versus amplitude distinction | Retain; logarithmic scale explained |
+| Wave explorer / introductory | Controlled frequency/speed comparisons and crest measurement | Retain; short-wavelength measurement limitation carried forward |
+| Interference / intermediate | Equal-amplitude cancellation challenge; possible generalization to unequal amplitudes | Minor: test unequal amplitudes at cancellation phase, ac6f253 |
+Four prompts modified, four retained. No scientific model or URL changes. Added collapsed explanation and visible challenge checks and 24 screenshots per engine (72 total), 38c1488; upload 2182155. Existing tests retained. All eight inspected, four implemented, technical and visual certification pending. 7/43 labs previously certified. 5C open; 5D not commenced; production unchanged.
