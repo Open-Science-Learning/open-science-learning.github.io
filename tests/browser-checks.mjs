@@ -38,8 +38,11 @@ try{
  await mkdir('stage5a-screenshots',{recursive:true});
  const initialOpen=await openGroups();
  const search=page.locator('#searchTools'),level=page.locator('#level'),status=page.locator('#searchStatus');
- for(const width of [1280,768,390]){
+ for(const width of [1280,1100,1024,768,390]){
    await page.setViewportSize({width,height:900});
+   const panel=await page.locator('.catalogue-controls').boundingBox(),results=await page.locator('#domains').boundingBox();
+   assert.ok(width>=1100?results.x>=panel.x+panel.width:results.y>=panel.y+panel.height,'Responsive catalogue placement');
+   assert.equal(await status.textContent(),'43 matching tools');
    await page.screenshot({path:'stage5a-screenshots/default-'+width+'.png',fullPage:true,animations:'disabled'});
    await level.selectOption('intro');
    await page.screenshot({path:'stage5a-screenshots/level-'+width+'.png',fullPage:true,animations:'disabled'});
@@ -58,7 +61,7 @@ try{
    await level.selectOption('');
    assert.deepEqual(await openGroups(),initialOpen);
    assert.equal(await visibleTiles(),43);
-   assert.equal(await status.textContent(),'');
+   assert.equal(await status.textContent(),'43 matching tools');
    await search.fill('wave');
    await level.selectOption('intro');
    await level.selectOption('');
@@ -115,6 +118,16 @@ try{
    }
  }
  await page.setViewportSize({width:1280,height:900});
+ // Supplementary playback defaults and existing controls.
+ for(const [path,expected] of Object.entries({'collisions.html':.5,'energy.html':.5,'motion-graphs.html':.25,'momentum-2d.html':.5,'driven-resonance.html':.25,'damping.html':.5,'standing-waves.html':.25,'wave-explorer.html':.25,'interference.html':.5,'doppler.html':1,'pendulum.html':1})){
+   await page.goto(base+path);
+   const motion=path==='motion-graphs.html',label=page.locator(motion?'#rate':'#playRate');
+   assert.ok((await label.textContent()).includes(expected+'×'),path+' default');
+   await page.locator(motion?'#faster':'#playFaster').click();
+   assert.ok(!(await label.textContent()).includes(expected+'×'),path+' faster');
+   await page.locator(motion?'#slower':'#playSlower').click();
+   assert.ok((await label.textContent()).includes(expected+'×'),path+' slower');
+ }
  for(const path of paths){
    const initialValues={};
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){
