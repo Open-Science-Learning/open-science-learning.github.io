@@ -291,6 +291,29 @@ try{
    }
  }
  await circuitsContext.close();
+ await mkdir('stage5f-screenshots',{recursive:true});
+ const fieldsContext=await browser.newContext({reducedMotion:'reduce'});
+ await fieldsContext.addInitScript(()=>{let now=0,queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceFieldFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
+ const fields=await fieldsContext.newPage();
+ await fields.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const [name,phrase] of [['ac-rlc','maximum RMS current'],['bridge-rectifier','90° and 270°'],['capacitor-rc','Double resistance'],['electric-field','equal positive charges'],['induction','same magnet position'],['magnetic-force','Tare with zero current']]){
+   for(const width of [1280,768,390]){
+     await fields.setViewportSize({width,height:900});
+     await fields.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+     await fields.locator('.osc-nav').waitFor();
+     assert.ok((await fields.locator('.challenge').innerText()).includes(phrase),name+' inquiry');
+     const verified=await fields.evaluate(name=>{
+       const click=id=>document.getElementById(id).click(),near=(a,b)=>{if(Math.abs(a-b)>1e-8)throw Error(name+' timing '+a+' != '+b)};
+       if(name==='ac-rlc'){near(playbackRate,.5);const before=document.getElementById('result').textContent;advanceFieldFrame(40);near(phase,.1);click('pause');advanceFieldFrame(40);near(phase,.1);click('pause');click('playFaster');advanceFieldFrame(40);near(phase,.3);if(before!==document.getElementById('result').textContent)throw Error('AC readout changed');click('pause');click('playSlower');}
+       if(name==='capacitor-rc'){near(playbackRate,.25);click('charge');advanceFieldFrame(40);near(t,.01);near(vc,n('v')*(1-Math.exp(-t/tau())));click('pause');advanceFieldFrame(40);near(t,.01);click('pause');click('playFaster');advanceFieldFrame(40);near(t,.03);near(vc,n('v')*(1-Math.exp(-t/tau())));click('reset');near(t,0);near(vc,0);click('playSlower');}
+       if(name==='induction'){near(rate,.5);click('restart');advanceFieldFrame(40);near(x,-1+n('speed')*.02);near(velocity,n('speed'));const old=x;click('freeze');advanceFieldFrame(40);near(x,old);click('freeze');click('faster');advanceFieldFrame(40);near(x,old+n('speed')*.04);near(velocity,n('speed'));click('reset');near(x,-1);click('slower');}
+       if(name==='bridge-rectifier'){near(periods[speedIndex],8);if(run)throw Error('bridge starts running');const initial=phase;advanceFieldFrame(40);near(phase,initial);click('run');advanceFieldFrame(40);near(phase,initial+1.8);click('run');}
+       return true;
+     },name);assert.equal(verified,true);
+     await fields.screenshot({path:'stage5f-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await fieldsContext.close();
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
@@ -305,7 +328,7 @@ try{
  await emf.fill('6');await emf.press('Tab');assert.match(await page.locator('#result').innerText(),/0\.599 A/);
 
  await page.locator('#move').click();let part=page.locator('[data-part="1"]').first(),r=await part.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2,r.y+r.height/2+60,{steps:8});await page.mouse.up();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
- await page.goto(base+'induction.html');await page.locator('#restart').click();await page.locator('#slower').click();assert.match(await page.locator('#rateLabel').innerText(),/0\.5/);await page.locator('#freeze').click();let before=await page.locator('#magnet').getAttribute('transform');await page.waitForTimeout(300);assert.equal(await page.locator('#magnet').getAttribute('transform'),before);
+ await page.goto(base+'induction.html');await page.locator('#restart').click();await page.locator('#slower').click();assert.match(await page.locator('#rateLabel').innerText(),/0\.25/);await page.locator('#freeze').click();let before=await page.locator('#magnet').getAttribute('transform');await page.waitForTimeout(300);assert.equal(await page.locator('#magnet').getAttribute('transform'),before);
  await page.goto(base+'lenses.html');await page.locator('#zoomOut').click();assert.match(await page.locator('#rangeLabel').innerText(),/80/);await page.locator('#zoomIn').click();assert.match(await page.locator('#rangeLabel').innerText(),/40/);
  const touchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
  const touchPage=await touchContext.newPage();
