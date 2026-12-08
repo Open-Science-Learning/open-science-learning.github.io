@@ -21,9 +21,11 @@ const tool=document.querySelector('main .tool');if(!tool)return;
 const pageHeading=tool.querySelector('h1,h2,h3,h4,h5,h6');if(pageHeading)pageHeading.setAttribute('aria-level','1');
 const nav=document.createElement('nav');nav.className='osc-nav';nav.setAttribute('aria-label','Laboratory catalogue and feedback');const idx=group.labs.findIndex(l=>l[0]===page);
 function link(label,url){let a=document.createElement('a');a.textContent=label;a.href=url;nav.append(a)}
-if(idx>0)link('← '+group.labs[idx-1][1],group.labs[idx-1][0]);
+const contextualTargets=new Set([...document.querySelectorAll('.related-labs a')].map(anchor=>anchor.getAttribute('href')));
+const previous=group.labs[idx-1],next=group.labs[idx+1];
+if(previous&&!contextualTargets.has(previous[0]))link('← '+previous[1],previous[0]);
 link('All tools','./#tools');
-if(idx<group.labs.length-1)link(group.labs[idx+1][1]+' →',group.labs[idx+1][0]);
+if(next&&!contextualTargets.has(next[0]))link(next[1]+' →',next[0]);
 const related=document.createElement('select');related.setAttribute('aria-label','Other '+group.name+' laboratories');
 related.append(new Option('More '+group.name.toLowerCase()+' tools',''));for(const [url,name] of group.labs)if(url!==page)related.append(new Option(name,url));related.onchange=()=>{if(related.value)location.href=related.value};nav.append(related);
 const labTitle=tool.querySelector('h3')?.textContent.trim()||document.title.replace(/\s*\|\s*Open Science Learning$/,'').trim();
