@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 32/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 35/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -38,9 +38,9 @@ Coverage: 32/43 bounded batch audit passed. Inventory from main index.html. Batc
 | 4E | capacitor-rc.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4E | ac-rlc.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4E | bridge-rectifier.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
-| 4F | first-law.html | Pending | Pending | Pending | Pending | Pending |
-| 4F | rms-speed.html | Pending | Pending | Pending | Pending | Pending |
-| 4F | gas-laws.html | Pending | Pending | Pending | Pending | Pending |
+| 4F | first-law.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4F | rms-speed.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4F | gas-laws.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4G | photoelectric.html | Pending | Pending | Pending | Pending | Pending |
 | 4G | line-spectra.html | Pending | Pending | Pending | Pending | Pending |
 | 4G | xray.html | Pending | Pending | Pending | Pending | Pending |
@@ -87,3 +87,6 @@ Candidate 1b367fc830e4ccc5a84fcfedf60bb03b9e4829d2, run 47949495139: 69 applicab
 
 ## 4F visual checkpoint
 Candidate a5418aa5ae6f2de4b1044cb74f27f0a147596cdd, run 47954618508, 75 applicable steps passed. Archives 16119673864, 16119928652, 16120337485 CRC and all 54 PNG SHA-256 hashes independently verified against exact revision manifests. All six comparison sheets visually inspected. First law compression and heat transfer consistent with energy conservation; mobile labels small and PV history joins sampled states, not a continuous adiabatic curve. RMS 517 m/s default and 3530 m/s hot/light, range warning and expanded range consistent; reduced-motion label corrected. Gas law 99.8, 415.7, 33.3 kPa readings correct but maximum-volume piston overlaps gauge and drag label overlaps pressure label; keyboard volume exact editor stale at 2 L when slider 10 L. Scoped correction shortens handle, fixes instruction position, dispatches input event; regression assertions added. Paused particle clustering after compression is illustrative, not equilibrium sampling. Closure pending corrected CI and visual review; coverage remains 32/43.
+
+## 4F closure
+Corrected candidate a046febf831dcd822be84fbfe1ea33b4bf48e3e9, run 47956335168: 75 applicable steps passed. Archives 16120274023, 16121641795, 16121133424 CRC verified, 18 PNGs each; all 54 SHA-256 hashes and manifest revisions independently checked. All 18 corrected gas-law desktop/mobile screenshots manually examined across three engines: piston clear of gauge, drag instruction separate, exact volume entry 10 L after keyboard expansion; pressure 99.8, 415.7, 33.3 kPa. First law and RMS source unchanged by gas-law correction; prior visual checkpoint retained. Small mobile labels and illustrative paused particle clustering remain; no exhaustive touch or long-duration memory recertification. Bounded pass 35/43; 4G eligible.
