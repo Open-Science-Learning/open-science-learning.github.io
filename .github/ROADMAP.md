@@ -178,3 +178,6 @@ Both astrophysics laboratories passed bounded audit. Candidate 814ec1cf77272b568
 
 ### Overall Stage 4 evidence reconciliation
 Outstanding 4C/4D/4F comparison-sheet examination completed; 264 PNGs across nine archives reconciled at overview scale. Ledger 1ea23daafd854d39785d6292afb2f8c262bc1fcc. Original hash manifests unavailable for 4C/4D; limitations retained. Coverage 43/43. Final limitations review, homepage ordering verification and integration certification pending. Main unchanged.
+
+### Stage 4 final pre-integration checkpoint
+Final recorded limitations classified; no additional blocking defect established. Homepage alphabetical static DOM correction and permanent cross-browser assertions implemented. Ledger e5ec9cfd456f6d07adfccc8a0701ff51144339e9. Coverage 43/43; exact candidate full CI, main divergence review, integration and post-integration certification pending. No Stage 5 authorization.
