@@ -6,7 +6,7 @@ const engine=process.env.PW_BROWSER||'chromium',browser=await ({chromium,firefox
 await mkdir(dir,{recursive:true});
 const evidence=[],near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b);
 try{for(const [viewportName,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
-const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:viewportName==='mobile'});
 await page.addInitScript(()=>{let seed=12345;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)});
 for(const lab of ['first-law','rms-speed','gas-laws']){
 await page.goto('http://127.0.0.1:8000/'+lab+'.html');await page.locator('#result').waitFor();
@@ -30,6 +30,9 @@ await set('t',1000);await set('m',2);const expected=Math.sqrt(3*8.314*1000/.002)
 }
 if(lab==='gas-laws'){
 await set('volume',2);await set('temp',500);assert.match(await page.locator('#result').innerText(),/415\.7 kPa/);near(Number(await page.locator('#gauge').getAttribute('height')),(.2*8.314*500/2)/450*210);await shot('compressed-hot');await page.locator('#piston').press('End');await set('temp',200);assert.match(await page.locator('#result').innerText(),/33\.3 kPa/);assert.equal(await page.locator('#volume').inputValue(),'10');assert.equal(await page.locator('input[type=number]').first().inputValue(),'10');const bounds=await page.evaluate(()=>{const a=document.querySelector('#piston').getBoundingClientRect(),b=document.querySelector('#gauge').getBoundingClientRect();return a.right<=b.left});assert.ok(bounds,'piston clear of gauge');await shot('expanded-cold');
+const piston=page.locator('#piston'),handle=piston.locator('rect').last();for(const volume of [2,5,10]){await set('volume',volume);await handle.scrollIntoViewIfNeeded();const hit=await handle.evaluate(e=>{const r=e.getBoundingClientRect(),g=e.parentElement.getBoundingClientRect();return {handle:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e,groupCenter:e.parentElement.contains(document.elementFromPoint(g.x+g.width/2,g.y+g.height/2))}});assert.ok(hit.handle,JSON.stringify({engine,viewportName,volume,hit}));console.log(JSON.stringify({engine,viewportName,volume,hit}));await piston.evaluate(e=>{e.dataset.testPointer='';e.addEventListener('pointerdown',ev=>{e.dataset.testPointer=ev.pointerType},{once:true})});if(viewportName==='mobile')await handle.tap();else await handle.click();assert.equal(await piston.getAttribute('data-test-pointer'),viewportName==='mobile'?'touch':'mouse');await piston.evaluate(e=>delete e.dataset.testPointer);assert.equal(await page.locator('#volume').inputValue(),String(volume));}
+await set('volume',5);await handle.scrollIntoViewIfNeeded();const drag=await handle.evaluate(e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,dx:40*e.getScreenCTM().a}});await page.mouse.move(drag.x,drag.y);await page.mouse.down();await page.mouse.move(drag.x+drag.dx,drag.y,{steps:5});await page.mouse.up();assert.equal(await page.locator('#volume').inputValue(),'6');assert.equal(await page.locator('input[type=number]').first().inputValue(),'6');
+
 }
 }await page.close();
 }}finally{await browser.close()}
