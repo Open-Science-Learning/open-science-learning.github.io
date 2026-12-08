@@ -130,3 +130,24 @@ Exact candidate 4896149ed428c46a166b0fe150ed1fc85446b027 passed run 48006990686:
 
 ### Stage 5 supplementary user feedback — catalogue filtering and playback
 Preliminary informal feedback, not classroom validation. (1) Users may not notice live catalogue filtering below the search controls. Reopen bounded 5A usability review: inspect actual desktop/tablet/mobile rendering; evaluate compact left-hand desktop search/filter panel alongside results, visible live matching count and concise automatic-filter feedback. Retain top controls on narrow screens, alphabetical ordering, combined filters, focus, keyboard and screen-reader behavior; avoid reducing usable catalogue space unnecessarily. Implement only justified layout changes and verify actual rendered screenshots and regression tests. (2) Live graphs may progress too quickly for students to read and interpret. Evaluate default playback per laboratory, prioritizing fast graphs and transient phenomena; include Waves in 5C if still open, otherwise a supplementary checkpoint, revisit certified Mechanics where justified, and assess remaining domains in their own batches. Prefer existing slower/faster controls; consider 0.5x or 0.25x only where observation improves. Preserve simulated time, numerical results, graph axes, physical frequencies, sampling and pause/reset/reduced-motion behavior. Do not impose a universal slowdown or alter defaults where technically or pedagogically unsuitable. Test timing semantics and actual desktop/mobile behavior. Record per-lab decisions, evidence and limitations; recertify affected exact candidates before closure. Coordinate within existing Stage 5 branch, no separate branch or main changes. Recommendations pending assessment/implementation; no empirical learning claims.
+
+### Supplementary implementation checkpoint — reopened 5A–5C
+User authorized no clipping, 6 mm fixed displacement and .005 free slope; 16efb92 model, 0d117cb renderer removes clamp and warning, 57b5934/fbc6fe4 updated references and geometry; e5731d9 adds full 61×236×4 slider grid envelope checks (57,584 cases, 321 samples each). Pending actual execution. Homepage 7be1e65 adds 240px desktop panel at >=1100px, top controls below, always visible live count and automatic search hint; responsive regression cef8c4e includes 1100/1024 widths. Provisional layout pending actual rendering.
+| Lab | Existing | Proposed | Implemented candidate | Rationale |
+|---|---|---|---|---|
+| Collisions | 1 | .5 | .5 | Observe impact | 
+| Energy | 1 | .5 | .5 | Observe energy exchange |
+| Forces | n/a | retain | n/a | Static |
+| Moments | n/a | retain | n/a | Static |
+| Motion graphs | 1 | .25 | .25 | Short flight and three graphs |
+| Projectile | n/a | retain | n/a | Static trajectory |
+| 2D momentum | 1 | .5 | .5 | Observe component changes |
+| Driven resonance | 1 | .25 | .25 | Rapid oscillations |
+| Damping | 1 | .5 | .5 | Transient graph |
+| Doppler | 1 | retain | 1 | Already time-expanded .018 factor |
+| Pendulum | 1 | retain | 1 | Ten-cycle measurement wall time |
+| Standing waves | 1 | .25 | .25 | Observe mode motion |
+| Acoustic impedance | n/a | retain | n/a | Static |
+| Wave explorer | 1 | .25 | .25 | Track crests |
+| Interference | 1 | .5 | .5 | Observe superposition |
+Shared opt-in default 11c8816; individual commits 5db25dc,2c09f4b,96f4974,cf97376,6934286,43349dd,5789b36,fb60e4d,809ed1d. Timing delta tests 017dd44 and UI controls cef8c4e. Defaults provisional until exact-candidate CI and visual/timing review. Remaining 28 labs to be assessed in domain batches 5D–5I. Preliminary feedback and professional judgement only. Prior unrelated certification retained; affected functionality reopened. Intermediate commits skip CI per prior user instruction; final candidate workflow to run after checkpoint. No main changes.
