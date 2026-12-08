@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata]
   pull_request:
     branches: [main]
   workflow_dispatch:
