@@ -1,5 +1,6 @@
 import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 const base=process.env.OSC_BASE||'http://127.0.0.1:8000/';
 const browserTypes={chromium,firefox,webkit};
 const browserName=process.env.PW_BROWSER||'chromium';
@@ -34,11 +35,14 @@ try{
  // Stage 5A: preserve catalogue browsing context across combined filters.
  const openGroups=()=>page.locator('.domain').evaluateAll(ds=>ds.map(d=>d.open));
  const visibleTiles=()=>page.locator('.tile:not([hidden])').count();
+ await mkdir('stage5a-screenshots',{recursive:true});
  const initialOpen=await openGroups();
  const search=page.locator('#searchTools'),level=page.locator('#level'),status=page.locator('#searchStatus');
  for(const width of [1280,768,390]){
    await page.setViewportSize({width,height:900});
+   await page.screenshot({path:'stage5a-screenshots/default-'+width+'.png',fullPage:true,animations:'disabled'});
    await level.selectOption('intro');
+   await page.screenshot({path:'stage5a-screenshots/level-'+width+'.png',fullPage:true,animations:'disabled'});
    const introCount=await visibleTiles();
    assert.ok(introCount>0&&introCount<43);
    assert.equal(await status.textContent(),introCount+' matching tools');
@@ -48,6 +52,7 @@ try{
    await search.fill('no-such-laboratory');
    assert.equal(await visibleTiles(),0);
    assert.equal(await status.textContent(),'0 matching tools');
+   await page.screenshot({path:'stage5a-screenshots/empty-'+width+'.png',fullPage:true,animations:'disabled'});
    await search.fill('');
    assert.equal(await visibleTiles(),introCount);
    await level.selectOption('');
@@ -60,6 +65,7 @@ try{
    await search.fill('');
    assert.deepEqual(await openGroups(),initialOpen);
    await page.locator('#expandAll').click();
+   await page.screenshot({path:'stage5a-screenshots/expanded-'+width+'.png',fullPage:true,animations:'disabled'});
    assert.ok(await page.locator('.domain .tile-copy').evaluateAll(es=>es.every(e=>e.scrollHeight<=e.clientHeight+2)),'Catalogue tile text fits');
    await page.locator('#collapseAll').click();
    await page.locator('.domain summary').nth(1).focus();
