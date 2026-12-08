@@ -11,11 +11,21 @@ class Page(HTMLParser):
         self.links, self.canonicals, self.directives = [], [], []
         self.titles, self.descriptions = [], []
         self.in_head, self.in_title = False, False
+        self.head_closed = False
+        self.raw_head_tag = None
         self.feed(source)
         self.close()
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag == "head": self.in_head = True
+        # The site uses HTML's optional head tags. Track the initial
+        # metadata region conservatively; browser DOM checks remain authoritative.
+        if not self.head_closed:
+            if tag == "head" or tag in ("base", "link", "meta", "title", "style", "script"):
+                self.in_head = True
+                if tag in ("title", "style", "script"): self.raw_head_tag = tag
+            elif tag != "html":
+                self.in_head = False
+                self.head_closed = True
         if tag == "title":
             self.titles.append([self.in_head, ""])
             self.in_title = True
@@ -26,10 +36,16 @@ class Page(HTMLParser):
         if tag == "meta" and a.get("name", "").lower() in ("robots", "googlebot", "bingbot"): self.directives.append(a.get("content", "").lower())
 
     def handle_endtag(self, tag):
-        if tag == "head": self.in_head = False
+        if tag == self.raw_head_tag: self.raw_head_tag = None
+        if tag == "head":
+            self.in_head = False
+            self.head_closed = True
         if tag == "title": self.in_title = False
     def handle_data(self, data):
         if self.in_title: self.titles[-1][1] += data
+        elif not self.head_closed and not self.raw_head_tag and data.strip():
+            self.in_head = False
+            self.head_closed = True
 
 def metadata(page, path):
     values = []
@@ -41,6 +57,18 @@ def metadata(page, path):
         values.append(value)
     assert values[0].endswith(" | Open Science Learning"), (path, values[0])
     return values
+
+# Positive and negative fixtures protect optional-head handling.
+fixture = '<title>Example Physics Simulation | Open Science Learning</title><meta name="description" content="Explore example physics concepts.">'
+for source in ('<!doctype html><html>'+fixture+'<header>Body</header>', '<html><head>'+fixture+'</head><body>Body</body>'):
+    metadata(Page(source), "valid fixture")
+for source in ('<html><header>Body</header>'+fixture, '<html><head></head>'+fixture, '<html>Body text'+fixture, '<html>'+fixture+'<header>Body</header><meta name="description" content="Duplicate description text">'):
+    try:
+        metadata(Page(source), "invalid fixture")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("Invalid metadata fixture accepted")
 
 home = Page(pathlib.Path("index.html").read_text())
 labs = {x for x in home.links if re.fullmatch(r"[a-z0-9-]+\.html", x) and x != "index.html"}
