@@ -58,3 +58,23 @@ PR 6 merged exact candidate 2c9af634005aea44f120a949cb38c3209640fbb4 into main 9
 
 
 SEO-1 formally closed 2026-12-08 with user-approved qualification: independent production artifact (57 HTTP 200/hash matches, 44 browser checks) accepted as sufficient HTTP certification despite separate retrieval environment DNS/access limitation. Pages dynamic runs 48002372768 (integrated revision) and 48006005573 (ledger revision) passed; subsequent regression 48006007410 and production 48006007426 passed. SEO-2 authorized: unique descriptive titles and meta descriptions across 44 public pages; preserve scientific content and Stage 5 isolation.
+
+## SEO-2 post-Stage 5 implementation
+Baseline 3eba5930018514492faa2df7bf5b07c80126d1af; Stage 5 formally closed. All 44 sitemap pages inspected: 44 titles, no descriptions detected. Metadata implemented in 9527e3ab03f37a8f288ae8f2aee53f9ad79cc6db (14), f5d106d544540307078a6d74a404cdf668ebf6e1 (15), 92805dbce9f9c4be8a2f4a67971cb725d9fa9478 (15). Head title replacement and description insertion only. Intermediate commits skip CI pending complete metadata assertions and branch trigger. Full diff verification, scientific accuracy review, uniqueness/HTML checks, fresh combined CI and production certification pending. Main unchanged.
+
+SEO-2C: extend source/HTTP metadata assertions, add three-engine rendered metadata/source comparison, extend production browser metadata checks and enable SEO-2 branch CI. No existing checks removed. Certification pending.
+
+SEO-2D correction: run 48064959220 failed identically in all three jobs at source title placement for index.html; downstream screenshot failures and skipped scientific checks consequential. All 44 candidate sources inspected: optional head tags, initial metadata before header. Correct conservative source parser to recognize initial metadata region and permanently close on body content; add positive explicit/implicit and negative late/duplicate fixtures. Browser DOM head assertions unchanged. No public HTML changes. Fresh CI required.
+
+
+## SEO-2 visual reconciliation and pre-integration certification — 2026-12-09 NZDT
+
+**Visual checkpoint recovered and completed: 1,227 of 1,227 screenshots individually examined at native resolution; 0 pending.** The JSON and CSV inventories each contain 1,227 records, match in configuration order, and mark every record `visually_inspected_native_resolution`. The persistent Library copies are version 4. The inspection resumed from the saved 1,128/1,227 checkpoint; completed screenshots were not re-opened. Evidence comprises 51 archives and 17 batch/browser groups (4A–4H, 5A–5I).
+
+Findings requiring tracking outside the SEO scope: (1) `first-law.html` configurations show the displayed volume/plot at 5 L while the exact-value input reads 2.5 L across browsers and viewports; (2) the 5F bridge-rectifier desktop screenshots omit the live graph in Firefox and WebKit while other sampled viewports/Chromium show it; (3) native range/select styling differs by browser. These are treated as pre-existing/out-of-scope observations because the SEO candidate changes only page title/description metadata in public HTML and does not alter simulation, layout, or styling code. They are not claimed as corrected by SEO-2.
+
+Candidate `f29682f9502376e6dabceb5f948d622376bf67a1` is 10 commits ahead and 0 behind the Stage 5 certified revision `8c77c1b58c191b7e5b05f7558140de05a83379ed`; that revision is the merge base. The candidate retains Stage 5 history. Its 44 public HTML changes are title and meta-description updates; accompanying changes are metadata checks, workflow wiring, and audit documentation. Final candidate run #235 (`48070573512`) passed in Chromium, Firefox, and WebKit: 117 successful steps, three expected fork-only skips, zero failures. All three engines completed metadata/search, viewport, scientific, accessibility, anonymity, and existing Stage 4/5 audit steps.
+
+Direct production browser pre-integration check loaded the homepage and all 43 laboratory pages and confirmed titles and canonical links. None of those live pages exposed a meta description at that time, establishing the expected pre-deployment baseline; this is not a post-deployment certification. Production verification after integration and deployment remains required, including response and metadata checks.
+
+**Pre-integration SEO-2 qualification: PASS.** Visual reconciliation is complete with the above non-SEO observations recorded. Normal integration is authorized after the new documentation revision's CI passes. Post-integration CI, deployment, and direct production verification remain open. Do not start SEO-3 or Stage 6.
