@@ -6,6 +6,10 @@ on:
       - 'tests/**'
       - '.github/workflows/**'
       - '.github/STAGE-3-PERFORMANCE.md'
+      - '.github/STAGE-5-AUDIT.md'
+      - '**.html'
+      - '**.js'
+      - '**.css'
   workflow_dispatch:
 permissions:
   contents: read
