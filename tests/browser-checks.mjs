@@ -384,6 +384,8 @@ try{
      for(const d of [50,100,200]){set('d',d);click('measure')}
      near(points.length,3);for(const [i,v] of [3500,7000,14000].entries())near(points[i][1],v);
      near((points[2][1]-points[0][1])/(points[2][0]-points[0][0]),70);
+     for(const H of [50,70,90])for(const d of [10,100,200,300]){set('H',H);set('d',d);for(const e of document.querySelectorAll('[data-meter-value]')){const b=e.getBBox();if(b.width>130.1||b.x+b.width>610.1)throw Error('Hubble meter overflow '+H+'/'+d)}}
+     set('H',70);set('d',200);click('reset');for(const d of [50,100,200]){set('d',d);click('measure')}
      set('noise',500);for(const d of [50,100,200]){set('d',d);for(let i=0;i<4;i++)click('measure')}
      for(const [d,v] of points.slice(3))if(Math.abs(v-70*d)>500)throw Error('peculiar velocity bound');
      set('H',80);near(points.length,0);set('H',70);set('noise',0);for(const d of [50,100,200]){set('d',d);click('measure')}
