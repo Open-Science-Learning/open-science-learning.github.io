@@ -90,6 +90,13 @@ jobs:
           name: stage5g-screenshots-${{ matrix.browser }}
           path: stage5g-screenshots/
           if-no-files-found: error
+      - name: Upload Stage 5H modern physics screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5h-screenshots-${{ matrix.browser }}
+          path: stage5h-screenshots/
+          if-no-files-found: error
       - name: Run scientific references, boundaries and deterministic random checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
