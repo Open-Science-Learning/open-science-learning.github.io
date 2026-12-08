@@ -17,13 +17,17 @@ try {
  assert.equal(labs.length,tiles.length);
  assert.ok(tiles.length>=43);
  for(const f of files.filter(f=>/\.(html|css|js|mjs|svg|png|jpg|webp|ico|woff2?)$/.test(f))) expected.set(f,await readFile(f));
+ const verificationFile='google44c4d5874b301c4a.html';
+ const verificationBytes=await readFile(verificationFile);
+ assert.deepEqual(verificationBytes,Buffer.from('google-site-verification: '+verificationFile));
+ expected.set(verificationFile,verificationBytes);
  for(const f of ['robots.txt','sitemap.xml']) expected.set(f,await readFile(f));
  for(const delay of [0,15000,30000,60000,120000]){
   if(delay) await new Promise(r=>setTimeout(r,delay));
   const attempt={at:new Date().toISOString(),http:[],browser:[],errors:[]};report.attempts.push(attempt);
   try {
    for(const f of ['/',...expected.keys()]){
-    const url=new URL(f,base);url.searchParams.set('verify',report.revision||'manual');
+    const url=new URL(f,base);if(f!==verificationFile) url.searchParams.set('verify',report.revision||'manual');
     const start=Date.now();
     try{
      const res=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{'Cache-Control':'no-cache'}});

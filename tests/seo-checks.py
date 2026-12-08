@@ -70,10 +70,19 @@ for source in ('<html><header>Body</header>'+fixture, '<html><head></head>'+fixt
     else:
         raise AssertionError("Invalid metadata fixture accepted")
 
+# Google ownership proof is a public auxiliary file, not a laboratory.
+VERIFICATION = "google44c4d5874b301c4a.html"
+verification_bytes = ("google-site-verification: " + VERIFICATION).encode("ascii")
+assert pathlib.Path(VERIFICATION).read_bytes() == verification_bytes
+with urlopen(urljoin(LOCAL, VERIFICATION), timeout=15) as response:
+    assert response.status == 200 and response.geturl() == urljoin(LOCAL, VERIFICATION)
+    assert response.read() == verification_bytes
+print("SEO-4: Google ownership proof exists and matches local HTTP bytes")
+
 home = Page(pathlib.Path("index.html").read_text())
 labs = {x for x in home.links if re.fullmatch(r"[a-z0-9-]+\.html", x) and x != "index.html"}
 assert len(labs) == 43, labs
-assert labs == {p.name for p in pathlib.Path(".").glob("*.html") if p.name not in ("index.html", "404.html")}
+assert labs == {p.name for p in pathlib.Path(".").glob("*.html") if p.name not in ("index.html", "404.html", VERIFICATION)}
 expected = {ROOT} | {ROOT + x for x in labs}
 ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 tree = ET.parse("sitemap.xml").getroot()
