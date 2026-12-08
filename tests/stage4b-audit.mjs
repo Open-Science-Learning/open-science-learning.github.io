@@ -15,6 +15,26 @@ if(name==='pendulum'){await set('length',1);await set('gravity',1);assert.match(
 if(name==='damping'){await set('z',1);await set('f',1);assert.match(await read('result'),/Critically damped/);const a=await page.evaluate(()=>OSCModels.dampedDisplacement(1/(2*Math.PI),1,1));near(a,2/Math.E);await set('z',2);assert.match(await read('result'),/Overdamped/);}
 if(name==='driven-resonance'){await set('f0',1);await set('f',1);await set('z',.05);const a=await page.evaluate(()=>[OSCModels.drivenAmplitude(1,1,.05),OSCModels.drivenLag(1,1,.05)]);near(a[0],10);near(a[1],Math.PI/2);}
 if(name==='standing-waves'){await set('tension',1.6);await set('frequency',1);assert.match(await read('waveSpeed'),/4\.00/);for(const left of ['fixed','free'])for(const right of ['fixed','free']){const a=await page.evaluate(([l,r])=>OSCModels.standingSamples(2,4,2*Math.PI,l==='free',r==='free'),[left,right]);assert.equal(a.length,321);assert.ok(a.every(s=>Number.isFinite(s.re)&&Number.isFinite(s.im)));if(right==='fixed')near(Math.hypot(a[320].re,a[320].im),0);}}
+if(name==='standing-waves'){
+ await set('tension',1.6);
+ for(const left of ['fixed','free'])for(const right of ['fixed','free']){
+   await set('leftEnd',left);await set('rightEnd',right);
+   for(const f of [.25,left===right?1:.5,12]){
+     await set('frequency',f);
+     const a=await page.evaluate(([l,r,f])=>OSCModels.standingSamples(2,4,2*Math.PI*f,l==='free',r==='free'),[left,right,f]);
+     if(left==='fixed'){near(a[0].re,.006);near(a[0].im,0);}
+     else if(f<=1){const h=a[1].x-a[0].x;near((-3*a[0].re+4*a[1].re-a[2].re)/(2*h),.005,0.00002);near((-3*a[0].im+4*a[1].im-a[2].im)/(2*h),0,0.00002);}
+     assert.ok(a.every(s=>Math.hypot(s.re,s.im)<.13),'Unclipped physical envelope');if(right==='fixed'){near(a[320].re,0);near(a[320].im,0);}
+     for(const ph of [0,Math.PI/2]){
+       const geometry=await page.evaluate(ph=>{phase=ph;draw();const points=document.getElementById('string').getAttribute('d').match(/[ML][\d.]+ [-\d.]+/g).map(s=>Number(s.split(' ')[1]));return {first:points[0],last:points.at(-1),min:Math.min(...points),max:Math.max(...points),tip:Number($('driveTip').getAttribute('cy')),left:$('leftRing')?Number($('leftRing').getAttribute('cy')):null,right:$('rightRing')?Number($('rightRing').getAttribute('cy')):null}},ph);
+       assert.ok(geometry.min>=25&&geometry.max<=285);near(geometry.first,geometry.tip,.006);
+       if(geometry.left!==null)near(geometry.first,geometry.left,.006);
+       if(geometry.right!==null)near(geometry.last,geometry.right,.006);
+     }
+     if(f!==12){await page.evaluate(()=>{const peak=samples.reduce((a,b)=>Math.hypot(a.re,a.im)>Math.hypot(b.re,b.im)?a:b);phase=-Math.atan2(peak.im,peak.re);draw();});await page.screenshot({path:dir+'/standing-'+left+'-'+right+'-'+f+'-'+label+'.png',fullPage:true});}
+   }
+ }
+}
 if(name==='wave-explorer'){await set('freq',4);await set('velocity',1);assert.match(await read('lambda'),/0\.25 m/);const a=await page.evaluate(()=>OSCModels.travelingWave(.0625,.25,0));near(a,.5);}
 if(name==='doppler'){await set('f',400);await set('u',0);await set('v',0);assert.match(await read('result'),/Left listener: 400 Hz.*Right listener: 400 Hz/);await set('u',150);await set('v',-100);const a=await read('result');assert.ok(!/NaN|Infinity/.test(a));}
 if(name==='acoustic-impedance'){await page.locator('#match').click();assert.match(await read('result'),/Reflected: 0 W\/m² \(0%\)/);const a=await page.evaluate(()=>OSCModels.acousticCoefficients(1,4));near(a.R,.36);near(a.T,.64);await set('z1',-4);await set('z2',1.7);}

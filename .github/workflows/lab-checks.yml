@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, qa/search-discoverability]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -41,6 +41,69 @@ jobs:
         env:
           PW_BROWSER: ${{ matrix.browser }}
         run: node tests/browser-checks.mjs
+      - name: Upload Stage 5A catalogue screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5a-screenshots-${{ matrix.browser }}
+          path: stage5a-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5B Mechanics screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5b-screenshots-${{ matrix.browser }}
+          path: stage5b-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5C Waves screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5c-screenshots-${{ matrix.browser }}
+          path: stage5c-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5D Optics screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5d-screenshots-${{ matrix.browser }}
+          path: stage5d-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5E electrical circuits screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5e-screenshots-${{ matrix.browser }}
+          path: stage5e-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5F fields and dynamic circuits screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5f-screenshots-${{ matrix.browser }}
+          path: stage5f-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5G thermodynamics screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5g-screenshots-${{ matrix.browser }}
+          path: stage5g-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5H modern physics screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5h-screenshots-${{ matrix.browser }}
+          path: stage5h-screenshots/
+          if-no-files-found: error
+      - name: Upload Stage 5I screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5i-screenshots-${{ matrix.browser }}
+          path: stage5i-screenshots/
+          if-no-files-found: error
       - name: Run scientific references, boundaries and deterministic random checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
