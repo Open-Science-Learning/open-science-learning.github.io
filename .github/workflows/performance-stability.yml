@@ -1,7 +1,7 @@
 name: Stage 3D paired stability comparison
 on:
   push:
-    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit]
+    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit, qa/seo-5-contextual-navigation]
     paths:
       - 'tests/**'
       - '.github/workflows/**'

@@ -19,10 +19,10 @@ const style=document.createElement('style');style.textContent=`
 `;document.head.append(style);
 const tool=document.querySelector('main .tool');if(!tool)return;
 const pageHeading=tool.querySelector('h1,h2,h3,h4,h5,h6');if(pageHeading)pageHeading.setAttribute('aria-level','1');
-const nav=document.createElement('nav');nav.className='osc-nav';nav.setAttribute('aria-label','Related laboratories');const idx=group.labs.findIndex(l=>l[0]===page);
+const nav=document.createElement('nav');nav.className='osc-nav';nav.setAttribute('aria-label','Laboratory catalogue and feedback');const idx=group.labs.findIndex(l=>l[0]===page);
 function link(label,url){let a=document.createElement('a');a.textContent=label;a.href=url;nav.append(a)}
 if(idx>0)link('← '+group.labs[idx-1][1],group.labs[idx-1][0]);
-link('All tools','index.html#tools');
+link('All tools','./#tools');
 if(idx<group.labs.length-1)link(group.labs[idx+1][1]+' →',group.labs[idx+1][0]);
 const related=document.createElement('select');related.setAttribute('aria-label','Other '+group.name+' laboratories');
 related.append(new Option('More '+group.name.toLowerCase()+' tools',''));for(const [url,name] of group.labs)if(url!==page)related.append(new Option(name,url));related.onchange=()=>{if(related.value)location.href=related.value};nav.append(related);
