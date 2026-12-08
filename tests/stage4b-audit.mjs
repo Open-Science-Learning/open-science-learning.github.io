@@ -31,7 +31,7 @@ if(name==='standing-waves'){
        if(geometry.left!==null)near(geometry.first,geometry.left,.006);
        if(geometry.right!==null)near(geometry.last,geometry.right,.006);
      }
-     if(f!==12)await page.screenshot({path:dir+'/standing-'+left+'-'+right+'-'+f+'-'+label+'.png',fullPage:true});
+     if(f!==12){await page.evaluate(()=>{const peak=samples.reduce((a,b)=>Math.hypot(a.re,a.im)>Math.hypot(b.re,b.im)?a:b);phase=-Math.atan2(peak.im,peak.re);draw();});await page.screenshot({path:dir+'/standing-'+left+'-'+right+'-'+f+'-'+label+'.png',fullPage:true});}
    }
  }
 }
