@@ -17,6 +17,7 @@ try {
  assert.equal(labs.length,tiles.length);
  assert.ok(tiles.length>=43);
  for(const f of files.filter(f=>/\.(html|css|js|mjs|svg|png|jpg|webp|ico|woff2?)$/.test(f))) expected.set(f,await readFile(f));
+ for(const f of ['robots.txt','sitemap.xml']) expected.set(f,await readFile(f));
  for(const delay of [0,15000,30000,60000,120000]){
   if(delay) await new Promise(r=>setTimeout(r,delay));
   const attempt={at:new Date().toISOString(),http:[],browser:[],errors:[]};report.attempts.push(attempt);
@@ -28,6 +29,7 @@ try {
      const res=await fetch(url,{signal:AbortSignal.timeout(15000),redirect:'error',headers:{'Cache-Control':'no-cache'}});
      const actual=hash(Buffer.from(await res.arrayBuffer())),want=hash(expected.get(f==='/'?'index.html':f));
      attempt.http.push({file:f,status:res.status,ms:Date.now()-start,expected:want,actual});
+     if((f==='/'||f.endsWith('.html'))&&/\b(noindex|nofollow|none)\b/i.test(res.headers.get('x-robots-tag')||'')) attempt.errors.push('Restrictive X-Robots-Tag: '+f);
      if(res.status!==200||actual!==want) attempt.errors.push('HTTP/content mismatch: '+f);
     }catch(e){attempt.errors.push('HTTP retrieval failed: '+f+' '+e.name);}
    }
@@ -43,6 +45,10 @@ try {
       page.on('requestfailed',r=>{if(r.url().startsWith(base))errors.push('resource request failed');});
       try{
        await page.goto(new URL(f,base).href,{waitUntil:'load',timeout:30000});
+       const canonical=await page.locator('link[rel~="canonical"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+       assert.deepEqual(canonical,[new URL(f==='index.html'?'':f,base).href]);
+       const directives=await page.locator('meta[name]').evaluateAll(nodes=>nodes.filter(n=>['robots','googlebot','bingbot'].includes(n.name.toLowerCase())).map(n=>n.content));
+       assert.ok(!directives.some(d=>/\b(noindex|nofollow|none)\b/i.test(d)));
        if(f==='index.html'){
         const data=await page.locator('.domain').evaluateAll(ds=>ds.map(d=>({name:d.querySelector('.domain-name').textContent.trim(),tiles:[...d.querySelectorAll('.tile')].map(t=>({href:t.getAttribute('href'),title:t.querySelector('h3').textContent.trim()}))})));
         const sorted=a=>[...a].sort((x,y)=>x.localeCompare(y,'en',{sensitivity:'base'}));
