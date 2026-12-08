@@ -66,7 +66,7 @@ try{
    assert.deepEqual(await openGroups(),initialOpen);
    await page.locator('#expandAll').click();
    await page.screenshot({path:'stage5a-screenshots/expanded-'+width+'.png',fullPage:true,animations:'disabled'});
-   assert.ok(await page.locator('.domain .tile-copy').evaluateAll(es=>es.every(e=>e.scrollHeight<=e.clientHeight+2)),'Catalogue tile text fits');
+   const clipped=await page.locator('.domain .tile-copy').evaluateAll(es=>es.filter(e=>e.scrollHeight>e.clientHeight+2||e.lastElementChild.getBoundingClientRect().bottom>e.closest('.tile').getBoundingClientRect().bottom).map(e=>({title:e.querySelector('h3').textContent,height:e.clientHeight,scroll:e.scrollHeight}))); assert.deepEqual(clipped,[],'Catalogue tile text fits at '+width+'px');
    await page.locator('#collapseAll').click();
    await page.locator('.domain summary').nth(1).focus();
    await page.keyboard.press('Enter');
