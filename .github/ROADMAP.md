@@ -175,3 +175,6 @@ Six modern/nuclear laboratories bounded audit passed; cumulative 41/43. Candidat
 
 ### Stage 4H closure
 Both astrophysics laboratories passed bounded audit. Candidate 814ec1cf77272b568731fd4a0df39652ea446786, CI 47962046736 (87/87), ledger 8d284bc5c0744e1978241e8b1fc91811730540b3. All 48 PNG hashes and archives verified; four comparison sheets manually inspected. Batch coverage 43/43; overall evidence reconciliation, integration and post-integration certification remain pending. Main unchanged; Stage 5 not authorized.
+
+### Overall Stage 4 evidence reconciliation
+Outstanding 4C/4D/4F comparison-sheet examination completed; 264 PNGs across nine archives reconciled at overview scale. Ledger 1ea23daafd854d39785d6292afb2f8c262bc1fcc. Original hash manifests unavailable for 4C/4D; limitations retained. Coverage 43/43. Final limitations review, homepage ordering verification and integration certification pending. Main unchanged.
