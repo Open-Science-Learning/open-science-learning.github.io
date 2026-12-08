@@ -61,3 +61,5 @@ SEO-1 formally closed 2026-12-08 with user-approved qualification: independent p
 
 ## SEO-2 post-Stage 5 implementation
 Baseline 3eba5930018514492faa2df7bf5b07c80126d1af; Stage 5 formally closed. All 44 sitemap pages inspected: 44 titles, no descriptions detected. Metadata implemented in 9527e3ab03f37a8f288ae8f2aee53f9ad79cc6db (14), f5d106d544540307078a6d74a404cdf668ebf6e1 (15), 92805dbce9f9c4be8a2f4a67971cb725d9fa9478 (15). Head title replacement and description insertion only. Intermediate commits skip CI pending complete metadata assertions and branch trigger. Full diff verification, scientific accuracy review, uniqueness/HTML checks, fresh combined CI and production certification pending. Main unchanged.
+
+SEO-2C: extend source/HTTP metadata assertions, add three-engine rendered metadata/source comparison, extend production browser metadata checks and enable SEO-2 branch CI. No existing checks removed. Certification pending.
