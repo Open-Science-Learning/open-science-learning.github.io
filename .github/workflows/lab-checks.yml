@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -39,6 +39,13 @@ jobs:
         env:
           PW_BROWSER: ${{ matrix.browser }}
         run: node tests/browser-checks.mjs
+      - name: Upload Stage 5A catalogue screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage5a-screenshots-${{ matrix.browser }}
+          path: stage5a-screenshots/
+          if-no-files-found: error
       - name: Run scientific references, boundaries and deterministic random checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
