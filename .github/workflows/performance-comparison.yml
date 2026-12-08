@@ -1,7 +1,7 @@
 name: Stage 3 paired performance comparison
 on:
   push:
-    branches: [main, qa/stage-3-performance]
+    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit]
     paths:
       - 'tests/**'
       - '.github/workflows/**'
