@@ -73,6 +73,32 @@ try{
    assert.deepEqual(await openGroups(),initialOpen);
  }
  await page.setViewportSize({width:1280,height:900});
+ // Stage 5B: capture inquiry prompts and expanded explanations at each viewport.
+ await mkdir('stage5b-screenshots',{recursive:true});
+ for(const path of ['collisions.html','energy.html','forces.html','moments.html','motion-graphs.html','projectile-motion.html','momentum-2d.html']){
+   await page.goto(base+path);
+   if(path==='projectile-motion.html'){
+     const results=[];
+     for(const angle of [30,60]){
+       await page.locator('#angle').evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},angle);
+       const match=(await page.locator('#range').textContent()).match(/Range: ([\d.]+) m · Peak: ([\d.]+) m · Flight time: ([\d.]+) s/);
+       assert.ok(match,'Projectile comparison readouts');
+       results.push(match.slice(1).map(Number));
+     }
+     assert.equal(results[0][0],results[1][0]);
+     assert.ok(results[1][1]>results[0][1]&&results[1][2]>results[0][2]);
+   }
+   const explanation=page.locator('details').filter({hasText:'Explain the science'}).first();
+   assert.equal(await explanation.getAttribute('open'),null);
+   await explanation.locator('summary').click();
+   for(const width of [1280,768,390]){
+     await page.setViewportSize({width,height:900});
+     assert.ok(await page.locator('.challenge').first().isVisible());
+     assert.ok(await explanation.isVisible());
+     await page.screenshot({path:'stage5b-screenshots/'+path.replace('.html','')+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await page.setViewportSize({width:1280,height:900});
 
  for(const path of paths){
    const initialValues={};
