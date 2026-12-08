@@ -29,7 +29,7 @@ if(lab==='rms-speed'){
 await set('t',1000);await set('m',2);const expected=Math.sqrt(3*8.314*1000/.002);near(await page.evaluate(()=>OSCModels.rmsSpeed(1000,2)),expected);assert.match(await page.locator('#result').innerText(),/outside selected axis range/);await shot('outside-range');await set('speedRange',9000);await shot('expanded-range');await set('t',100);await set('m',44);near(await page.evaluate(()=>OSCModels.rmsSpeed(100,44)),Math.sqrt(3*8.314*100/.044));
 }
 if(lab==='gas-laws'){
-await set('volume',2);await set('temp',500);assert.match(await page.locator('#result').innerText(),/415\.7 kPa/);near(Number(await page.locator('#gauge').getAttribute('height')),415.7/450*210);await shot('compressed-hot');await page.locator('#piston').press('End');await set('temp',200);assert.match(await page.locator('#result').innerText(),/33\.3 kPa/);await shot('expanded-cold');
+await set('volume',2);await set('temp',500);assert.match(await page.locator('#result').innerText(),/415\.7 kPa/);near(Number(await page.locator('#gauge').getAttribute('height')),(.2*8.314*500/2)/450*210);await shot('compressed-hot');await page.locator('#piston').press('End');await set('temp',200);assert.match(await page.locator('#result').innerText(),/33\.3 kPa/);await shot('expanded-cold');
 }
 }await page.close();
 }}finally{await browser.close()}
