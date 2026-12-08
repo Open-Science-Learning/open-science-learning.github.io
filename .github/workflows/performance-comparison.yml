@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      OSC_BASELINE_SHA: 787b15fc862485aba29a6729fed2565dcc8aaed5
+      OSC_BASELINE_SHA: 7a94e2e20ac79eda566d7e41d5927070946fff85
       OSC_REFACTORED_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
