@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 26/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 32/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -32,12 +32,12 @@ Coverage: 26/43 bounded batch audit passed. Inventory from main index.html. Batc
 | 4D | potential-divider.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4D | potentiometer.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4D | circuit-builder.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
-| 4E | electric-field.html | Pending | Pending | Pending | Pending | Pending |
-| 4E | magnetic-force.html | Pending | Pending | Pending | Pending | Pending |
-| 4E | induction.html | Pending | Pending | Pending | Pending | Pending |
-| 4E | capacitor-rc.html | Pending | Pending | Pending | Pending | Pending |
-| 4E | ac-rlc.html | Pending | Pending | Pending | Pending | Pending |
-| 4E | bridge-rectifier.html | Pending | Pending | Pending | Pending | Pending |
+| 4E | electric-field.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4E | magnetic-force.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4E | induction.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4E | capacitor-rc.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4E | ac-rlc.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
+| 4E | bridge-rectifier.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4F | first-law.html | Pending | Pending | Pending | Pending | Pending |
 | 4F | rms-speed.html | Pending | Pending | Pending | Pending | Pending |
 | 4F | gas-laws.html | Pending | Pending | Pending | Pending | Pending |
@@ -81,3 +81,6 @@ Run 47943013235 candidate e1aee0514bcbbd4ca71bf3edfbb4e4fa288bed47: 63 applicabl
 
 ## 4D closure
 Corrected candidate 299f1afc421d4147fdb7aabe0b74172f38e25c26, run 47944647156: all 63 applicable steps passed. Archives 16116458267, 16116588018, 16115029431 CRC verified, 36 PNGs each. Nine corrected Ohm law mobile screenshots (default, zero and maximum across three engines) visually inspected: stacked controls clear of circuit and result, readings .60, 0 and 6 A. Other five labs previously reviewed, unchanged by scoped correction. Bounded pass, cumulative 26/43; limitations from checkpoint retained.
+
+## 4E closure
+Candidate 1b367fc830e4ccc5a84fcfedf60bb03b9e4829d2, run 47949495139: 69 applicable steps passed. Archives 16118706404, 16118204356, 16117217926 each CRC checked, 44 PNGs each. All 12 desktop/mobile comparison sheets examined across current and preceding manual sessions. Electric field: 1 nC at 1 m gives 8.98755 V and N/C; singularity and cancellation states visible. Magnetic force: ±1 N, balance 351.9/148.1 g, zero force 250 g; arrows reverse. Induction: Gaussian flux model, ±1.213 V at ±0.5 m for reference velocity; reset zero; moving snapshot is injected state, not full trajectory. RC: 1 s time constant, 6.321 V charging and 3.679 V discharging reference; charged snapshot shows 632 µC; injected sparse history not full exponential trace. AC RLC: resonance Z=50 ohm, I=.2 A, P=2 W; high frequency traces visible, near resonance traces intentionally clipped by selected scope range; mobile labels small. Bridge: fixed 0.7 V per diode, 10 V peak gives 8.6 V and 17.2 mA at 500 ohm; opposite diode pairs highlighted, zero phase off; corrected 470 ohm default slider commit 5b67d9a575f094b6fe40eee920b28ec8161d6506. No gross layout defect in sampled overviews. Not exhaustive touch, animation or native-resolution readability certification. Bounded pass 32/43; 4F eligible.
