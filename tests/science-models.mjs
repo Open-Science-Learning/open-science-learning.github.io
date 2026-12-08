@@ -75,3 +75,13 @@ return count;
 const start=performance.now();
 const assertions=checkModels(window);
 console.log(JSON.stringify({suite:'direct scientific models',assertions,elapsedMs:performance.now()-start}));
+
+// Exhaustive permitted slider grid, all phases bounded by complex envelope.
+let standingCases=0;const maxima=[0,0,0,0];
+for(let ti=4;ti<=64;ti++)for(let fi=5;fi<=240;fi++)for(const left of [false,true])for(const right of [false,true]){
+ const samples=window.OSCModels.standingSamples(2,Math.sqrt(ti),2*Math.PI*fi/20,left,right);
+ const peak=Math.max(...samples.map(s=>Math.hypot(s.re,s.im)));
+ if(!(peak<.13))throw Error('Standing wave clipping '+[ti,fi,left,right,peak]);
+ const i=2*Number(left)+Number(right);maxima[i]=Math.max(maxima[i],peak);standingCases++;
+}
+console.log(JSON.stringify({suite:'standing-wave unclipped envelope',standingCases,maxima}));
