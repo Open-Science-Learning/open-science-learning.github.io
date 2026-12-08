@@ -275,6 +275,22 @@ try{
    }
  }
  await opticsContext.close();
+ await mkdir('stage5e-screenshots',{recursive:true});
+ const circuitsContext=await browser.newContext({reducedMotion:'reduce'});
+ const circuits=await circuitsContext.newPage();
+ await circuits.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const [name,phrase] of [['circuit-builder','same battery EMF'],['ohms-law','double the current'],['resistivity','Restore the original length'],['internal-resistance','graph slope'],['potential-divider','LDR in the upper position'],['potentiometer','supply voltage of 6 V']]){
+   for(const width of [1280,768,390]){
+     await circuits.setViewportSize({width,height:900});
+     await circuits.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+     await circuits.locator('.osc-nav').waitFor();
+     assert.ok((await circuits.locator('.challenge').innerText()).includes(phrase),name+' inquiry');
+     assert.equal(await circuits.locator('button').filter({hasText:/Slower|Faster/}).count(),0,name+' static');
+     if(name==='circuit-builder'){await circuits.locator('#example').click();assert.match(await circuits.locator('#result').innerText(),/0\.599 A/);}
+     await circuits.screenshot({path:'stage5e-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await circuitsContext.close();
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
