@@ -49,3 +49,6 @@
 - https://open-science-learning.github.io/xray.html
 
 Certification, production HTTP verification and registration pending.
+
+## Candidate CI evidence
+Run 47997457942 at 9d9950d49d3914cae245090f6c7510946ede9044: all three browser jobs successful. Actual logs 147244192938, 147244193194, 147244193292 each confirm 44 canonical indexable HTTP pages and valid sitemap/robots. 24 screenshot archives listed, contents not independently inspected; no rendered changes in this batch. Production verifier extended to require exact robots/sitemap hashes and reject restrictive HTTP and HTML directives and incorrect canonicals. Final CI and public deployment pending.
