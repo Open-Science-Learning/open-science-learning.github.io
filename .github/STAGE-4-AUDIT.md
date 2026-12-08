@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 35/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 41/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -41,12 +41,12 @@ Coverage: 35/43 bounded batch audit passed. Inventory from main index.html. Batc
 | 4F | first-law.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4F | rms-speed.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
 | 4F | gas-laws.html | Reviewed | Reference case passed | Default and boundary overview reviewed | CI passed | Bounded audit passed |
-| 4G | photoelectric.html | Pending | Pending | Pending | Pending | Pending |
-| 4G | line-spectra.html | Pending | Pending | Pending | Pending | Pending |
-| 4G | xray.html | Pending | Pending | Pending | Pending | Pending |
-| 4G | nuclear-decay.html | Pending | Pending | Pending | Pending | Pending |
-| 4G | radioactive-decay.html | Pending | Pending | Pending | Pending | Pending |
-| 4G | pet-scanning.html | Pending | Pending | Pending | Pending | Pending |
+| 4G | photoelectric.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
+| 4G | line-spectra.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
+| 4G | xray.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
+| 4G | nuclear-decay.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
+| 4G | radioactive-decay.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
+| 4G | pet-scanning.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
 | 4H | stellar-radius.html | Pending | Pending | Pending | Pending | Pending |
 | 4H | hubble-law.html | Pending | Pending | Pending | Pending | Pending |
 
@@ -93,3 +93,6 @@ Corrected candidate a046febf831dcd822be84fbfe1ea33b4bf48e3e9, run 47956335168: 7
 
 ## 4G implementation checkpoint
 Reviewed six modern/nuclear laboratory sources. Photoelectric H=0.4135667696 eV per 10^14 Hz, threshold and retarding current reference; preset/reset exact editor synchronization and reduced-motion reset corrected in 59969df54608e88fd0bf9a26d985417f3e82d4c9. Hydrogen E=-13.6057/n², 45 transitions for n=1..10, Balmer and Lyman references. X-ray transmission exp(-mu*d), zero thickness and optical depth 2 and 25. Nuclear decay daughter isotope identities conserve nucleon number and charge; schematic clusters not quantitative. Radioactive decay independent expected 250 of 500 after one half-life, seeded sample with bounded statistical tolerance; injected time snapshot not elapsed playback certification. PET 511 keV photons, detector radius 165 drawing units, discretised endpoints and 160-line retention; drag exact editor synchronization corrected in 07a8dec9503163ea22902292072e4b9b47f59708. Tests 4163d5cee46c8209035108262cb031ff0e3fc8db, workflow a0099a5da7930804d98a4879fe77122b734b5af8. Expected 48 screenshots per engine, 144 total, with revision and hash manifests. Manual semantic review remains separate. No certification until exact candidate CI and actual visual inspection; coverage 35/43.
+
+## 4G closure
+Exact candidate 6d423990c8f9fefd9d3aa1ff8b0ac14863114cf9, CI 47959369690, 81 applicable steps passed. Archives Chromium 16123462005, Firefox 16123267116, WebKit 16122368748: CRC, exact manifest revision and all 144 PNG SHA-256 hashes independently verified. All twelve desktop/mobile comparison sheets actually opened and visually examined. Photoelectric default/reset and below-threshold/retarding curves consistent; mobile labels small; preset exact editor tested, phase-dependent animation not recertified. Line spectra Balmer visible lines, Lyman blank visible spectrum, all-transition absorption rendered; 45-transition mobile list very long and dense, overview not individual row pixel inspection. X-ray zero thickness 100%, optical depth 2 13.5%, depth 25 1.39e-9% transmission, consistent graphs. Nuclear four modes show daughter and emitted particle, schematic clusters and small mobile quark labels. Radioactive decay 270/500 sampled vs 250 expected after injected 5 s, not actual elapsed playback test. PET single and 170 events/160 displayed lines, 511 keV, clear resets counts; discretized chords approximate hotspot, extreme hotspot outside schematic body ellipse but inside detector ring; actual pointer drag not independently exercised by dedicated test. No blocking visual defect at overview scale. Bounded pass 41/43, 4H eligible. Main unchanged.
