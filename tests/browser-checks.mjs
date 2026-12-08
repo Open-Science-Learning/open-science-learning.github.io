@@ -314,6 +314,35 @@ try{
    }
  }
  await fieldsContext.close();
+ await mkdir('stage5g-screenshots',{recursive:true});
+ const thermalContext=await browser.newContext({reducedMotion:'reduce'});
+ await thermalContext.addInitScript(()=>{let now=0,queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceThermalFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
+ const thermal=await thermalContext.newPage();
+ await thermal.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const [name,phrase] of [['first-law','transfer 50 J'],['gas-laws','Set 250 K and 5 L'],['rms-speed','Start at 300 K and 20 g/mol']]){
+   for(const width of [1280,768,390]){
+     await thermal.setViewportSize({width,height:900});
+     await thermal.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+     await thermal.locator('.osc-nav').waitFor();
+     assert.ok((await thermal.locator('.challenge').innerText()).includes(phrase));
+     await thermal.evaluate(name=>{
+       const click=id=>document.getElementById(id).click(),set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},near=(a,b)=>{if(Math.abs(a-b)>1e-7)throw Error(name+' '+a+' != '+b)};
+       if(name==='first-law'){set('vol',2.5);near(Q,0);near(W,-C*(T-300));if(!(W<0&&T>300))throw Error('compression signs');click('reset');click('apply');near(Q,50);near(W,0);near(C*(T-300),50);}
+       else {
+         near(playbackRate,.5);const p=particles[0];p.x=100;p.y=100;
+         const vx=name==='gas-laws'?p.vx:Math.cos(p.a)*p.q*80;
+         const pauseId=name==='gas-laws'?'pauseGas':'pause';
+         const before=document.getElementById('result').textContent;
+         advanceThermalFrame(40);near(p.x,100);click(pauseId);advanceThermalFrame(40);near(p.x,100+vx*.02);click('playFaster');advanceThermalFrame(40);near(p.x,100+vx*.06);click(pauseId);advanceThermalFrame(40);near(p.x,100+vx*.06);click('playSlower');
+         if(before!==document.getElementById('result').textContent)throw Error('physical readout changed');
+         if(name==='gas-laws'){set('temp',250);set('volume',5);const pressure=()=>parseFloat(document.getElementById('pressureLabel').textContent);const p0=pressure();set('volume',2.5);if(Math.abs(pressure()/p0-2)>.01)throw Error('Boyle ratio');set('volume',5);set('temp',500);if(Math.abs(pressure()/p0-2)>.01)throw Error('temperature ratio');}
+         else {set('m',20);set('t',300);const u=()=>rms(n('t'),n('m'));const u0=u();set('t',600);near(u()/u0,Math.SQRT2);set('t',300);set('m',40);near(u()/u0,Math.SQRT1_2);}
+       }
+     },name);
+     await thermal.screenshot({path:'stage5g-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
+   }
+ }
+ await thermalContext.close();
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
