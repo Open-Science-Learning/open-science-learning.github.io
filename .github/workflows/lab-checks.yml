@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, qa/search-discoverability]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -35,6 +35,8 @@ jobs:
         run: |
           python3 -m http.server 8000 > /tmp/osc-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html > /dev/null && break; sleep 1; done
+      - name: Validate search discoverability
+        run: python3 tests/seo-checks.py
       - name: Run desktop, tablet, mobile and feedback checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
