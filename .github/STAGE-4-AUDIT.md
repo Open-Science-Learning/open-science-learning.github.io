@@ -2,7 +2,7 @@
 
 Entry: 584f3a91b2223b077fe9a4c381446e2818fad35c; rollback baseline/stage-4-entry. Stage 3 production 225f66d321486b8b768084a9ae4a2aa4d6de95b7; regression 47834631077, performance 47834631046, stability 47834631053, deployment 47834630396. Ten archives independently CRC checked and parsed, revision pins and cohort uniqueness verified, 1332 resource sums reconciled. Cold means 26398.23 B, warm totals 382182 B. Full regression workflow includes all four direct suites and browser science. Stage 4 push trigger enabled at 1273f7f0cce1ebc3df1b51508ea71f12f7ec1920.
 
-Coverage: 41/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
+Coverage: 43/43 bounded batch audit passed. Inventory from main index.html. Batches group related scientific principles; 4A begins with motion graphs because of prior interaction defect. Monitor standing/RMS retention, polarization/photoelectric phase variation, AC RLC graph scaling and touch/reset coverage. No defect inferred solely from prior benchmark variability.
 
 | Batch | Laboratory | Scientific | Independent numerical | Actual screenshot inspection | Browser/interaction | Certification |
 |---|---|---|---|---|---|---|
@@ -47,8 +47,8 @@ Coverage: 41/43 bounded batch audit passed. Inventory from main index.html. Batc
 | 4G | nuclear-decay.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
 | 4G | radioactive-decay.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
 | 4G | pet-scanning.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
-| 4H | stellar-radius.html | Pending | Pending | Pending | Pending | Pending |
-| 4H | hubble-law.html | Pending | Pending | Pending | Pending | Pending |
+| 4H | stellar-radius.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
+| 4H | hubble-law.html | Reviewed | Bounded references passed | Desktop/mobile overview reviewed | Three-engine CI passed | Bounded audit passed |
 
 For each laboratory append evidence: source SHA, references, assumptions, independent calculations, screenshot paths and actual observations, browser/interaction evidence, severity and confirmed/suspected/idealisation classification, corrections, tests, remaining limitations, commit and exact CI run. Pending is not certified. Preserve discovery, all URLs and existing tests. Require full regression on production changes; documentation-only evidence review does not require fresh CI. Final consistency review, main divergence check and post-integration certification before closure. No Stage 5 work.
 
@@ -99,3 +99,6 @@ Exact candidate 6d423990c8f9fefd9d3aa1ff8b0ac14863114cf9, CI 47959369690, 81 app
 
 ## 4H implementation checkpoint
 Stellar radius source 0226335c726f1ac20378e8e6b980a53330f9b036: Wien peak 2.897771955e6/T nm, Stefan–Boltzmann radius reference, default and extreme cool/luminous and hot/faint disk ratios, fixed Sun radius at unchanged zoom, shared zoom bounds and explicit clipping. Hubble source a79cab625f9e1e19e4b7da20be20ee71409cae3c: v=Hd, z=v/c low-redshift approximation, zero-noise measurements 700/7000/21000 km/s at 10/100/300 Mpc, H90 at 300 Mpc with ±500 km/s noise, clear and H-change reset. Measurement history unbounded by design; monitor long sessions, no arbitrary cap introduced. Background galaxy near apparatus edge requires visual review. No source changes warranted at this checkpoint. Tests 2afd0f540cd6eaca469fc60ae1f84453ddb40801; workflow c388793322843b630d73f440bddd4c686a8d289e. Expected 16 screenshots per engine, 48 total with exact revision/hash manifest. CI and manual visual review pending; coverage 41/43. Stage 5 not authorized.
+
+## 4H closure
+Candidate 814ec1cf77272b568731fd4a0df39652ea446786; CI 47962046736, 87 applicable steps passed. Firefox 16125175663, Chromium 16124507414, WebKit 16122744716: CRC, exact manifest revision, 48 SHA-256 hashes and PNG decoding independently verified. Four comparison sheets actually opened, all 48 screenshots represented. Stellar default near-equal disks, cool luminous intentional clipping, zoom-out restores full disk, hot faint zoom shows small star and blue-shifted peak; graph stable under zoom. Hubble default, zero-noise points on line, maximum-noise points clustered near 300 Mpc, minimum distance near origin; no blocking apparatus clipping at overview scale. Mobile SVG labels small; comparison-sheet inspection not pixel-level. Unbounded Hubble measurement history and long-session behavior not recertified. Bounded batch coverage 43/43; overall Stage 4 evidence reconciliation and integration remain separate. Main unchanged; Stage 5 not authorized.
