@@ -143,6 +143,47 @@ try{
  assert.ok(Math.abs(flight.v-(12-9.81*flight.t))<1e-8);
  assert.deepEqual(flight.p,[flight.t,flight.h,flight.v,flight.a]);
  assert.ok(flight.pausedUnchanged&&flight.resumed&&flight.reset);
+ // Supplementary deterministic timing: isolate wall clock and RAF, exercise actual page callbacks.
+ const timingContext=await browser.newContext({reducedMotion:'no-preference'});
+ await timingContext.addInitScript(()=>{
+   let clock=1000,id=0;const queue=new Map();
+   Object.defineProperty(performance,'now',{value:()=>clock});
+   window.requestAnimationFrame=fn=>{queue.set(++id,fn);return id};
+   window.cancelAnimationFrame=i=>queue.delete(i);
+   window.advanceFrame=ms=>{clock+=ms;const jobs=[...queue.values()];queue.clear();for(const fn of jobs)fn(clock)};
+ });
+ const tp=await timingContext.newPage();
+ await tp.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const name of ['collisions','energy','momentum-2d','driven-resonance','damping','standing-waves','wave-explorer','interference']){
+   await tp.goto(base+name+'.html');
+   const outcome=await tp.evaluate(name=>{
+     const check=(ok,label)=>{if(!ok)throw Error(name+': '+label)};
+     const near=(a,b,label,tol=1e-8)=>check(Math.abs(a-b)<tol,label+' '+a+' vs '+b);
+     const click=id=>document.getElementById(id).click();
+     const phaseLab=['driven-resonance','standing-waves','wave-explorer','interference'].includes(name);
+     const pauseId=['collisions','momentum-2d'].includes(name)?'playPause':name==='energy'?'run':'pause';
+     const state=()=>phaseLab?phase:name==='energy'?elapsed:t;
+     const frequency=name==='driven-resonance'?n('f'):name==='standing-waves'?num('frequency'):name==='wave-explorer'?n('freq'):1;
+     const factor=phaseLab?frequency*(name==='driven-resonance'||name==='standing-waves'?2*Math.PI:1):1;
+     const expectedRate=['driven-resonance','standing-waves','wave-explorer'].includes(name)?.25:.5;
+     if(!phaseLab)click('run');
+     const before=state();advanceFrame(40);near(state()-before,.04*expectedRate*factor,'default time increment');
+     if(name==='collisions'){const z=calc();near(z.a*z.u+z.b*z.v,z.a*z.x+z.b*z.y,'momentum');check(t<2,'pre-impact time');}
+     if(name==='energy'){const m=n('mass'),H=n('height'),s=n('fraction')/100;const z=OSCModels.mechanicalEnergy(m,H,s,9.81);near(z.U+z.K,m*9.81*H,'energy');near(s,(elapsed/Math.sqrt(2*H/9.81))**2,'fall fraction',.001);}
+     if(name==='momentum-2d'){const q=params(),p=positions(q,t);near(p[0][0],X+(t-1)*q.u*scale,'position');near(q.m*q.vx+q.M*q.wx,q.m*q.u,'x momentum');near(q.m*q.vy+q.M*q.wy,0,'y momentum');}
+     if(name==='damping'){const d=displacement(t),dots=[...document.querySelectorAll('#labScene circle')];check(dots.some(e=>Math.abs(+e.getAttribute('cx')-(75+59*t))<.01&&Math.abs(+e.getAttribute('cy')-(195+85*(1-d)))<.01),'graph marker at physical time');}
+     if(name==='standing-waves'){near(+document.getElementById('driveTip').getAttribute('cy'),Y(samples[0].re*Math.cos(phase)-samples[0].im*Math.sin(phase)),'driver phase');}
+     if(name==='wave-explorer'){check(document.getElementById('lambda').textContent.includes((n('velocity')/n('freq')).toFixed(2)),'physical wavelength');}
+     const prior=state();click(pauseId);advanceFrame(40);near(state(),prior,'pause');
+     click(pauseId);advanceFrame(40);near(state()-prior,.04*expectedRate*factor,'resume');
+     click('playFaster');const faster=state();advanceFrame(40);near(state()-faster,.04*expectedRate*2*factor,'faster time increment');
+     if(['collisions','energy','momentum-2d'].includes(name)){click('reset');near(state(),0,'reset');}
+     if(name==='damping'){click('run');near(state(),0,'restart');}
+     return name;
+   },name);
+   assert.equal(outcome,name);
+ }
+ await timingContext.close();
  for(const path of paths){
    const initialValues={};
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){
