@@ -367,6 +367,40 @@ try{
    }
  }
  await modernContext.close();
+ await mkdir('stage5i-screenshots',{recursive:true});
+ const astroContext=await browser.newContext({reducedMotion:'reduce'});
+ const astro=await astroContext.newPage();
+ await astro.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ for(const name of ['hubble-law','stellar-radius']){
+  for(const width of [1280,768,390]){
+   await astro.setViewportSize({width,height:900});
+   await astro.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+   await astro.locator('.osc-nav').waitFor();
+   assert.ok((await astro.locator('.challenge').innerText()).includes(name==='hubble-law'?'underlying predicted slope':'quadruple luminosity'));
+   await astro.evaluate(name=>{
+    const set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},click=id=>document.getElementById(id).click(),near=(a,b,tol=1e-8)=>{if(Math.abs(a-b)>tol)throw Error(name+' '+a+' != '+b)};
+    if(name==='hubble-law'){
+     set('H',70);set('noise',0);click('reset');
+     for(const d of [50,100,200]){set('d',d);click('measure')}
+     near(points.length,3);for(const [i,v] of [3500,7000,14000].entries())near(points[i][1],v);
+     near((points[2][1]-points[0][1])/(points[2][0]-points[0][0]),70);
+     set('noise',500);for(const d of [50,100,200]){set('d',d);for(let i=0;i<4;i++)click('measure')}
+     for(const [d,v] of points.slice(3))if(Math.abs(v-70*d)>500)throw Error('peculiar velocity bound');
+     set('H',80);near(points.length,0);set('H',70);set('noise',0);for(const d of [50,100,200]){set('d',d);click('measure')}
+    }else{
+     const disks=()=>{const star=document.querySelector('#labScene circle[clip-path="url(#starWindow)"]');const sun=[...document.querySelectorAll('#labScene circle')].find(e=>Number(e.getAttribute('cx'))===415);if(!star||!sun)throw Error('missing disks');return [Number(star.getAttribute('r')),Number(sun.getAttribute('r'))]};
+     set('t',5000);set('l',1);const [r0,s0]=disks();
+     const expected=Math.sqrt(3.828e26/(4*Math.PI*5.670374419e-8*5000**4))/6.957e8;near(r0/s0,expected,1e-6);
+     set('t',10000);const [r1,s1]=disks();near(r1/r0,.25,1e-6);near(s1,s0);
+     set('t',5000);set('l',4);const [r2,s2]=disks();near(r2/r0,2,1e-6);near(s2,s0);
+     click('zoomIn');const [r3,s3]=disks();near(r3/s3,r2/s2,1e-6);click('zoomOut');near(disks()[0],r2,1e-6);
+    }
+   },name);
+   await astro.screenshot({path:'stage5i-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
+  }
+ }
+ await astroContext.close();
+
  // Verify physical simulation controls and important numerical readouts in the browser.
  await page.goto(base+'circuit-builder.html');await page.locator('#parallel').click();assert.match(await page.locator('#result').innerText(),/1\.198 A/);
  await page.locator('#example').click();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
