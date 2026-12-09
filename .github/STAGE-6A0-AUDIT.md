@@ -28,3 +28,11 @@ Commit `502da7d8a4459120acb4a45a66831058dbe0271b` adds drags of both source iden
 Run 48248015526 stopped before lab checks because its browser SEO assertion counted four SVG marker titles alongside the HTML page title. Commit `22df053f71cc652cd2b94fe447533620aff901ff` filters to HTML title elements, preserving the single-title check and SVG marker labels. The replacement run 48249153481 cleared that step in Chromium and WebKit at the observed checkpoint. Firefox had not reached it.
 
 Individually reviewed the default Electric Field captures at 390, 768 and 1280 px from Chromium artifact 16257618032. Both plots and paired markers are visible and aligned in all three. At 390 px the plots sit below the full settings and calculation panel, the graph labels and marker targets are small, and the rightmost calculation column spills past its enclosing card. At 768 px the plots are also below the settings. Treat these observations as follow-up layout work before visual acceptance. The targeted drag evidence remains separate.
+
+### Targeted capture review and mobile layout follow-up
+
+Run 48249153481 passed all three engines. Inspected the plot and readout regions at native pixel scale in the six targeted Electric Field captures from Chromium artifact 16258655417, Firefox 16258725878, and WebKit 16258472749. Both pairs of markers align after the drags. All three mobile captures show small graph labels and calculation cells spilling past the card. The mobile field probe correctly shows an outside-range value after the drag sequence.
+
+Individually inspected the complete WebKit Nuclear Decay captures at 390, 768 and 1440 px from artifact 16257344182. The electron antineutrino overbar is visible in beta minus at all three widths, and the electron neutrino in beta plus remains unbarred. Visual verification of this notation defect passes on the tested draft content. Production acceptance follows integration.
+
+Electric Field commit `01b96e34a69a3e50d2721255f8dc46f1ceb30a3b` places both plots before the long settings panel at narrow widths, allocates more plot space on desktop, enlarges labels and marker targets, and contains the calculation table. Inline script syntax passed. Recheck fresh captures and drag behavior across engines before accepting the layout.
