@@ -24,6 +24,19 @@ async function measure(t,v,path,repeat,session=null){
  await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:!session});
  if(session) await cdp.send('Network.setBlockedURLs',{urls:['https://static.cloudflareinsights.com/*']});
  await cdp.send('Performance.enable');
+ if(!session||!session.layoutShiftObserver){
+ await p.addInitScript(()=>{
+  window.oscLoadLayoutShift=null;
+  if(!PerformanceObserver.supportedEntryTypes.includes('layout-shift'))return;
+  window.oscLoadLayoutShift=0;
+  new PerformanceObserver(list=>{
+   for(const entry of list.getEntries()){
+    if(!entry.hadRecentInput)window.oscLoadLayoutShift+=entry.value;
+   }
+  }).observe({type:'layout-shift',buffered:true});
+ });
+ if(session)session.layoutShiftObserver=true;
+ }
  const response=await p.goto(new URL(path,t.url).href,{waitUntil:'load',timeout:30000});
  assert.ok(response?.ok(),t.name+' '+path+' HTTP failure');
  await p.locator('.osc-nav').waitFor({timeout:10000});
@@ -32,7 +45,7 @@ async function measure(t,v,path,repeat,session=null){
  const n=performance.getEntriesByType('navigation')[0];
  const paints=Object.fromEntries(performance.getEntriesByType('paint').map(p=>[p.name,p.startTime]));
  const resources=[n,...performance.getEntriesByType('resource')].map(r=>({url:r.name,initiator:r.initiatorType??'navigation',transferBytes:r.transferSize,encodedBytes:r.encodedBodySize,decodedBytes:r.decodedBodySize,overheadBytes:r.transferSize>0?r.transferSize-r.encodedBodySize:0}));
- return {resources,domContentLoadedMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,readyTwoFramesMs:performance.now(),firstContentfulPaintMs:paints['first-contentful-paint']??null,transferBytes:n.transferSize+performance.getEntriesByType('resource').reduce((a,r)=>a+r.transferSize,0)};
+ return {resources,loadLayoutShift:window.oscLoadLayoutShift,domContentLoadedMs:n.domContentLoadedEventEnd,loadMs:n.loadEventEnd,readyTwoFramesMs:performance.now(),firstContentfulPaintMs:paints['first-contentful-paint']??null,transferBytes:n.transferSize+performance.getEntriesByType('resource').reduce((a,r)=>a+r.transferSize,0)};
  });
  assert.equal(timing.resources.reduce((sum,r)=>sum+r.transferBytes,0),timing.transferBytes);
  assert.ok(timing.resources.every(r=>[r.transferBytes,r.encodedBytes,r.decodedBytes].every(x=>Number.isFinite(x)&&x>=0)));
@@ -51,7 +64,7 @@ try{
  for(const t of order)samples.push(await measure(t,v,path,r));
  }
  assert.equal(samples.length,43*2*2*repeats);
- const metrics=['domContentLoadedMs','loadMs','readyTwoFramesMs','firstContentfulPaintMs','transferBytes','scriptMs','taskMs','jsHeapBytes','layoutCount'];
+ const metrics=['domContentLoadedMs','loadMs','readyTwoFramesMs','firstContentfulPaintMs','transferBytes','scriptMs','taskMs','jsHeapBytes','layoutCount','loadLayoutShift'];
  const summaries=[];
  for(const v of views)for(const path of paths){
  const row={viewport:v.name,path};

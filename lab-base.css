@@ -22,3 +22,21 @@
   padding: .15rem 0;
   text-decoration: underline;
 }
+
+.science-explanation-body {
+  max-width: 72ch;
+}
+
+.science-explanation-body h4 {
+  font-size: 1.125rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.science-explanation-body p {
+  margin: 0.75rem 0;
+}
+
+.science-explanation-body math[display="block"] {
+  font-size: 1.25rem;
+  margin: 1rem 0;
+}
