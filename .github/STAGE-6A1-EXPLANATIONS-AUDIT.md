@@ -37,11 +37,11 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 | 6A.1D | `pendulum.html` | Implemented, certification pending |
 | 6A.1D | `standing-waves.html` | Implemented, certification pending |
 | 6A.1D | `wave-explorer.html` | Implemented, certification pending |
-| 6A.1E | `diffraction-grating.html` | Pending |
-| 6A.1E | `double-slit.html` | Pending |
-| 6A.1E | `lenses.html` | Pending |
-| 6A.1E | `polarization.html` | Pending |
-| 6A.1E | `refraction.html` | Pending |
+| 6A.1E | `diffraction-grating.html` | Implemented, certification pending |
+| 6A.1E | `double-slit.html` | Implemented, certification pending |
+| 6A.1E | `lenses.html` | Implemented, certification pending |
+| 6A.1E | `polarization.html` | Implemented, certification pending |
+| 6A.1E | `refraction.html` | Implemented, certification pending |
 | 6A.1F | `ac-rlc.html` | Pending |
 | 6A.1F | `bridge-rectifier.html` | Pending |
 | 6A.1F | `capacitor-rc.html` | Pending |
@@ -101,3 +101,15 @@ Mechanics uses the same native MathML markup as the pilot. Exact candidate CI an
 | Wave explorer | Explained crest motion, wavelength and frequency using the wave-speed relationship. | The product is in m/s. Fixed speed forces reciprocal frequency and wavelength. Amplitude is fixed at 0.5 m. |
 
 Mechanics and waves references include [OpenStax University Physics Volume 1](https://openstax.org/books/university-physics-volume-1/pages/1-introduction), particularly its chapters on motion, collisions, oscillations, waves and sound. The existing CI matrix now checks and captures all implemented sections. Individual visual review, complete accessibility checks and full candidate certification remain pending. The next primary implementation batch is 6A.1E.
+
+## 6A.1E — Optics implementation
+
+| Lab | Existing claim and change | Independent check and model assumptions |
+| --- | --- | --- |
+| Diffraction grating | Explained path difference, order indexing and the two angular views. | The path difference is a length. The sine domain bounds observable orders and gives symmetric positions, including grazing endpoints. Intensity and width are unspecified. |
+| Double slit | Separated interference fringes and finite-width envelope with typeset intensity and phase terms. | Both phases are dimensionless. The small-angle limit recovers the stated fringe spacing and the centre tends to unit relative intensity. Kept the Fraunhofer model. |
+| Lenses | Defined the sign convention and described real, virtual and focal-point cases. | Each term has inverse-length units. At object distance equal to converging focal length the image is at infinity in the paraxial model. |
+| Polarisation | Explained the amplitude projection and squared intensity response for successive axes. | Uniform incident orientations give mean squared cosine one half. Parallel and crossed axes give the unit and zero intensity limits. The diagram and source-relative percentages are preserved. |
+| Refraction | Added equation and critical-angle displays with direction and normal conventions. | The sine relation is dimensionless. Normal incidence leaves direction unchanged. A lower transmitted index gives a critical angle where the right-hand sine reaches unity. |
+
+Next primary implementation batch is 6A.1F. Optics candidate CI and individual screenshot evidence are pending.

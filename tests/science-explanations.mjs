@@ -12,9 +12,10 @@ const viewports = [
 ];
 
 const laboratories = [
-  'acoustic-impedance', 'collisions', 'damping', 'doppler', 'driven-resonance',
-  'electric-field', 'energy', 'forces', 'interference', 'moments', 'momentum-2d',
-  'motion-graphs', 'pendulum', 'projectile-motion', 'standing-waves', 'wave-explorer'
+  'acoustic-impedance', 'collisions', 'damping', 'diffraction-grating', 'doppler',
+  'double-slit', 'driven-resonance',
+  'electric-field', 'energy', 'forces', 'interference', 'lenses', 'moments', 'momentum-2d',
+  'motion-graphs', 'pendulum', 'polarization', 'projectile-motion', 'refraction', 'standing-waves', 'wave-explorer'
 ];
 const screenshots = process.env.OSC_EXPLANATION_SCREENSHOTS;
 
