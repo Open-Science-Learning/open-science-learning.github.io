@@ -111,6 +111,16 @@ if(name==='bridge-rectifier'){
   await page.locator('#run').click();
   assert.equal(await exactPhase.inputValue(),await phaseControl.inputValue());
   assert.ok(await graph.isVisible());
+  const pausedPhase=await phaseControl.inputValue();
+  await page.setViewportSize({width:768,height:900});
+  await graph.scrollIntoViewIfNeeded();
+  const graphBox=await graph.boundingBox();
+  assert.ok(graphBox && graphBox.width>0 && graphBox.height>0);
+  assert.ok(graphBox.x>=0 && graphBox.x+graphBox.width<=768.5);
+  assert.equal(await phaseControl.inputValue(),pausedPhase);
+  assert.equal(await exactPhase.inputValue(),pausedPhase);
+  await shot('paused-after-tablet-resize');
+  await page.setViewportSize(viewport);
 assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
 await shot('boundary');
 }await page.close();
