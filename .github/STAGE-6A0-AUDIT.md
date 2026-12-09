@@ -110,3 +110,5 @@ Run 48252934340 passed Chromium, Firefox and WebKit at `2e882a651e59a0378f24f2f8
 ### Mobile Net label and interaction checks
 
 Run 48257754064 passed. Individually inspected the 390 px Electric Field readout in Chromium artifact 16261616469, Firefox 16261753158 and WebKit 16261283259. The Net label is intact and all four columns are contained in each capture. Commit `48150a1b478d03c2ad01ba4884ca94bb9c802c42` adds keyboard, exact entry, viewport resize and reference restoration assertions to the existing three-engine audit. Results and touch interaction evidence remain pending.
+
+Run 48260833893 failed at Stage 4E in all three engines. Chromium's assertion shows the exact-value editor retained 1 m immediately after reference restoration set the slider to 0 m. Commit `cafa5e796fd7951d7240397fba560d79da2b6088` emits the normal range input event when restoring reference values so the shared editor listener updates immediately. Inline script syntax passed. The original interaction assertions remain enabled. Verify replacement CI and then collect touch evidence.
