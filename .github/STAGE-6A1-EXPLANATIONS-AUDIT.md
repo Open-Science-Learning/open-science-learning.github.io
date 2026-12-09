@@ -191,3 +191,7 @@ Content candidate `50c3f2b2420e4a952c4a9d64ecd0bd49b58425c7` passed the local Fi
 An independent source comparison found all 43 lab pages byte-identical outside their optional science explanations, with 58,590 additional raw HTML bytes across the catalogue. Direct production HTTP checks returned all 59 exact assets of certified SEO-6. Main still pointed to the SEO-7 ledger revision.
 
 The post-SEO Motion Graphs benchmark fixture must start at 0.25× for both revisions, as confirmed by directly reading the initial Firefox control output on both worktrees. The expectation of 1× now applies only to the historical Stage 4 baseline. The correction changes the stability fixture and leaves served assets identical. Superseded runs for the response to the capacitor overflow were regression 48209766698, paired performance 48209761095 and paired stability 48209761110.
+
+### First-person editorial revision — 2026-12-09 NZDT
+
+At the user's direction, revised all 43 sections so the explanation uses the first-person plural for reasoning, calculation and observation. Kept direct statements of physics where they read naturally. Removed second-person address and direct instructions from the explanations. Source checks confirmed all 43 contain first-person plural language and no second-person pronouns or the audited direct imperatives. MathML, contextual links and all bytes outside the explanation bodies match the previous candidate. The earlier Firefox review is historical because prose reflow can affect the captures. New revision requires fresh visual evidence.
