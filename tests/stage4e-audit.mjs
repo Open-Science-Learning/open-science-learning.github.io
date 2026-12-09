@@ -113,6 +113,7 @@ if(name==='first-law'){
   assert.ok(await pressureAxis.evaluate(control=>control===document.activeElement));
   await page.keyboard.press('ArrowDown');
   assert.equal(await pressureAxis.inputValue(),'1000');
+  assert.ok(await pressureAxis.evaluate(control=>control.matches(':focus-visible')));
   await shot('pressure-axis-keyboard');
   await volume.focus();
   await volume.press('ArrowRight');
@@ -155,6 +156,13 @@ if(name==='bridge-rectifier'){
   assert.equal(await exactPhase.inputValue(),pausedPhase);
   await shot('paused-after-tablet-resize');
   await page.setViewportSize(viewport);
+  await exactPhase.focus();
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await phaseControl.evaluate(control=>control===document.activeElement && control.matches(':focus-visible')));
+  await phaseControl.press('ArrowRight');
+  assert.equal(await phaseControl.inputValue(),String(Number(pausedPhase)+1));
+  assert.equal(await exactPhase.inputValue(),await phaseControl.inputValue());
+  await shot('phase-keyboard');
 assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
 await shot('boundary');
 }await page.close();
