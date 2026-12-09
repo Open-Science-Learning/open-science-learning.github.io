@@ -269,3 +269,9 @@ Cumulative checkpoint **171/387 accepted, 216 pending**. Resume at `firefox-1440
 Individually inspected and accepted the remaining 26 Firefox desktop screenshots at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). The reviewed range runs from Forces through X-ray Attenuation, skipping the already accepted labs. All 43 Firefox desktop captures are accepted. Equations, paragraph spacing and the end of each explanation were visible. Vector arrows in Momentum 2D, both beta-decay equations in Nuclear Decay, and the grouped fraction in Refraction were legible.
 
 Cumulative checkpoint **197/387 accepted, 190 pending**. Resume at `firefox-768-ac-rlc.png` and skip the five laboratories already accepted across all engines and widths.
+
+### Visual checkpoint — Firefox tablet complete
+
+Individually inspected and accepted all 38 previously outstanding Firefox 768 px captures at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). With the five prior acceptances, all 43 Firefox tablet captures pass. The expanded panels show complete prose and legible equations. The AC RLC and Driven Resonance radicals, Double Slit and Refraction fraction grouping, Momentum 2D vector arrows and full Line Spectra explanation were visible.
+
+Cumulative checkpoint **235/387 accepted, 152 pending**. Resume at `firefox-390-ac-rlc.png`, skipping the five laboratories previously accepted across all engines and widths.
