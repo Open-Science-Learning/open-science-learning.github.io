@@ -206,6 +206,10 @@ if(name==='energy'){
   assert.equal(await frame(),release);
   assert.match(await read('result'),/Height: 10\.00 m.*Speed: 0\.00 m\/s.*Total energy: 196\.20 J/);
   await shot('reset-to-release');
+  await set('mass',10);
+  await set('height',30);
+  assert.match(await read('result'),/Height: 30\.00 m.*Speed: 0\.00 m\/s.*Total energy: 2943\.00 J/);
+  await shot('maximum-energy');
 }
 await shot('boundary');
 }await page.close();
