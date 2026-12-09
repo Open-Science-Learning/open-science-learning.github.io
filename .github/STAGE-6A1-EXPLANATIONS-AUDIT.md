@@ -42,17 +42,17 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 | 6A.1E | `lenses.html` | Implemented, certification pending |
 | 6A.1E | `polarization.html` | Implemented, certification pending |
 | 6A.1E | `refraction.html` | Implemented, certification pending |
-| 6A.1F | `ac-rlc.html` | Pending |
-| 6A.1F | `bridge-rectifier.html` | Pending |
-| 6A.1F | `capacitor-rc.html` | Pending |
-| 6A.1F | `circuit-builder.html` | Pending |
-| 6A.1F | `induction.html` | Pending |
-| 6A.1F | `internal-resistance.html` | Pending |
-| 6A.1F | `magnetic-force.html` | Pending |
-| 6A.1F | `ohms-law.html` | Pending |
-| 6A.1F | `potential-divider.html` | Pending |
-| 6A.1F | `potentiometer.html` | Pending |
-| 6A.1F | `resistivity.html` | Pending |
+| 6A.1F | `ac-rlc.html` | Implemented, certification pending |
+| 6A.1F | `bridge-rectifier.html` | Implemented, certification pending |
+| 6A.1F | `capacitor-rc.html` | Implemented, certification pending |
+| 6A.1F | `circuit-builder.html` | Implemented, certification pending |
+| 6A.1F | `induction.html` | Implemented, certification pending |
+| 6A.1F | `internal-resistance.html` | Implemented, certification pending |
+| 6A.1F | `magnetic-force.html` | Implemented, certification pending |
+| 6A.1F | `ohms-law.html` | Implemented, certification pending |
+| 6A.1F | `potential-divider.html` | Implemented, certification pending |
+| 6A.1F | `potentiometer.html` | Implemented, certification pending |
+| 6A.1F | `resistivity.html` | Implemented, certification pending |
 | 6A.1G | `first-law.html` | Pending |
 | 6A.1G | `gas-laws.html` | Pending |
 | 6A.1G | `rms-speed.html` | Pending |
@@ -113,3 +113,21 @@ Mechanics and waves references include [OpenStax University Physics Volume 1](ht
 | Refraction | Added equation and critical-angle displays with direction and normal conventions. | The sine relation is dimensionless. Normal incidence leaves direction unchanged. A lower transmitted index gives a critical angle where the right-hand sine reaches unity. |
 
 Next primary implementation batch is 6A.1F. Optics candidate CI and individual screenshot evidence are pending.
+
+## 6A.1F — Electricity and magnetism implementation
+
+| Lab | Existing claim and change | Independent check and model assumptions |
+| --- | --- | --- |
+| Series AC RLC | Organised RMS quantities, impedance, out-of-phase voltages and scope controls. | Reactances and impedance have units of ohms, current is voltage divided by impedance, and equal reactances cancel. Retained ideal steady state and separate fixed axes. |
+| Bridge rectifier | Explained alternate conduction paths and the output threshold with a display equation. | Two drops subtract 1.4 V, with zero output below the threshold. Symmetry gives two pulses per input period when threshold is exceeded. S6-D02 graph rendering remains open. |
+| RC capacitor | Unified charging and discharging around the initial and asymptotic voltages. | The exponential is dimensionless because Ω·F equals seconds. Initial, one-time-constant and long-time cases recover the stated behaviour. |
+| Circuit builder | Explained junction conservation, voltage difference, battery polarity and meter loading. | Node currents sum to zero in steady state, and meter resistances agree with the existing explanation and solver. |
+| Induction | Explained Faraday’s law, the sign, Gaussian coupling and the physical meaning of the controls. | The derivative has units Wb/s. It vanishes at the maximum flux and when the magnet stops. Retained 0.5 m width and 1 mWb calibration. |
+| Magnetic force | Distinguished force magnitude, direction, reaction load and tare offset. | T·A·m reduces to newtons. Zero-angle and current reversal agree with the force projection. Retained uniform field and independent wire support. |
+| Internal resistance | Explained open-circuit intercept, current and terminal voltage slope. | I·r is a voltage. The open-circuit and zero-internal-resistance limits recover the source voltage. |
+| Ohm’s law | Presented the current relation with units and proportionality. | V/Ω gives amperes. At fixed resistance the current–voltage relation is linear through zero. |
+| Potential divider | Explained the unloaded ratio, sensor position and trends. | Output across the lower component follows the common-current voltage drop. Equal resistances give half the supply. Sensor curves remain illustrative. |
+| Potentiometer | Explained the uniform wire gradient, off-null sign and zero-current balance. | The length ratio is dimensionless, and zero branch current equates the opposing voltages. Retained branch resistance, scale and cell convention. |
+| Resistivity | Connected wire geometry with material properties and meter assumptions. | Ω·m multiplied by metres per square metre gives ohms. Doubling diameter quarters the resistance at fixed length. |
+
+Pilot and Mechanics regression runs were cancelled by subsequent draft-branch updates under the existing concurrency settings. Waves candidate `6668b4cefffe7ab608e16f73352a18f2d32f8fce` triggered regression 48208442988; Optics candidate was `4a4b8053278666494bc55f039bdfa90bcb5c024d`. The growing full candidate requires final exact-revision verification and individual screenshot review. Next primary batch is 6A.1G.
