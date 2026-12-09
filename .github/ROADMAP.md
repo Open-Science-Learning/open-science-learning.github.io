@@ -372,3 +372,7 @@ PR #10 integrated a7fe1cf2ddb7df24f63fabdda57ae7011c155145; exact candidate tree
 ### SEO-5 candidate — 2026-12-09 NZDT
 
 Baseline `f2eb5b6`. Added crawlable contextual laboratory links and normalized homepage navigation. Raw link graph grows from 88 to 168 directed edges, retaining one-click discovery of all 43 labs. Cross-browser, visual, benchmark and production certification pending. Development Stage 6 remains deferred.
+
+### SEO-5 formally closed — 2026-12-09 NZDT
+
+PR #11 integrated as `abe173deb75f58944fae2b7fb0c78c312be5085c` with the certified candidate tree and Stage 5 ancestry. All 44 pages remain crawlable from home. Raw directed links increased from 88 to 168, with zero orphans, broken internal links or homepage alias links. Reviewed 396 candidate navigation views and nine integrated views. Cross-browser scientific, accessibility, anonymity, visual, benchmark and retention qualification completed. Production verification and a separate public HTTP check each found 59 exact matches. See the SEO ledger for evidence and bounded performance findings. **SEO-5 COMPLETE.** SEO-6 next. Main development Stage 6 remains deferred.
