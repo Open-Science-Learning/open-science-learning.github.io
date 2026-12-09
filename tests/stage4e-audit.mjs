@@ -35,6 +35,25 @@ if(name==='electric-field'){
     }
   }
   await shot('shared-charge-positions');
+  const slider=page.locator('#a');
+  const exact=page.locator('#a + .osc-exact-row input');
+  const markerA=page.locator('[data-drag="a"] circle');
+  async function expectPosition(position){
+    near(Number(await slider.inputValue()),position);
+    near(Number(await exact.inputValue()),position);
+    for(const cx of await markerA.evaluateAll(nodes=>nodes.map(node=>Number(node.getAttribute('cx')))))near(cx,86+(position+4)*601/8);
+  }
+  await slider.press('Home');
+  await expectPosition(Number(await slider.getAttribute('min')));
+  await exact.fill('1');
+  await exact.press('Tab');
+  await expectPosition(1);
+  await page.setViewportSize({width:label==='mobile'?768:390,height:900});
+  await expectPosition(1);
+  await page.locator('#reference').click();
+  await expectPosition(0);
+  await page.setViewportSize(viewport);
+
 }
 if(name==='electric-field'){await page.locator('#reference').click();const a=await page.evaluate(()=>[...document.querySelectorAll('[data-probe]')].map(e=>Number(e.dataset.value)));assert.equal(a.length,2);a.forEach(v=>near(v,8.9875517923));await shot('reference');await set('p',0);assert.match(await read('result'),/undefined/);await shot('singularity');await set('b',0);await set('q2',-1);assert.match(await read('result'),/Potential: 0 V.*Electric field: 0 N\/C/);}
 if(name==='magnetic-force'){await set('b',1);await set('i',5);await set('l',.2);await set('a',90);assert.match(await read('result'),/Wire force: 1 N/);await shot('maximum');await set('i',-5);assert.match(await read('result'),/Wire force: -1 N/);await shot('reversed');await set('a',180);assert.match(await read('result'),/Wire force: 0 N/);}
