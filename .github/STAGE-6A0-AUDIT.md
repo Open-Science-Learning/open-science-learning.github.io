@@ -13,7 +13,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A3 | Assess native range/select usability (S6-D03) | Started: First Law visual and focus evidence reviewed | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
-| 6A.0C1 | Mechanics visualisation and layout review | 0/7 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C1 | Mechanics visualisation and layout review | Started: Collisions first pass; 0/7 fully reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -29,7 +29,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 
 | Batch | Laboratory | Review | Findings or evidence |
 |---|---|---|---|
-| 6A.0C1 | [collisions](../collisions.html) | Pending | — |
+| 6A.0C1 | [collisions](../collisions.html) | First visual pass | Default-state captures reviewed at 390, 768 and 1280 px across all three engines. Interaction and native-scale checks pending. |
 | 6A.0C1 | [energy](../energy.html) | Pending | — |
 | 6A.0C1 | [forces](../forces.html) | Pending | — |
 | 6A.0C1 | [moments](../moments.html) | Pending | — |
@@ -144,3 +144,7 @@ Run 48330784122 passed at `e75fe7f599689a400faade4e71b127efaf6e9d31`. Inspected 
 Run 48343684355 passed all engines at `0fba8c65eb756265221d4c9a7b06cc68993a1bd0`. Individually inspected all six native-pixel dropdown regions (stage4e-screenshots-webkit 16305415435, stage4e-screenshots-firefox 16305252017, stage4e-screenshots-chromium 16304827056). Tab visibly focuses the pressure selector and arrow selection leaves 1000 visible in each engine at desktop and mobile widths. The outline remains visible along the top, bottom and left even where the adjacent Transfer heat button covers part of the right edge. Commit `26fa02c2962eb2a8d10fc1a3ad9478d5889a81b3` asserts keyboard focus visibility and adds a second lab sample using the Bridge Rectifier phase slider, reverse Tab, arrow-key input and exact-entry synchronization. CI and inspection of the new captures remain pending.
 
 Run 48356742922 passed Chromium, Firefox and WebKit at `26fa02c2962eb2a8d10fc1a3ad9478d5889a81b3`. Individually inspected native-pixel control crops from all six Bridge Rectifier phase-keyboard captures (stage4e-screenshots-chromium 16311461708, stage4e-screenshots-webkit 16310767707, stage4e-screenshots-firefox 16309213910). The orange focus outline is visible across the slider at desktop and mobile widths in each engine. The phase label and exact input agree in all six captures: 99° on Chromium desktop and 98° in the other five. Playback was paused before keyboard adjustment; the initial paused phase depends on frame timing. This completes the targeted A3 keyboard screenshot review. Physical-device dropdown interaction is outside the captured evidence.
+
+### C1 Collisions first visual pass
+
+Reviewed the nine Collisions captures at reduced scale from run 48356742922, Stage 5B artifacts 16310951907 (Chromium), 16312105788 (Firefox) and 16310862418 (WebKit). At 1280 px the apparatus and controls sit side by side with the outcome readout immediately below. At 768 px the two-column arrangement remains, but the collision track shares a narrow column and leaves substantial unused vertical space alongside the controls. At 390 px the apparatus precedes the controls, with the outcome below the run controls. Compare visibility of the moving blocks and before/after feedback during a collision before deciding whether the tablet layout needs a change. Native-scale inspection and interaction remain pending.
