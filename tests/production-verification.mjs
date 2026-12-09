@@ -70,7 +70,10 @@ try {
        assert.deepEqual(canonical,[new URL(f==='index.html'?'':f,root).href], f+': unexpected canonical URL');
        const directives=await page.locator('meta[name]').evaluateAll(nodes=>nodes.filter(n=>['robots','googlebot','bingbot'].includes(n.name.toLowerCase())).map(n=>n.content));
        assert.ok(!directives.some(d=>/\b(noindex|nofollow|none)\b/i.test(d)));
-       await verifyNavigation(page,f);
+       const catalogueOrder=await verifyNavigation(page,f);
+       if(f==='index.html'){
+        assert.deepEqual(catalogueOrder,tiles.map(tile=>'/'+tile),'Rendered catalogue order differs from source');
+       }
        await page.waitForTimeout(250);
       }catch(e){errors.push('browser assertion/navigation: '+e.name+' '+e.message.split('\n')[0]);}
       finally{await page.close();}

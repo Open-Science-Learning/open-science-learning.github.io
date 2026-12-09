@@ -44,9 +44,9 @@ export async function verifyNavigation(page, path) {
       assert.deepEqual(labels, alphabetical(labels), name + ': laboratory tiles must be alphabetical');
     }
     const tiles = catalogue.flatMap(domain => domain.tiles.map(tile => tile.href));
-    assert.deepEqual(tiles.sort(), [...canonicalPaths].filter(target => target !== '/').sort(),
+    assert.deepEqual([...tiles].sort(), [...canonicalPaths].filter(target => target !== '/').sort(),
       'Homepage catalogue must link exactly once to each laboratory');
-    return;
+    return tiles;
   }
   assert.ok(internalLinks.some(link => link.path === '/'), path + ': missing homepage return link');
   assert.ok(internalLinks.some(link => link.path !== '/' && link.path !== current && link.text),
