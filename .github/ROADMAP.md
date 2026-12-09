@@ -385,3 +385,7 @@ PR #12 integrated as `cff32a8a4d5f26098f7438addba8db23e724f9c4`. The existing SE
 ### SEO-7 monitoring and internal SEO closure — 2026-12-09 NZDT
 
 **Internal SEO workstream complete.** The SEO ledger records the dated dashboard baseline, monitoring cadence, regression triage and final reconciliation. The live sitemap returns HTTP 200 with 44 canonical URLs and source-identical bytes. Google’s earlier sitemap retrieval discrepancy remains externally unresolved, and current indexing and search visibility summaries are unavailable. Main development Stage 6 remains deferred.
+
+### Stage 6A.1 prioritised — 2026-12-09 NZDT
+
+The formal internal SEO closure permits Stage 6A.1 to proceed. Google's sitemap processing remains an external monitoring item. Stage 6A.1 runs before the main Stage 6 classroom evaluation. Start with the catalogue inventory and electric field and potential pilot on the dedicated branch. Obtain user approval of the rendered pilot before applying the presentation to other laboratories. Complete scientific, visual, accessibility, performance, stability and production certification before closing the workstream. Track progress in [the Stage 6A.1 audit](STAGE-6A1-EXPLANATIONS-AUDIT.md). The Stage 6A.0 defect register and its pre-classroom-trial requirements remain open.

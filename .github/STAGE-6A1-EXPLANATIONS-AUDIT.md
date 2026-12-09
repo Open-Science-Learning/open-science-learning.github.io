@@ -1,0 +1,74 @@
+# Stage 6A.1 scientific explanations audit
+
+## 6A.1A — entry and architecture
+
+- 2026-12-09 NZDT. SEO-7 formally closed the internal workstream. Google's observed sitemap fetch result remains an external qualification, with no verified indexing claim. The live sitemap returned HTTP 200 and matched the certified source SHA-256.
+- Branch parent is post-SEO main `775a5aa32eb923a93851ae2cc5ba8500b1d98617`. Its two commits since certified production `cff32a8a4d5f26098f7438addba8db23e724f9c4` change only the SEO ledger and roadmap. Use the certified public payload as the immediate benchmark baseline and retain the historical reference. The open-pull-request query returned zero. The branch was created through the dedicated project account.
+- Reference inspected from Word source and a local page render. The source uses 12-point Aptos body defaults, paragraph spacing, centered stacked fractions in Cambria Math, and a superscript in the field equation. The denominator contains Symbol-font π and ε glyphs, which vanished in the local PDF conversion. The intended expressions are V = q/(4πεr) and E = q/(4πεr²). The prose introduces potential before field and distinguishes signed scalar addition from directional vector addition. The pilot retains this teaching sequence and uses the site's typography.
+- The pilot uses native HTML MathML. It supplies source-visible mathematical structure without runtime scripts, font requests or a build step. A locally hosted MathJax renderer would add a script and font bundle but offers a wider fallback and accessibility features. Pre-rendered KaTeX could eliminate browser-side rendering work, while adding generation tooling, styles and font assets. Plain HTML and image equations provide weaker mathematical structure. Verify native layout and accessibility with the actual browser matrix before general adoption.
+- Architecture references are [MDN MathML](https://developer.mozilla.org/en-US/docs/Web/MathML), [NIST MathML implementation notes](https://dlmf.nist.gov/help/mathml), [KaTeX options](https://katex.org/docs/options) and [MathJax local hosting](https://docs.mathjax.org/en/latest/web/hosting.html).
+
+## 6A.1B — electric field and potential pilot
+
+- Existing section inspected. It compressed the signed scalar sum and signed axial field into one line and described zero charges, coincident sources, undefined values and graph ranges. It omitted definitions, the reference at infinity and the distinction between field magnitude and a signed component.
+- Implemented original prose, native display fractions, a magnitude with vector notation, inline axial subscript, variable definitions and SI units, decay with distance, and contrasting midpoint cases. Checked against [OpenStax electric potential](https://openstax.org/books/physics/pages/18-4-electric-potential) and [OpenStax field and potential equations](https://openstax.org/books/physics/pages/18-key-equations).
+- Independent checks by inspection. With zero at infinity, integrating the inverse-square radial field gives the inverse-distance potential. Coulomb constant units yield J/C for potential and N/C for field. At equal distances, opposite charges cancel potential while their fields point the same way. Equal positive charges double potential while their fields oppose. Both single-source quantities tend to zero at infinity and diverge in magnitude at a nonzero ideal point source. The lab models the vacuum constant, sums signed axial contributions, combines coincident charges and removes zeros before evaluating the singularity. No simulation defect identified in this review.
+- Main certification and deployment pending. First incomplete implementation batch after pilot approval is 6A.1C. Stage 6A.0 defects S6-D01, S6-D02 and S6-D03 remain as recorded in the roadmap.
+
+## Primary inventory
+
+Each row is a published laboratory matched to the homepage catalogue and sitemap. Pending rows have no claimed editorial inspection, validation, implementation, commit, CI, screenshot inspection or certification. Add individual findings and evidence as each row progresses.
+
+| Batch | Laboratory | Status |
+| --- | --- | --- |
+| 6A.1B | `electric-field.html` | Pilot implemented, user review pending |
+| 6A.1C | `collisions.html` | Pending |
+| 6A.1C | `energy.html` | Pending |
+| 6A.1C | `forces.html` | Pending |
+| 6A.1C | `moments.html` | Pending |
+| 6A.1C | `momentum-2d.html` | Pending |
+| 6A.1C | `motion-graphs.html` | Pending |
+| 6A.1C | `projectile-motion.html` | Pending |
+| 6A.1D | `acoustic-impedance.html` | Pending |
+| 6A.1D | `damping.html` | Pending |
+| 6A.1D | `doppler.html` | Pending |
+| 6A.1D | `driven-resonance.html` | Pending |
+| 6A.1D | `interference.html` | Pending |
+| 6A.1D | `pendulum.html` | Pending |
+| 6A.1D | `standing-waves.html` | Pending |
+| 6A.1D | `wave-explorer.html` | Pending |
+| 6A.1E | `diffraction-grating.html` | Pending |
+| 6A.1E | `double-slit.html` | Pending |
+| 6A.1E | `lenses.html` | Pending |
+| 6A.1E | `polarization.html` | Pending |
+| 6A.1E | `refraction.html` | Pending |
+| 6A.1F | `ac-rlc.html` | Pending |
+| 6A.1F | `bridge-rectifier.html` | Pending |
+| 6A.1F | `capacitor-rc.html` | Pending |
+| 6A.1F | `circuit-builder.html` | Pending |
+| 6A.1F | `induction.html` | Pending |
+| 6A.1F | `internal-resistance.html` | Pending |
+| 6A.1F | `magnetic-force.html` | Pending |
+| 6A.1F | `ohms-law.html` | Pending |
+| 6A.1F | `potential-divider.html` | Pending |
+| 6A.1F | `potentiometer.html` | Pending |
+| 6A.1F | `resistivity.html` | Pending |
+| 6A.1G | `first-law.html` | Pending |
+| 6A.1G | `gas-laws.html` | Pending |
+| 6A.1G | `rms-speed.html` | Pending |
+| 6A.1H | `line-spectra.html` | Pending |
+| 6A.1H | `nuclear-decay.html` | Pending |
+| 6A.1H | `pet-scanning.html` | Pending |
+| 6A.1H | `photoelectric.html` | Pending |
+| 6A.1H | `radioactive-decay.html` | Pending |
+| 6A.1H | `xray.html` | Pending |
+| 6A.1I | `hubble-law.html` | Pending |
+| 6A.1I | `stellar-radius.html` | Pending |
+
+6A.1J covers cross-site evidence reconciliation, certification, integration and production deployment.
+
+## Pilot verification checkpoint
+
+- Local SEO suite passed all 44 pages, 168 static links and 13 negative fixtures. The direct scientific model suite passed 1,059 assertions.
+- Firefox passed initial collapsed state, keyboard expansion and collapse, native MathML fraction geometry, no explanation overflow, graph presence and zero page exceptions at 1440 × 1000, 768 × 1024 and 390 × 844. All three complete expanded-section captures were individually inspected. The repository CI step adds an equivalent layout and interaction gate to the existing engine matrix.
+- Full candidate CI, accessibility tree and assistive-technology checks, benchmark reconciliation and production certification are pending. Screenshots for each remaining browser/viewport pair require actual inspection. User approval is required before applying the presentation to the other 42 laboratories.
