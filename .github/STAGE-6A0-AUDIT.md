@@ -13,7 +13,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A3 | Assess native range/select usability (S6-D03) | Batch browser evidence complete; physical-device dropdown coverage excluded | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
-| 6A.0C1 | Mechanics visualisation and layout review | In progress: Collisions accepted; 1/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C1 | Mechanics visualisation and layout review | In progress: Collisions and Energy accepted; 2/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -30,8 +30,8 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | Batch | Laboratory | Review | Findings or evidence |
 |---|---|---|---|
 | 6A.0C1 | [collisions](../collisions.html) | Batch review complete | Tablet layout, mobile labels, elastic trial and reset verified across three engines. |
-| 6A.0C1 | [energy](../energy.html) | Pending | — |
-| 6A.0C1 | [forces](../forces.html) | Pending | — |
+| 6A.0C1 | [energy](../energy.html) | Batch review complete | Responsive layout, conservation, playback and reset verified. The 30 m release captures confirm height-label clearance and fraction-editor agreement. |
+| 6A.0C1 | [forces](../forces.html) | In progress | Responsive apparatus reviewed. Cross-browser interaction and screenshot reconciliation pending. |
 | 6A.0C1 | [moments](../moments.html) | Pending | — |
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Pending | — |
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Pending | — |
@@ -188,3 +188,9 @@ The mobile fraction label now allows its descriptive text to wrap independently 
 Run 48403624307 passed at `b9d159ebebd305f13045ad99d764f61af7538c13`. Inspected the six maximum-energy plots from Chromium 16333987707, Firefox 16335541134 and WebKit 16336220201. All show 2943 J potential and total, zero kinetic energy, and a visible 30 m tick. The mobile fraction caption wraps clear of its percentage in all three engines. At 30 m the ball overlaps the mobile Height (m) heading. The WebKit mobile capture also caught the exact fraction editor displaying a value from playback while the slider and percentage had already returned to zero. The shared editor refreshes programmatic changes on a 250 ms interval. Move the heading below the track and wait explicitly for fraction-editor agreement before taking the maximum-state capture. Energy remains open for reinspection.
 
 Previewed the nine Forces layout captures at reduced scale from the same run (Chromium 16334059670, Firefox 16334329616, WebKit 16334991077). Apparatus, controls and readout retain the same order at all widths. The sample shows a 5 kg mass with 30 N right and 10 N left, consistent with 20 N net and 4.00 m/s². Native-scale inspection and interaction evidence remain pending.
+
+### Energy disposition and Forces interaction checks
+
+Run 48415774262 passed at `7675fdb8cf898dd17fe8eb6533e3d90354175311`. Individually inspected the six 10 kg, 30 m release screenshots at 390 and 1440 px from Chromium 16340076932, Firefox 16341590715 and WebKit 16340931670. On mobile the Height (m) heading sits below the track, clear of the ball, and the caption wraps clear of the percentage. On desktop the 30 m tick is clear of the ball. In every capture the exact fraction editor shows 0, the slider is at its minimum, and the readout shows 0.0%. Potential and total energy are 2943 J and kinetic energy is zero. Together with the earlier responsive and interaction evidence, this completes the Energy batch review. The maximum-release check verifies agreement after the editor refreshes.
+
+Reviewed the Forces apparatus and control regions at native scale at 390, 768 and 1280 px across Chromium 16339814740, Firefox 16338933698 and WebKit 16339048501. At 390 px the mass and applied-force labels are legible but small. The arrows and their labels are separated at all three widths. Commit `fb3e7fb671dc9b08f52f7ade88e96f99c2a4533f` adds desktop and mobile checks for balanced forces, halved acceleration when mass doubles at fixed net force, and negative acceleration with net force to the left. Reconcile the CI results and inspect the new captures before accepting Forces.
