@@ -281,3 +281,11 @@ Cumulative checkpoint **235/387 accepted, 152 pending**. Resume at `firefox-390-
 Individually inspected and accepted the 38 outstanding Firefox 390 px captures at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). All 129 Firefox screenshots now pass. The narrow panels retained complete text and equations, including the wide Capacitor RC and Collisions displays, the Driven Resonance radical, and the final paragraphs of Line Spectra and Photoelectric Effect. The reciprocal units in Gas Laws wrap after the slash, with both parts visible and readable.
 
 Cumulative checkpoint **273/387 accepted, 114 pending**. Resume at `webkit-1440-ac-rlc.png`, skipping the five labs previously accepted across all engines and widths.
+
+### Visual checkpoint — WebKit desktop inspected
+
+Individually inspected the remaining 38 WebKit desktop screenshots at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). Accepted 37. The terminal punctuation after the inline natural-frequency symbol in Driven Resonance wraps to the next line, as on Firefox desktop.
+
+Withheld acceptance for `webkit-1440-nuclear-decay.png`. The beta-minus equation displays the electron antineutrino without a visible overbar, making its symbol look like the electron neutrino in the beta-plus equation. The adjacent prose identifies the particles correctly. This is a mathematical presentation finding. Inspect the two remaining WebKit sizes for the same symptom and verify a correction before visual certification.
+
+Cumulative checkpoint **311/387 individually inspected, 310 accepted, one flagged and 76 pending**. Resume at `webkit-768-ac-rlc.png`, skipping the five labs previously accepted across all engines and widths.
