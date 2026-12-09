@@ -88,7 +88,7 @@ if(name==='first-law'){
   await exact.press('Tab');
   assert.equal(await volume.inputValue(),'2.5');
   const scene = page.locator('#labScene');
-  const readApparatus = async (y) => parseFloat(await scene.locator(`text[x="450"][y="${y}"]`).innerText());
+  const readApparatus = async (y) => parseFloat(await scene.locator(`text[x="450"][y="${y}"]`).textContent());
   // For a monatomic ideal gas, halving V at constant entropy multiplies T by 2^(2/3).
   near(await readApparatus(50),476.22,0.51);
   near(await readApparatus(75),316.74,0.51);
