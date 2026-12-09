@@ -40,17 +40,6 @@ jobs:
         run: |
           python3 tests/seo-checks.py
           PW_BROWSER=${{ matrix.browser }} node tests/seo-browser.mjs
-      - name: Check science explanation presentation
-        env:
-          PW_BROWSER: ${{ matrix.browser }}
-          OSC_EXPLANATION_SCREENSHOTS: science-explanation-screenshots
-        run: OSC_EXPLANATION_REVISION="$(git rev-parse HEAD)" node tests/science-explanations.mjs
-      - name: Upload expanded science explanations
-        uses: actions/upload-artifact@v4
-        with:
-          name: science-explanations-${{ matrix.browser }}
-          path: science-explanation-screenshots/
-          if-no-files-found: error
       - name: Run desktop, tablet, mobile and feedback checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
@@ -219,6 +208,18 @@ jobs:
         env:
           PW_BROWSER: ${{ matrix.browser }}
         run: node tests/accessibility-browser.mjs
+      - name: Check science explanation presentation
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+          OSC_EXPLANATION_SCREENSHOTS: science-explanation-screenshots
+        run: OSC_EXPLANATION_REVISION="$(git rev-parse HEAD)" node tests/science-explanations.mjs
+      - name: Upload expanded science explanations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: science-explanations-${{ matrix.browser }}
+          path: science-explanation-screenshots/
+          if-no-files-found: error
       - name: Scan private anonymity denylist and Git history
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
