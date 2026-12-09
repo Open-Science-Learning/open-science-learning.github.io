@@ -8,9 +8,9 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 
 | Batch | Deliverable | Current checkpoint | Completion evidence |
 |---|---|---|---|
-| 6A.0A1 | Reproduce and resolve First Law volume/readout mismatch (S6-D01) | Compression, reset and heating checks passed in three engines; final certification pending | Slider, exact value, apparatus and pressure–volume plot agree through changes and reset. Independent pressure, temperature, work and energy checks pass. |
-| 6A.0A2 | Reproduce and resolve Bridge Rectifier graph visibility (S6-D02) | Draft phase-sync and resize checks passed; original blank graph unreproduced | Waveforms visible and synchronized through pause, step, play and resize. Independent voltage and diode-conduction checks pass. |
-| 6A.0A3 | Assess native range/select usability (S6-D03) | Started: First Law visual and focus evidence reviewed | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
+| 6A.0A1 | Reproduce and resolve First Law volume/readout mismatch (S6-D01) | Batch evidence complete; stage-wide certification pending | Slider, exact value, apparatus and pressure–volume plot agree through changes and reset. Independent pressure, temperature, work and energy checks pass. |
+| 6A.0A2 | Reproduce and resolve Bridge Rectifier graph visibility (S6-D02) | Batch evidence complete with qualification; original blank graph unreproduced | Waveforms visible and synchronized through pause, step, play and resize. Independent voltage and diode-conduction checks pass. |
+| 6A.0A3 | Assess native range/select usability (S6-D03) | Batch browser evidence complete; physical-device dropdown coverage excluded | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Started: Collisions first pass; 0/7 fully reviewed | Complete each lab row and record findings, disposition and evidence. |
@@ -154,3 +154,11 @@ Reviewed the nine Collisions captures at reduced scale from run 48356742922, Sta
 Individually inspected the apparatus, volume controls, energy readout and pressure–volume plot regions at native pixel scale in all 12 A1 captures from run 48300638726. Chromium 16284415567, Firefox 16283082017 and WebKit 16284140452 each provide desktop and mobile compression and reset/heating captures. Compression shows matching 2.5 L values, 476 K, 317 kPa and −440 J work with +440 J internal energy change. Reset/heating shows matching 5 L values, 320 K, 106 kPa, +50 J heat and zero work. The fixed-volume trace is small at the default scale, especially on mobile; retain this visibility observation for the Thermal Physics layout review. A1's targeted native-resolution inspection is complete on this revision. Candidate-wide verification on the final integrated set of changes remains a separate stage gate.
 
 Finish each batch's own open checks and record its disposition before advancing. Pause C1 after the Collisions first pass and reconcile the preceding batches in order.
+
+### A1–A3 batch dispositions
+
+- **A1:** Batch evidence complete. The reproduced mismatch is addressed by the synchronization fix and covered by the three-engine regression and 12 native-resolution inspections above.
+- **A2:** Batch evidence complete with a qualification. The confirmed phase mismatch is corrected and the waveforms were visible through the tested pause, step, playback and resize states. The voltage/current references and diode-pair checks agree. Retain the original blank-graph report as unreproduced and recheck graph visibility at final candidate and production verification.
+- **A3:** Batch browser evidence complete. First Law dropdown keyboard selection and focus and Bridge Rectifier slider keyboard focus passed across engines, with the targeted native-pixel captures inspected. First Law range touch passed with browser emulation. Physical-device native dropdown interaction remains a coverage qualification. The First Law dropdown outline stays visible on three sides next to the Transfer heat button; retain the partial right-edge overlap for the Thermal Physics layout review.
+
+A4 notation and B layout and interaction evidence are recorded above. Resume C1 with the Collisions native-resolution and interaction checks. Stage-wide candidate and production certification remain open.
