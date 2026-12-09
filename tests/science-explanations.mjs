@@ -5,28 +5,24 @@ import { chromium, firefox, webkit } from 'playwright';
 const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
 const engine = process.env.PW_BROWSER || 'chromium';
 const browser = await { chromium, firefox, webkit }[engine].launch();
+const context = await browser.newContext({ serviceWorkers: 'block' });
+const origin = new URL(base).origin;
+await context.route('**/*', route => {
+  return new URL(route.request().url()).origin === origin ? route.continue() : route.abort();
+});
 const viewports = [
   { width: 1440, height: 1000 },
   { width: 768, height: 1024 },
   { width: 390, height: 844 }
 ];
 
-const laboratories = [
-  'ac-rlc', 'acoustic-impedance', 'bridge-rectifier', 'capacitor-rc', 'circuit-builder',
-  'collisions', 'damping', 'diffraction-grating', 'doppler', 'double-slit',
-  'driven-resonance', 'electric-field', 'energy', 'forces', 'induction',
-  'interference', 'internal-resistance', 'lenses', 'magnetic-force', 'moments',
-  'momentum-2d', 'motion-graphs', 'ohms-law', 'pendulum', 'polarization',
-  'potential-divider', 'potentiometer', 'projectile-motion', 'refraction', 'resistivity',
-  'standing-waves', 'wave-explorer',
-];
 const screenshots = process.env.OSC_EXPLANATION_SCREENSHOTS;
 
 async function checkExplanation(lab, viewport) {
-  const page = await browser.newPage({ viewport });
+  const page = await context.newPage();
+  await page.setViewportSize(viewport);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('https://static.cloudflareinsights.com/**', route => route.abort());
   await page.goto(new URL(lab + '.html', base).href);
 
   const panel = page.locator('.science-explanation');
@@ -64,6 +60,14 @@ async function checkExplanation(lab, viewport) {
 
 try {
   if (screenshots) await mkdir(screenshots, { recursive: true });
+  const catalogue = await context.newPage();
+  await catalogue.goto(base, { waitUntil: 'domcontentloaded' });
+  const laboratories = await catalogue.locator('a.tile').evaluateAll(tiles =>
+    tiles.map(tile => new URL(tile.href).pathname.split('/').pop().replace(/\.html$/, ''))
+  );
+  await catalogue.close();
+  assert.equal(laboratories.length, 43);
+  assert.equal(new Set(laboratories).size, 43);
   for (const lab of laboratories) {
     for (const viewport of viewports) await checkExplanation(lab, viewport);
   }

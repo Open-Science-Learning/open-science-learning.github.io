@@ -53,17 +53,17 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 | 6A.1F | `potential-divider.html` | Implemented, certification pending |
 | 6A.1F | `potentiometer.html` | Implemented, certification pending |
 | 6A.1F | `resistivity.html` | Implemented, certification pending |
-| 6A.1G | `first-law.html` | Pending |
-| 6A.1G | `gas-laws.html` | Pending |
-| 6A.1G | `rms-speed.html` | Pending |
-| 6A.1H | `line-spectra.html` | Pending |
-| 6A.1H | `nuclear-decay.html` | Pending |
-| 6A.1H | `pet-scanning.html` | Pending |
-| 6A.1H | `photoelectric.html` | Pending |
-| 6A.1H | `radioactive-decay.html` | Pending |
-| 6A.1H | `xray.html` | Pending |
-| 6A.1I | `hubble-law.html` | Pending |
-| 6A.1I | `stellar-radius.html` | Pending |
+| 6A.1G | `first-law.html` | Implemented, certification pending |
+| 6A.1G | `gas-laws.html` | Implemented, certification pending |
+| 6A.1G | `rms-speed.html` | Implemented, certification pending |
+| 6A.1H | `line-spectra.html` | Implemented, certification pending |
+| 6A.1H | `nuclear-decay.html` | Implemented, certification pending |
+| 6A.1H | `pet-scanning.html` | Implemented, certification pending |
+| 6A.1H | `photoelectric.html` | Implemented, certification pending |
+| 6A.1H | `radioactive-decay.html` | Implemented, certification pending |
+| 6A.1H | `xray.html` | Implemented, certification pending |
+| 6A.1I | `hubble-law.html` | Implemented, certification pending |
+| 6A.1I | `stellar-radius.html` | Implemented, certification pending |
 
 6A.1J covers cross-site evidence reconciliation, certification, integration and production deployment.
 
@@ -130,4 +130,38 @@ Next primary implementation batch is 6A.1F. Optics candidate CI and individual s
 | Potentiometer | Explained the uniform wire gradient, off-null sign and zero-current balance. | The length ratio is dimensionless, and zero branch current equates the opposing voltages. Retained branch resistance, scale and cell convention. |
 | Resistivity | Connected wire geometry with material properties and meter assumptions. | Ω·m multiplied by metres per square metre gives ohms. Doubling diameter quarters the resistance at fixed length. |
 
-Pilot and Mechanics regression runs were cancelled by subsequent draft-branch updates under the existing concurrency settings. Waves candidate `6668b4cefffe7ab608e16f73352a18f2d32f8fce` triggered regression 48208442988; Optics candidate was `4a4b8053278666494bc55f039bdfa90bcb5c024d`. The growing full candidate requires final exact-revision verification and individual screenshot review. Next primary batch is 6A.1G.
+Pilot and Mechanics regression runs were cancelled by subsequent draft-branch updates under the existing concurrency settings. Waves candidate `6668b4cefffe7ab608e16f73352a18f2d32f8fce` triggered regression 48208442988; Optics candidate was `4a4b8053278666494bc55f039bdfa90bcb5c024d`. The Electricity and Magnetism candidate is `600760c24b38e2e3b1ddf8f503284332b8f469ef`. The growing full candidate requires final exact-revision verification and individual screenshot review. Next primary batch is 6A.1G.
+
+## 6A.1G — Thermal physics implementation
+
+| Lab | Existing claim and change | Independent check and model assumptions |
+| --- | --- | --- |
+| First law | Explained heat and work sign conventions by contrasting adiabatic volume changes and isochoric heat transfer. | Q and W have units of joules. An adiabatic expansion has positive work and negative internal energy change. At fixed volume boundary work vanishes. Retained the 0.2 mol monatomic model. S6-D01 readout discrepancy remains open and the text makes no claim that the exact-value input matches the plot. |
+| Gas laws | Set out pressure, volume and temperature relationships and distinguished the ideal-gas calculation from animated particles. | Pa·m³ and nRT both yield joules. The fixed-volume and fixed-temperature limits recover the stated proportionalities. |
+| RMS speed | Defined the RMS operation and distinguished it from the modal speed. | The ratio 3RT/M has units m²/s². The Maxwell speed peak is sqrt(2RT/M), below the displayed RMS characteristic speed. The particles are illustrative. |
+
+## 6A.1H — Modern and nuclear physics implementation
+
+| Lab | Existing claim and change | Independent check and model assumptions |
+| --- | --- | --- |
+| Line spectra | Typeset bound levels and positive photon energy, and explained series, dispersion and the model’s omission of line strengths. | Bound energies approach zero below it, and energy differences equal hf and hc/λ with common units. Shorter wavelengths correspond to larger energy gaps. |
+| Photoelectric effect | Distinguished photon energy, arrival rate, electron kinetic energy and the retarding-current model. | At threshold the maximum energy tends to zero. At fixed intensity photon flux varies inversely with photon energy. A uniform axial energy distribution gives a linear retarding-current characteristic. Preserved calibration and representative geometry. |
+| Nuclear decay | Presented both beta channels at nucleon level, described the weak interaction and distinguished gamma de-excitation. | Both beta channels conserve net electric charge and lepton number with the stated neutrino species. Beta plus requires an energetically allowed nuclear transition. Alpha changes mass number by four and atomic number by two. |
+| PET scanning | Explained coincidence lines, photon energy and the ideal at-rest approximation. | Momentum conservation gives opposite photon directions at rest, and two photons share the 1.022 MeV rest energy. Retained discretised detectors and 160-line display. |
+| Radioactive decay | Typeset the expected count and separated ensemble expectation from realised counts. | The exponent is dimensionless. At zero time and after one half-life the expectation is the initial count and half that count. |
+| X-ray attenuation | Explained the exponential decrease and contrast between a single coefficient and a polychromatic spectrum. | Reciprocal-length coefficient times thickness is dimensionless. At zero thickness transmission is unity and decreases for positive attenuation. Retained normal incidence and omitted reflection. |
+
+## 6A.1I — Astrophysics implementation
+
+| Lab | Existing claim and change | Independent check and model assumptions |
+| --- | --- | --- |
+| Hubble law | Defined Hubble units, the low-redshift approximation and the displayed peculiar-velocity scatter. | Distance cancels the megaparsec denominator. With no peculiar velocity the model points follow the selected relation. The line is set by the input rather than estimated from measurements. |
+| Stellar radius | Separated wavelength-peak scaling from the luminosity–area relation and explained graph normalisation and radius scale. | Wien's constant divided by temperature yields a length. Surface area times radiated flux yields watts. The fixed-temperature and fixed-luminosity limits follow directly. |
+
+## 6A.1J — integration gate
+
+All 43 catalogue entries have an implementation candidate. CI now enumerates the catalogue itself, checks the count and uniqueness, verifies native math geometry and keyboard toggles, and uploads full expanded captures per engine. Exact-revision CI, 387 individual screenshot reviews, expanded accessibility, benchmark reconciliation and production deployment remain open. The two pre-existing Stage 6A.0 observations remain unclosed.
+
+The first full-catalogue local SEO run detected two contextual links inside the old explanation markup. Both exact anchors have been restored to the new sections. The new screenshot runner restricts all browser requests to the configured first-party test origin, including the catalogue visit, and disables service workers.
+
+Additional references: [OpenStax University Physics Volume 2](https://openstax.org/books/university-physics-volume-2/pages/index) for thermodynamics and circuits, [OpenStax Photoelectric Effect](https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect) and [OpenStax Astronomy constants](https://openstax.org/books/astronomy/pages/e-some-useful-constants-for-astronomy).
