@@ -22,3 +22,9 @@ Resume by exercising the plot interaction and checking existing regression selec
 ### Targeted Electric Field regression added
 
 Commit `502da7d8a4459120acb4a45a66831058dbe0271b` adds drags of both source identities from both plots to the existing three-engine Stage 4E audit. It checks both marker positions and the exact-value editor after each drag and captures an additional screenshot at desktop and mobile. Existing independent reference, singularity and coincident cancellation assertions remain. Local Playwright could not launch because the installed Chromium launcher points to an absent binary. GitHub Actions results and the actual captures are pending inspection. Separate touch, tablet and live verification remain open.
+
+### SEO regression and initial visual findings
+
+Run 48248015526 stopped before lab checks because its browser SEO assertion counted four SVG marker titles alongside the HTML page title. Commit `22df053f71cc652cd2b94fe447533620aff901ff` filters to HTML title elements, preserving the single-title check and SVG marker labels. The replacement run 48249153481 cleared that step in Chromium and WebKit at the observed checkpoint. Firefox had not reached it.
+
+Individually reviewed the default Electric Field captures at 390, 768 and 1280 px from Chromium artifact 16257618032. Both plots and paired markers are visible and aligned in all three. At 390 px the plots sit below the full settings and calculation panel, the graph labels and marker targets are small, and the rightmost calculation column spills past its enclosing card. At 768 px the plots are also below the settings. Treat these observations as follow-up layout work before visual acceptance. The targeted drag evidence remains separate.
