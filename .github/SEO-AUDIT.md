@@ -184,3 +184,31 @@ Post-integration performance run 48200573597 job 147951547108 and stability run 
 Stability artifacts 16236597126, 16235694449, 16236253955, 16236083397, 16236258269, 16236937621, 16235444546, 16235139273 and 16237027394 cover 516 ordinary sessions, 172,800 operations, 96 follow-up sessions and 48 targeted retention sessions. Ordinary baseline/integrated mean round durations were 72.788/73.719 ms in Chromium, 108.905/114.549 ms in Firefox and 124.184/135.044 ms in WebKit. Chromium ordinary document and listener counts stayed constant. Targeted sessions kept one document and shared maxima of 13 additional listeners and 12 additional nodes on both revisions. Median settled heap increases were 639,048/621,598 B. Firefox and WebKit lack the Chromium memory, document and listener counters. The sampled variation and unchanged SEO-5 public assets support certification.
 
 **SEO-6 COMPLETE.** Development Stage 6 remains deferred.
+
+
+## SEO-7 monitoring and final internal closure — 2026-12-09 NZDT
+
+The dated dashboard baseline reflects the earlier user-provided observations. Updated authenticated Google and Bing summaries were requested and are unavailable.
+
+| Measure | Google Search Console | Bing Webmaster Tools |
+| --- | --- | --- |
+| Ownership | Verified for the HTTPS URL-prefix property by the exact verification file | Verified through Search Console import |
+| Sitemap processing | Last observed “Couldn’t fetch”. The live sitemap inspection returned 404. | Last observed Success, zero sitemap errors and warnings |
+| URLs discovered from sitemap | Last observed zero for this submission | Last observed 44 |
+| Eligibility and requests | Homepage eligible on the last live inspection. Indexing was requested for the homepage and Ohm’s Law. | Eligibility counts unavailable |
+| Indexed and excluded URLs, exclusion reasons and indexing errors | Unavailable | Unavailable |
+| Impressions, clicks, CTR, average position, queries and landing pages | Unavailable | Unavailable |
+
+Public requests to https://open-science-learning.github.io/sitemap.xml using generic, Googlebot-labelled and Bingbot-labelled user agents each returned HTTP 200 without a redirect, with application/xml and identical SHA-256 `f2baa530246989d024d6a9abebf7e519bfdb41dab371f09f7fd7de03611cd65f`. Production checks verified 44 canonical URLs and source-identical sitemap, robots and ownership bytes on `cff32a8a4d5f26098f7438addba8db23e724f9c4`. The public response advertised a 600-second cache lifetime. These probes establish public serving from the checked vantage point. Google’s actual crawler response and latest dashboard status remain unverified. The discrepancy remains unresolved, and the evidence supports retaining the sitemap and robots rules.
+
+| When | Monitoring and corrective action |
+| --- | --- |
+| After each deployment | Verify Pages and production-check revisions, HTTP status and hashes, canonicals, crawl rules, ownership, preview and browser errors. Investigate unexpected redirects, persistent byte mismatches, restrictive directives and broken resources against the last certified revision. Reverify any repair. |
+| Weekly during initial indexing or an incident | Use Google Sitemaps, Page indexing and URL Inspection, and Bing Sitemaps, URL Inspection and Crawl and Indexing. Record observation date, last processed date, detailed status, discovery count, indexed and excluded counts, and reasons. Distinguish indexed inspection from a live test. |
+| Monthly once reports stabilize | Compare equal completed date ranges and the same search surface. Record impressions, clicks, CTR, average position, queries and landing pages when available. Use “unavailable” for missing evidence and zero for a displayed zero. Keep account details and screenshots out of the public repository. |
+
+Discovery, crawl access, index eligibility, indexed status and impressions are distinct. Sparse or incomplete reports are expected during early discovery. If Search Console still reports a fetch failure, check the exact property and sitemap, last-read date, detailed error and any flagged manual action. Compare the actual public status, redirects, caching, XML, MIME, robots and deployment with the latest Bing and Google inspection evidence. Correct a demonstrated site fault before reconsidering sitemap submission. If direct serving stays healthy, record the discrepancy and recheck the dashboard. Investigate changes in search visibility using comparable date ranges, queries and landing pages alongside technical signals.
+
+Official documentation is available in the [Google Sitemaps report](https://support.google.com/webmasters/answer/7451001), [Google reports overview](https://support.google.com/webmasters/answer/9133276), [Bing Sitemaps](https://www.bing.com/webmasters/help/sitemaps-3b5cf6ed) and [Bing Search Performance](https://www.bing.com/webmasters/help/search-performance-c680da36).
+
+**Internal SEO workstream complete.** SEO-1 and SEO-2 are certified and deployed. SEO-3 social metadata and structured data are certified, with working user-observed WhatsApp sharing and a square-crop improvement opportunity. SEO-4 ownership is internally certified, and Google processing remains the external qualification. SEO-5 and SEO-6 are certified and deployed with 168 valid static page links, all 43 labs at depth one, and successful scientific, accessibility, anonymity, performance, stability and production checks. SEO-7 monitoring and internal reconciliation are complete. The existing GitHub workflows and webmaster dashboards support monitoring. Development Stage 6 remains deferred.
