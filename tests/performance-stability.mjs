@@ -91,7 +91,8 @@ async function targeted(t,v,path,repeat){
   // Separate real touch gestures beyond the double-tap recognition window; use the public slower control to keep flight available.
   async function state(label,button,disabled){try{await p.waitForFunction(({label,button,disabled})=>document.getElementById('status').textContent.startsWith(label)&&document.getElementById('pause').textContent===button&&document.getElementById('pause').disabled===disabled,{label,button,disabled},{timeout:3000})}catch(e){throw new Error(JSON.stringify({engine,target:t.name,viewport:v.name,path,expected:label,actual:await p.locator('#status').innerText(),pause:await p.locator('#pause').innerText(),disabled:await p.locator('#pause').isDisabled(),result:await p.locator('#result').innerText()}),{cause:e})}}
   async function gesture(id){await click(id);await p.waitForTimeout(550)}
-  const initialRate=t.name==='baseline'?1:0.25;
+  const historicalBaseline='7a94e2e20ac79eda566d7e41d5927070946fff85';
+  const initialRate=t.name==='baseline'&&process.env.OSC_BASELINE_SHA===historicalBaseline?1:0.25;
   assert.equal(await p.locator('#rate').innerText(),initialRate+'×');
   await gesture('slower');assert.equal(await p.locator('#rate').innerText(),(initialRate/2)+'×');
   for(let i=0;i<5;i++){await gesture('reset');await state('Ready','Pause',true);await gesture('throw');await state('Ball in free flight','Pause',false);await gesture('pause');await state('Flight paused','Resume',false);const a=await snap('paused-'+i);await p.waitForTimeout(150);assert.equal(await snap('paused-check-'+i),a);await gesture('pause');await state('Ball in free flight','Pause',false);assert.notEqual(await p.evaluate(()=>[...document.querySelectorAll('main svg')].map(e=>e.innerHTML).join('|')),a,'resumed scene must advance');await gesture('reset');await state('Ready','Pause',true);await snap('reset-'+i)}
