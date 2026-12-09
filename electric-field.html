@@ -135,5 +135,5 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     if(drag?.pointer===event.pointerId)drag=null;
   });
 }
-document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',draw));$('reference').onclick=()=>{for(let [id,v] of Object.entries({q1:1,q2:0,a:0,b:2,p:1,vmax:20,emax:40,scale:'fixed'}))$(id).value=v;draw()};draw();
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',draw));$('reference').onclick=()=>{for(let [id,v] of Object.entries({q1:1,q2:0,a:0,b:2,p:1,vmax:20,emax:40,scale:'fixed'})){const control=$(id);control.value=v;if(control.type==='range')control.dispatchEvent(new Event('input',{bubbles:true}));}draw()};draw();
 </script><script src="lab-common.js" defer></script></html>
