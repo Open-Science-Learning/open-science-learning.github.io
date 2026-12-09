@@ -6,7 +6,7 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
@@ -185,6 +185,27 @@ if(name==='collisions'){
   assert.equal(await frame(),before);
   assert.match(await read('result'),result);
   await shot('after-reset');
+}
+if(name==='energy'){
+  const canvas=page.locator('#plot');
+  const frame=()=>canvas.evaluate(element=>element.toDataURL());
+  await set('height',10);
+  assert.match(await read('result'),/Height: 10\.00 m.*Speed: 0\.00 m\/s.*Total energy: 196\.20 J/);
+  const release=await frame();
+  await set('fraction',50);
+  assert.match(await read('result'),/Height: 5\.00 m.*Speed: 9\.90 m\/s.*Total energy: 196\.20 J/);
+  assert.notEqual(await frame(),release);
+  await shot('half-descent');
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>Number(document.querySelector('#fraction').value)>55);
+  await page.locator('#run').click();
+  assert.equal(await page.locator('#run').getAttribute('aria-pressed'),'false');
+  assert.match(await read('result'),/Total energy: 196\.20 J/);
+  await page.locator('#reset').click();
+  assert.equal(await page.locator('#fraction').inputValue(),'0');
+  assert.equal(await frame(),release);
+  assert.match(await read('result'),/Height: 10\.00 m.*Speed: 0\.00 m\/s.*Total energy: 196\.20 J/);
+  await shot('reset-to-release');
 }
 await shot('boundary');
 }await page.close();
