@@ -148,3 +148,9 @@ Run 48356742922 passed Chromium, Firefox and WebKit at `26fa02c2962eb2a8d10fc1a3
 ### C1 Collisions first visual pass
 
 Reviewed the nine Collisions captures at reduced scale from run 48356742922, Stage 5B artifacts 16310951907 (Chromium), 16312105788 (Firefox) and 16310862418 (WebKit). At 1280 px the apparatus and controls sit side by side with the outcome readout immediately below. At 768 px the two-column arrangement remains, but the collision track shares a narrow column and leaves substantial unused vertical space alongside the controls. At 390 px the apparatus precedes the controls, with the outcome below the run controls. Compare visibility of the moving blocks and before/after feedback during a collision before deciding whether the tablet layout needs a change. Native-scale inspection and interaction remain pending.
+
+### A1 native-resolution follow-up
+
+Individually inspected the apparatus, volume controls, energy readout and pressure–volume plot regions at native pixel scale in all 12 A1 captures from run 48300638726. Chromium 16284415567, Firefox 16283082017 and WebKit 16284140452 each provide desktop and mobile compression and reset/heating captures. Compression shows matching 2.5 L values, 476 K, 317 kPa and −440 J work with +440 J internal energy change. Reset/heating shows matching 5 L values, 320 K, 106 kPa, +50 J heat and zero work. The fixed-volume trace is small at the default scale, especially on mobile; retain this visibility observation for the Thermal Physics layout review. A1's targeted native-resolution inspection is complete on this revision. Candidate-wide verification on the final integrated set of changes remains a separate stage gate.
+
+Finish each batch's own open checks and record its disposition before advancing. Pause C1 after the Collisions first pass and reconcile the preceding batches in order.
