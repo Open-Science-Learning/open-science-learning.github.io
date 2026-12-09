@@ -299,3 +299,9 @@ Individually inspected the final 76 WebKit tablet and mobile screenshots at nati
 ### Qualified pre-integration disposition
 
 The project owner approved deferral of the WebKit Nuclear Decay overbar defect to the next stage. The roadmap records the open defect. The 387 individual visual outcomes remain 384 accepted and three flagged. Content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` is the basis for the completed browser and benchmark evidence. The candidate was compared against current main `775a5aa32eb923a93851ae2cc5ba8500b1d98617` and contained it in its ancestry. All changes since the tested content revision are audit and roadmap documentation. Production verification and formal closure follow integration.
+
+### Production deployment verified — post-integration checks pending
+
+PR #13 merged on 2026-12-09 NZDT at `743acf251c92a23982af51725e4b3161f08306d2`. The compare against the reviewed revision showed only audit and roadmap differences. Pages run 48238881832 completed successfully. Production verification run 48238882271 passed for this exact merge revision. Independently checked artifact 16254305524 against its published ZIP SHA-256 and reconciled all 59 HTTP 200 responses and SHA-256 asset matches in the report. Opened the live Electric Field explanation and confirmed the first-person prose and three rendered MathML equations.
+
+Post-merge runs to reconcile before closure: regression 48238882235, paired performance 48238882352, and paired stability 48238882280. All were active at this checkpoint. The roadmap carries the user-approved WebKit Nuclear Decay notation deferral forward. Classroom evaluation has not commenced.
