@@ -108,8 +108,10 @@ if(name==='first-law'){
   near(await readApparatus(75),106.43,0.51);
   await shot('reset-and-heat');
   const pressureAxis = page.getByLabel('Pressure axis maximum (kPa)');
-  await pressureAxis.focus();
-  await pressureAxis.press('ArrowDown');
+  await page.locator('#heat + .osc-exact-row input').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await pressureAxis.evaluate(control=>control===document.activeElement));
+  await page.keyboard.press('ArrowDown');
   assert.equal(await pressureAxis.inputValue(),'1000');
   await shot('pressure-axis-keyboard');
   await volume.focus();
