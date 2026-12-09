@@ -13,7 +13,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A3 | Assess native range/select usability (S6-D03) | Batch browser evidence complete; physical-device dropdown coverage excluded | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
-| 6A.0C1 | Mechanics visualisation and layout review | Started: Collisions first pass; 0/7 fully reviewed | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C1 | Mechanics visualisation and layout review | In progress: Collisions accepted; 1/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -29,7 +29,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 
 | Batch | Laboratory | Review | Findings or evidence |
 |---|---|---|---|
-| 6A.0C1 | [collisions](../collisions.html) | First visual pass | Default-state captures reviewed at 390, 768 and 1280 px across all three engines. Interaction and native-scale checks pending. |
+| 6A.0C1 | [collisions](../collisions.html) | Batch review complete | Tablet layout, mobile labels, elastic trial and reset verified across three engines. |
 | 6A.0C1 | [energy](../energy.html) | Pending | — |
 | 6A.0C1 | [forces](../forces.html) | Pending | — |
 | 6A.0C1 | [moments](../moments.html) | Pending | — |
@@ -170,3 +170,7 @@ Individually inspected native-resolution apparatus/layout crops in all nine Coll
 Run 48365368897 subsequently completed successfully in Firefox as well as Chromium and WebKit. Commit `d1ff09a08a688db00db7ce2bc70f3fe9cc19fb9c` adds an elastic trial at desktop and mobile widths to the existing browser audit. It checks the default momentum and kinetic energy readout, waits for playback completion, checks that the canvas changed, then verifies reset restores the original frame. The run captures the initial, final, and reset states. Cross-browser outcome and visual inspection remain pending.
 
 Run 48370054757 passed in Chromium, Firefox and WebKit. Reviewed the initial, completed and reset state label regions at native pixel scale in all 18 desktop/mobile captures (Chromium 16315562841, Firefox 16318605221, WebKit 16318355229). All show 0.00 s before, 4.00 s after, and 0.00 s after reset; mobile crops also show the direction change and return to the initial positions. CI confirms the initial canvas is restored and the 7.00 kg·m/s momentum and 14.50 J energy readouts agree with the elastic reference trial. Mobile track text is visibly too small. Commit `6614d7c24f6a4c2771660d2e798135bb1cbf5d70` enlarges the canvas labels on narrow tracks and staggers the mass labels vertically to separate them near impact. Fresh CI and native-scale visual verification remain open.
+
+Run 48373860100 passed in Chromium, Firefox and WebKit. Individually inspected native-pixel track regions from nine mobile screenshots (default, after collision, and after reset) from Chromium 16320975572, Firefox 16320970632 and WebKit 16322175000. The enlarged state, time and mass labels are legible. The mass labels remain visually separate in the captured states, including after playback, and the initial presentation returns on reset. Combined with the prior tablet/desktop layout evidence and interaction assertions, Collisions is accepted for the C1 batch. Candidate-wide certification remains open.
+
+Energy review started with source inspection of the control labels. The responsive layout, graphical energy feedback and interaction still require browser evidence before acceptance.
