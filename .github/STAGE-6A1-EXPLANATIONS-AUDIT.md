@@ -197,3 +197,25 @@ The post-SEO Motion Graphs benchmark fixture must start at 0.25× for both revis
 At the user's direction, revised all 43 sections so the explanation uses the first-person plural for reasoning, calculation and observation. Kept direct statements of physics where they read naturally. Removed second-person address and direct instructions from the explanations. Source checks confirmed all 43 contain first-person plural language and no second-person pronouns or the audited direct imperatives. MathML, contextual links and all bytes outside the explanation bodies match the previous candidate. The earlier Firefox review is historical because prose reflow can affect the captures. New revision requires fresh visual evidence.
 
 The first-person revision `14b0486cded56efce1d5afd21f69d341f0a190c4` passed Chromium regression, paired performance, and all nine paired stability jobs. Firefox and WebKit flagged overflow at 390 px on Doppler Effect and Standing Waves. The candidate uses compact symbols with definitions in prose for Doppler and places the endpoint descriptions outside the Standing Waves display equations. Existing layout assertions are retained. Rerun regression and benchmarks on the updated revision, and inspect the resulting captures before integration.
+
+### Benchmark reconciliation and visual defect — revision 7a524f1
+
+Independently verified all 13 artifact ZIP digests and CRCs, both exact revision identifiers in all ten benchmark reports, and all 387 PNG digests against the three capture inventories. The pair is certified post-SEO `cff32a8a4d5f26098f7438addba8db23e724f9c4` and candidate `7a524f130bc621f9e9cb3374b32e706d44fabb2c`. Recomputed all 1,332 transfer totals and the ordinary performance and stability summaries from the raw rows.
+
+| Mean metric | Baseline | Candidate |
+| --- | ---: | ---: |
+| Cold load, ms | 31.205 | 31.208 |
+| Cold readiness, ms | 72.836 | 73.103 |
+| Cold transfer, bytes | 30,170 | 31,820 |
+| Cold script, ms | 4.832 | 4.919 |
+| Cold load layout shift | 0.0276 | 0.0270 |
+| Warm load, ms | 17.423 | 17.275 |
+| Warm transfer, bytes | 12,129 | 13,504 |
+| Outlier workload load, ms | 33.371 | 33.375 |
+| Outlier workload readiness, ms | 75.567 | 76.873 |
+
+The cold, warm and outlier workloads contain 516, 516 and 300 observations, respectively. Transfer increases are 5.5% cold and 11.3% warm, with different cache conditions and no observed material load-time change. Across 564 animation windows, both revisions show a 16.7 ms median frame interval, zero intervals above 50 ms and zero recorded long tasks.
+
+Nine stability reports contain 516 ordinary sessions, 172,800 control operations, 5,160 explanation expand/collapse pairs, 96 interaction follow-ups and 48 Chromium retention sessions. Median expansion and collapse each remained 33.3 ms in Chromium, 33.0 ms in Firefox and 32.0 ms in WebKit. Chromium post-toggle document and listener counts were unchanged. Median post-toggle heap increases were 66,076 and 66,984 bytes. The maximum DOM increase was 18 nodes on both revisions. Each targeted retention session kept one document, and median settled heap growth differences by shard ranged from −36,320 to +31,808 bytes. Firefox and WebKit do not expose the Chromium memory counters. The measurements support the performance of this revision under the workloads sampled.
+
+Individual visual checkpoint for this revision: 23 of 387 inspected, 18 acceptable and five with ambiguous Chromium radical grouping. Inspected both Doppler Effect and Standing Waves at all nine engine/size combinations each, plus Chromium mobile AC RLC, RMS Speed, Pendulum, Motion Graphs and Driven Resonance. Both prior overflow fixes work in the captures. Chromium shows the radical for stacked-fraction radicands at numerator height in Standing Waves (all three sizes), RMS Speed (mobile) and Pendulum (mobile). The other three square-root panels were checked at Chromium mobile and did not show the ambiguity. The follow-up explicitly groups the ratio inside each affected radical, retaining the equations' meaning. Carry forward inspected files only where capture hashes match. Complete the remaining individual visual review and reconcile the new revision's benchmarks before integration.
