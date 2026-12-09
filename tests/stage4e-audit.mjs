@@ -6,7 +6,7 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','bridge-rectifier']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
@@ -81,7 +81,29 @@ if(name==='magnetic-force'){await set('b',1);await set('i',5);await set('l',.2);
 if(name==='induction'){await set('turns',500);await set('strength',2);await set('speed',1);const a=await page.evaluate(()=>[voltage(.5,1),voltage(-.5,1),voltage(0,1),voltage(.5,0)]);near(a[0],2*Math.exp(-.5));near(a[1],-2*Math.exp(-.5));near(a[2],0);near(a[3],0);await page.evaluate(()=>{frozen=true;move(.5,1000,1);sample(1000,emf,true);draw()});await shot('moving');await page.locator('#reset').click();assert.match(await read('result'),/0\.000 V/);}
 if(name==='capacitor-rc'){await set('v',10);await set('r',10);await set('c',100);const a=await page.evaluate(()=>[tau(),OSCModels.rcVoltage(0,10,1,1),OSCModels.rcVoltage(10,0,1,1)]);near(a[0],1);near(a[1],10*(1-1/Math.E));near(a[2],10/Math.E);await page.evaluate(()=>{switchTo('charge');paused=true;t=1;vc=OSCModels.rcVoltage(0,10,1,tau());i=(10-vc)/10;history.push([t,vc,i]);update()});await shot('charged');await page.locator('#reset').click();}
 if(name==='ac-rlc'){const a=await page.evaluate(()=>OSCModels.acRlc(1/(2*Math.PI*Math.sqrt(.2*50e-6)),50,.2,50e-6,10,'RLC'));near(a.Z,50);near(a.I,.2);near(a.phi,0);near(a.P,2);await set('f',50.3);await set('r',10);await set('v',20);await shot('near-resonance');await set('f',500);await shot('high-frequency');}
-if(name==='bridge-rectifier'){assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
+if(name==='first-law'){
+  const volume=page.locator('#vol');
+  const exact=page.locator('#vol + .osc-exact-row input');
+  await exact.fill('2.5');
+  await exact.press('Tab');
+  assert.equal(await volume.inputValue(),'2.5');
+  assert.match(await read('result'),/Work by gas: -/);
+  await page.locator('#reset').click();
+  assert.equal(await volume.inputValue(),'5');
+  assert.equal(await exact.inputValue(),'5');
+  assert.match(await read('result'),/Q: 0 J.*Work by gas: 0 J.*ΔU: 0 J/);
+  await page.locator('#apply').click();
+  assert.match(await read('result'),/Q: 50 J.*Work by gas: 0 J.*ΔU: 50 J/);
+  await shot('reset-and-heat');
+}
+if(name==='bridge-rectifier'){
+  const graph=page.locator('.lab-graphs svg');
+  assert.ok(await graph.isVisible());
+  await page.locator('#step').click();
+  assert.equal(await page.locator('#p').inputValue(),'95');
+  assert.equal(await page.locator('#run').getAttribute('aria-pressed'),'false');
+  await shot('paused-step');
+assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
 await shot('boundary');
 }await page.close();
 }}finally{await browser.close()}
