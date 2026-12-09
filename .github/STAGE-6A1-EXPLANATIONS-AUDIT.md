@@ -275,3 +275,9 @@ Cumulative checkpoint **197/387 accepted, 190 pending**. Resume at `firefox-768-
 Individually inspected and accepted all 38 previously outstanding Firefox 768 px captures at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). With the five prior acceptances, all 43 Firefox tablet captures pass. The expanded panels show complete prose and legible equations. The AC RLC and Driven Resonance radicals, Double Slit and Refraction fraction grouping, Momentum 2D vector arrows and full Line Spectra explanation were visible.
 
 Cumulative checkpoint **235/387 accepted, 152 pending**. Resume at `firefox-390-ac-rlc.png`, skipping the five laboratories previously accepted across all engines and widths.
+
+### Visual checkpoint — Firefox complete
+
+Individually inspected and accepted the 38 outstanding Firefox 390 px captures at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). All 129 Firefox screenshots now pass. The narrow panels retained complete text and equations, including the wide Capacitor RC and Collisions displays, the Driven Resonance radical, and the final paragraphs of Line Spectra and Photoelectric Effect. The reciprocal units in Gas Laws wrap after the slash, with both parts visible and readable.
+
+Cumulative checkpoint **273/387 accepted, 114 pending**. Resume at `webkit-1440-ac-rlc.png`, skipping the five labs previously accepted across all engines and widths.
