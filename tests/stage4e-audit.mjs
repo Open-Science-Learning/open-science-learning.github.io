@@ -87,13 +87,25 @@ if(name==='first-law'){
   await exact.fill('2.5');
   await exact.press('Tab');
   assert.equal(await volume.inputValue(),'2.5');
-  assert.match(await read('result'),/Work by gas: -/);
+  const scene = page.locator('#labScene');
+  const readApparatus = async (y) => parseFloat(await scene.locator(`text[x="450"][y="${y}"]`).innerText());
+  // For a monatomic ideal gas, halving V at constant entropy multiplies T by 2^(2/3).
+  near(await readApparatus(50),476.22,0.51);
+  near(await readApparatus(75),316.74,0.51);
+  assert.match(await read('result'),/Q: 0 J.*Work by gas: -440 J.*ΔU: 440 J/);
+  const pathPoints = await scene.locator('polyline').getAttribute('points');
+  const [plotX, plotY] = pathPoints.trim().split(/\s+/).at(-1).split(',').map(Number);
+  near(plotX,111.875);
+  near(plotY,265.4746,0.01);
+  await shot('adiabatic-compression');
   await page.locator('#reset').click();
   assert.equal(await volume.inputValue(),'5');
   assert.equal(await exact.inputValue(),'5');
   assert.match(await read('result'),/Q: 0 J.*Work by gas: 0 J.*ΔU: 0 J/);
   await page.locator('#apply').click();
   assert.match(await read('result'),/Q: 50 J.*Work by gas: 0 J.*ΔU: 50 J/);
+  near(await readApparatus(50),320.05,0.51);
+  near(await readApparatus(75),106.43,0.51);
   await shot('reset-and-heat');
 }
 if(name==='bridge-rectifier'){
