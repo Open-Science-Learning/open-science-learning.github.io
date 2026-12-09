@@ -21,14 +21,14 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 
 | Batch | Laboratory | Status |
 | --- | --- | --- |
-| 6A.1B | `electric-field.html` | Pilot implemented, user review pending |
-| 6A.1C | `collisions.html` | Pending |
-| 6A.1C | `energy.html` | Pending |
-| 6A.1C | `forces.html` | Pending |
-| 6A.1C | `moments.html` | Pending |
-| 6A.1C | `momentum-2d.html` | Pending |
-| 6A.1C | `motion-graphs.html` | Pending |
-| 6A.1C | `projectile-motion.html` | Pending |
+| 6A.1B | `electric-field.html` | Pilot approved on 2026-12-09 NZDT, certification pending |
+| 6A.1C | `collisions.html` | Implemented, certification pending |
+| 6A.1C | `energy.html` | Implemented, certification pending |
+| 6A.1C | `forces.html` | Implemented, certification pending |
+| 6A.1C | `moments.html` | Implemented, certification pending |
+| 6A.1C | `momentum-2d.html` | Implemented, certification pending |
+| 6A.1C | `motion-graphs.html` | Implemented, certification pending |
+| 6A.1C | `projectile-motion.html` | Implemented, certification pending |
 | 6A.1D | `acoustic-impedance.html` | Pending |
 | 6A.1D | `damping.html` | Pending |
 | 6A.1D | `doppler.html` | Pending |
@@ -71,4 +71,18 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 
 - Local SEO suite passed all 44 pages, 168 static links and 13 negative fixtures. The direct scientific model suite passed 1,059 assertions.
 - Firefox passed initial collapsed state, keyboard expansion and collapse, native MathML fraction geometry, no explanation overflow, graph presence and zero page exceptions at 1440 × 1000, 768 × 1024 and 390 × 844. All three complete expanded-section captures were individually inspected. The repository CI step adds an equivalent layout and interaction gate to the existing engine matrix.
-- Full candidate CI, accessibility tree and assistive-technology checks, benchmark reconciliation and production certification are pending. Screenshots for each remaining browser/viewport pair require actual inspection. User approval is required before applying the presentation to the other 42 laboratories.
+- Full candidate CI, accessibility tree and assistive-technology checks, benchmark reconciliation and production certification are pending. Screenshots for each remaining browser/viewport pair require actual inspection. User approved the rendered pilot on 2026-12-09 NZDT. Pilot CI run 48207550631 was in progress at the start of the Mechanics batch.
+
+## 6A.1C — Mechanics implementation
+
+| Lab | Existing claim and change | Model alignment and independent check |
+| --- | --- | --- |
+| Collisions | Added signed momentum equation, restitution interpretation and energy limits to the existing one-dimensional model description. | Equal and opposite impulses conserve total linear momentum. Equal final velocities follow at zero restitution, and kinetic energy is conserved at unit restitution. Retained per-trial position scaling. |
+| Energy | Added the total energy equation, units and interpretation of the ideal bounce. | Potential and kinetic energy have dimensions of joules. At floor level all mechanical energy is kinetic, and preserving speed at impact preserves the release height. |
+| Forces | Expanded signed force addition and acceleration with the display equation and interpretation at zero net force. | Force divided by inertial mass gives acceleration. Zero net force keeps velocity constant. |
+| Moments | Separated moment magnitude from sign convention and explained the visual tilt. | Force times perpendicular distance gives N·m. Opposing equal moments cancel. Retained the 30° cap and horizontal, weightless beam reference. |
+| Motion graphs | Added slope interpretation, display equation and downward terminal-speed limit. | Drag has opposite sign to velocity, vanishes at the apex and balances gravity at the limiting downward speed. Retained illustrative drag coefficient and pre-impact endpoint. |
+| Projectile motion | Added component position equations and complementary-angle comparison. | Differentiating recovers constant horizontal velocity and constant downward acceleration. Equal launch and landing heights yield a range proportional to sin(2θ). |
+| Momentum in 2D | Added vector momentum equation and interpretation of zero total vertical momentum. | Equal and opposite centre-line impulses preserve both momentum components. Perfect restitution also preserves total kinetic energy. Retained the unbounded motion model. |
+
+Mechanics uses the same native MathML markup as the pilot. Exact candidate CI and screenshot review pending. Continue with 6A.1D while independently verifying the Mechanics candidate.
