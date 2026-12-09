@@ -5,7 +5,7 @@ const engine=process.env.PW_BROWSER||'chromium',browser=await ({chromium,firefox
 await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
-const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
 for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','bridge-rectifier']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
@@ -53,6 +53,27 @@ if(name==='electric-field'){
   await page.locator('#reference').click();
   await expectPosition(0);
   await page.setViewportSize(viewport);
+  if(engine==='chromium'&&label==='mobile'){
+    const session=await page.context().newCDPSession(page);
+    try{
+      for(const [index,distance] of [[0,25],[1,-25]]){
+        const marker=markerA.nth(index);
+        await marker.scrollIntoViewIfNeeded();
+        const box=await marker.boundingBox();
+        assert.ok(box);
+        const x=box.x+box.width/2,y=box.y+box.height/2;
+        const before=await slider.inputValue();
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+distance,y}]});
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        const position=await slider.inputValue();
+        assert.notEqual(position,before);
+        assert.ok((Number(position)-Number(before))*distance>0);
+        await expectPosition(Number(position));
+      }
+      await shot('touch-charge-positions');
+    }finally{await session.detach();}
+  }
 
 }
 if(name==='electric-field'){await page.locator('#reference').click();const a=await page.evaluate(()=>[...document.querySelectorAll('[data-probe]')].map(e=>Number(e.dataset.value)));assert.equal(a.length,2);a.forEach(v=>near(v,8.9875517923));await shot('reference');await set('p',0);assert.match(await read('result'),/undefined/);await shot('singularity');await set('b',0);await set('q2',-1);assert.match(await read('result'),/Potential: 0 V.*Electric field: 0 N\/C/);}
