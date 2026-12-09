@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://open-science-learning.github.io/social-preview.png">
 <meta name="twitter:image:alt" content="Open Science Learning — interactive physics labs">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/electric-field.html#resource","url":"https://open-science-learning.github.io/electric-field.html","name":"Electric Field & Potential Simulation","description":"Explore electric fields and electric potential in an interactive electrostatics laboratory and investigate the relationships between them.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
-<link rel="stylesheet" href="lab-base.css"><style>.tool-page{max-width:1480px}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h3>Electric field and potential</h3><p>Explore signed field and potential along the axis of two point charges.</p><div class="osc-workspace"><div><svg id="viz" viewBox="0 0 720 135" style="width:100%;display:block;background:#eef5f4;border-radius:10px" aria-label="Electric charges and probe"></svg><label for="q1">Charge 1 <output id="q1o"></output></label><input id="q1" type="range" min="-10" max="10" step="0.5" value="5" data-unit="nC"><label for="q2">Charge 2 <output id="q2o"></output></label><input id="q2" type="range" min="-10" max="10" step="0.5" value="-5" data-unit="nC"><label for="a">Charge 1 position <output id="ao"></output></label><input id="a" type="range" min="-3.5" max="3.5" step="0.05" value="-0.75" data-unit="m"><label for="b">Charge 2 position <output id="bo"></output></label><input id="b" type="range" min="-3.5" max="3.5" step="0.05" value="0.75" data-unit="m"><p id="separation" style="margin:6px 0;color:#456269"></p><label for="scale">Vertical graph range</label><select id="scale" style="font:inherit;padding:6px"><option value="auto">Auto (show detail)</option><option value="wide">Wide (near-charge values)</option><option value="detail">Close-up (far-field detail)</option><option value="fixed" selected>Manual physical range</option></select><div id="manualRange" hidden style="margin:10px 0"><label for="vmax">Potential axis: ± V</label><input id="vmax" type="number" min="0.001" max="1000000000000" step="any" value="100" style="font:inherit;width:100%"><label for="emax">Field axis: ± N/C</label><input id="emax" type="number" min="0.001" max="1000000000000" step="any" value="200" style="font:inherit;width:100%"></div><p><button id="reference" type="button">Load reference: +1 nC at x = 0</button></p><label for="p">Probe position <output id="po"></output></label><input id="p" type="range" min="-4" max="4" step="0.05" value="0" data-unit="m"><p class="result" id="result"></p><div id="calculation" style="padding:12px;border:1px solid #d5e1df;border-radius:8px;font-variant-numeric:tabular-nums"></div><p style="font-size:14px;color:#456269">The vertical axes show volts and newtons per coulomb, not normalised values. The axes are locked by default; change the manual range or choose adaptive scaling to inspect extreme values. The orange marker and its labelled horizontal guide show the calculated value at the probe. A reference configuration is provided for checking the calibration.</p></div><div><svg id="fieldGraphs" viewBox="0 135 720 680" style="width:100%;background:#eef5f4;border-radius:10px;touch-action:none" role="img" aria-label="Calibrated electric potential and electric field graphs"></svg></div></div><p class="challenge">Challenge: Set equal and opposite charges at −0.75 m and +0.75 m. Predict field and potential at the midpoint. Then change to equal positive charges and compare the midpoint values.</p><details class="science-explanation">
+<link rel="stylesheet" href="lab-base.css"><style>.tool-page{max-width:1480px}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h3>Electric field and potential</h3><p>Explore signed field and potential along the axis of two point charges.</p><div class="osc-workspace"><div><label for="q1">Charge 1 <output id="q1o"></output></label><input id="q1" type="range" min="-10" max="10" step="0.5" value="5" data-unit="nC"><label for="q2">Charge 2 <output id="q2o"></output></label><input id="q2" type="range" min="-10" max="10" step="0.5" value="-5" data-unit="nC"><label for="a">Charge 1 position <output id="ao"></output></label><input id="a" type="range" min="-3.5" max="3.5" step="0.05" value="-0.75" data-unit="m"><label for="b">Charge 2 position <output id="bo"></output></label><input id="b" type="range" min="-3.5" max="3.5" step="0.05" value="0.75" data-unit="m"><p id="separation" style="margin:6px 0;color:#456269"></p><label for="scale">Vertical graph range</label><select id="scale" style="font:inherit;padding:6px"><option value="auto">Auto (show detail)</option><option value="wide">Wide (near-charge values)</option><option value="detail">Close-up (far-field detail)</option><option value="fixed" selected>Manual physical range</option></select><div id="manualRange" hidden style="margin:10px 0"><label for="vmax">Potential axis: ± V</label><input id="vmax" type="number" min="0.001" max="1000000000000" step="any" value="100" style="font:inherit;width:100%"><label for="emax">Field axis: ± N/C</label><input id="emax" type="number" min="0.001" max="1000000000000" step="any" value="200" style="font:inherit;width:100%"></div><p><button id="reference" type="button">Load reference: +1 nC at x = 0</button></p><label for="p">Probe position <output id="po"></output></label><input id="p" type="range" min="-4" max="4" step="0.05" value="0" data-unit="m"><p class="result" id="result"></p><div id="calculation" style="padding:12px;border:1px solid #d5e1df;border-radius:8px;font-variant-numeric:tabular-nums"></div><p style="font-size:14px;color:#456269">The vertical axes show volts and newtons per coulomb, not normalised values. The axes are locked by default; change the manual range or choose adaptive scaling to inspect extreme values. The orange marker and its labelled horizontal guide show the calculated value at the probe. A reference configuration is provided for checking the calibration.</p></div><div><p>Drag either charge marker on either plot to move the same charge on both. Markers show source positions along the horizontal axis. Tap or click inside either plot to move the probe.</p><svg id="fieldGraphs" viewBox="0 135 720 680" style="width:100%;background:#eef5f4;border-radius:10px;touch-action:none" role="img" aria-label="Calibrated electric potential and electric field graphs"></svg></div></div><p class="challenge">Challenge: Set equal and opposite charges at −0.75 m and +0.75 m. Predict field and potential at the midpoint. Then change to equal positive charges and compare the midpoint values.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
     <h4>Electric potential</h4>
@@ -46,7 +46,7 @@
 </nav>
 </main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script src="lab-format.js"></script><script>
 
-const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('viz'),K=8.9875517923e9;
+const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('fieldGraphs'),K=8.9875517923e9;
 const left=86,right=687,width=right-left,X=x=>left+(x+4)/8*width,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=v=>scientificDisplay(v,6);
 let scene=s;function el(tag,a,t,parent=scene){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;parent.appendChild(e);return e}
 function line(x,y,X,Y,color='#245b60',w=1.5,parent=scene,extra={}){return el('line',{x1:x,y1:y,x2:X,y2:Y,stroke:color,'stroke-width':w,...extra},undefined,parent)}
@@ -56,11 +56,11 @@ function charges(){let map=new Map();for(let [p,q] of [[n('a'),n('q1')],[n('b'),
 function value(x,c,field){return window.OSCModels.electricValue(x,c,field,K)}
 function nice(v){if(!(v>0)||!Number.isFinite(v))return 1;let p=10**Math.floor(Math.log10(v)),f=v/p;return p*(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)}
 function limit(c,field){if($('scale').value==='fixed'){let v=n(field?'emax':'vmax');return Number.isFinite(v)&&v>0?Math.max(.001,Math.min(1e12,v)):1}if(!c.length)return 1;let vals=[];for(let i=0;i<=800;i++){let x=-4+i/100;if(c.some(([p])=>Math.abs(x-p)<.20))continue;let v=Math.abs(value(x,c,field));if(Number.isFinite(v))vals.push(v)}vals.sort((a,b)=>a-b);let mode=$('scale').value,q=mode==='wide'?.98:mode==='detail'?.65:.88;let v=vals[Math.floor((vals.length-1)*q)]||1,probe=Math.abs(value(n('p'),c,field));if(mode==='auto'&&Number.isFinite(probe))v=Math.max(v,probe);return nice(v*1.1)}
-function plot(top,height,c,field,id){const lim=limit(c,field),Y=v=>top+height*(1-v/lim)/2,fn=x=>value(x,c,field),p=n('p'),pv=fn(p);
+function plot(top,height,c,field){const lim=limit(c,field),Y=v=>top+height*(1-v/lim)/2,fn=x=>value(x,c,field),p=n('p'),pv=fn(p);
 text(left,top-15,field?'Electric field, Eₓ (N/C)':'Electric potential, V (V)','start',18,{'font-weight':600});
-for(let j=-4;j<=4;j++){let px=X(j);line(px,top,px,top+height,'#cbded9',1);text(px,top+height+20,j,'middle',13)}
+for(let j=-4;j<=4;j++){let px=X(j);line(px,top,px,top+height,'#cbded9',1);text(px,top+height+31,j,'middle',13)}
 for(let j=-4;j<=4;j++){let v=lim*j/4,y=Y(v);line(left,y,right,y,j===0?'#789b96':'#cbded9',j===0?1.5:1);text(left-9,y+4,fmt(v),'end',12)}
-line(left,top,left,top+height);line(left,top+height,right,top+height);text((left+right)/2,top+height+39,'Position (m)','middle',14);
+line(left,top,left,top+height);line(left,top+height,right,top+height);text((left+right)/2,top+height+49,'Position (m)','middle',14);
 let boundaries=[-4,...c.map(([x])=>x).sort((a,b)=>a-b),4];for(let [x] of c)line(X(x),top,X(x),top+height,'#b56b25',1,scene,{'stroke-dasharray':'5 5','opacity':.65});
 // Draw only coordinates inside the physical plotting range. Locate crossings
 // with the plot boundary by bisection in physical x, not by clamping y.
@@ -71,15 +71,52 @@ for(let x of xs.slice(1)){let v=fn(x),inside=Math.abs(v)<=lim,was=Math.abs(prevV
 if(path)el('path',{d:path,fill:'none',stroke:'#147d78','stroke-width':2.3,'stroke-linejoin':'round','data-quantity':field?'E':'V'})}
 line(X(p),top,X(p),top+height,'#b56b25',1.5,scene,{'stroke-dasharray':'3 3'});if(Number.isFinite(pv)&&Math.abs(pv)<=lim){let y=Y(pv);line(left,y,X(p),y,'#b56b25',1.2,scene,{'stroke-dasharray':'4 3'});let d=dot(X(p),y,5,'#b56b25');d.setAttribute('data-probe',field?'E':'V');d.setAttribute('data-value',pv);let label=fmt(pv)+' '+(field?'N/C':'V'),anchor=X(p)>right-150?'end':'start',tx=X(p)+(anchor==='end'?-9:9),ty=y<top+20?y+18:y-9;text(tx,ty,label,anchor,12,{'paint-order':'stroke',stroke:'#eef5f4','stroke-width':4,'stroke-linejoin':'round','font-weight':700})}else if(Number.isFinite(pv)){text(right,top-15,'Probe: '+fmt(pv)+' (outside range)','end',12)}
 }
-function draw(){$('manualRange').hidden=$('scale').value!=='fixed';s.replaceChildren();$('fieldGraphs').replaceChildren();scene=s;for(let e of document.querySelectorAll('input[type=range]'))$(e.id+'o').textContent=fmt(+e.value)+' '+e.dataset.unit;let c=charges(),p=n('p'),a=n('a'),b=n('b');$('separation').textContent='Charge separation: '+fmt(Math.abs(b-a))+' m';line(left,70,right,70);for(let j=-4;j<=4;j++){line(X(j),66,X(j),74);text(X(j),94,j,'middle',12)}
-for(let [id,pos,q,y] of [['a',a,n('q1'),42],['b',b,n('q2'),115]]){let color=q>0?'#b56b25':q<0?'#147d78':'#aab9b7';line(X(pos),70,X(pos),y===42?47:105,color,1);let g=dot(X(pos),70,12,color);g.setAttribute('data-drag',id);g.style.cursor='ew-resize';text(X(pos),y,(id==='a'?'Q₁: ':'Q₂: ')+fmt(q)+' nC','middle',12,{'data-drag':id,'cursor':'ew-resize'})}
-let probe=dot(X(p),70,5,'#173b40');probe.setAttribute('data-drag','p');probe.style.cursor='ew-resize';text(X(p),19,'Probe','middle',12,{'data-drag':'p','cursor':'ew-resize'});
-scene=$('fieldGraphs');plot(164,245,c,false,'clipV');plot(510,245,c,true,'clipE');scene=s;
+function draw(){$('manualRange').hidden=$('scale').value!=='fixed';s.replaceChildren();scene=s;for(let e of document.querySelectorAll('input[type=range]'))$(e.id+'o').textContent=fmt(+e.value)+' '+e.dataset.unit;let c=charges(),p=n('p'),a=n('a'),b=n('b');$('separation').textContent='Charge separation: '+fmt(Math.abs(b-a))+' m';plot(164,245,c,false);
+plot(510,245,c,true);
+for(const axis of [409,755]){
+  for(const [id,pos,q,label,side] of [['a',a,n('q1'),'Q₁',-1],['b',b,n('q2'),'Q₂',1]]){
+    const color=q>0?'#9a4b12':q<0?'#126664':'#52716f';
+    const x=X(pos), y=axis+side*12;
+    // Distinct lanes keep both sources draggable when their positions coincide.
+    const marker=el('g',{'data-drag':id,style:'cursor:ew-resize'});
+    el('title',{},label+' at '+fmt(pos)+' m, '+fmt(q)+' nC',marker);
+    el('circle',{cx:x,cy:y,r:12,fill:color,stroke:'#fff','stroke-width':1.5},undefined,marker);
+    el('text',{x,y:y+4,fill:'#fff','font-size':11,'text-anchor':'middle','font-weight':700},label,marker);
+  }
+}
 let v=value(p,c,false),e=value(p,c,true);let table=$('calculation');table.replaceChildren();let title=document.createElement('strong');title.textContent='Calculated values at x = '+fmt(p)+' m';table.append(title);let rows=document.createElement('table');rows.style.cssText='width:100%;border-collapse:collapse;text-align:right;font-size:14px';let data=[['Source','Distance (m)','V (V)','Eₓ (N/C)'],...[[a,n('q1')],[b,n('q2')]].map(([pos,q],i)=>{let d=p-pos;return ['Q'+(i+1),fmt(Math.abs(d)),q===0?'0':Math.abs(d)<1e-10?'undefined':fmt(K*q*1e-9/Math.abs(d)),q===0?'0':Math.abs(d)<1e-10?'undefined':fmt(K*q*1e-9*Math.sign(d)/(d*d))]}),['Net (combined sources)','—',Number.isFinite(v)?fmt(v):'undefined',Number.isFinite(e)?fmt(e):'undefined']];for(let [i,row] of data.entries()){let tr=document.createElement('tr');for(let [j,val] of row.entries()){let td=document.createElement(i===0?'th':'td');td.textContent=val;td.style.cssText='padding:7px 4px;border-bottom:1px solid #d5e1df;'+(j===0?'text-align:left':'');tr.append(td)}rows.append(tr)}table.append(rows);if(a===b&&n('q1')+n('q2')===0){let note=document.createElement('p');note.textContent='Coincident opposite charges cancel in the combined-source model.';table.append(note)}$('result').textContent=Number.isFinite(v)&&Number.isFinite(e)?'Potential: '+fmt(v)+' V · Electric field: '+fmt(e)+' N/C':'Probe at a nonzero point charge: field and potential undefined';
 }
-let target=null;s.style.touchAction='none';function local(e){let svg=e.currentTarget,p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
-for(let panel of [s,$('fieldGraphs')]){panel.addEventListener('pointerdown',e=>{let p=local(e);if(p.y>125&&!(p.y>=164&&p.y<=409)&&!(p.y>=510&&p.y<=755))return;target=p.y>125?'p':e.target.getAttribute('data-drag')||'p';panel.setPointerCapture(e.pointerId);s.style.touchAction='none';e.preventDefault();move(e)});
-function move(e){if(!target)return;let p=local(e),v=(p.x-left)/width*8-4,lim=target==='p'?4:3.5;$(target).value=Math.round(clamp(v,-lim,lim)*20)/20;draw()}
-panel.addEventListener('pointermove',move);for(let ev of ['pointerup','pointercancel','lostpointercapture'])panel.addEventListener(ev,()=>{target=null;panel.style.touchAction='none'});}
+let drag=null;
+function local(event){
+  const point=s.createSVGPoint();
+  point.x=event.clientX;
+  point.y=event.clientY;
+  return point.matrixTransform(s.getScreenCTM().inverse());
+}
+function move(event){
+  if(drag?.pointer!==event.pointerId)return;
+  const x=(local(event).x-left)/width*8-4;
+  const input=$(drag.control);
+  const previous=input.value;
+  input.value=Math.round(clamp(x,+input.min,+input.max)*20)/20;
+  if(input.value!==previous)input.dispatchEvent(new Event('input',{bubbles:true}));
+}
+s.addEventListener('pointerdown',event=>{
+  if(drag||event.button!==0)return;
+  const {x,y}=local(event);
+  const marker=event.target.closest('[data-drag]');
+  const inPlot=x>=left&&x<=right&&((y>=164&&y<=409)||(y>=510&&y<=755));
+  if(!marker&&!inPlot)return;
+  drag={pointer:event.pointerId,control:marker?.dataset.drag||'p'};
+  s.setPointerCapture(event.pointerId);
+  event.preventDefault();
+  if(!marker)move(event);
+});
+s.addEventListener('pointermove',move);
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  s.addEventListener(type,event=>{
+    if(drag?.pointer===event.pointerId)drag=null;
+  });
+}
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',draw));$('reference').onclick=()=>{for(let [id,v] of Object.entries({q1:1,q2:0,a:0,b:2,p:1,vmax:20,emax:40,scale:'fixed'}))$(id).value=v;draw()};draw();
 </script><script src="lab-common.js" defer></script></html>
