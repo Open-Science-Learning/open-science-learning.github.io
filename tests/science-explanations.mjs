@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
 
 const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
@@ -10,44 +11,59 @@ const viewports = [
   { width: 390, height: 844 }
 ];
 
-try {
-  for (const viewport of viewports) {
-    const page = await browser.newPage({ viewport });
-    const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await page.route('https://static.cloudflareinsights.com/**', route => route.abort());
-    await page.goto(new URL('electric-field.html', base).href);
+const laboratories = [
+  'acoustic-impedance', 'collisions', 'damping', 'doppler', 'driven-resonance',
+  'electric-field', 'energy', 'forces', 'interference', 'moments', 'momentum-2d',
+  'motion-graphs', 'pendulum', 'projectile-motion', 'standing-waves', 'wave-explorer'
+];
+const screenshots = process.env.OSC_EXPLANATION_SCREENSHOTS;
 
-    const panel = page.locator('.science-explanation');
-    const summary = panel.getByText('Explain the science', { exact: true });
-    const body = panel.locator('.science-explanation-body');
-    assert.equal(await body.isVisible(), false);
-    await summary.focus();
-    await page.keyboard.press('Enter');
-    assert.equal(await body.isVisible(), true);
+async function checkExplanation(lab, viewport) {
+  const page = await browser.newPage({ viewport });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('https://static.cloudflareinsights.com/**', route => route.abort());
+  await page.goto(new URL(lab + '.html', base).href);
 
-    const equations = body.locator('math[display="block"]');
-    assert.equal(await equations.count(), 2);
-    const layout = await body.evaluate(section => {
-      const bounds = section.getBoundingClientRect();
-      return {
-        noOverflow: section.scrollWidth <= section.clientWidth,
-        rendered: [...section.querySelectorAll('math[display="block"]')].every(math => {
-          const fraction = math.querySelector('mfrac').getBoundingClientRect();
-          return math.namespaceURI === 'http://www.w3.org/1998/Math/MathML' &&
-            fraction.height > 25 && fraction.left >= bounds.left && fraction.right <= bounds.right;
-        })
-      };
-    });
-    assert.deepEqual(layout, { noOverflow: true, rendered: true });
+  const panel = page.locator('.science-explanation');
+  const summary = panel.getByText('Explain the science', { exact: true });
+  const body = panel.locator('.science-explanation-body');
+  assert.equal(await body.isVisible(), false);
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await body.isVisible(), true);
 
-    await page.keyboard.press('Space');
-    assert.equal(await body.isVisible(), false);
-    assert.ok(await page.locator('#fieldGraphs line').count());
-    assert.deepEqual(errors, []);
-    await page.close();
+  const equations = body.locator('math[display="block"]');
+  assert.ok(await equations.count(), lab + ' must have a display equation');
+  const layout = await body.evaluate(section => {
+    const bounds = section.getBoundingClientRect();
+    return {
+      noOverflow: section.scrollWidth <= section.clientWidth,
+      rendered: [...section.querySelectorAll('math[display="block"]')].every(math => {
+        const equation = math.getBoundingClientRect();
+        return math.namespaceURI === 'http://www.w3.org/1998/Math/MathML' &&
+          equation.height >= 18 && equation.left >= bounds.left && equation.right <= bounds.right;
+      })
+    };
+  });
+  assert.deepEqual(layout, { noOverflow: true, rendered: true }, lab + ' at ' + viewport.width);
+  if (screenshots) {
+    await panel.screenshot({ path: `${screenshots}/${engine}-${viewport.width}-${lab}.png` });
   }
-  console.log(`Science explanation pilot passed in ${engine} at three viewport sizes.`);
+
+  await page.keyboard.press('Space');
+  assert.equal(await body.isVisible(), false);
+  if (lab === 'electric-field') assert.ok(await page.locator('#fieldGraphs line').count());
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+try {
+  if (screenshots) await mkdir(screenshots, { recursive: true });
+  for (const lab of laboratories) {
+    for (const viewport of viewports) await checkExplanation(lab, viewport);
+  }
+  console.log(`${laboratories.length} science explanations passed in ${engine} at three viewport sizes.`);
 } finally {
   await browser.close();
 }

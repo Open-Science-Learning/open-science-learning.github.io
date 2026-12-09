@@ -29,14 +29,14 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 | 6A.1C | `momentum-2d.html` | Implemented, certification pending |
 | 6A.1C | `motion-graphs.html` | Implemented, certification pending |
 | 6A.1C | `projectile-motion.html` | Implemented, certification pending |
-| 6A.1D | `acoustic-impedance.html` | Pending |
-| 6A.1D | `damping.html` | Pending |
-| 6A.1D | `doppler.html` | Pending |
-| 6A.1D | `driven-resonance.html` | Pending |
-| 6A.1D | `interference.html` | Pending |
-| 6A.1D | `pendulum.html` | Pending |
-| 6A.1D | `standing-waves.html` | Pending |
-| 6A.1D | `wave-explorer.html` | Pending |
+| 6A.1D | `acoustic-impedance.html` | Implemented, certification pending |
+| 6A.1D | `damping.html` | Implemented, certification pending |
+| 6A.1D | `doppler.html` | Implemented, certification pending |
+| 6A.1D | `driven-resonance.html` | Implemented, certification pending |
+| 6A.1D | `interference.html` | Implemented, certification pending |
+| 6A.1D | `pendulum.html` | Implemented, certification pending |
+| 6A.1D | `standing-waves.html` | Implemented, certification pending |
+| 6A.1D | `wave-explorer.html` | Implemented, certification pending |
 | 6A.1E | `diffraction-grating.html` | Pending |
 | 6A.1E | `double-slit.html` | Pending |
 | 6A.1E | `lenses.html` | Pending |
@@ -85,4 +85,19 @@ Each row is a published laboratory matched to the homepage catalogue and sitemap
 | Projectile motion | Added component position equations and complementary-angle comparison. | Differentiating recovers constant horizontal velocity and constant downward acceleration. Equal launch and landing heights yield a range proportional to sin(2θ). |
 | Momentum in 2D | Added vector momentum equation and interpretation of zero total vertical momentum. | Equal and opposite centre-line impulses preserve both momentum components. Perfect restitution also preserves total kinetic energy. Retained the unbounded motion model. |
 
-Mechanics uses the same native MathML markup as the pilot. Exact candidate CI and screenshot review pending. Continue with 6A.1D while independently verifying the Mechanics candidate.
+Mechanics uses the same native MathML markup as the pilot. Exact candidate CI and screenshot review pending. Mechanics candidate `293c98bc122fe14782e5fcbf3bd882757e19121c`; regression run 48208204265 was in progress when checked. Local source comparison confirmed only explanation markup changed in the seven pages. The local SEO suite, 1,059 direct model assertions and 57,584 standing-wave envelope cases passed.
+
+## 6A.1D — Waves and oscillations implementation
+
+| Lab | Existing claim and change | Independent check and model assumptions |
+| --- | --- | --- |
+| Acoustic impedance | Presented the reflection coefficient as a display equation and explained intensity, matching and the logarithmic graph. | Amplitude reflection squared is dimensionless. Equal impedances give zero reflection and complementary intensity fractions conserve energy at a lossless normal-incidence boundary. |
+| Damping | Explained velocity-proportional resistance and the three damping regimes. | Opposing force removes energy at a rate proportional to speed squared. The characteristic roots bracket critical damping at a repeated real root, consistent with the rest-release model. |
+| Doppler | Explained the separate effects of source and listener motion using front spacing and encounter speed. | Distance per time divided by distance yields frequency. Stationary objects recover the emitted frequency. The model uses one axis and a constant sound speed of 343 m/s. |
+| Driven resonance | Typeset steady response and defined normalisation, frequency ratio, damping and phase. | The model tends to the static response at zero frequency, has quadrature at the natural frequency with damping and falls at high frequency. The amplitude and input are schematic. |
+| Interference | Set out signed displacement addition and phase-dependent cancellation. | Equal and opposite displacements sum to zero without changing the component waves. Kept the common wavelength and 1 Hz frequency. |
+| Pendulum | Typeset the small-angle formula and explained length scaling and the fixed amplitude. | The units reduce to seconds and quadrupling length doubles period. The model uses a 15° release and ideal small-angle period. |
+| Standing waves | Explained reflection and mode spacing, preserving the driven-boundary qualification. | Half-wavelength fits for like ends and odd-quarter fits for mixed ends give frequencies in Hz. Kept the displacement, slope and damping specifications. |
+| Wave explorer | Explained crest motion, wavelength and frequency using the wave-speed relationship. | The product is in m/s. Fixed speed forces reciprocal frequency and wavelength. Amplitude is fixed at 0.5 m. |
+
+Mechanics and waves references include [OpenStax University Physics Volume 1](https://openstax.org/books/university-physics-volume-1/pages/1-introduction), particularly its chapters on motion, collisions, oscillations, waves and sound. The existing CI matrix now checks and captures all implemented sections. Individual visual review, complete accessibility checks and full candidate certification remain pending. The next primary implementation batch is 6A.1E.
