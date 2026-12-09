@@ -376,3 +376,7 @@ Baseline `f2eb5b6`. Added crawlable contextual laboratory links and normalized h
 ### SEO-5 formally closed — 2026-12-09 NZDT
 
 PR #11 integrated as `abe173deb75f58944fae2b7fb0c78c312be5085c` with the certified candidate tree and Stage 5 ancestry. All 44 pages remain crawlable from home. Raw directed links increased from 88 to 168, with zero orphans, broken internal links or homepage alias links. Reviewed 396 candidate navigation views and nine integrated views. Cross-browser scientific, accessibility, anonymity, visual, benchmark and retention qualification completed. Production verification and a separate public HTTP check each found 59 exact matches. See the SEO ledger for evidence and bounded performance findings. **SEO-5 COMPLETE.** SEO-6 next. Main development Stage 6 remains deferred.
+
+### SEO-6 formally closed — 2026-12-09 NZDT
+
+PR #12 integrated as `cff32a8a4d5f26098f7438addba8db23e724f9c4`. The existing SEO suites now cover the reviewed page and link inventory, raw and rendered metadata, structured data, social image, ownership, deployment and 19 negative fixtures. Certified public assets match SEO-5. Three-engine regression, benchmark and production evidence are recorded in the SEO ledger. **SEO-6 COMPLETE.** Development Stage 6 remains deferred.
