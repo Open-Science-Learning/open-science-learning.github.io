@@ -6,7 +6,7 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
@@ -77,6 +77,31 @@ if(name==='electric-field'){
 
 }
 if(name==='electric-field'){await page.locator('#reference').click();const a=await page.evaluate(()=>[...document.querySelectorAll('[data-probe]')].map(e=>Number(e.dataset.value)));assert.equal(a.length,2);a.forEach(v=>near(v,8.9875517923));await shot('reference');await set('p',0);assert.match(await read('result'),/undefined/);await shot('singularity');await set('b',0);await set('q2',-1);assert.match(await read('result'),/Potential: 0 V.*Electric field: 0 N\/C/);}
+if(name==='forces'){
+  const diagram=page.locator('#force');
+  const exactValue=async(id,value)=>{
+    const editor=page.locator('#'+id+' + .osc-exact-row input');
+    await editor.fill(String(value));
+    await editor.press('Tab');
+    assert.equal(await page.locator('#'+id).inputValue(),String(value));
+  };
+  const expectResult=async(force,acceleration)=>{
+    assert.equal(await read('acc'),`Net force: ${force} N · Acceleration: ${acceleration} m/s²`);
+  };
+  await expectResult(20,'4.00');
+  const initialDiagram=await diagram.evaluate(canvas=>canvas.toDataURL());
+  await exactValue('opp',30);
+  await expectResult(0,'0.00');
+  assert.notEqual(await diagram.evaluate(canvas=>canvas.toDataURL()),initialDiagram);
+  await shot('balanced');
+  await exactValue('opp',10);
+  await exactValue('mass',10);
+  await expectResult(20,'2.00');
+  await shot('double-mass');
+  await exactValue('opp',50);
+  await expectResult(-20,'-2.00');
+  await shot('leftward-net-force');
+}
 if(name==='magnetic-force'){await set('b',1);await set('i',5);await set('l',.2);await set('a',90);assert.match(await read('result'),/Wire force: 1 N/);await shot('maximum');await set('i',-5);assert.match(await read('result'),/Wire force: -1 N/);await shot('reversed');await set('a',180);assert.match(await read('result'),/Wire force: 0 N/);}
 if(name==='induction'){await set('turns',500);await set('strength',2);await set('speed',1);const a=await page.evaluate(()=>[voltage(.5,1),voltage(-.5,1),voltage(0,1),voltage(.5,0)]);near(a[0],2*Math.exp(-.5));near(a[1],-2*Math.exp(-.5));near(a[2],0);near(a[3],0);await page.evaluate(()=>{frozen=true;move(.5,1000,1);sample(1000,emf,true);draw()});await shot('moving');await page.locator('#reset').click();assert.match(await read('result'),/0\.000 V/);}
 if(name==='capacitor-rc'){await set('v',10);await set('r',10);await set('c',100);const a=await page.evaluate(()=>[tau(),OSCModels.rcVoltage(0,10,1,1),OSCModels.rcVoltage(10,0,1,1)]);near(a[0],1);near(a[1],10*(1-1/Math.E));near(a[2],10/Math.E);await page.evaluate(()=>{switchTo('charge');paused=true;t=1;vc=OSCModels.rcVoltage(0,10,1,tau());i=(10-vc)/10;history.push([t,vc,i]);update()});await shot('charged');await page.locator('#reset').click();}
