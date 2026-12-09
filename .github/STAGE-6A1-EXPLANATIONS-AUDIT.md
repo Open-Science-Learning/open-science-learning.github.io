@@ -219,3 +219,23 @@ The cold, warm and outlier workloads contain 516, 516 and 300 observations, resp
 Nine stability reports contain 516 ordinary sessions, 172,800 control operations, 5,160 explanation expand/collapse pairs, 96 interaction follow-ups and 48 Chromium retention sessions. Median expansion and collapse each remained 33.3 ms in Chromium, 33.0 ms in Firefox and 32.0 ms in WebKit. Chromium post-toggle document and listener counts were unchanged. Median post-toggle heap increases were 66,076 and 66,984 bytes. The maximum DOM increase was 18 nodes on both revisions. Each targeted retention session kept one document, and median settled heap growth differences by shard ranged from −36,320 to +31,808 bytes. Firefox and WebKit do not expose the Chromium memory counters. The measurements support the performance of this revision under the workloads sampled.
 
 Individual visual checkpoint for this revision: 23 of 387 inspected, 18 acceptable and five with ambiguous Chromium radical grouping. Inspected both Doppler Effect and Standing Waves at all nine engine/size combinations each, plus Chromium mobile AC RLC, RMS Speed, Pendulum, Motion Graphs and Driven Resonance. Both prior overflow fixes work in the captures. Chromium shows the radical for stacked-fraction radicands at numerator height in Standing Waves (all three sizes), RMS Speed (mobile) and Pendulum (mobile). The other three square-root panels were checked at Chromium mobile and did not show the ambiguity. The follow-up explicitly groups the ratio inside each affected radical, retaining the equations' meaning. Carry forward inspected files only where capture hashes match. Complete the remaining individual visual review and reconcile the new revision's benchmarks before integration.
+
+### Exact-revision evidence for fac67d3
+
+All 13 artifact ZIP SHA-256 digests and CRCs passed, and all 387 screenshot PNG hashes matched the CI inventories. The ten benchmark reports identify candidate `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` and certified post-SEO baseline `cff32a8a4d5f26098f7438addba8db23e724f9c4`. Recomputed the 1,332 resource transfer totals, 86 cold per-lab/viewport summaries, 60 outlier distributions, 36 animation summaries, 12 warm-session totals and ordinary stability checkpoint summaries. Two FCP readings were unavailable (one cold candidate, one warm baseline); each affected mean uses 257 observations.
+
+| Mean metric | Baseline | Candidate |
+| --- | ---: | ---: |
+| Cold load, ms | 34.378 | 35.664 |
+| Cold readiness, ms | 80.830 | 82.838 |
+| Cold transfer, bytes | 30,170 | 31,822 |
+| Cold script, ms | 5.295 | 5.350 |
+| Cold load layout shift | 0.0140 | 0.0212 |
+| Warm load, ms | 18.636 | 18.905 |
+| Warm transfer, bytes | 12,129 | 13,506 |
+| Outlier workload load, ms | 35.742 | 35.780 |
+| Outlier workload readiness, ms | 81.385 | 81.850 |
+
+Across 564 animation windows both revisions had a 16.7 ms median, 16.8 ms maximum, zero frames over 50 ms and zero recorded long tasks. The nine stability reports contain 516 sessions, 172,800 control operations, 5,160 expand/collapse pairs, 96 interaction follow-ups and 48 targeted retention sessions. Median expansion and collapse remained 33.3 ms in Chromium, 33.0 ms in Firefox and 32.0 ms in WebKit. Chromium post-toggle median heap growth was 69,004 bytes on both revisions, with no change in document or listener counts and the same maximum of 18 extra DOM nodes. Targeted median heap-growth differences ranged from −2,276 to +284 bytes by shard. These are workload observations; the cold timing and layout-shift increases are reported explicitly.
+
+Visual checkpoint **48/387 accepted** for this content revision, with 339 pending. Individually inspected all 27 fresh Pendulum, RMS Speed and Standing Waves captures and all nine Electric Field captures, covering all three engines and viewport sizes. The three square-root ratios are visually grouped as intended. Carried forward nine Doppler captures and the Chromium 390 px AC RLC, Motion Graphs and Driven Resonance captures by exact PNG digest. Exactly 120 captures per engine match the preceding candidate, but only the twelve previously inspected files listed here inherit a pass. No older Firefox review archive PNG matched the current capture by name and digest. Resume at `chromium-1440-ac-rlc.png` in engine, width-descending, alphabetical-lab order, skipping the 48 accepted files. Regression run 48228337293 contains the capture inventories. Visual certification and integration remain open.
