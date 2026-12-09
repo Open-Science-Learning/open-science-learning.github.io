@@ -389,3 +389,7 @@ PR #12 integrated as `cff32a8a4d5f26098f7438addba8db23e724f9c4`. The existing SE
 ### Stage 6A.1 prioritised — 2026-12-09 NZDT
 
 The formal internal SEO closure permits Stage 6A.1 to proceed. Google's sitemap processing remains an external monitoring item. Stage 6A.1 runs before the main Stage 6 classroom evaluation. Start with the catalogue inventory and electric field and potential pilot on the dedicated branch. Obtain user approval of the rendered pilot before applying the presentation to other laboratories. Complete scientific, visual, accessibility, performance, stability and production certification before closing the workstream. Track progress in [the Stage 6A.1 audit](STAGE-6A1-EXPLANATIONS-AUDIT.md). The Stage 6A.0 defect register and its pre-classroom-trial requirements remain open.
+
+### Stage 6A.0 follow-up — Nuclear Decay notation in WebKit
+
+The Stage 6A.1 visual review found that WebKit omits the electron antineutrino overbar in the Nuclear Decay beta-minus display equation at desktop, tablet and mobile widths. The author approved deferral to the next stage. Review the notation before classroom trials, verify the corrected distinction at all three widths and retain the existing first-law and bridge-rectifier entries. See the [Stage 6A.1 audit](STAGE-6A1-EXPLANATIONS-AUDIT.md) for the original captures.
