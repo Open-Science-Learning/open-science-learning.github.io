@@ -6,7 +6,7 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
@@ -164,6 +164,28 @@ if(name==='bridge-rectifier'){
   assert.equal(await exactPhase.inputValue(),await phaseControl.inputValue());
   await shot('phase-keyboard');
 assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
+if(name==='collisions'){
+  const canvas=page.locator('#plot');
+  const playback=page.locator('#playPause');
+  const frame=()=>canvas.evaluate(element=>element.toDataURL());
+  const before=await frame();
+  // With 3 kg at 3 m/s and 2 kg at -1 m/s, the default elastic trial
+  // conserves 7 kg·m/s of momentum and 14.5 J of kinetic energy.
+  const result=/Final velocities: -0\.20, 3\.80 m\/s.*Momentum before\/after: 7\.00.*KE: 14\.50 → 14\.50 J/;
+  assert.match(await read('result'),result);
+  await page.locator('#playFaster').click();
+  await page.locator('#playFaster').click();
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>document.querySelector('#playPause').textContent==='Replay');
+  assert.notEqual(await frame(),before);
+  assert.match(await read('result'),result);
+  await shot('after-collision');
+  await page.locator('#reset').click();
+  assert.equal(await playback.innerText(),'Resume');
+  assert.equal(await frame(),before);
+  assert.match(await read('result'),result);
+  await shot('after-reset');
+}
 await shot('boundary');
 }await page.close();
 }}finally{await browser.close()}
