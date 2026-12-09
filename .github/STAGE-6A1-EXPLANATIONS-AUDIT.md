@@ -165,3 +165,15 @@ All 43 catalogue entries have an implementation candidate. CI now enumerates the
 The first full-catalogue local SEO run detected two contextual links inside the old explanation markup. Both exact anchors have been restored to the new sections. The new screenshot runner restricts all browser requests to the configured first-party test origin, including the catalogue visit, and disables service workers.
 
 Additional references: [OpenStax University Physics Volume 2](https://openstax.org/books/university-physics-volume-2/pages/index) for thermodynamics and circuits, [OpenStax Photoelectric Effect](https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect) and [OpenStax Astronomy constants](https://openstax.org/books/astronomy/pages/e-some-useful-constants-for-astronomy).
+
+The full-catalogue source candidate is `6cc2f7d9f1aee7c2f66cfdcd7f46dd4da5b23992`, with regression run 48209082023 in progress at the last check. The corrected SEO HTTP suite passed all 44 pages, 168 crawlable links and 13 negative fixtures. Direct scientific model assertions passed locally. Paired performance and stability workflows use certified SEO-6 production `cff32a8a4d5f26098f7438addba8db23e724f9c4` for this stage and retain the Stage 4 reference for historical branches. Added initial layout-shift sampling and ten measured expand/collapse cycles with settled DOM and Chromium memory metrics. These additions require exact-candidate artifact verification.
+
+The local first-party-only Firefox run passed 129 viewport checks across all 43 labs and captured each expanded panel. Native-resolution inspection on this full content revision is complete for the five mobile captures listed below. The three previously reviewed Firefox pilot views still apply because the pilot section and its shared styles have identical bytes. The first incomplete Firefox visual record in alphabetical order of engine, width and laboratory is `firefox-1440-ac-rlc.png`. Remaining visual files require individual review.
+
+| Captured file | SHA-256 | Inspection |
+| --- | --- | --- |
+| `firefox-390-ac-rlc.png` | `6c068d56e43d42eb5581852f1508ea2a9d8c06d8823c5bfd2df509916ecf16e7` | Complete, no clipping or missing content observed |
+| `firefox-390-double-slit.png` | `dfc6ab3a7f045ea9a9a85141da7ac30b5cc35c15a2c71341466eefa4ddba6189` | Complete, no clipping or missing content observed |
+| `firefox-390-line-spectra.png` | `7afa14902c5c4622d83b68e19405fd3e8b7bd78789de207ab656ab733bc52ea6` | Complete, no clipping or missing content observed |
+| `firefox-390-nuclear-decay.png` | `90cdb6abcd5cec1849865dc31b5bb3388ea3135d48083dbd337a342e6c09b7d0` | Complete, no clipping or missing content observed |
+| `firefox-390-standing-waves.png` | `458972ce153130a18c3e56500b89fa6dc0be82326e1947274fc42a7f7cacd7f8` | Complete, no clipping or missing content observed |

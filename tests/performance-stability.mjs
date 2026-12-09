@@ -26,6 +26,29 @@ async function measure(t,v,path,repeat){
   return {label,...dom,heap,documents,listeners};
  }
  const checkpoints=[await snapshot('initial')],timings=[];
+ const explanation=p.locator('summary').filter({hasText:/^Explain the science$/});
+ assert.equal(await explanation.count(),1);
+ const explanationTiming=await explanation.evaluate(async summary=>{
+  const panel=summary.parentElement;
+  if(panel.open)throw new Error('Science explanation starts expanded');
+  const frames=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const timings=[];
+  for(let i=0;i<10;i++){
+   const start=performance.now();
+   summary.click();
+   if(!panel.open)throw new Error('Science explanation did not expand');
+   await frames();
+   const expandMs=performance.now()-start;
+   const closeStart=performance.now();
+   summary.click();
+   if(panel.open)throw new Error('Science explanation did not collapse');
+   await frames();
+   timings.push({expandMs,collapseMs:performance.now()-closeStart});
+  }
+  return timings;
+ });
+ const explanationSettled=await snapshot('after-explanation-toggles');
+
  for(let round=0;round<rounds;round++){
   const start=Date.now();
   const operations=await p.evaluate(({controls,cycles,seed,round})=>{
@@ -52,7 +75,7 @@ async function measure(t,v,path,repeat){
  }
  assert.deepEqual(errors,[],t.name+' '+path+' runtime errors');
  assert.ok(checkpoints.every(x=>x.nodes>0&&x.controls>0));
- return {target:t.name,viewport:v.name,path,repeat,readiness,controls:controls.map(x=>x.id),reset:!!reset,timings,checkpoints,longRun};
+ return {target:t.name,viewport:v.name,path,repeat,readiness,explanationTiming,explanationSettled,controls:controls.map(x=>x.id),reset:!!reset,timings,checkpoints,longRun};
  }finally{await c.close()}
 }
 async function targeted(t,v,path,repeat){

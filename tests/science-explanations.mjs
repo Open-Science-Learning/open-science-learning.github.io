@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { chromium, firefox, webkit } from 'playwright';
 
 const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
@@ -17,6 +18,7 @@ const viewports = [
 ];
 
 const screenshots = process.env.OSC_EXPLANATION_SCREENSHOTS;
+const inventory = [];
 
 async function checkExplanation(lab, viewport) {
   const page = await context.newPage();
@@ -48,7 +50,13 @@ async function checkExplanation(lab, viewport) {
   });
   assert.deepEqual(layout, { noOverflow: true, rendered: true }, lab + ' at ' + viewport.width);
   if (screenshots) {
-    await panel.screenshot({ path: `${screenshots}/${engine}-${viewport.width}-${lab}.png` });
+    const filename = `${engine}-${viewport.width}-${lab}.png`;
+    const bytes = await panel.screenshot({ path: `${screenshots}/${filename}` });
+    inventory.push({
+      lab, viewport, filename,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      visualInspection: 'pending'
+    });
   }
 
   await page.keyboard.press('Space');
@@ -70,6 +78,11 @@ try {
   assert.equal(new Set(laboratories).size, 43);
   for (const lab of laboratories) {
     for (const viewport of viewports) await checkExplanation(lab, viewport);
+  }
+  if (screenshots) {
+    await writeFile(`${screenshots}/inventory-${engine}.json`, JSON.stringify({
+      revision: process.env.OSC_EXPLANATION_REVISION ?? null, engine, screenshots: inventory
+    }, null, 2));
   }
   console.log(`${laboratories.length} science explanations passed in ${engine} at three viewport sizes.`);
 } finally {

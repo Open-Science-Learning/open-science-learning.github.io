@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.head_ref == 'stage-6a1-scientific-explanations' && github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@v7.2.0
         with:
@@ -43,7 +44,7 @@ jobs:
         env:
           PW_BROWSER: ${{ matrix.browser }}
           OSC_EXPLANATION_SCREENSHOTS: science-explanation-screenshots
-        run: node tests/science-explanations.mjs
+        run: OSC_EXPLANATION_REVISION="$(git rev-parse HEAD)" node tests/science-explanations.mjs
       - name: Upload expanded science explanations
         uses: actions/upload-artifact@v4
         with:
