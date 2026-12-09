@@ -107,6 +107,26 @@ if(name==='first-law'){
   near(await readApparatus(50),320.05,0.51);
   near(await readApparatus(75),106.43,0.51);
   await shot('reset-and-heat');
+  const pressureAxis = page.getByLabel('Pressure axis maximum (kPa)');
+  await pressureAxis.focus();
+  await pressureAxis.press('ArrowDown');
+  assert.equal(await pressureAxis.inputValue(),'1000');
+  await shot('pressure-axis-keyboard');
+  await volume.focus();
+  await volume.press('ArrowRight');
+  assert.equal(await volume.inputValue(),'5.1');
+  assert.equal(await exact.inputValue(),'5.1');
+  await shot('volume-keyboard');
+  if(label==='mobile'){
+    await volume.scrollIntoViewIfNeeded();
+    const box=await volume.boundingBox();
+    assert.ok(box);
+    await page.touchscreen.tap(box.x+box.width*0.75,box.y+box.height/2);
+    const touchedVolume=await volume.inputValue();
+    assert.ok(Number(touchedVolume)>5.1);
+    assert.equal(await exact.inputValue(),touchedVolume);
+    await shot('volume-touch');
+  }
 }
 if(name==='bridge-rectifier'){
   const graph=page.locator('.lab-graphs svg');
