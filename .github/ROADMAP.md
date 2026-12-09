@@ -393,3 +393,11 @@ The formal internal SEO closure permits Stage 6A.1 to proceed. Google's sitemap 
 ### Stage 6A.0 follow-up — Nuclear Decay notation in WebKit
 
 The Stage 6A.1 visual review found that WebKit omits the electron antineutrino overbar in the Nuclear Decay beta-minus display equation at desktop, tablet and mobile widths. The author approved deferral to the next stage. Review the notation before classroom trials, verify the corrected distinction at all three widths and retain the existing first-law and bridge-rectifier entries. See the [Stage 6A.1 audit](STAGE-6A1-EXPLANATIONS-AUDIT.md) for the original captures.
+
+### Stage 6A.1 formally closed — 2026-12-09 NZDT
+
+The first-person explanations and native mathematical notation are live across all 43 laboratories at certified production revision `743acf251c92a23982af51725e4b3161f08306d2`. The [Stage 6A.1 audit](STAGE-6A1-EXPLANATIONS-AUDIT.md) records 387 individual screenshot outcomes, successful post-merge regression and benchmark checks, and 59 production HTTP and asset-hash matches. The WebKit Nuclear Decay overbar remains a Stage 6A.0 follow-up.
+
+### Stage 6A.0 follow-up — pedagogical ordering of laboratory cards
+
+Review the positioning of related controls, diagrams and graphs across the catalogue on desktop and mobile. In Electric Field and Potential, place the charge-position diagram and the field and potential graphs adjacent, one directly below the other, so students can relate the curves to the charge positions while exploring. Assess other laboratories according to the relationships their interfaces are intended to teach. Classroom evaluation awaits authorisation.
