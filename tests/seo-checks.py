@@ -1,6 +1,10 @@
-import pathlib, re, xml.etree.ElementTree as ET
+import hashlib
+import json
+import pathlib
+import re
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 from urllib.request import urlopen
 
 ROOT = "https://open-science-learning.github.io/"
@@ -8,7 +12,9 @@ LOCAL = "http://127.0.0.1:8000/"
 class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
-        self.links, self.canonicals, self.directives = [], [], []
+        self.canonicals, self.directives = [], []
+        self.anchors, self.ids = [], set()
+        self.link_text = None
         self.titles, self.descriptions = [], []
         self.in_head, self.in_title = False, False
         self.head_closed = False
@@ -31,7 +37,23 @@ class Page(HTMLParser):
             self.in_title = True
         if tag == "meta" and a.get("name", "").lower() == "description":
             self.descriptions.append([self.in_head, a.get("content", "")])
-        if tag == "a" and "href" in a: self.links.append(a["href"])
+        if a.get("id"):
+            self.ids.add(a["id"])
+        if tag == "a" and "href" in a:
+            self.link_text = []
+            self.anchors.append((a, self.link_text))
+        if self.link_text is not None and tag == "img" and a.get("alt"):
+            self.link_text.append(a["alt"])
+        if tag == "meta" and a.get("http-equiv", "").strip().lower() == "refresh":
+            raise ValueError("Unexpected meta refresh redirects a crawlable page")
+        if tag == "base":
+            raise ValueError("Unexpected base element changes link resolution")
+        if tag == "link" and set(a.get("rel", "").lower().split()) & {
+            "preconnect", "dns-prefetch", "prefetch", "preload", "modulepreload", "prerender"
+        }:
+            url = urlsplit(urljoin(ROOT, a.get("href", "")))
+            if url.netloc != urlsplit(ROOT).netloc or url.scheme != "https":
+                raise ValueError("Unexpected third-party metadata resource hint")
         if tag == "link" and "canonical" in a.get("rel", "").lower().split(): self.canonicals.append(a.get("href"))
         if tag == "meta" and a.get("name", "").lower() in ("robots", "googlebot", "bingbot"): self.directives.append(a.get("content", "").lower())
 
@@ -40,8 +62,13 @@ class Page(HTMLParser):
         if tag == "head":
             self.in_head = False
             self.head_closed = True
-        if tag == "title": self.in_title = False
+        if tag == "title":
+            self.in_title = False
+        if tag == "a":
+            self.link_text = None
     def handle_data(self, data):
+        if self.link_text is not None:
+            self.link_text.append(data)
         if self.in_title: self.titles[-1][1] += data
         elif not self.head_closed and not self.raw_head_tag and data.strip():
             self.in_head = False
@@ -58,54 +85,175 @@ def metadata(page, path):
     assert values[0].endswith(" | Open Science Learning"), (path, values[0])
     return values
 
-# Positive and negative fixtures protect optional-head handling.
-fixture = '<title>Example Physics Simulation | Open Science Learning</title><meta name="description" content="Explore example physics concepts.">'
-for source in ('<!doctype html><html>'+fixture+'<header>Body</header>', '<html><head>'+fixture+'</head><body>Body</body>'):
-    metadata(Page(source), "valid fixture")
-for source in ('<html><header>Body</header>'+fixture, '<html><head></head>'+fixture, '<html>Body text'+fixture, '<html>'+fixture+'<header>Body</header><meta name="description" content="Duplicate description text">'):
-    try:
-        metadata(Page(source), "invalid fixture")
-    except AssertionError:
-        pass
-    else:
-        raise AssertionError("Invalid metadata fixture accepted")
+def validate_navigation(pages):
+    graph = {path: set() for path in pages}
+    for path, page in pages.items():
+        for attributes, text in page.anchors:
+            href = attributes["href"]
+            assert href and href.strip(), f"{path}: empty link destination"
+            target = urlsplit(urljoin(ROOT + path.lstrip("/"), href))
+            assert target.scheme != "javascript", f"{path}: JavaScript-only anchor"
+            if target.hostname != urlsplit(ROOT).hostname:
+                continue
+            assert target.scheme == "https" and target.netloc == urlsplit(ROOT).netloc, (
+                f"{path}: internal anchor must use the production HTTPS origin"
+            )
+            assert not target.query and target.path in pages, (
+                f"{path}: broken or noncanonical internal destination {target.path}"
+            )
+            assert "nofollow" not in attributes.get("rel", "").lower().split(), (
+                f"{path}: internal anchor has nofollow"
+            )
+            assert not target.fragment or unquote(target.fragment) in pages[target.path].ids, (
+                f"{path}: missing fragment {target.path}#{target.fragment}"
+            )
+            label = attributes.get("aria-label") or "".join(text)
+            assert label.strip(), f"{path}: unnamed link to {target.path}"
+            if target.path != path:
+                graph[path].add(target.path)
+    discovered = {"/"}
+    pending = ["/"]
+    while pending:
+        for target in graph[pending.pop()] - discovered:
+            discovered.add(target)
+            pending.append(target)
+    missing = set(pages) - discovered
+    assert not missing, f"Orphan content pages: {', '.join(sorted(missing))}"
+    return graph
 
-# Google ownership proof is a public auxiliary file, not a laboratory.
+
 VERIFICATION = "google44c4d5874b301c4a.html"
-verification_bytes = ("google-site-verification: " + VERIFICATION).encode("ascii")
-assert pathlib.Path(VERIFICATION).read_bytes() == verification_bytes
-with urlopen(urljoin(LOCAL, VERIFICATION), timeout=15) as response:
-    assert response.status == 200 and response.geturl() == urljoin(LOCAL, VERIFICATION)
-    assert response.read() == verification_bytes
-print("SEO-4: Google ownership proof exists and matches local HTTP bytes")
+VERIFICATION_BYTES = ("google-site-verification: " + VERIFICATION).encode("ascii")
 
-home = Page(pathlib.Path("index.html").read_text())
-labs = {x for x in home.links if re.fullmatch(r"[a-z0-9-]+\.html", x) and x != "index.html"}
-assert len(labs) == 43, labs
-assert labs == {p.name for p in pathlib.Path(".").glob("*.html") if p.name not in ("index.html", "404.html", VERIFICATION)}
-expected = {ROOT} | {ROOT + x for x in labs}
-ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
-tree = ET.parse("sitemap.xml").getroot()
-assert tree.tag == ns + "urlset"
-locs = [e.findtext(ns + "loc") for e in tree]
-assert len(locs) == len(set(locs)) and set(locs) == expected
-assert pathlib.Path("robots.txt").read_text().split() == ["User-agent:", "*", "Allow:", "/", "Sitemap:", ROOT + "sitemap.xml"]
-titles, descriptions = set(), set()
-for url in sorted(expected):
-    path = url.removeprefix(ROOT) or "index.html"
-    with urlopen(urljoin(LOCAL, path), timeout=15) as response:
-        assert response.status == 200
-        assert response.geturl() == urljoin(LOCAL, path)
-        assert not re.search(r"\b(noindex|nofollow|none)\b", response.headers.get("X-Robots-Tag", ""), re.I)
-        page = Page(response.read().decode("utf-8"))
-    title, description = metadata(page, path)
-    assert [title, description] == metadata(Page(pathlib.Path(path).read_text(encoding="utf-8")), path)
-    for value, seen in ((title, titles), (description, descriptions)):
-        key = " ".join(value.casefold().split())
-        assert key not in seen, (path, value)
-        seen.add(key)
-    assert page.canonicals == [url], (path, page.canonicals)
-    assert not any(re.search(r"\b(noindex|nofollow|none)\b", d) for d in page.directives), path
-print("SEO-1: 44 canonical, indexable HTTP pages; sitemap and robots validated")
-assert len(titles) == len(descriptions) == len(expected) == 44
-print('SEO-2: 44 unique head titles and 44 unique head descriptions; source/HTTP metadata match')
+
+def ownership_proof(path):
+    assert path.is_file(), "Missing Google ownership verification file"
+    assert path.read_bytes() == VERIFICATION_BYTES, "Wrong Google ownership verification bytes"
+
+
+def expect_failure(action, diagnostic):
+    try:
+        action()
+    except AssertionError as error:
+        assert re.search(diagnostic, str(error)), f"Unexpected fixture diagnostic: {error}"
+    else:
+        raise AssertionError(f"Invalid SEO fixture bypassed {diagnostic}")
+
+
+def run_fixtures():
+    head = (
+        '<title>Example Physics Simulation | Open Science Learning</title>'
+        '<meta name="description" content="Explore example physics concepts.">'
+    )
+    for source in (
+        '<!doctype html><html>' + head + '<header>Body</header>',
+        '<html><head>' + head + '</head><body>Body</body>',
+    ):
+        metadata(Page(source), "valid fixture")
+    invalid = (
+        ('<html><header>Body</header>' + head, "title"),
+        ('<html><head></head>' + head, "title"),
+        ('<html>Body text' + head, "title"),
+        ('<html><title>Example Physics Simulation | Open Science Learning</title>', "description"),
+        ('<html>' + head + head, "title"),
+        ('<html>' + head + '<header>Body</header><meta name="description" content="Duplicate description text">', "description"),
+        ('<html>' + head.replace('physics concepts', '&lt;physics concepts&gt;'), "description"),
+    )
+    for source, diagnostic in invalid:
+        expect_failure(lambda: metadata(Page(source), "invalid fixture"), diagnostic)
+
+    lab = Page('<main id="lab"><a href="./">All labs</a></main>')
+    expect_failure(lambda: validate_navigation({"/": Page('<a href="missing.html">Missing</a>'), "/lab.html": lab}),
+                   "broken or noncanonical")
+    expect_failure(lambda: validate_navigation({"/": Page('<a href="lab.html#missing">Lab</a>'), "/lab.html": lab}),
+                   "missing fragment")
+    expect_failure(lambda: validate_navigation({"/": Page('<main></main>'), "/lab.html": lab}), "Orphan content")
+    expect_failure(lambda: validate_navigation({"/": Page('<a href="lab.html" rel="nofollow">Lab</a>'), "/lab.html": lab}),
+                   "nofollow")
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory() as directory:
+        path = pathlib.Path(directory) / VERIFICATION
+        expect_failure(lambda: ownership_proof(path), "Missing Google ownership")
+        path.write_bytes(b"invalid ownership bytes")
+        expect_failure(lambda: ownership_proof(path), "Wrong Google ownership")
+    print("SEO-6: 13 negative fixtures rejected for their expected diagnostics")
+
+
+def load_http(path, expected_type):
+    url = urljoin(LOCAL, path)
+    with urlopen(url, timeout=15) as response:
+        assert response.status == 200 and response.geturl() == url, f"HTTP status or redirect: {path or '/'}"
+        assert response.headers.get_content_type() in expected_type, f"Unexpected HTTP media type: {path or '/'}"
+        assert not re.search(r"\b(noindex|nofollow|none)\b", response.headers.get("X-Robots-Tag", ""), re.I), (
+            f"Restrictive X-Robots-Tag: {path or '/'}"
+        )
+        return response.read()
+
+
+def main():
+    run_fixtures()
+    ownership_proof(pathlib.Path(VERIFICATION))
+    assert load_http(VERIFICATION, {"text/html"}) == VERIFICATION_BYTES
+    print("SEO-4: Google ownership proof exists and matches local HTTP bytes")
+    inventory = json.loads(pathlib.Path("tests/seo-inventory.json").read_text())
+    assert len(inventory) == 44 and "index.html" in inventory and VERIFICATION not in inventory
+    local_pages = {path.name for path in pathlib.Path(".").glob("*.html")} - {VERIFICATION, "404.html"}
+    assert local_pages == inventory.keys(), f"Unexpected public content inventory: {local_pages ^ inventory.keys()}"
+    expected = {ROOT + (path if path != "index.html" else "") for path in inventory}
+
+    sitemap = pathlib.Path("sitemap.xml").read_bytes()
+    assert load_http("sitemap.xml", {"application/xml", "text/xml"}) == sitemap
+    ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+    tree = ET.fromstring(sitemap)
+    assert tree.tag == ns + "urlset", "Invalid sitemap root namespace"
+    assert all(entry.tag == ns + "url" and len(entry.findall(ns + "loc")) == 1 for entry in tree), (
+        "Each sitemap URL requires exactly one loc"
+    )
+    locs = [entry.findtext(ns + "loc") for entry in tree]
+    assert len(locs) == len(set(locs)) and set(locs) == expected, "Sitemap inventory mismatch or duplicate"
+    robots = pathlib.Path("robots.txt").read_bytes()
+    assert load_http("robots.txt", {"text/plain"}) == robots
+    assert robots.decode().split() == ["User-agent:", "*", "Allow:", "/", "Sitemap:", ROOT + "sitemap.xml"], (
+        "Unexpected robots.txt directives or sitemap URL"
+    )
+
+    titles, descriptions, pages = set(), set(), {}
+    for path, reference in inventory.items():
+        suffix = "" if path == "index.html" else path
+        url = ROOT + suffix
+        source = pathlib.Path(path).read_bytes()
+        assert load_http(suffix, {"text/html"}) == source, f"Local HTML bytes differ: {path}"
+        page = Page(source.decode("utf-8"))
+        title, description = metadata(page, path)
+        for value, seen in ((title, titles), (description, descriptions)):
+            key = " ".join(value.casefold().split())
+            assert key not in seen, f"Duplicate title or description: {path}"
+            seen.add(key)
+        assert hashlib.sha256(description.encode()).hexdigest() == reference["descriptionSha256"], (
+            f"{path}: audited description changed. Review scientific meaning and update the inventory."
+        )
+        assert page.canonicals == [url], f"Unexpected canonical URL: {path}"
+        assert not any(re.search(r"\b(noindex|nofollow|none)\b", d) for d in page.directives), (
+            f"Restrictive robots metadata: {path}"
+        )
+        pages["/" + suffix] = page
+
+    graph = validate_navigation(pages)
+    assert graph["/"] == set(pages) - {"/"}, "A lab is missing a direct homepage link"
+    for path, destinations in graph.items():
+        if path != "/":
+            assert "/" in destinations, f"{path}: missing static homepage return"
+            expected_related = {"/" + target for target in inventory[path.lstrip("/")]["related"]}
+            actual_related = destinations - {"/"}
+            assert actual_related == expected_related, (
+                f"{path}: reviewed contextual links changed "
+                f"(missing {sorted(expected_related-actual_related)}, extra {sorted(actual_related-expected_related)})"
+            )
+    links = sum(map(len, graph.values()))
+    print("SEO-1: 44 canonical, indexable HTTP pages; sitemap and robots validated")
+    print("SEO-2: 44 unique source/HTTP titles and descriptions; audited descriptions match")
+    print(f"SEO-5: {links} crawlable page edges, 43 labs at depth one, zero broken links or orphans")
+
+
+if __name__ == "__main__":
+    main()

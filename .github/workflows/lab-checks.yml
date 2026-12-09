@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 -m http.server 8000 > /tmp/osc-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html > /dev/null && break; sleep 1; done
-      - name: Validate search discoverability
+      - name: Validate search discoverability, metadata and navigation
         run: |
           python3 tests/seo-checks.py
           PW_BROWSER=${{ matrix.browser }} node tests/seo-browser.mjs

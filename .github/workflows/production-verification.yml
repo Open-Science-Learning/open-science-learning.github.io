@@ -31,7 +31,9 @@ jobs:
       - name: Verify deployed content
         env:
           EXPECTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-        run: node tests/production-verification.mjs
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          node tests/production-verification.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
