@@ -257,3 +257,9 @@ Cumulative checkpoint **107/387 accepted, 280 pending**. Continue with the first
 Individually inspected and accepted the remaining 17 Chromium tablet and 35 Chromium mobile captures at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). All 129 Chromium captures now pass. Expanded panels, including mobile explanations taller than the viewport, are complete and readable. Short parentheses around the stacked ratios in Acoustic Impedance, Double Slit and Refraction remain readable at tablet and mobile widths.
 
 Cumulative checkpoint **159/387 accepted, 228 pending**. Resume at Firefox desktop AC RLC and skip Doppler, Electric Field, Pendulum, RMS Speed and Standing Waves across each remaining engine and viewport because those files are already accepted. Visual certification remains open.
+
+### Visual checkpoint — Firefox desktop in progress
+
+Individually inspected and accepted 12 additional native-resolution Firefox desktop captures for the same revision: AC RLC, Acoustic Impedance, Bridge Rectifier, Capacitor RC, Circuit Builder, Collisions, Damping, Diffraction Grating, Double Slit, Driven Resonance, Energy and First Law. No clipping or missing content observed. In Driven Resonance, the period following the inline natural-frequency symbol wraps to the start of the next line. The symbol and punctuation are fully visible.
+
+Cumulative checkpoint **171/387 accepted, 216 pending**. Resume at `firefox-1440-forces.png` in the existing review order.
