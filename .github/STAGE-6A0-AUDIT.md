@@ -4,12 +4,74 @@
 
 Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161f08306d2`. Its Pages run 48238881832 and production verification 48238882271 recorded 59 matching HTTP and asset checks. The comparison to main at intake showed five descendant documentation commits affecting only the roadmap and Stage 6A.1 audit. The revised spatial-coherence requirement in both documents supersedes the earlier Electric Field adjacency proposal. The SEO ledger and Stage 5 audit preserve the original defect evidence.
 
-| Batch | Work | Checkpoint |
-|---|---|---|
-| A | First Law readout, Bridge Rectifier graph, native controls, Nuclear Decay overbar | Nuclear Decay source replacement committed as `8765a1124a317d0bb7b5b802af6eadddb61d8aaf`. Rendering and accessibility verification pending. Other defects await exact reproduction. |
-| B | Electric Field and Potential shared-state graph manipulation | Pending. Two vertically stacked plots, charge markers on each spatial axis, shared identities and positions, aligned domain and scientifically valid singularity handling. |
-| C | Individual review of all 43 laboratories and implementation of justified changes | Pending. Record specific layout and visualisation findings per lab at desktop and mobile widths. |
-| D | Exact-revision regression, native-resolution visual review, performance and stability, integration, live verification and closure | Pending. Use certified Stage 6A.1 as immediate benchmark. |
+## Batch register
+
+| Batch | Deliverable | Current checkpoint | Completion evidence |
+|---|---|---|---|
+| 6A.0A1 | Reproduce and resolve First Law volume/readout mismatch (S6-D01) | Baseline reproduction pending | Slider, exact value, apparatus and pressure–volume plot agree through changes and reset. Independent pressure, temperature, work and energy checks pass. |
+| 6A.0A2 | Reproduce and resolve Bridge Rectifier graph visibility (S6-D02) | Baseline reproduction pending | Waveforms visible and synchronized through pause, step, play and resize. Independent voltage and diode-conduction checks pass. |
+| 6A.0A3 | Assess native range/select usability (S6-D03) | Pending | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
+| 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
+| 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft drag tests passed on all three engines before the layout change. Updated layout run [48252406808](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48252406808) is active. | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
+| 6A.0C1 | Mechanics visualisation and layout review | 0/7 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C7 | Astrophysics visualisation and layout review | 0/2 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0D1 | Candidate certification | Pending | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
+| 6A.0D2 | Integration, production verification and closure | Pending | Verify the exact merged revision, GitHub Pages, live interactions, HTTP and asset hashes. Record the final revision and qualifications in the roadmap and this ledger. |
+
+## Catalogue review checklist
+
+All 43 lab URLs appear exactly once here, reconciled against the sitemap. The focused defect and graph checks in batches A and B contribute evidence to the relevant catalogue rows. A catalogue review covers the full lab layout and interaction, so a focused check alone leaves that row pending. For each lab, record viewport and engine evidence, the visual or pedagogical finding, and the disposition. Record a change and recheck when warranted, or record why the current arrangement serves the lab.
+
+| Batch | Laboratory | Review | Findings or evidence |
+|---|---|---|---|
+| 6A.0C1 | [collisions](../collisions.html) | Pending | — |
+| 6A.0C1 | [energy](../energy.html) | Pending | — |
+| 6A.0C1 | [forces](../forces.html) | Pending | — |
+| 6A.0C1 | [moments](../moments.html) | Pending | — |
+| 6A.0C1 | [momentum-2d](../momentum-2d.html) | Pending | — |
+| 6A.0C1 | [motion-graphs](../motion-graphs.html) | Pending | — |
+| 6A.0C1 | [projectile-motion](../projectile-motion.html) | Pending | — |
+| 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Pending | — |
+| 6A.0C2 | [damping](../damping.html) | Pending | — |
+| 6A.0C2 | [doppler](../doppler.html) | Pending | — |
+| 6A.0C2 | [driven-resonance](../driven-resonance.html) | Pending | — |
+| 6A.0C2 | [interference](../interference.html) | Pending | — |
+| 6A.0C2 | [pendulum](../pendulum.html) | Pending | — |
+| 6A.0C2 | [standing-waves](../standing-waves.html) | Pending | — |
+| 6A.0C2 | [wave-explorer](../wave-explorer.html) | Pending | — |
+| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Pending | — |
+| 6A.0C3 | [double-slit](../double-slit.html) | Pending | — |
+| 6A.0C3 | [lenses](../lenses.html) | Pending | — |
+| 6A.0C3 | [polarization](../polarization.html) | Pending | — |
+| 6A.0C3 | [refraction](../refraction.html) | Pending | — |
+| 6A.0C4 | [ac-rlc](../ac-rlc.html) | Pending | — |
+| 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Pending | Known defect tracked in batch A2. |
+| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Pending | — |
+| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Pending | — |
+| 6A.0C4 | [electric-field](../electric-field.html) | Pending | Focused graph evidence in batch B. |
+| 6A.0C4 | [induction](../induction.html) | Pending | — |
+| 6A.0C4 | [internal-resistance](../internal-resistance.html) | Pending | — |
+| 6A.0C4 | [magnetic-force](../magnetic-force.html) | Pending | — |
+| 6A.0C4 | [ohms-law](../ohms-law.html) | Pending | — |
+| 6A.0C4 | [potential-divider](../potential-divider.html) | Pending | — |
+| 6A.0C4 | [potentiometer](../potentiometer.html) | Pending | — |
+| 6A.0C4 | [resistivity](../resistivity.html) | Pending | — |
+| 6A.0C5 | [first-law](../first-law.html) | Pending | Known defect tracked in batch A1. |
+| 6A.0C5 | [gas-laws](../gas-laws.html) | Pending | — |
+| 6A.0C5 | [rms-speed](../rms-speed.html) | Pending | — |
+| 6A.0C6 | [line-spectra](../line-spectra.html) | Pending | — |
+| 6A.0C6 | [nuclear-decay](../nuclear-decay.html) | Pending | Focused notation evidence in batch A4. |
+| 6A.0C6 | [pet-scanning](../pet-scanning.html) | Pending | — |
+| 6A.0C6 | [photoelectric](../photoelectric.html) | Pending | — |
+| 6A.0C6 | [radioactive-decay](../radioactive-decay.html) | Pending | — |
+| 6A.0C6 | [xray](../xray.html) | Pending | — |
+| 6A.0C7 | [hubble-law](../hubble-law.html) | Pending | — |
+| 6A.0C7 | [stellar-radius](../stellar-radius.html) | Pending | — |
 
 The Nuclear Decay change uses a combining macron on the electron antineutrino symbol inside MathML. The beta-plus equation and explanatory prose retain their existing notation. Verify the distinction at 1440, 768 and 390 px across Chromium, Firefox and WebKit before acceptance. Main classroom evaluation awaits separate authorisation.
 
