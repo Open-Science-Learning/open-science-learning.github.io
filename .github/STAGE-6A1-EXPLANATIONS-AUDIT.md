@@ -263,3 +263,9 @@ Cumulative checkpoint **159/387 accepted, 228 pending**. Resume at Firefox deskt
 Individually inspected and accepted 12 additional native-resolution Firefox desktop captures for the same revision: AC RLC, Acoustic Impedance, Bridge Rectifier, Capacitor RC, Circuit Builder, Collisions, Damping, Diffraction Grating, Double Slit, Driven Resonance, Energy and First Law. No clipping or missing content observed. In Driven Resonance, the period following the inline natural-frequency symbol wraps to the start of the next line. The symbol and punctuation are fully visible.
 
 Cumulative checkpoint **171/387 accepted, 216 pending**. Resume at `firefox-1440-forces.png` in the existing review order.
+
+### Visual checkpoint — Firefox desktop complete
+
+Individually inspected and accepted the remaining 26 Firefox desktop screenshots at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). The reviewed range runs from Forces through X-ray Attenuation, skipping the already accepted labs. All 43 Firefox desktop captures are accepted. Equations, paragraph spacing and the end of each explanation were visible. Vector arrows in Momentum 2D, both beta-decay equations in Nuclear Decay, and the grouped fraction in Refraction were legible.
+
+Cumulative checkpoint **197/387 accepted, 190 pending**. Resume at `firefox-768-ac-rlc.png` and skip the five laboratories already accepted across all engines and widths.
