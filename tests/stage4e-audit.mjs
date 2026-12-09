@@ -12,6 +12,30 @@ const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e
 const read=id=>page.locator('#'+id).innerText();
 const shot=tag=>page.screenshot({path:dir+'/'+name+'-'+tag+'-'+label+'.png',fullPage:true});
 await shot('default');
+if(name==='electric-field'){
+  for(const id of ['a','b']){
+    const markers=page.locator(`[data-drag="${id}"] circle`);
+    assert.equal(await markers.count(),2);
+    for(const [index,delta] of [[0,20],[1,-27]]){
+      const marker=markers.nth(index);
+      await marker.scrollIntoViewIfNeeded();
+      const box=await marker.boundingBox();
+      assert.ok(box);
+      const x=box.x+box.width/2,y=box.y+box.height/2;
+      const original=await page.locator('#'+id).inputValue();
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      await page.mouse.move(x+delta,y,{steps:5});
+      await page.mouse.up();
+      const position=await page.locator('#'+id).inputValue();
+      assert.notEqual(position,original);
+      const expected=86+(Number(position)+4)*601/8;
+      for(const cx of await markers.evaluateAll(nodes=>nodes.map(node=>Number(node.getAttribute('cx')))))near(cx,expected);
+      assert.equal(await page.locator('#'+id+' + .osc-exact-row input').inputValue(),position);
+    }
+  }
+  await shot('shared-charge-positions');
+}
 if(name==='electric-field'){await page.locator('#reference').click();const a=await page.evaluate(()=>[...document.querySelectorAll('[data-probe]')].map(e=>Number(e.dataset.value)));assert.equal(a.length,2);a.forEach(v=>near(v,8.9875517923));await shot('reference');await set('p',0);assert.match(await read('result'),/undefined/);await shot('singularity');await set('b',0);await set('q2',-1);assert.match(await read('result'),/Potential: 0 V.*Electric field: 0 N\/C/);}
 if(name==='magnetic-force'){await set('b',1);await set('i',5);await set('l',.2);await set('a',90);assert.match(await read('result'),/Wire force: 1 N/);await shot('maximum');await set('i',-5);assert.match(await read('result'),/Wire force: -1 N/);await shot('reversed');await set('a',180);assert.match(await read('result'),/Wire force: 0 N/);}
 if(name==='induction'){await set('turns',500);await set('strength',2);await set('speed',1);const a=await page.evaluate(()=>[voltage(.5,1),voltage(-.5,1),voltage(0,1),voltage(.5,0)]);near(a[0],2*Math.exp(-.5));near(a[1],-2*Math.exp(-.5));near(a[2],0);near(a[3],0);await page.evaluate(()=>{frozen=true;move(.5,1000,1);sample(1000,emf,true);draw()});await shot('moving');await page.locator('#reset').click();assert.match(await read('result'),/0\.000 V/);}
