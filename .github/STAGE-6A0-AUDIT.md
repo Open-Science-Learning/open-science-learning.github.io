@@ -134,3 +134,5 @@ Run 48300638726 passed Chromium, Firefox and WebKit on `8ec0c631f557bfa513e24f5b
 ### A3 initial evidence
 
 The same First Law desktop/mobile compression captures show an orange keyboard focus outline on the heat slider after tabbing from exact volume entry. The pressure-axis dropdown and its selected value are visible in all three engines at both widths. The screenshots establish visible closed-state presentation and the observed focus state. Native dropdown keyboard selection, touch operation, and representative checks on additional labs remain open.
+
+Commit `7011e9ec5b05936e3abaf1a44e0f654414c20380` adds First Law native keyboard checks for the pressure-axis dropdown and volume slider, and an emulated mobile touch tap on the volume slider. It checks the exact editor after both slider interactions and captures the resulting control states. Cross-browser outcomes and artifact review are pending. The touch test exercises the range control in browser emulation; native device dropdown interaction remains open.
