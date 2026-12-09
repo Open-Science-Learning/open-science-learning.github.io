@@ -251,3 +251,9 @@ Cumulative checkpoint **86/387 accepted, 301 pending**. Accepted files are every
 Individually inspected 21 additional native-resolution Chromium 768 px captures from regression run 48228337293 for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca`: AC RLC, Acoustic Impedance, Bridge Rectifier, Capacitor RC, Circuit Builder, Collisions, Damping, Diffraction Grating, Double Slit, Driven Resonance, Energy, First Law, Forces, Gas Laws, Hubble Law, Induction, Interference, Internal Resistance, Lenses, Line Spectra and Moments. All 21 are accepted. The expanded explanations are complete and readable. The short parentheses around stacked ratios in Acoustic Impedance and Double Slit leave the intended grouping readable.
 
 Cumulative checkpoint **107/387 accepted, 280 pending**. Continue with the first outstanding Chromium tablet capture in alphabetical lab order, skipping the previously accepted captures listed above. Visual certification remains open.
+
+### Visual checkpoint — Chromium complete
+
+Individually inspected and accepted the remaining 17 Chromium tablet and 35 Chromium mobile captures at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). All 129 Chromium captures now pass. Expanded panels, including mobile explanations taller than the viewport, are complete and readable. Short parentheses around the stacked ratios in Acoustic Impedance, Double Slit and Refraction remain readable at tablet and mobile widths.
+
+Cumulative checkpoint **159/387 accepted, 228 pending**. Resume at Firefox desktop AC RLC and skip Doppler, Electric Field, Pendulum, RMS Speed and Standing Waves across each remaining engine and viewport because those files are already accepted. Visual certification remains open.
