@@ -14,6 +14,9 @@ export async function verifyNavigation(page, path) {
     path: anchor.pathname,
     query: anchor.search,
     protocol: anchor.protocol,
+    insideMain: Boolean(anchor.closest('main')),
+    related: Boolean(anchor.closest('.related-labs')),
+    catalogue: Boolean(anchor.closest('.osc-nav')),
     text: (anchor.getAttribute('aria-label') || anchor.textContent).trim(),
   })));
   const actual = new URL(page.url());
@@ -51,10 +54,9 @@ export async function verifyNavigation(page, path) {
   assert.ok(internalLinks.some(link => link.path === '/'), path + ': missing homepage return link');
   assert.ok(internalLinks.some(link => link.path !== '/' && link.path !== current && link.text),
     path + ': missing named contextual or catalogue link');
-  const staticTargets = await page.locator('main a[href]:not(.osc-nav a)').evaluateAll((anchors, currentPath) =>
-    [...new Set(anchors.filter(anchor => anchor.origin === location.origin &&
-      anchor.pathname !== '/' && anchor.pathname !== currentPath).map(anchor => anchor.pathname))].sort(),
-  current);
+  const contextual = internalLinks.filter(link =>
+    link.insideMain && !link.catalogue && link.path !== '/' && link.path !== current);
+  const staticTargets = [...new Set(contextual.map(link => link.path))].sort();
   const reviewedTargets = inventory[path].related.map(target => '/' + target).sort();
   assert.deepEqual(staticTargets, reviewedTargets, path + ': rendered contextual links differ from reviewed inventory');
   const catalogue = page.getByRole('navigation', {name:'Laboratory catalogue and feedback', exact:true});
@@ -65,17 +67,14 @@ export async function verifyNavigation(page, path) {
     return;
   }
   assert.equal(await related.count(), 1, path + ': missing or duplicate related-labs landmark');
-  const relatedLinks = await related.getByRole('link').evaluateAll(anchors => anchors.map(anchor => ({
-    path: anchor.pathname,
-    label: anchor.textContent.trim(),
-  })));
+  const relatedLinks = links.filter(link => link.related);
   const destinations = new Set(relatedLinks.map(link => link.path));
   assert.ok(destinations.size > 0 && destinations.size === relatedLinks.length,
     path + ': missing or duplicate related-lab links');
   for (const link of relatedLinks) {
-    assert.ok(link.label && link.path !== '/' && link.path !== current && canonicalPaths.has(link.path),
+    assert.ok(link.text && link.origin === origin && link.path !== '/' && link.path !== current && canonicalPaths.has(link.path),
       path + ': invalid related-lab link');
   }
-  const shortcuts = await catalogue.getByRole('link').evaluateAll(anchors => anchors.map(anchor => anchor.pathname));
+  const shortcuts = internalLinks.filter(link => link.catalogue).map(link => link.path);
   assert.ok(shortcuts.every(target => !destinations.has(target)), path + ': duplicated related-lab shortcut');
 }
