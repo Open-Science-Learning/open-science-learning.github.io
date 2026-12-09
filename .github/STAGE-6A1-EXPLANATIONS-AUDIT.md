@@ -289,3 +289,9 @@ Individually inspected the remaining 38 WebKit desktop screenshots at native res
 Withheld acceptance for `webkit-1440-nuclear-decay.png`. The beta-minus equation displays the electron antineutrino without a visible overbar, making its symbol look like the electron neutrino in the beta-plus equation. The adjacent prose identifies the particles correctly. This is a mathematical presentation finding. Inspect the two remaining WebKit sizes for the same symptom and verify a correction before visual certification.
 
 Cumulative checkpoint **311/387 individually inspected, 310 accepted, one flagged and 76 pending**. Resume at `webkit-768-ac-rlc.png`, skipping the five labs previously accepted across all engines and widths.
+
+### Visual review complete — certification pending
+
+Individually inspected the final 76 WebKit tablet and mobile screenshots at native resolution for content revision `fac67d3515ab2b36bd40b4a5be65bb6d61ca50ca` (regression run 48228337293). Accepted 74. The 768 px and 390 px Nuclear Decay captures reproduce the missing antineutrino overbar observed at 1440 px. The rest of the reviewed panels retained readable equation grouping and complete text, including the long mobile Line Spectra and Photoelectric Effect explanations.
+
+**387/387 inspected, 384 accepted, three flagged, zero unreviewed.** Chromium and Firefox each have 129 accepted captures. WebKit has 126 accepted captures and three flagged Nuclear Decay captures (`webkit-1440-nuclear-decay.png`, `webkit-768-nuclear-decay.png`, `webkit-390-nuclear-decay.png`). The three captures represent one mathematical rendering defect. Visual certification remains open until a corrected revision is verified. Preserve earlier passes where replacement captures match by digest.
