@@ -12,3 +12,9 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | D | Exact-revision regression, native-resolution visual review, performance and stability, integration, live verification and closure | Pending. Use certified Stage 6A.1 as immediate benchmark. |
 
 The Nuclear Decay change uses a combining macron on the electron antineutrino symbol inside MathML. The beta-plus equation and explanatory prose retain their existing notation. Verify the distinction at 1440, 768 and 390 px across Chromium, Firefox and WebKit before acceptance. Main classroom evaluation awaits separate authorisation.
+
+## Electric Field and Potential implementation checkpoint
+
+Commit `d61d51346498b8c79b6cdc53aded930a1aeedd29` removes the separate charge diagram and adds source markers to both stacked plots. Both marker pairs read the same charge position controls. Pointer changes route through the native input event so the exact-value controls and both curves follow the same state. Distinct marker lanes preserve access at coincident positions. The existing signed model, singularity boundaries, probe and axis limits remain in use. The inline JavaScript parses. Browser interaction, touch, numerical, resize, and visual evidence remain pending.
+
+Resume by exercising the plot interaction and checking existing regression selectors, reproducing S6-D01 and S6-D02 against the certified baseline, and starting the per-lab visualisation inventory. Complete responsive and scientific validation before accepting either changed lab.
