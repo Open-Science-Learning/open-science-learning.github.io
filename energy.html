@@ -48,7 +48,7 @@ function update(){clear();for(let [id,u] of [['mass','kg'],['height','m'],['frac
  if(compactLabels)energyLabel(48,339-j*50,String(j*5),'right');
  else txt(12,334-j*50,j*5+' m');
 }
-if(compactLabels)energyLabel(66,24,'Height (m)');line(55,330,315,330);circle(185,318-h*10,12,'#147d78');if(compactLabels)energyLabel(360,24,'Bounces: '+bounces);
+if(compactLabels)energyLabel(66,352,'Height (m)');line(55,330,315,330);circle(185,318-h*10,12,'#147d78');if(compactLabels)energyLabel(360,24,'Bounces: '+bounces);
 else txt(66,24,'Bounces: '+bounces);let vals=[U,K,E];for(let j=0;j<3;j++){let x=360+j*110;rect(x,70,65,230,'#dbe8e5');rect(x,300-230*vals[j]/E,65,230*vals[j]/E,['#147d78','#d18a27','#245b60'][j]);if(compactLabels){
  energyLabel(x+32.5,331,['PE','KE','Total'][j],'center');
  energyLabel(x+32.5,55,vals[j].toFixed(0)+' J','center');

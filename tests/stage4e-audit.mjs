@@ -209,6 +209,11 @@ if(name==='energy'){
   await set('mass',10);
   await set('height',30);
   assert.match(await read('result'),/Height: 30\.00 m.*Speed: 0\.00 m\/s.*Total energy: 2943\.00 J/);
+  // The shared exact editor polls programmatically updated sliders.
+  await page.waitForFunction(()=>{
+    const fraction=document.querySelector('#fraction');
+    return fraction.nextElementSibling.querySelector('input').value===fraction.value;
+  });
   await shot('maximum-energy');
 }
 await shot('boundary');
