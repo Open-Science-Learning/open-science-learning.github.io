@@ -6,12 +6,36 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces','moments','momentum-2d']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces','moments','momentum-2d','acoustic-impedance']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
 const shot=tag=>page.screenshot({path:dir+'/'+name+'-'+tag+'-'+label+'.png',fullPage:true});
 await shot('default');
+if(name==='acoustic-impedance'){
+  await page.locator('#match').click();
+  assert.equal(await page.locator('#z1Exact').inputValue(),await page.locator('#z2Exact').inputValue());
+  assert.equal(await read('result'),'Reflected: 0 W/m² (0%) · Transmitted: 50 W/m² (100%)');
+  assert.equal(await page.locator('#viz path').count(),2);
+  await shot('matched');
+  const incidentImpedance=Number(await page.locator('#z1Exact').inputValue());
+  const transmittedEditor=page.locator('#z2Exact');
+  await transmittedEditor.fill(String(3*incidentImpedance));
+  await transmittedEditor.press('Tab');
+  near(Number(await transmittedEditor.inputValue())/incidentImpedance,3);
+  await set('i0',80);
+  assert.equal(await read('result'),'Reflected: 20 W/m² (25%) · Transmitted: 60 W/m² (75%)');
+  assert.equal(await page.locator('#viz path').count(),3);
+  const markers=await page.locator('#graph circle').evaluateAll(circles=>
+    circles.map(circle=>Number(circle.getAttribute('cy'))));
+  assert.equal(markers.length,2);
+  near(markers[0],177.5);
+  near(markers[1],82.5);
+  await shot('three-to-one');
+  await page.locator('#air').click();
+  assert.match(await read('result'),/99\.89%.*0\.1066%/);
+  await shot('tissue-air');
+}
 if(name==='electric-field'){
   for(const id of ['a','b']){
     const markers=page.locator(`[data-drag="${id}"] circle`);
