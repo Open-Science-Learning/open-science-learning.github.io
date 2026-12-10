@@ -15,7 +15,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C3 | Optics visualisation and layout review | In progress: baseline reviewed for all five labs; 0/5 accepted | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -44,11 +44,11 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C2 | [pendulum](../pendulum.html) | Batch review complete | Low-gravity state and enlarged timer and cycle counter verified across three engines. |
 | 6A.0C2 | [standing-waves](../standing-waves.html) | Batch review complete | Signed displacement labels fully visible and zero clear of the endpoint across three engines. |
 | 6A.0C2 | [wave-explorer](../wave-explorer.html) | Batch review complete | Verified the 2 m narrow view, eight cycles at 0.25 m and the updated 0.125 m grid readout across three engines. |
-| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Pending | — |
-| 6A.0C3 | [double-slit](../double-slit.html) | Pending | — |
-| 6A.0C3 | [lenses](../lenses.html) | Pending | — |
-| 6A.0C3 | [polarization](../polarization.html) | Pending | — |
-| 6A.0C3 | [refraction](../refraction.html) | Pending | — |
+| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | In progress | Baseline visual review done. Improve mobile order, angle and setup labels. Verify grazing and disappearing orders. |
+| 6A.0C3 | [double-slit](../double-slit.html) | In progress | Baseline visual review done. Improve mobile intensity axes and setup dimensions while retaining screen feedback above controls. |
+| 6A.0C3 | [lenses](../lenses.html) | In progress | Baseline visual review done. Improve mobile bench labels and tick density while preserving equal axis scale and zoom. |
+| 6A.0C3 | [polarization](../polarization.html) | In progress | Baseline visual review done. Improve mobile component labels without crowding the beam or duplicating the readable intensity summary. |
+| 6A.0C3 | [refraction](../refraction.html) | In progress | Baseline visual review done. Enlarge mobile medium labels and verify critical-angle and total-internal-reflection states. |
 | 6A.0C4 | [ac-rlc](../ac-rlc.html) | Pending | — |
 | 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Pending | Known defect tracked in batch A2. |
 | 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Pending | — |
@@ -296,3 +296,9 @@ Run 48484571864 passed in Chromium, Firefox and WebKit. Reviewed nine final targ
 ### Group-wide workflow for remaining labs
 
 Treat each remaining catalogue group as a unit. Review every lab in the group across the required widths and browsers, collect the visual and interaction findings, and implement the fixes together. Run one combined cross-browser regression and review the replacement evidence across the group. If anything needs another round, bundle the outstanding fixes and verify them together before closing the group. Continue to record evidence and the disposition for each lab in the register.
+
+### Optics group review started
+
+Reviewed the apparatus and control layout across all 45 Stage 5D baseline screenshots in run 48484571864 at 390, 768 and 1280 px (Chromium 16371033854, Firefox 16371754271 and WebKit 16371599874), and inspected representative 390 px apparatus and graph regions at native scale. The main visuals and controls are present at all sampled widths. The shared issue is that scaled SVG and canvas text is hard to read on mobile, with each lab needing different spacing to retain the connection between the visual and its controls. The register lists the findings for all five labs.
+
+Bundle the Optics fixes in one revision and use the existing cross-browser cases for grazing and disappearing orders, central fringes, real/focal/virtual images, crossed and three-polariser arrangements, and critical-angle and total internal reflection. Reconcile replacement evidence for the full group before acceptance.
