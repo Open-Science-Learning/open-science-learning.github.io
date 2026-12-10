@@ -302,3 +302,7 @@ Treat each remaining catalogue group as a unit. Review every lab in the group ac
 Reviewed the apparatus and control layout across all 45 Stage 5D baseline screenshots in run 48484571864 at 390, 768 and 1280 px (Chromium 16371033854, Firefox 16371754271 and WebKit 16371599874), and inspected representative 390 px apparatus and graph regions at native scale. The main visuals and controls are present at all sampled widths. The shared issue is that scaled SVG and canvas text is hard to read on mobile, with each lab needing different spacing to retain the connection between the visual and its controls. The register lists the findings for all five labs.
 
 Bundle the Optics fixes in one revision and use the existing cross-browser cases for grazing and disappearing orders, central fringes, real/focal/virtual images, crossed and three-polariser arrangements, and critical-angle and total internal reflection. Reconcile replacement evidence for the full group before acceptance.
+
+### Combined Optics mobile fixes
+
+Implemented a single revision for all five labs. Diffraction Grating has larger angular labels and skips crowded order labels on narrow screens while retaining every optical maximum and the order table. Double Slit has larger intensity-axis and setup labels. Lenses uses larger mobile labels and fewer labelled ticks on the same optical scale. Polarisation has larger, shorter apparatus captions. Refraction has larger medium labels. The combined regression and replacement screenshot review remain pending.
