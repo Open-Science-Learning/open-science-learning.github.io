@@ -17,7 +17,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | Complete: all five Optics labs visually accepted | Replacement screenshots and cross-browser regression verified. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | Complete: 12/12 labs accepted | Cross-browser interaction and mobile spacing evidence recorded below. |
-| 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C5 | Thermal physics visualisation and layout review | In progress: initial checks passed for 3/3 labs | Inspect mobile apparatus and graph labels, then verify pointer interactions and any layout changes before disposition. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C7 | Astrophysics visualisation and layout review | 0/2 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0D1 | Candidate certification | Pending | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
@@ -371,3 +371,13 @@ Completed the C4 interaction and layout review at 390, 768 and 1280 px in Chromi
 At mobile width, aligned the horizontal tick labels with their gridlines and increased separation from the plot baselines and axis titles in AC RLC, Bridge Rectifier, Capacitor RC and Internal Resistance. Separated the AC RLC voltage legend and the Induction EMF title from adjacent plot labels. Enlarged the Potential Divider and Potentiometer schematic labels. The plots use the same coordinate mappings and simulation models.
 
 C4 is complete on the Stage 6A.0 candidate. The next catalogue batch is C5, Thermal Physics. Stage-wide certification remains under D1 and D2.
+
+### Thermal Physics initial review
+
+Started C5 from `18f2014c9290f58e888b06a999d90ffd0fb05e97`. Ran the existing Stage 5G thermal interaction checks in Chromium, Firefox and WebKit at 390, 768 and 1280 px. All 27 combinations passed and produced full-page screenshots.
+
+- First Law passed compression sign and energy-balance checks followed by the separate 50 J isochoric heat input. The initial WebKit phone capture shows small apparatus readouts and pressure–volume plot labels.
+- Gas Laws passed the fixed-temperature volume halving and fixed-volume temperature doubling checks, both doubling pressure. The initial phone capture shows small cylinder and gauge captions. Review direct piston manipulation and volume synchronisation.
+- Molecular RMS Speed passed the square-root temperature and inverse-square-root mass checks. The initial phone capture shows small in-diagram speed readings. Inspect its three graphs and confirm visibility of the RMS and most probable speed representations.
+
+The focused thermal interaction baseline is green. The visual findings and remaining direct interaction checks are open for C5.
