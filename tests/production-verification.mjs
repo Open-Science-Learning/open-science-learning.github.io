@@ -57,7 +57,7 @@ try {
       try{
        await page.goto(new URL(f==='index.html'?'':f,base).href,{waitUntil:'load',timeout:30000});
        await verifySocial(page,f);
-       const metadata=await page.evaluate(()=>({titles:[...document.querySelectorAll('title')].map(n=>({head:document.head.contains(n),value:n.textContent.trim()})),descriptions:[...document.querySelectorAll('meta[name]')].filter(n=>n.name.toLowerCase()==='description').map(n=>({head:document.head.contains(n),value:n.content.trim()}))}));
+       const metadata=await page.evaluate(()=>({titles:[...document.querySelectorAll('title')].filter(n=>n.namespaceURI==='http://www.w3.org/1999/xhtml').map(n=>({head:document.head.contains(n),value:n.textContent.trim()})),descriptions:[...document.querySelectorAll('meta[name]')].filter(n=>n.name.toLowerCase()==='description').map(n=>({head:document.head.contains(n),value:n.content.trim()}))}));
        for(const [entries,seen] of [[metadata.titles,titles],[metadata.descriptions,descriptions]]){
         assert.equal(entries.length,1);
         assert.ok(entries[0].head && entries[0].value.split(/\s+/).length>=3 && !/[<>\uFFFD]/.test(entries[0].value));
