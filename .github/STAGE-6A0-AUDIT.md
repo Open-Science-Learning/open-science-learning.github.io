@@ -14,7 +14,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance accepted; 1/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance accepted; seven remaining labs in a combined review; 1/8 accepted | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -37,13 +37,13 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Batch review complete | Mobile axes and complementary-angle trajectories verified across three engines. |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Batch review complete | Mobile graph spacing, visual states and numerical readouts verified across three engines. |
-| 6A.0C2 | [damping](../damping.html) | Pending | — |
-| 6A.0C2 | [doppler](../doppler.html) | Pending | — |
-| 6A.0C2 | [driven-resonance](../driven-resonance.html) | Pending | — |
-| 6A.0C2 | [interference](../interference.html) | Pending | — |
-| 6A.0C2 | [pendulum](../pendulum.html) | Pending | — |
-| 6A.0C2 | [standing-waves](../standing-waves.html) | Pending | — |
-| 6A.0C2 | [wave-explorer](../wave-explorer.html) | Pending | — |
+| 6A.0C2 | [damping](../damping.html) | In progress | Regime controls and graph placement reviewed. Compare critical and overdamped states and inspect narrow graph labels. |
+| 6A.0C2 | [doppler](../doppler.html) | In progress | Wavefront and listener readout placement reviewed. Verify stationary and moving source states. |
+| 6A.0C2 | [driven-resonance](../driven-resonance.html) | In progress | Apparatus and response-curve placement reviewed. Compare at-resonance and above-resonance captures. |
+| 6A.0C2 | [interference](../interference.html) | In progress | Default cancellation layout reviewed. Compare constructive and destructive states. |
+| 6A.0C2 | [pendulum](../pendulum.html) | In progress | Apparatus, controls and period readout placement reviewed. Check low-gravity state and mobile timer labels. |
+| 6A.0C2 | [standing-waves](../standing-waves.html) | In progress | Boundary selectors and string layout reviewed. Reconcile endpoint and amplitude evidence from the existing matrix. |
+| 6A.0C2 | [wave-explorer](../wave-explorer.html) | In progress | Wave plot and wavelength readout placement reviewed. Check boundary wavelength and narrow tick readability. |
 | 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Pending | — |
 | 6A.0C3 | [double-slit](../double-slit.html) | Pending | — |
 | 6A.0C3 | [lenses](../lenses.html) | Pending | — |
@@ -248,3 +248,9 @@ Run 48469148375 passed. Reviewed the bars and ratio graphs in all 18 replacement
 ### Acoustic Impedance disposition
 
 Run 48476108964 passed in Chromium, Firefox and WebKit. Reviewed all 18 targeted match, 3:1 and tissue–air views at 390 and 1440 px and the six additional default and boundary mobile graph regions. Artifacts: Chromium 16366834606, Firefox 16368232732, WebKit 16368925429. At 390 px the 0% tick clears the leftmost logarithmic tick, the horizontal ticks sit below the baseline, and the axis title is distinct and contained within the card. Intensity labels remain legible. At matched impedance, the markers are at 0% and 100%. The 3:1 case shows 25% and 75% and 20 and 60 W/m². Tissue–air shows 99.89% reflected and 0.1066% transmitted. Acoustic Impedance is accepted for C2. Damping is next.
+
+### Remaining Waves labs combined review
+
+Reviewed the apparatus and controls in 63 baseline views at 390, 768 and 1280 px from run 48476108964 (Chromium 16368009537, Firefox 16368316676 and WebKit 16367139208), nine per lab. Damping and Driven Resonance place the graph beside the apparatus on desktop and after the controls on narrow screens. Doppler, Interference, Pendulum and Wave Explorer place the main visual before the controls. Standing Waves keeps both boundary selectors adjacent to the string. The mobile graph, timer and diagram captions warrant native-scale inspection before disposition. Standing Waves retains its existing endpoint and unclipped-envelope checks.
+
+Commit `4cf25b223adcce426b612b5480a25564f60512b6` groups the follow-up browser captures for the seven labs in one run, adding critical damping, low gravity, at- and above-resonance, stationary and moving Doppler source, and constructive and destructive interference. Existing Standing Waves endpoint and Wave Explorer wavelength checks remain in the same run. Decide any lab-specific layout changes after reconciling the individual captures and check results.
