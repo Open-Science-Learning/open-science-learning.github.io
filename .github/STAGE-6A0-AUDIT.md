@@ -310,3 +310,9 @@ Implemented a single revision for all five labs. Diffraction Grating has larger 
 ### Optics replacement screenshot review
 
 Reviewed the Chromium, Firefox and WebKit captures from [run 48488529126](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48488529126). At 390 px the Diffraction Grating setup clipped +90°, and Polarisation crowded the transmission-axis and beam-intensity captions. The follow-up revision gives the grating setup more vertical room and removes duplicate Polarisation diagram captions on narrow screens, where the HTML intensity summary is readable. Review fresh captures for both labs before starting Electricity and Magnetism.
+
+### Optics exact angle editor follow-up
+
+[Regression run 48489766323](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48489766323) passed at `570328b1c425867e55652984400c04dda987fff9`. Inspected the mobile interaction regions from Chromium 16373889784, Firefox 16375025573 and WebKit 16373923156 across all five Optics labs. Diffraction Grating shows both grazing endpoints and its order table gives 0°, 30° and 90° at 500 nm and 1 µm. Double Slit retains the central maximum at the sampled default and boundary settings. Lenses differentiates an inverted real image, the focal case and an upright virtual image. Refraction shows the grazing transmitted ray at 30° and no transmitted ray at 31° for indices 2 and 1.
+
+Polarisation shows 25%, 0% and 12.5% transmitted in the default, crossed and three-filter cases. In every engine the crossed and three-filter presets showed 90° on the analyser readout alongside 45° in its exact editor. Commit `73dd1de6f605d87fe599fbda599d3914200d7b9c` sends preset and direct manipulation angle changes through the usual input event. Verify editor, angle readout and optical output agreement in fresh cross-browser Optics artifacts. The group remains open pending replacement review at the required widths.
