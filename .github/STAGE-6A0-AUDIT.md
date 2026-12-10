@@ -14,7 +14,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance underway; 0/8 accepted | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance accepted; 1/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -36,7 +36,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Batch review complete | Tablet layout and oblique-collision playback, component readouts and reset verified across three engines. |
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Batch review complete | Mobile axes and complementary-angle trajectories verified across three engines. |
-| 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | In progress | Baseline layouts reviewed. Match and mismatch interaction checks and updated captures running in CI. |
+| 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Batch review complete | Mobile graph spacing, visual states and numerical readouts verified across three engines. |
 | 6A.0C2 | [damping](../damping.html) | Pending | — |
 | 6A.0C2 | [doppler](../doppler.html) | Pending | — |
 | 6A.0C2 | [driven-resonance](../driven-resonance.html) | Pending | — |
@@ -244,3 +244,7 @@ Commit `de710678f4185f4515876021b6a07f033ebdc3d9` adds desktop and mobile browse
 Acoustic Impedance regression 48466119185 passed across all three engines. Individually inspected 18 matched, 3:1 and tissue–air interaction captures at 390 and 1440 px (Chromium 16363063042, Firefox 16363738371 and WebKit 16363078086). At match the reflected arrow is absent, the incident and transmitted bars both show 50 W/m², and the markers at ratio 1 lie at 0% and 100%. At 3:1, 80 W/m² splits into 20 and 60 W/m² and the markers sit at 25% and 75%. Tissue–air shows almost full reflection and about 0.08529 W/m² transmission. The 390 px bar labels, percentages and logarithmic ticks were hard to read at native scale. The patch enlarges the bar and graph text on narrow screens and reserves room for the intensity values beside the bars. Reinspect the three states in fresh browser artifacts before accepting the lab.
 
 Run 48469148375 passed. Reviewed the bars and ratio graphs in all 18 replacement interaction captures (Chromium 16364971707, Firefox 16365723249, WebKit 16365314750). At 390 px the intensity names and values are legible, including the tissue–air transmission value of 0.08529 W/m². Marker positions match the previous captures. The enlarged leftmost logarithmic tick and 0% tick nearly touch and several horizontal tick labels sit against the baseline in all three engines. Increase the spacing beneath the plot and allow more height for the axis title. Reinspect the mobile labels before accepting the lab; the curves and marker coordinates are unchanged.
+
+### Acoustic Impedance disposition
+
+Run 48476108964 passed in Chromium, Firefox and WebKit. Reviewed all 18 targeted match, 3:1 and tissue–air views at 390 and 1440 px and the six additional default and boundary mobile graph regions. Artifacts: Chromium 16366834606, Firefox 16368232732, WebKit 16368925429. At 390 px the 0% tick clears the leftmost logarithmic tick, the horizontal ticks sit below the baseline, and the axis title is distinct and contained within the card. Intensity labels remain legible. At matched impedance, the markers are at 0% and 100%. The 3:1 case shows 25% and 75% and 20 and 60 W/m². Tissue–air shows 99.89% reflected and 0.1066% transmitted. Acoustic Impedance is accepted for C2. Damping is next.
