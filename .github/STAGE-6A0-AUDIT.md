@@ -330,3 +330,24 @@ Reviewed 108 default-layout screenshots at overview scale from [run 48491596247]
 ### Electricity and Magnetism mobile layout fixes
 
 Increased narrow-screen plot labels in AC RLC, Bridge Rectifier, Capacitor RC and Internal Resistance. Induction now places the EMF trace immediately below the draggable magnet on narrow screens and uses larger plot labels on phones. Circuit Builder uses two columns of touch-sized controls and larger component and meter text on phones. The circuit parameters, graph coordinate mappings and simulation calculations retain their previous values and behavior. Cross-browser regression and replacement screenshot review are pending.
+
+### Electricity and Magnetism replacement layout review
+
+[Regression run 48498176874](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48498176874) passed for candidate `94a4a7aca108c3394f8df1ca34ce9bc3bd42111e`. Reviewed the top apparatus/layout region in all 108 replacement catalogue captures at 390, 768 and 1280 px across Chromium, Firefox and WebKit, plus native-scale mobile plot or workspace regions for the six changed labs. Stage 5E artifacts in engine order: 16378976361, 16380060333, 16378442196. Stage 5F: 16379336123, 16380145342, 16380010065.
+
+| Lab | Replacement evidence and follow-up |
+|---|---|
+| AC RLC | Desktop oscilloscope beside the circuit. Mobile plots show two cycles across 40 ms at 50 Hz, with 0.2 A RMS and a 0.951° current lead in the readouts. Time ticks sit against both baselines and the zero-time ticks crowd the left voltage/current labels. |
+| Bridge Rectifier | Both traces appear at desktop and mobile. At 91° the 8 V input gives 6.6 V across 470 Ω, about 14 mA, with D1 and D4 conducting. Mobile phase ticks sit against the baseline. |
+| Capacitor RC | Open-switch defaults are 0 V, 0 mA and a 2.5 s time constant from 5 kΩ and 500 µF. Both mobile plots show their axes. Time ticks sit against the baselines and crowd the left labels. Charge and discharge captures remain to reconcile. |
+| Circuit Builder | Mobile two-column palette and grid fit across engines. The series example shows matching 0.599 A labels. The WebKit capture lacks the Battery 1 exact editor visible in Chromium and Firefox. Check whether it appears after initialisation and confirm wiring in an interaction state. |
+| Electric Field and Potential | Default potential and field graphs retain their shared position scale. The midpoint potential is 0 V for the equal and opposite charges. Reconcile the prior drag and probe captures. |
+| Induction | At 390 and 768 px the initial EMF plot sits directly below the magnet and above the controls. Desktop keeps it beside the apparatus. The mobile EMF title crowds the upper 0.2 tick. Confirm the moving-magnet trace. |
+| Internal Resistance | Mobile summary gives 1 A, 5 V terminal voltage and 1 V internal drop from 6 V with 1 Ω internal and 5 Ω load. The point lies on the load line. Current-axis ticks sit against the baseline. |
+| Magnetic Force | Front view shows the wire-force and reaction arrows in opposite directions and 256.1 g on the balance. Confirm reversal and top-view angle interaction. |
+| Ohm’s Law | The diagram places the circuit between the controls and shows 0.60 A at 6 V and 10 Ω. Check the range-boundary display. |
+| Potential Divider | At 6 V with two 10 kΩ fixed resistors, the default schematic gives 3 V. Mobile schematic labels are small. Inspect the sensor modes at native scale before disposition. |
+| Potentiometer | The default contact is near the predicted 33.33 cm balance position from 2 V over a 6 V supply across 100 cm. The mobile ruler and galvanometer labels are small. Check both sides of null at native scale. |
+| Resistivity | Mobile default shows distinct length and thickness handles and 0.084 Ω for copper, 5 m and 1 mm². Confirm the controls and readout in the short-length and small-area states. |
+
+Keep C4 open. Finish the interaction sweep and combine any further display or input fixes, including the plot spacing findings above, in the next group revision. C5 depends on C4 acceptance.
