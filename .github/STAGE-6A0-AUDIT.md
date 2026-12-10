@@ -14,7 +14,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance, Doppler, Interference, Pendulum and Wave Explorer accepted; 5/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -37,12 +37,12 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Batch review complete | Mobile axes and complementary-angle trajectories verified across three engines. |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Batch review complete | Mobile graph spacing, visual states and numerical readouts verified across three engines. |
-| 6A.0C2 | [damping](../damping.html) | In progress | Critical response verified. Replacement time ticks clear the baseline. Preset exact-editor synchronization awaiting fresh CI. |
+| 6A.0C2 | [damping](../damping.html) | Batch review complete | Critical preset editor, slider and summary agree at ζ = 1 across three engines. |
 | 6A.0C2 | [doppler](../doppler.html) | Batch review complete | Moving-source readouts and listener-label clearance verified. |
-| 6A.0C2 | [driven-resonance](../driven-resonance.html) | In progress | Resonance response verified. Frequency ticks clear the baseline and title. Shortened apparatus caption awaiting fresh CI. |
+| 6A.0C2 | [driven-resonance](../driven-resonance.html) | Batch review complete | Shortened apparatus caption and revised frequency axis verified across three engines. |
 | 6A.0C2 | [interference](../interference.html) | Batch review complete | Constructive trace and distance title clearance verified. |
 | 6A.0C2 | [pendulum](../pendulum.html) | Batch review complete | Low-gravity state and enlarged timer and cycle counter verified across three engines. |
-| 6A.0C2 | [standing-waves](../standing-waves.html) | In progress | String, axis titles and reflection captions verified. Zero clears the endpoint marker. Additional left SVG inset awaiting fresh CI. |
+| 6A.0C2 | [standing-waves](../standing-waves.html) | Batch review complete | Signed displacement labels fully visible and zero clear of the endpoint across three engines. |
 | 6A.0C2 | [wave-explorer](../wave-explorer.html) | Batch review complete | Verified the 2 m narrow view, eight cycles at 0.25 m and the updated 0.125 m grid readout across three engines. |
 | 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Pending | — |
 | 6A.0C3 | [double-slit](../double-slit.html) | Pending | — |
@@ -288,3 +288,11 @@ Five labs need further label spacing. In Damping the enlarged time ticks sit aga
 Lowered the horizontal ticks and axis titles in Damping and Driven Resonance, kept the enlarged Doppler listener labels within the scene edges during playback and resize, separated the Interference distance title from the horizontal ticks, and moved the Standing Waves displacement labels left of the endpoint marking. These changes affect mobile labels and preserve the recorded simulation parameters. Fresh cross-browser regression and screenshot inspection are pending.
 
 Run 48483243727 passed in Chromium, Firefox and WebKit. Individually inspected the 15 targeted mobile regions from Chromium 16372120350, Firefox 16372100656 and WebKit 16371523010. The Doppler listener captions fit at both sides, with 340 Hz behind and 485 Hz ahead of the 400 Hz source moving at 60 m/s. The Interference title clears the ticks and its in-phase 0.5 m waves show a 1.00 m sum. Accept those labs. Damping and Driven Resonance horizontal tick spacing is corrected, and the Standing Waves zero tick clears the endpoint. Additional issues were visible: the Damping critical preset screenshot caught a stale exact editor, the Driven Resonance apparatus caption was cropped on the right, and Standing Waves clipped the minus sign on the longer negative tick. The patch routes Damping presets through the normal input event and asserts exact editor agreement, shortens the Driven Resonance caption, and adds 14 SVG units to the standing-wave left margin. Run the same visual and regression checks before disposition.
+
+### Waves and Oscillations closure
+
+Run 48484571864 passed in Chromium, Firefox and WebKit. Reviewed nine final targeted mobile regions at 390 px (Chromium 16371986518, Firefox 16371659924, WebKit 16371784278). The Damping slider, exact editor and summary all agree at ζ = 1 after the critical preset. The Driven Resonance sinusoidal drive caption fits inside the apparatus. The Standing Waves negative tick labels show their minus signs and the zero label clears the endpoint. All eight Waves and Oscillations labs are accepted. Optics is the next group.
+
+### Group-wide workflow for remaining labs
+
+Treat each remaining catalogue group as a unit. Review every lab in the group across the required widths and browsers, collect the visual and interaction findings, and implement the fixes together. Run one combined cross-browser regression and review the replacement evidence across the group. If anything needs another round, bundle the outstanding fixes and verify them together before closing the group. Continue to record evidence and the disposition for each lab in the register.
