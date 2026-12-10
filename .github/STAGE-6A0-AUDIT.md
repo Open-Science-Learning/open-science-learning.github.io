@@ -16,7 +16,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | Complete: all five Optics labs visually accepted | Replacement screenshots and cross-browser regression verified. |
-| 6A.0C4 | Electricity and magnetism visualisation and layout review | In progress: 12/12 baseline layouts reviewed; interaction review pending | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C4 | Electricity and magnetism visualisation and layout review | Complete: 12/12 labs accepted | Cross-browser interaction and mobile spacing evidence recorded below. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C7 | Astrophysics visualisation and layout review | 0/2 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -49,18 +49,18 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C3 | [lenses](../lenses.html) | Visual pass | Screenshot review passed. Real, focal and virtual image diagrams stayed legible. |
 | 6A.0C3 | [polarization](../polarization.html) | Visual pass | Mobile captions are separated. The analyser editor matches the displayed angle in default, crossed and three-filter states at both interaction widths. |
 | 6A.0C3 | [refraction](../refraction.html) | Visual pass | Screenshot review passed. Critical-angle grazing and total internal reflection were visually distinct. |
-| 6A.0C4 | [ac-rlc](../ac-rlc.html) | Baseline layout reviewed | Check waveform readability and the distance from the controls to the graphs on narrow screens. |
-| 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Baseline layout reviewed | Both traces visible in all baseline views. Reconcile phase and diode-path interaction evidence from A2. |
-| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Targeted interaction verified | Verified charge and discharge, voltage continuity at switching, current reversal, paused meters and trace endpoints, and reset across three engines. Mobile axis spacing remains open. |
-| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Targeted interaction verified | Verified Battery 1 exact entry after the series preset, agreement with the range and diagram, current through the wired circuit, and editor recreation after reset across three engines. |
-| 6A.0C4 | [electric-field](../electric-field.html) | Baseline layout reviewed | The two plots stay adjacent and precede the controls at narrow widths. Reconcile drag and probe evidence from B. |
-| 6A.0C4 | [induction](../induction.html) | Targeted interaction verified | Verified the moving magnet, signed and numerically checked EMF trace, pause and reset across three engines. Mobile EMF title spacing remains open. |
-| 6A.0C4 | [internal-resistance](../internal-resistance.html) | Baseline layout reviewed | The narrow layout puts the graph after the controls and summary. Check operating-point marker visibility. |
-| 6A.0C4 | [magnetic-force](../magnetic-force.html) | Baseline layout reviewed | The front and top views stack at narrow widths. Check readability of the scale and force direction under reversal. |
-| 6A.0C4 | [ohms-law](../ohms-law.html) | Baseline layout reviewed | Resistance and voltage controls flank the circuit. Check current display readability at range boundaries. |
-| 6A.0C4 | [potential-divider](../potential-divider.html) | Baseline layout reviewed | The schematic precedes the controls. Compare sensor modes and output labels at mobile width. |
-| 6A.0C4 | [potentiometer](../potentiometer.html) | Baseline layout reviewed | Check the ruler, contact location and galvanometer legibility at and around the null point. |
-| 6A.0C4 | [resistivity](../resistivity.html) | Baseline layout reviewed | Check that the wire handles and resistance display remain clear at short lengths and small areas. |
+| 6A.0C4 | [ac-rlc](../ac-rlc.html) | Batch review complete | Separated the mobile time ticks, titles and voltage legend. Verified resistor-only 0.2 A RMS and the 500 Hz RLC current against independent impedance calculations. |
+| 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Batch review complete | Separated the mobile phase ticks and title. Verified 6.6 V across the load at 90° and 270° with the opposite conducting pairs, and zero output at 0°. |
+| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Batch review complete | Separated both mobile time axes. Verified charge and discharge against exponential references, with signed current, paused readouts and both traces. |
+| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Batch review complete | Verified exact 9.5 V entry, the matching series-circuit reading of 0.948 A and editor recreation after reset. |
+| 6A.0C4 | [electric-field](../electric-field.html) | Batch review complete | Verified synchronous markers when dragging a source, the independent reference at 1 m, and the undefined probe at the source position. Batch B integration checks remain part of stage certification. |
+| 6A.0C4 | [induction](../induction.html) | Batch review complete | Separated the mobile EMF title and upper tick. Verified the negative and positive lobes for a rightward pass, and reconciled the drag, pause and reset evidence. |
+| 6A.0C4 | [internal-resistance](../internal-resistance.html) | Batch review complete | Spaced the mobile current axis. Verified the plotted operating point at 4 A and 2 V with a 0.5 Ω load, and 5.81 V at 30 Ω. |
+| 6A.0C4 | [magnetic-force](../magnetic-force.html) | Batch review complete | Verified the top view at 30° and 180°, with force changing from +0.5 N to −0.5 N on current reversal and reaching zero at 180°. |
+| 6A.0C4 | [ohms-law](../ohms-law.html) | Batch review complete | Verified readable circuit and current display at 6.00 A for 12 V and 2 Ω and at 0.00 A for zero supply. |
+| 6A.0C4 | [potential-divider](../potential-divider.html) | Batch review complete | Enlarged the mobile schematic labels. Verified 5 V with the upper LDR at 1000 lux and 0.676 V with the lower NTC at 80 °C. |
+| 6A.0C4 | [potentiometer](../potentiometer.html) | Batch review complete | Enlarged mobile ruler and meter text and kept the full-length contact label within the view. Verified −80 µA at 20 cm, near-null at 33.3 cm and +100 µA at 50 cm. |
+| 6A.0C4 | [resistivity](../resistivity.html) | Batch review complete | Verified both drag handles and the resistance display. Copper gives 0.084 Ω at 0.5 m and 0.1 mm², rising to 1.68 Ω at 10 m at the same area. |
 | 6A.0C5 | [first-law](../first-law.html) | Pending | Known defect tracked in batch A1. |
 | 6A.0C5 | [gas-laws](../gas-laws.html) | Pending | — |
 | 6A.0C5 | [rms-speed](../rms-speed.html) | Pending | — |
@@ -363,3 +363,11 @@ Exercised the three labs at 390 and 1440 px in Chromium, Firefox and WebKit. The
 A sustained drag through the coil also rendered both EMF signs and returned the live EMF to zero on release, preserving the trace. Verified at both widths in all three engines. The updated C4 browser checks passed in Chromium, Firefox and WebKit at 390, 768 and 1280 px.
 
 The three interaction items above are complete. The existing mobile axis-spacing findings and the remaining C4 laboratory dispositions are still open.
+
+### Electricity and Magnetism disposition
+
+Completed the C4 interaction and layout review at 390, 768 and 1280 px in Chromium, Firefox and WebKit. All 108 lab, viewport and engine combinations passed the focused review. The table above records the checked states and per-lab dispositions.
+
+At mobile width, aligned the horizontal tick labels with their gridlines and increased separation from the plot baselines and axis titles in AC RLC, Bridge Rectifier, Capacitor RC and Internal Resistance. Separated the AC RLC voltage legend and the Induction EMF title from adjacent plot labels. Enlarged the Potential Divider and Potentiometer schematic labels. The plots use the same coordinate mappings and simulation models.
+
+C4 is complete on the Stage 6A.0 candidate. The next catalogue batch is C5, Thermal Physics. Stage-wide certification remains under D1 and D2.
