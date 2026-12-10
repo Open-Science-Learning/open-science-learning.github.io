@@ -20,7 +20,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C5 | Thermal physics visualisation and layout review | Complete: 3/3 labs accepted | Cross-browser interaction and mobile label evidence recorded below. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | Complete: 6/6 labs accepted | Combined cross-browser run with C7. WebKit notation visually reconfirmed. |
 | 6A.0C7 | Astrophysics visualisation and layout review | Complete: 2/2 labs accepted | Combined cross-browser run with C6. Hubble slope and stellar radius references passed. |
-| 6A.0D1 | Candidate certification | Pending | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
+| 6A.0D1 | Candidate certification | In progress: ancestry and catalogue reconciled, regression started | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
 | 6A.0D2 | Integration, production verification and closure | Pending | Verify the exact merged revision, GitHub Pages, live interactions, HTTP and asset hashes. Record the final revision and qualifications in the roadmap and this ledger. |
 
 ## Catalogue review checklist
@@ -401,3 +401,9 @@ The mobile plot review led to larger, better spaced labels in Photoelectric Effe
 The expanded Nuclear Decay equations show the beta-minus antineutrino overbar and the beta-plus neutrino without an overbar in WebKit at all three tested widths. Production confirmation remains part of D2.
 
 All 43 catalogue labs have completed visual and interaction review on the candidate. D1 stage-wide certification and D2 integration and production verification remain pending.
+
+### D1 candidate certification start
+
+Bound executable verification to `810ebc1bd1ce1d527d436315f1be2899497b2c1e`. Verified that the observed main head, `0106288c0dc725e5daa0573b8056faccaf7f3f36`, is an ancestor. The certified Stage 6A.1 production reference `743acf251c92a23982af51725e4b3161f08306d2` differs from that main head only in the roadmap and Stage 6A.1 audit documentation. All 43 catalogue dispositions through C7 are recorded.
+
+Started local Chromium, Firefox and WebKit regression, scientific browser checks, accessibility and SEO checks, and full-resolution explanation and audit captures on the exact candidate. Static SEO checks and the graph-coordinate, SVG-cache, playback and direct scientific model checks passed. The comparison against the certified production reference and stability runs are queued after browser regression to avoid collecting timings under parallel test load. D1 remains open pending completed regression and visual and raw benchmark reconciliation.
