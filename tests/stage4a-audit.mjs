@@ -41,7 +41,14 @@ for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
  const angle=Number(transform.match(/rotate\(([-\d.]+)/)[1]);assert.ok(angle>0&&angle<=30);
  await page.screenshot({path:dir+'/moments-extreme-'+label+'.png',fullPage:true});
  }
- if(name==='projectile-motion'){await set('speed',25);await set('angle',45);assert.match(await page.locator('#range').innerText(),/63\.7 m/);}
+ if(name==='projectile-motion'){await set('speed',25);await set('angle',45);assert.match(await page.locator('#range').innerText(),/63\.7 m/);
+ await set('speed',18);
+ for(const [angle,peak,time] of [[30,'4.1','1.83'],[60,'12.4','3.18']]){
+  await set('angle',angle);
+  assert.equal(await page.locator('#range').innerText(),`Range: 28.6 m · Peak: ${peak} m · Flight time: ${time} s`);
+  await page.screenshot({path:dir+`/projectile-motion-${angle}-${label}.png`,fullPage:true});
+ }
+ }
  if(name==='forces'){await set('mass',2);await set('push',10);await set('opp',10);assert.match(await page.locator('#acc').innerText(),/0\.00 m\/s/);}
  if(name==='collisions'){
  await set('m1',1);await set('m2',10);await set('u1',5);await set('u2',-5);await set('e',1);

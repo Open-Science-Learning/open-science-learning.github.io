@@ -13,7 +13,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A3 | Assess native range/select usability (S6-D03) | Batch browser evidence complete; physical-device dropdown coverage excluded | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
-| 6A.0C1 | Mechanics visualisation and layout review | In progress: Collisions, Energy, Forces, Moments and Two-dimensional Momentum accepted; 5/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C1 | Mechanics visualisation and layout review | In progress: six Mechanics labs accepted; 6/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -34,8 +34,8 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [forces](../forces.html) | Batch review complete | Reviewed the responsive apparatus and balanced, doubled-mass and leftward-force states. |
 | 6A.0C1 | [moments](../moments.html) | Batch review complete | Revised responsive order and pivot agreement verified across three engines. |
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Batch review complete | Tablet layout and oblique-collision playback, component readouts and reset verified across three engines. |
-| 6A.0C1 | [motion-graphs](../motion-graphs.html) | In progress | Reviewed default apparatus and graphs across engines. Mobile graph labels and drop-to-ground capture awaiting CI. |
-| 6A.0C1 | [projectile-motion](../projectile-motion.html) | Pending | — |
+| 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
+| 6A.0C1 | [projectile-motion](../projectile-motion.html) | In progress | Default layouts reviewed. Improved mobile plot labels and complementary-angle captures awaiting CI. |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Pending | — |
 | 6A.0C2 | [damping](../damping.html) | Pending | — |
 | 6A.0C2 | [doppler](../doppler.html) | Pending | — |
@@ -224,3 +224,7 @@ The 18 default, after-impact and reset views at 390 and 1440 px came from Chromi
 ### Motion Graphs responsive readout
 
 Individually reviewed the Motion Graphs apparatus and graph layout in the nine Stage 5B captures from run 48445691524 (Chromium 16353927072, Firefox 16355230865, WebKit 16355370284). Desktop puts the apparatus and controls alongside the three synchronized axes. Tablet and mobile put the apparatus and its controls first. At 390 px the graph text scaled down to roughly 6–7 px. Increase text inside the graph SVG at 500 px and below to improve legibility while preserving the shared axes and stacked order. The existing Stage 4A check still exercises a fast downward launch with drag. The added test captures a no-drag drop from 2 m at ground contact, checking 0.64 s, −6.26 m/s and −9.81 m/s², plus all three graph traces and reset. Reconcile CI and the replacement captures before disposition.
+
+Motion Graphs accepted after regression 48452895996 completed successfully. Inspected the replacement drop and fast-downward flight graph regions in Chromium 16358570647, Firefox 16357826892 and WebKit 16358350758, along with the responsive layouts in Chromium 16357297590, Firefox 16357527163 and WebKit 16358242004. Mobile graph titles and ticks are legible, and the three drop traces end on the same time coordinate. Height ends at zero, velocity falls through −6 m/s and acceleration stays near −10 m/s². The CI checks confirm the exact rounded values and cleared traces after reset. With drag, the initial acceleration marker is above zero at −15 m/s, consistent with +3.69 m/s². The apparatus and graph arrangement is preserved across widths.
+
+Reviewed all nine baseline Projectile views from those Stage 5B artifacts. The plot, controls and numerical summary follow the same order at 390, 768 and 1280 px. Canvas tick and axis captions are small at 390 px, which makes the grid-estimation task harder. Increase their size for narrow canvases and align ticks with their gridlines. The Stage 4A audit now captures the 18 m/s, 30° and 60° cases in each engine. Both ranges should be 28.6 m, with respective peak heights of 4.1 m and 12.4 m and flight times of 1.83 s and 3.18 s. Review the fresh captures at both widths before closing Projectile.
