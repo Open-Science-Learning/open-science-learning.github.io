@@ -18,8 +18,8 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C3 | Optics visualisation and layout review | Complete: all five Optics labs visually accepted | Replacement screenshots and cross-browser regression verified. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | Complete: 12/12 labs accepted | Cross-browser interaction and mobile spacing evidence recorded below. |
 | 6A.0C5 | Thermal physics visualisation and layout review | Complete: 3/3 labs accepted | Cross-browser interaction and mobile label evidence recorded below. |
-| 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C7 | Astrophysics visualisation and layout review | 0/2 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C6 | Modern and nuclear physics visualisation and layout review | Complete: 6/6 labs accepted | Combined cross-browser run with C7. WebKit notation visually reconfirmed. |
+| 6A.0C7 | Astrophysics visualisation and layout review | Complete: 2/2 labs accepted | Combined cross-browser run with C6. Hubble slope and stellar radius references passed. |
 | 6A.0D1 | Candidate certification | Pending | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
 | 6A.0D2 | Integration, production verification and closure | Pending | Verify the exact merged revision, GitHub Pages, live interactions, HTTP and asset hashes. Record the final revision and qualifications in the roadmap and this ledger. |
 
@@ -64,14 +64,14 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C5 | [first-law](../first-law.html) | Batch review complete | Enlarged apparatus and pressure–volume labels. Compression and separate 50 J heating checks passed. |
 | 6A.0C5 | [gas-laws](../gas-laws.html) | Batch review complete | Enlarged cylinder and gauge labels. Verified direct drag, keyboard endpoints and exact entry against piston, slider, readouts and pressure. |
 | 6A.0C5 | [rms-speed](../rms-speed.html) | Batch review complete | Enlarged apparatus and graph labels. Inspected the distribution and both relationship graphs and verified marker placement and speed-axis limits. |
-| 6A.0C6 | [line-spectra](../line-spectra.html) | Pending | — |
-| 6A.0C6 | [nuclear-decay](../nuclear-decay.html) | Pending | Focused notation evidence in batch A4. |
-| 6A.0C6 | [pet-scanning](../pet-scanning.html) | Pending | — |
-| 6A.0C6 | [photoelectric](../photoelectric.html) | Pending | — |
-| 6A.0C6 | [radioactive-decay](../radioactive-decay.html) | Pending | — |
-| 6A.0C6 | [xray](../xray.html) | Pending | — |
-| 6A.0C7 | [hubble-law](../hubble-law.html) | Pending | — |
-| 6A.0C7 | [stellar-radius](../stellar-radius.html) | Pending | — |
+| 6A.0C6 | [line-spectra](../line-spectra.html) | Batch review complete | Balmer ordering and identical emission/absorption wavelengths verified. Spectrum strips, energy diagram and transition list reviewed. |
+| 6A.0C6 | [nuclear-decay](../nuclear-decay.html) | Batch review complete | All four modes produced the expected daughter. Expanded MathML keeps the beta-minus antineutrino overbar and the beta-plus neutrino unbarred in WebKit. |
+| 6A.0C6 | [pet-scanning](../pet-scanning.html) | Batch review complete | One and eleven coincidence events verified. Moving the hotspot clears recorded lines before collecting a fresh sample. |
+| 6A.0C6 | [photoelectric](../photoelectric.html) | Batch review complete | Below-threshold behaviour, doubled current at fixed kinetic energy, stopping potential and playback verified. Enlarged mobile labels and checked all four graph choices. |
+| 6A.0C6 | [radioactive-decay](../radioactive-decay.html) | Batch review complete | Verified time, pause, sample preservation when changing playback, reset and half-life expectation. Separated mobile time labels and legend. |
+| 6A.0C6 | [xray](../xray.html) | Batch review complete | Verified exponential attenuation and matching transmission for equal optical depth. Enlarged and spaced mobile axis labels. |
+| 6A.0C7 | [hubble-law](../hubble-law.html) | Batch review complete | Measured the expected 70 km/s/Mpc slope, checked scatter bounds and reset, and improved mobile velocity-axis readability. |
+| 6A.0C7 | [stellar-radius](../stellar-radius.html) | Batch review complete | Verified the radius response to temperature and luminosity, and confirmed the common zoom scale. Improved mobile spectral graph labels. |
 
 The Nuclear Decay change uses a combining macron on the electron antineutrino symbol inside MathML. The beta-plus equation and explanatory prose retain their existing notation. Verify the distinction at 1440, 768 and 390 px across Chromium, Firefox and WebKit before acceptance. Main classroom evaluation awaits separate authorisation.
 
@@ -391,3 +391,13 @@ Accepted all three C5 labs after the revised pages passed the focused checks in 
 - **Molecular RMS Speed.** Enlarged mobile readouts and graph labels, spaced the relationship ticks and marked the current RMS values clearly. At 300 K and 40 g/mol the two relationship markers agree at 433 m/s, while the modal speed is 353 m/s. At 1000 K and 2 g/mol both markers agree at 3531 m/s. The distribution flags that RMS speed outside a 2000 m/s axis and shows it when expanded to 4000 m/s.
 
 C5 is complete on the Stage 6A.0 candidate. The next catalogue batch is C6, Modern and Nuclear Physics. Stage-wide certification remains under D1 and D2.
+
+### Modern and Nuclear Physics and Astrophysics disposition
+
+Used one browser pass for the two catalogue batches from C5 candidate `cdf2e88ec46c15bf5bcff11a33f31f964886cc65`. All 72 combinations of eight labs, three widths (390, 768 and 1280 px) and Chromium, Firefox and WebKit passed the focused interaction checks. Captured all 72 full-page views, expanded Nuclear Decay explanations and targeted plot views. The table above records separate C6 and C7 dispositions.
+
+The mobile plot review led to larger, better spaced labels in Photoelectric Effect, Radioactive Decay, X-ray Attenuation, Hubble’s Law and Stellar Radius. Radioactive Decay’s time axis title clears the legend. Hubble’s velocity axis uses integer tick labels that fit beside the plot. Graph limits, data coordinates and scientific models are preserved.
+
+The expanded Nuclear Decay equations show the beta-minus antineutrino overbar and the beta-plus neutrino without an overbar in WebKit at all three tested widths. Production confirmation remains part of D2.
+
+All 43 catalogue labs have completed visual and interaction review on the candidate. D1 stage-wide certification and D2 integration and production verification remain pending.
