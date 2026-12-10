@@ -14,7 +14,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance underway; 0/8 accepted | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -36,7 +36,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Batch review complete | Tablet layout and oblique-collision playback, component readouts and reset verified across three engines. |
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Batch review complete | Mobile axes and complementary-angle trajectories verified across three engines. |
-| 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Pending | — |
+| 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | In progress | Baseline layouts reviewed. Match and mismatch interaction checks and updated captures running in CI. |
 | 6A.0C2 | [damping](../damping.html) | Pending | — |
 | 6A.0C2 | [doppler](../doppler.html) | Pending | — |
 | 6A.0C2 | [driven-resonance](../driven-resonance.html) | Pending | — |
@@ -234,3 +234,9 @@ Reviewed all nine baseline Projectile views from those Stage 5B artifacts. The p
 Reviewed 27 replacement Projectile Motion screenshots from passing run 48460874544 at revision `da41b153b190f9e562f3a42088b11c2646cc4858`. Nine responsive views at 390, 768 and 1280 px came from Chromium 16360524373, Firefox 16362350081 and WebKit 16361142146. Eighteen 45°, 30° and 60° views at 390 and 1440 px came from Chromium 16361675985, Firefox 16361642931 and WebKit 16360554612. The enlarged mobile axis titles and tick labels are legible at native scale, align with the grid and remain clear of the curve. The plot, controls and summary follow the same order at all reviewed widths.
 
 At 18 m/s, both complementary trajectories land just short of the 30 m tick, matching the common 28.6 m range. The 30° case shows a 4.1 m peak and 1.83 s flight time. The 60° case shows a 12.4 m peak and 3.18 s flight time. Angle readouts and exact entries agree in the targeted captures. Projectile Motion is accepted. Batch 6A.0C1 is complete at seven of seven labs. Batch 6A.0C2 (Waves and Oscillations) is next.
+
+### Waves and Oscillations started — Acoustic Impedance
+
+Reviewed all nine baseline layout captures from run 48460874544: Chromium 16361990554, Firefox 16360484739 and WebKit 16361472989. At 1280 px the apparatus and controls sit next to the graphs. At 390 and 768 px they stack with the reflected and transmitted readout immediately below the presets, followed by the intensity bars and ratio graph. The small SVG captions at 390 px deserve native-scale review in the interaction captures. Decide whether a narrow-screen adjustment is warranted after checking those states.
+
+Commit `de710678f4185f4515876021b6a07f033ebdc3d9` adds desktop and mobile browser checks and screenshots for matched impedances, a 3:1 mismatch entered through the exact editor, and the tissue–air preset. For the 3:1 case, intensity reflection and transmission are 25% and 75%, giving 20 and 60 W/m² at 80 W/m² incident intensity. Those fractions also determine the plotted marker heights. CI and screenshot review are pending.
