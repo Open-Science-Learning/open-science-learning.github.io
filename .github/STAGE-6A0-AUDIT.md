@@ -17,7 +17,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | Complete: all five Optics labs visually accepted | Replacement screenshots and cross-browser regression verified. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | Complete: 12/12 labs accepted | Cross-browser interaction and mobile spacing evidence recorded below. |
-| 6A.0C5 | Thermal physics visualisation and layout review | In progress: initial checks passed for 3/3 labs | Inspect mobile apparatus and graph labels, then verify pointer interactions and any layout changes before disposition. |
+| 6A.0C5 | Thermal physics visualisation and layout review | Complete: 3/3 labs accepted | Cross-browser interaction and mobile label evidence recorded below. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C7 | Astrophysics visualisation and layout review | 0/2 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0D1 | Candidate certification | Pending | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
@@ -61,9 +61,9 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C4 | [potential-divider](../potential-divider.html) | Batch review complete | Enlarged the mobile schematic labels. Verified 5 V with the upper LDR at 1000 lux and 0.676 V with the lower NTC at 80 °C. |
 | 6A.0C4 | [potentiometer](../potentiometer.html) | Batch review complete | Enlarged mobile ruler and meter text and kept the full-length contact label within the view. Verified −80 µA at 20 cm, near-null at 33.3 cm and +100 µA at 50 cm. |
 | 6A.0C4 | [resistivity](../resistivity.html) | Batch review complete | Verified both drag handles and the resistance display. Copper gives 0.084 Ω at 0.5 m and 0.1 mm², rising to 1.68 Ω at 10 m at the same area. |
-| 6A.0C5 | [first-law](../first-law.html) | Pending | Known defect tracked in batch A1. |
-| 6A.0C5 | [gas-laws](../gas-laws.html) | Pending | — |
-| 6A.0C5 | [rms-speed](../rms-speed.html) | Pending | — |
+| 6A.0C5 | [first-law](../first-law.html) | Batch review complete | Enlarged apparatus and pressure–volume labels. Compression and separate 50 J heating checks passed. |
+| 6A.0C5 | [gas-laws](../gas-laws.html) | Batch review complete | Enlarged cylinder and gauge labels. Verified direct drag, keyboard endpoints and exact entry against piston, slider, readouts and pressure. |
+| 6A.0C5 | [rms-speed](../rms-speed.html) | Batch review complete | Enlarged apparatus and graph labels. Inspected the distribution and both relationship graphs and verified marker placement and speed-axis limits. |
 | 6A.0C6 | [line-spectra](../line-spectra.html) | Pending | — |
 | 6A.0C6 | [nuclear-decay](../nuclear-decay.html) | Pending | Focused notation evidence in batch A4. |
 | 6A.0C6 | [pet-scanning](../pet-scanning.html) | Pending | — |
@@ -381,3 +381,13 @@ Started C5 from `18f2014c9290f58e888b06a999d90ffd0fb05e97`. Ran the existing Sta
 - Molecular RMS Speed passed the square-root temperature and inverse-square-root mass checks. The initial phone capture shows small in-diagram speed readings. Inspect its three graphs and confirm visibility of the RMS and most probable speed representations.
 
 The focused thermal interaction baseline is green. The visual findings and remaining direct interaction checks are open for C5.
+
+### Thermal Physics disposition
+
+Accepted all three C5 labs after the revised pages passed the focused checks in Chromium, Firefox and WebKit at 390, 768 and 1280 px. Inspected replacement mobile screenshots of the apparatus, pressure–volume plot, speed distribution and both speed relationship graphs.
+
+- **First Law.** Enlarged the mobile apparatus values and spaced the pressure–volume ticks and axis titles. The separate adiabatic compression and 50 J isochoric heating checks passed.
+- **Gas Laws.** Enlarged the cylinder, piston and pressure gauge labels and separated the cylinder caption from the moving volume label. At 500 K, a direct mouse drag from 5 L to 2.5 L synchronised the slider, exact editor, cylinder readout, piston position, accessible value and numerical pressure. Keyboard Home and End and exact entry also agreed in all three engines. At 390 px, a simulated Chromium touch drag moved the piston from 5 L to 7.5 L and produced the expected 110.9 kPa.
+- **Molecular RMS Speed.** Enlarged mobile readouts and graph labels, spaced the relationship ticks and marked the current RMS values clearly. At 300 K and 40 g/mol the two relationship markers agree at 433 m/s, while the modal speed is 353 m/s. At 1000 K and 2 g/mol both markers agree at 3531 m/s. The distribution flags that RMS speed outside a 2000 m/s axis and shows it when expanded to 4000 m/s.
+
+C5 is complete on the Stage 6A.0 candidate. The next catalogue batch is C6, Modern and Nuclear Physics. Stage-wide certification remains under D1 and D2.
