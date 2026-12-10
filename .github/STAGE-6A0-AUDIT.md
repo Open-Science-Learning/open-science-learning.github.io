@@ -326,3 +326,7 @@ Polarisation's analyser readout and exact editor agree at 45° in the default in
 ### Electricity and Magnetism baseline review started
 
 Reviewed 108 default-layout screenshots at overview scale from [run 48491596247](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48491596247), covering 12 labs at 390, 768 and 1280 px in Chromium, Firefox and WebKit. Stage 5E artifacts: 16374258873, 16374618020 and 16374284021. Stage 5F artifacts: 16375556065, 16373719280 and 16374923823. The register records responsive layout observations and the interaction states to inspect for each lab. Review mobile regions at native scale and reconcile the group’s interaction evidence before bundling any fixes.
+
+### Electricity and Magnetism mobile layout fixes
+
+Increased narrow-screen plot labels in AC RLC, Bridge Rectifier, Capacitor RC and Internal Resistance. Induction now places the EMF trace immediately below the draggable magnet on narrow screens and uses larger plot labels on phones. Circuit Builder uses two columns of touch-sized controls and larger component and meter text on phones. The circuit parameters, graph coordinate mappings and simulation calculations retain their previous values and behavior. Cross-browser regression and replacement screenshot review are pending.
