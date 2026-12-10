@@ -32,7 +32,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [collisions](../collisions.html) | Batch review complete | Tablet layout, mobile labels, elastic trial and reset verified across three engines. |
 | 6A.0C1 | [energy](../energy.html) | Batch review complete | Responsive layout, conservation, playback and reset verified. The 30 m release captures confirm height-label clearance and fraction-editor agreement. |
 | 6A.0C1 | [forces](../forces.html) | Batch review complete | Reviewed the responsive apparatus and balanced, doubled-mass and leftward-force states. |
-| 6A.0C1 | [moments](../moments.html) | In progress | Default Chromium layouts previewed. Pivot drag and unequal-load balance checks awaiting CI. |
+| 6A.0C1 | [moments](../moments.html) | In progress | Three-engine interaction checks passed. Baseline visual review complete. Revised narrow layout and pivot editor awaiting replacement CI and screenshot review. |
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Pending | — |
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Pending | — |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Pending | — |
@@ -202,3 +202,9 @@ Previewed Chromium Moments at 390, 768 and 1280 px from run 48415774262, artifac
 Forces accepted for C1. Run 48424311629 was superseded after its three engines uploaded the inspected screenshots. Replacement regression run 48425532864 passed on ledger revision `6a5a538f0f60471494fc9f633f9b2f4f25ecb9ee` with the same executable tree. The observed arrows and the independently calculated accelerations agree with the regression checks.
 
 The Moments audit now exercises pivot drag, unequal weights at balance, and reset at 390 and 1440 px. Dragging the pivot from 2.0 to 2.5 m with two 30 N loads gives anticlockwise and clockwise moments of 45 and 15 N·m. Setting the left load to 10 N balances both moments at 15 N·m. Fresh CI and visual inspection remain pending.
+
+### Moments screenshot review and layout decision
+
+Reviewed 33 baseline screenshots from passing run 48435914447: nine default responsive views at 390, 768 and 1280 px (Chromium 16350086692, Firefox 16350625349, WebKit 16350475609) and 24 default, pivot-drag, unequal-balance and boundary/reset views at 390 and 1440 px (Chromium 16350371282, Firefox 16349557372, WebKit 16350316371). The visible moment totals agree with the baseline, shifted pivot and unequal-load reference cases. In the 390 px unequal-balance captures, the Firefox and WebKit exact pivot editors still show 2 while the slider and pivot label show 2.50 m. The Chromium editor shows 2.5.
+
+Decision: use a single column at 850 px and below with the beam, pivot controls and net-moment summary first, load controls next and the detailed readings table last. This removes the table from between the beam and the load controls, and the distance saved grows with the number of loads. Keep the controls beside the beam on desktop, with the detailed table beneath the beam. Commit `e65dfc40f6b31dd720871f00fa29b30b2628a665` implements that order and sends the normal range input event on pivot drag and reset so the exact editor refreshes with the slider. Inline scripts passed syntax checking. Review replacement responsive captures and the pivot editor at 2.5 m and after reset before accepting Moments.
