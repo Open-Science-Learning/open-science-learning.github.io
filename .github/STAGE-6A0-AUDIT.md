@@ -15,7 +15,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C3 | Optics visualisation and layout review | In progress: baseline reviewed for all five labs; 0/5 accepted | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C3 | Optics visualisation and layout review | In progress: replacement screenshots reviewed; 3/5 visually accepted | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -44,11 +44,11 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C2 | [pendulum](../pendulum.html) | Batch review complete | Low-gravity state and enlarged timer and cycle counter verified across three engines. |
 | 6A.0C2 | [standing-waves](../standing-waves.html) | Batch review complete | Signed displacement labels fully visible and zero clear of the endpoint across three engines. |
 | 6A.0C2 | [wave-explorer](../wave-explorer.html) | Batch review complete | Verified the 2 m narrow view, eight cycles at 0.25 m and the updated 0.125 m grid readout across three engines. |
-| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | In progress | Baseline visual review done. Improve mobile order, angle and setup labels. Verify grazing and disappearing orders. |
-| 6A.0C3 | [double-slit](../double-slit.html) | In progress | Baseline visual review done. Improve mobile intensity axes and setup dimensions while retaining screen feedback above controls. |
-| 6A.0C3 | [lenses](../lenses.html) | In progress | Baseline visual review done. Improve mobile bench labels and tick density while preserving equal axis scale and zoom. |
-| 6A.0C3 | [polarization](../polarization.html) | In progress | Baseline visual review done. Improve mobile component labels without crowding the beam or duplicating the readable intensity summary. |
-| 6A.0C3 | [refraction](../refraction.html) | In progress | Baseline visual review done. Enlarge mobile medium labels and verify critical-angle and total-internal-reflection states. |
+| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Recheck pending | Mobile setup angle label clips at +90°. Expanded the SVG viewport; replacement review pending. |
+| 6A.0C3 | [double-slit](../double-slit.html) | Visual pass | Screenshot review passed. Fringe plot and setup dimensions remained legible. |
+| 6A.0C3 | [lenses](../lenses.html) | Visual pass | Screenshot review passed. Real, focal and virtual image diagrams stayed legible. |
+| 6A.0C3 | [polarization](../polarization.html) | Recheck pending | Mobile apparatus labels overlap in crossed and three-filter states. Hide duplicate captions on narrow screens; replacement review pending. |
+| 6A.0C3 | [refraction](../refraction.html) | Visual pass | Screenshot review passed. Critical-angle grazing and total internal reflection were visually distinct. |
 | 6A.0C4 | [ac-rlc](../ac-rlc.html) | Pending | — |
 | 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Pending | Known defect tracked in batch A2. |
 | 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Pending | — |
@@ -306,3 +306,7 @@ Bundle the Optics fixes in one revision and use the existing cross-browser cases
 ### Combined Optics mobile fixes
 
 Implemented a single revision for all five labs. Diffraction Grating has larger angular labels and skips crowded order labels on narrow screens while retaining every optical maximum and the order table. Double Slit has larger intensity-axis and setup labels. Lenses uses larger mobile labels and fewer labelled ticks on the same optical scale. Polarisation has larger, shorter apparatus captions. Refraction has larger medium labels. The combined regression and replacement screenshot review remain pending.
+
+### Optics replacement screenshot review
+
+Reviewed the Chromium, Firefox and WebKit captures from [run 48488529126](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48488529126). At 390 px the Diffraction Grating setup clipped +90°, and Polarisation crowded the transmission-axis and beam-intensity captions. The follow-up revision gives the grating setup more vertical room and removes duplicate Polarisation diagram captions on narrow screens, where the HTML intensity summary is readable. Review fresh captures for both labs before starting Electricity and Magnetism.
