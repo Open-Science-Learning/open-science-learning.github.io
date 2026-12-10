@@ -286,7 +286,23 @@ try{
      await circuits.locator('.osc-nav').waitFor();
      assert.ok((await circuits.locator('.challenge').innerText()).includes(phrase),name+' inquiry');
      assert.equal(await circuits.locator('button').filter({hasText:/Slower|Faster/}).count(),0,name+' static');
-     if(name==='circuit-builder'){await circuits.locator('#example').click();assert.match(await circuits.locator('#result').innerText(),/0\.599 A/);}
+     if(name==='circuit-builder'){
+       await circuits.locator('#example').click();
+       const battery = circuits.locator('#battery-emf-1');
+       const editor = circuits.locator('#battery-emf-1 + .osc-exact-row input');
+       await editor.waitFor({state:'visible'});
+       assert.equal(await editor.inputValue(),'6');
+       assert.match(await circuits.locator('#result').innerText(),/0\.599 A/);
+       await editor.fill('9.5');
+       await editor.press('Enter');
+       assert.equal(await battery.inputValue(),'9.5');
+       assert.match(await circuits.locator('#board').textContent(),/B1: 9\.5 V/);
+       assert.match(await circuits.locator('#result').innerText(),/0\.948 A/);
+       await editor.fill('6');
+       await editor.press('Enter');
+       assert.equal(await battery.inputValue(),'6');
+       assert.match(await circuits.locator('#result').innerText(),/0\.599 A/);
+     }
      await circuits.screenshot({path:'stage5e-screenshots/'+name+'-'+width+'.png',fullPage:true,animations:'disabled'});
    }
  }
@@ -305,8 +321,64 @@ try{
      const verified=await fields.evaluate(name=>{
        const click=id=>document.getElementById(id).click(),near=(a,b)=>{if(Math.abs(a-b)>1e-8)throw Error(name+' timing '+a+' != '+b)};
        if(name==='ac-rlc'){near(playbackRate,.5);const before=document.getElementById('result').textContent;advanceFieldFrame(40);near(phase,.1);click('pause');advanceFieldFrame(40);near(phase,.1);click('pause');click('playFaster');advanceFieldFrame(40);near(phase,.3);if(before!==document.getElementById('result').textContent)throw Error('AC readout changed');click('pause');click('playSlower');}
-       if(name==='capacitor-rc'){near(playbackRate,.25);click('charge');advanceFieldFrame(40);near(t,.01);near(vc,n('v')*(1-Math.exp(-t/tau())));click('pause');advanceFieldFrame(40);near(t,.01);click('pause');click('playFaster');advanceFieldFrame(40);near(t,.03);near(vc,n('v')*(1-Math.exp(-t/tau())));click('reset');near(t,0);near(vc,0);click('playSlower');}
-       if(name==='induction'){near(rate,.5);click('restart');advanceFieldFrame(40);near(x,-1+n('speed')*.02);near(velocity,n('speed'));const old=x;click('freeze');advanceFieldFrame(40);near(x,old);click('freeze');click('faster');advanceFieldFrame(40);near(x,old+n('speed')*.04);near(velocity,n('speed'));click('reset');near(x,-1);click('slower');}
+       if(name==='capacitor-rc'){
+         near(playbackRate,.25);
+         click('charge');
+         advanceFieldFrame(40);
+         near(t,.01);
+         near(vc,n('v')*(1-Math.exp(-t/tau())));
+         click('pause');
+         near(history.at(-1)[0],t);
+         near(history.at(-1)[1],vc);
+         advanceFieldFrame(40);
+         near(t,.01);
+         click('pause');
+         click('playFaster');
+         advanceFieldFrame(40);
+         near(t,.03);
+         near(vc,n('v')*(1-Math.exp(-t/tau())));
+         const chargedVoltage=vc;
+         click('discharge');
+         near(vc,chargedVoltage);
+         advanceFieldFrame(40);
+         click('pause');
+         near(t,.05);
+         near(vc,chargedVoltage*Math.exp(-.02/tau()));
+         near(i,-vc/n('r'));
+         near(history.at(-1)[2],i);
+         if(document.querySelectorAll('#labScene path[stroke="#147d78"]').length!==2)throw Error('Missing RC history trace');
+         click('reset');
+         near(t,0);
+         near(vc,0);
+         near(history.length,0);
+         click('playSlower');
+       }
+       if(name==='induction'){
+         near(rate,.5);
+         click('restart');
+         advanceFieldFrame(40);
+         near(x,-1+n('speed')*.02);
+         near(velocity,n('speed'));
+         const old=x;
+         click('freeze');
+         advanceFieldFrame(40);
+         near(x,old);
+         click('freeze');
+         click('faster');
+         advanceFieldFrame(40);
+         near(x,old+n('speed')*.04);
+         near(velocity,n('speed'));
+         for(let frame=0;frame<75;frame++)advanceFieldFrame(40);
+         near(x,.53);
+         near(emf,n('turns')*n('strength')/1000*x*velocity/.25*Math.exp(-(x*x)/.5));
+         if(!points.some(([,value])=>value<0)||!points.some(([,value])=>value>0))throw Error('Missing signed EMF history');
+         const trace=document.getElementById('trace');
+         if(!trace.getAttribute('d')?.includes('L'))throw Error('Missing EMF trace');
+         click('reset');
+         near(x,-1);
+         if(trace.getAttribute('d')!=='')throw Error('Reset left an EMF trace');
+         click('slower');
+       }
        if(name==='bridge-rectifier'){near(periods[speedIndex],8);if(run)throw Error('bridge starts running');const initial=phase;advanceFieldFrame(40);near(phase,initial);click('run');advanceFieldFrame(40);near(phase,initial+1.8);click('run');}
        return true;
      },name);assert.equal(verified,true);

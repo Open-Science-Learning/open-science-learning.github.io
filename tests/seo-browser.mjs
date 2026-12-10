@@ -48,7 +48,7 @@ try {
    await verifySocial(page,path,source);
    await verifySocial(page,path);
    await verifyNavigation(page,path);
-   const data=await page.evaluate(()=>({titles:[...document.querySelectorAll('title')].map(n=>[document.head.contains(n),n.textContent.trim()]),descriptions:[...document.querySelectorAll('meta[name]')].filter(n=>n.name.toLowerCase()==='description').map(n=>[document.head.contains(n),n.content.trim()])}));
+   const data=await page.evaluate(()=>({titles:[...document.querySelectorAll('title')].filter(n=>n.namespaceURI==='http://www.w3.org/1999/xhtml').map(n=>[document.head.contains(n),n.textContent.trim()]),descriptions:[...document.querySelectorAll('meta[name]')].filter(n=>n.name.toLowerCase()==='description').map(n=>[document.head.contains(n),n.content.trim()])}));
    for(const [entries,seen] of [[data.titles,titles],[data.descriptions,descriptions]]){
     assert.equal(entries.length,1,path);assert.ok(entries[0][0]&&entries[0][1].split(/\s+/).length>=3,path);
     const key=entries[0][1].toLowerCase().replace(/\s+/g,' ');assert.ok(!seen.has(key),path);seen.add(key);
