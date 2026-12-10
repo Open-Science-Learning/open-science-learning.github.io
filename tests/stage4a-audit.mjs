@@ -18,6 +18,20 @@ for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
  const a=await page.evaluate(()=>({a:OSCModels.dragAcceleration(-15,true,9.81,.06),terminal:Math.sqrt(9.81/.06),labels:document.getElementById('graphs').textContent}));
  assert.ok(Math.abs(a.a-3.69)<1e-10);assert.ok(a.terminal<15);assert.ok(a.labels.includes('5'));
  await page.locator('#drag').check(); const initial=await page.evaluate(()=>{h=8;launch(-15);const point=document.querySelector('#graphs circle[fill="#b56b25"]');const y=Number(point.getAttribute('cy'));state='paused';draw();return {a,v,y};}); assert.ok(Math.abs(initial.a-3.69)<1e-9);assert.equal(initial.v,-15);assert.ok(Math.abs(initial.y-(422+(5-3.69)/30*132))<1e-6); await page.screenshot({path:dir+'/motion-graphs-flight-'+label+'.png',fullPage:true});
+ await page.locator('#reset').click();
+ await page.locator('#drag').uncheck();
+ await page.locator('#drop').click();
+ await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Ground contact'));
+ // Free fall from 2 m with g = 9.81 m/s² reaches the ground
+ // after sqrt(4/g) seconds at a velocity of -sqrt(4*g) m/s.
+ assert.match(await page.locator('#result').innerText(),
+  /Time: 0\.64 s.*Height: 0 m.*Velocity: -6\.26 m\/s.*Acceleration: -9\.81 m\/s²/);
+ assert.equal(await page.locator('#graphs path').count(),3);
+ await page.screenshot({path:dir+'/motion-graphs-drop-'+label+'.png',fullPage:true});
+ await page.locator('#reset').click();
+ assert.equal(await page.locator('#graphs path').count(),0);
+ assert.match(await page.locator('#result').innerText(),/Time: 0 s.*Height: 2\.00 m.*Velocity: 0 m\/s/);
+
  }
  if(name==='moments'){
  await set('p',0);await set('w1',100);await set('x1',4);await set('w2',100);await set('x2',4);

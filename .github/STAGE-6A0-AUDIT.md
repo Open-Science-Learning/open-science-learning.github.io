@@ -34,7 +34,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [forces](../forces.html) | Batch review complete | Reviewed the responsive apparatus and balanced, doubled-mass and leftward-force states. |
 | 6A.0C1 | [moments](../moments.html) | Batch review complete | Revised responsive order and pivot agreement verified across three engines. |
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Batch review complete | Tablet layout and oblique-collision playback, component readouts and reset verified across three engines. |
-| 6A.0C1 | [motion-graphs](../motion-graphs.html) | Pending | — |
+| 6A.0C1 | [motion-graphs](../motion-graphs.html) | In progress | Reviewed default apparatus and graphs across engines. Mobile graph labels and drop-to-ground capture awaiting CI. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Pending | — |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Pending | — |
 | 6A.0C2 | [damping](../damping.html) | Pending | — |
@@ -220,3 +220,7 @@ Full Moments regression 48444260194 completed successfully across Chromium, Fire
 Reviewed all 27 replacement captures from passing run 48445691524 at revision `411cf4aab3ad391493b76836da8f366394974589`. Nine layout views came from Chromium 16353927072, Firefox 16355230865 and WebKit 16355370284. At 390 and 768 px the apparatus spans the available column above the controls. At 1280 px the apparatus and controls sit side by side. SVG captions are small at 390 px. The separate HTML momentum table remains readable and shows all four component columns.
 
 The 18 default, after-impact and reset views at 390 and 1440 px came from Chromium 16353049363, Firefox 16355430469 and WebKit 16352929461. At 30° the displayed final components are (0.085, −0.147) and (0.255, +0.147) kg·m/s, giving a total of (0.340, 0) kg·m/s at the displayed precision. After impact the balls have advanced to the contact region and the state shows After impact. Reset restores the pre-impact positions and zero simulated time with the 30° setup retained. The regression independently checks the expected components, transition and reset. Two-dimensional Momentum is accepted for C1. Motion Graphs is next.
+
+### Motion Graphs responsive readout
+
+Individually reviewed the Motion Graphs apparatus and graph layout in the nine Stage 5B captures from run 48445691524 (Chromium 16353927072, Firefox 16355230865, WebKit 16355370284). Desktop puts the apparatus and controls alongside the three synchronized axes. Tablet and mobile put the apparatus and its controls first. At 390 px the graph text scaled down to roughly 6–7 px. Increase text inside the graph SVG at 500 px and below to improve legibility while preserving the shared axes and stacked order. The existing Stage 4A check still exercises a fast downward launch with drag. The added test captures a no-drag drop from 2 m at ground contact, checking 0.64 s, −6.26 m/s and −9.81 m/s², plus all three graph traces and reset. Reconcile CI and the replacement captures before disposition.
