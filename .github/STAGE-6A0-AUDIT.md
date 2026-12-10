@@ -15,7 +15,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C3 | Optics visualisation and layout review | In progress: replacement screenshots reviewed; 3/5 visually accepted | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C3 | Optics visualisation and layout review | Complete: all five Optics labs visually accepted | Replacement screenshots and cross-browser regression verified. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -44,10 +44,10 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C2 | [pendulum](../pendulum.html) | Batch review complete | Low-gravity state and enlarged timer and cycle counter verified across three engines. |
 | 6A.0C2 | [standing-waves](../standing-waves.html) | Batch review complete | Signed displacement labels fully visible and zero clear of the endpoint across three engines. |
 | 6A.0C2 | [wave-explorer](../wave-explorer.html) | Batch review complete | Verified the 2 m narrow view, eight cycles at 0.25 m and the updated 0.125 m grid readout across three engines. |
-| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Recheck pending | Mobile setup angle label clips at +90°. Expanded the SVG viewport; replacement review pending. |
+| 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Visual pass | Both grazing endpoints are visible in the setup and graph. The order table shows 0°, 30° and 90° at 500 nm and 1 µm. |
 | 6A.0C3 | [double-slit](../double-slit.html) | Visual pass | Screenshot review passed. Fringe plot and setup dimensions remained legible. |
 | 6A.0C3 | [lenses](../lenses.html) | Visual pass | Screenshot review passed. Real, focal and virtual image diagrams stayed legible. |
-| 6A.0C3 | [polarization](../polarization.html) | Recheck pending | Mobile apparatus labels overlap in crossed and three-filter states. Hide duplicate captions on narrow screens; replacement review pending. |
+| 6A.0C3 | [polarization](../polarization.html) | Visual pass | Mobile captions are separated. The analyser editor matches the displayed angle in default, crossed and three-filter states at both interaction widths. |
 | 6A.0C3 | [refraction](../refraction.html) | Visual pass | Screenshot review passed. Critical-angle grazing and total internal reflection were visually distinct. |
 | 6A.0C4 | [ac-rlc](../ac-rlc.html) | Pending | — |
 | 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Pending | Known defect tracked in batch A2. |
@@ -316,3 +316,9 @@ Reviewed the Chromium, Firefox and WebKit captures from [run 48488529126](https:
 [Regression run 48489766323](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48489766323) passed at `570328b1c425867e55652984400c04dda987fff9`. Inspected the mobile interaction regions from Chromium 16373889784, Firefox 16375025573 and WebKit 16373923156 across all five Optics labs. Diffraction Grating shows both grazing endpoints and its order table gives 0°, 30° and 90° at 500 nm and 1 µm. Double Slit retains the central maximum at the sampled default and boundary settings. Lenses differentiates an inverted real image, the focal case and an upright virtual image. Refraction shows the grazing transmitted ray at 30° and no transmitted ray at 31° for indices 2 and 1.
 
 Polarisation shows 25%, 0% and 12.5% transmitted in the default, crossed and three-filter cases. In every engine the crossed and three-filter presets showed 90° on the analyser readout alongside 45° in its exact editor. Commit `73dd1de6f605d87fe599fbda599d3914200d7b9c` sends preset and direct manipulation angle changes through the usual input event. Verify editor, angle readout and optical output agreement in fresh cross-browser Optics artifacts. The group remains open pending replacement review at the required widths.
+
+### Optics screenshot verification complete
+
+[Regression run 48491596247](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48491596247) passed at `b6ddfdbbc3309583dff00481d80e1f08db1eb07f`. Reviewed all 45 catalogue layouts at overview scale at 390, 768 and 1280 px (Chromium 16375326924, Firefox 16374852479, WebKit 16374898834). Reviewed 24 targeted Polarisation and Diffraction Grating interaction captures at 390 and 1440 px (Chromium 16374658598, Firefox 16375422400, WebKit 16374882760), with the mobile cases checked for label clearance and editor agreement.
+
+Polarisation's analyser readout and exact editor agree at 45° in the default interaction capture and 90° in the crossed and three-filter captures. The transmitted intensities are 25%, 0% and 12.5% respectively, and the inserted middle filter is 45° in the three-filter capture. Diffraction Grating shows both grazing endpoints, with the order table and peaks consistent with 500 nm wavelength and 1 µm spacing. This closes C3. Electricity and Magnetism is the next catalogue batch.
