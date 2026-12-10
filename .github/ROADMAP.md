@@ -409,3 +409,7 @@ User-authorized documentation only; supersedes the earlier Electric Field and Po
 ### Stage 6A.0 D1 candidate certification — 2026-12-10 NZDT
 
 Certified executable candidate `810ebc1bd1ce1d527d436315f1be2899497b2c1e` with all 43 catalogue dispositions, Chromium/Firefox/WebKit regression, 387 verified explanation screenshot hashes and paired performance and stability reconciliation against the certified Stage 6A.1 production reference. The [Stage 6A.0 audit](STAGE-6A0-AUDIT.md) records the performance observations and qualifications. D2 integration and production verification remain pending. Main Stage 6 classroom evaluation awaits authorisation.
+
+### Stage 6A.0 formally closed — 2026-12-11 NZDT
+
+[D2 is complete](STAGE-6A0-AUDIT.md). PR #14 merged the exact certified tree as `8a2bba7238749d74aa18af0407c4f0805263c02f`. Follow-up `3efd1bf91c936fa79c4e4cb3409ea51f940c39ba` corrected the HTML title check in the production verifier. The deployed public files match the merge revision byte for byte. Pages, three-engine regression, 59 HTTP and hash checks, 44 browser page checks and targeted live interactions passed. Main Stage 6 classroom evaluation awaits separate authorisation.
