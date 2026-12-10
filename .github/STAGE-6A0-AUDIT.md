@@ -14,7 +14,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance accepted; seven remaining labs in a combined review; 1/8 accepted | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: combined screenshot review complete; mobile readability follow-ups open; 1/8 accepted | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -37,13 +37,13 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Batch review complete | Mobile axes and complementary-angle trajectories verified across three engines. |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Batch review complete | Mobile graph spacing, visual states and numerical readouts verified across three engines. |
-| 6A.0C2 | [damping](../damping.html) | In progress | Regime controls and graph placement reviewed. Compare critical and overdamped states and inspect narrow graph labels. |
-| 6A.0C2 | [doppler](../doppler.html) | In progress | Wavefront and listener readout placement reviewed. Verify stationary and moving source states. |
-| 6A.0C2 | [driven-resonance](../driven-resonance.html) | In progress | Apparatus and response-curve placement reviewed. Compare at-resonance and above-resonance captures. |
-| 6A.0C2 | [interference](../interference.html) | In progress | Default cancellation layout reviewed. Compare constructive and destructive states. |
-| 6A.0C2 | [pendulum](../pendulum.html) | In progress | Apparatus, controls and period readout placement reviewed. Check low-gravity state and mobile timer labels. |
-| 6A.0C2 | [standing-waves](../standing-waves.html) | In progress | Boundary selectors and string layout reviewed. Reconcile endpoint and amplitude evidence from the existing matrix. |
-| 6A.0C2 | [wave-explorer](../wave-explorer.html) | In progress | Wave plot and wavelength readout placement reviewed. Check boundary wavelength and narrow tick readability. |
+| 6A.0C2 | [damping](../damping.html) | In progress | All three regimes verified. Mobile time and displacement ticks and captions need larger text. |
+| 6A.0C2 | [doppler](../doppler.html) | In progress | Stationary and moving-source states verified. Enlarge the mobile source/listener and frequency labels. |
+| 6A.0C2 | [driven-resonance](../driven-resonance.html) | In progress | At- and above-resonance states verified. Enlarge mobile response axes and ticks. |
+| 6A.0C2 | [interference](../interference.html) | In progress | Constructive and destructive states verified. Enlarge the three trace names and distance scale on mobile. |
+| 6A.0C2 | [pendulum](../pendulum.html) | In progress | Reference periods verified. Enlarge the mobile timer and completed-cycle counter. |
+| 6A.0C2 | [standing-waves](../standing-waves.html) | In progress | Boundary matrix verified. Improve mobile axis and reflection captions while preserving the string scale. |
+| 6A.0C2 | [wave-explorer](../wave-explorer.html) | In progress | Wavelength states verified. Improve mobile axis labels and short-wavelength measurement. |
 | 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Pending | — |
 | 6A.0C3 | [double-slit](../double-slit.html) | Pending | — |
 | 6A.0C3 | [lenses](../lenses.html) | Pending | — |
@@ -254,3 +254,19 @@ Run 48476108964 passed in Chromium, Firefox and WebKit. Reviewed all 18 targeted
 Reviewed the apparatus and controls in 63 baseline views at 390, 768 and 1280 px from run 48476108964 (Chromium 16368009537, Firefox 16368316676 and WebKit 16367139208), nine per lab. Damping and Driven Resonance place the graph beside the apparatus on desktop and after the controls on narrow screens. Doppler, Interference, Pendulum and Wave Explorer place the main visual before the controls. Standing Waves keeps both boundary selectors adjacent to the string. The mobile graph, timer and diagram captions warrant native-scale inspection before disposition. Standing Waves retains its existing endpoint and unclipped-envelope checks.
 
 Commit `4cf25b223adcce426b612b5480a25564f60512b6` groups the follow-up browser captures for the seven labs in one run, adding critical damping, low gravity, at- and above-resonance, stationary and moving Doppler source, and constructive and destructive interference. Existing Standing Waves endpoint and Wave Explorer wavelength checks remain in the same run. Decide any lab-specific layout changes after reconciling the individual captures and check results.
+
+### Combined interaction screenshot review
+
+Run 48477726865 passed in Chromium, Firefox and WebKit. Inspected key interaction and boundary views at 390 and 1440 px using artifacts 16367329707, 16368173591 and 16368284237. Reviewed representative mobile plot and apparatus regions at native scale in all three engines.
+
+| Lab | Interaction evidence | Mobile follow-up |
+|---|---|---|
+| damping | The underdamped trace oscillates through equilibrium, the critical trace returns without overshoot, and the overdamped trace decays more slowly. | All three regimes verified. Mobile time and displacement ticks and captions need larger text. |
+| doppler | The stationary case shows 400 Hz on both sides. At 60 m/s to the right, wavefronts bunch toward the right listener and spread toward the left, and the displayed frequencies are 485 Hz and 340 Hz respectively. | Stationary and moving-source states verified. Enlarge the mobile source/listener and frequency labels. |
+| driven-resonance | At 1 Hz with damping ratio 0.05, relative amplitude is 10 and phase lag is 90°. At 2 Hz, the marker moves off the peak to the low-amplitude tail. | At- and above-resonance states verified. Enlarge mobile response axes and ticks. |
+| interference | Equal 0.5 m waves show a 1.00 m sum at 0° and a flat 0.00 m sum at 180°. | Constructive and destructive states verified. Enlarge the three trace names and distance scale on mobile. |
+| pendulum | The 1 m, 1 m/s² case shows a 6.283 s period. The 2 m, 20 m/s² case shows 1.987 s. | Reference periods verified. Enlarge the mobile timer and completed-cycle counter. |
+| standing-waves | The 48 amplitude-peak matrix views span four endpoint pairs, two frequencies, two widths and three engines. The endpoints and curves are visibly distinct and no clipping is evident in the matrix. Automated checks also pass at 12 Hz. Preserve the existing 6 mm fixed-drive amplitude. | Boundary matrix verified. Improve mobile axis and reflection captions while preserving the string scale. |
+| wave-explorer | The 2 m default and 0.25 m boundary wavelength readouts agree with speed divided by frequency. At 0.25 m the 16 m overview fits 64 cycles, making crest-to-crest measurement impractical on a phone. The current 0.5 m grid step exceeds the shortest wavelength. | Wavelength states verified. Improve mobile axis labels and short-wavelength measurement. |
+
+The interaction review is complete for the seven labs. Keep their acceptance open until the narrow-screen follow-ups are addressed and verified.
