@@ -270,3 +270,9 @@ Run 48477726865 passed in Chromium, Firefox and WebKit. Inspected key interactio
 | wave-explorer | The 2 m default and 0.25 m boundary wavelength readouts agree with speed divided by frequency. At 0.25 m the 16 m overview fits 64 cycles, making crest-to-crest measurement impractical on a phone. The current 0.5 m grid step exceeds the shortest wavelength. | Wavelength states verified. Improve mobile axis labels and short-wavelength measurement. |
 
 The interaction review is complete for the seven labs. Keep their acceptance open until the narrow-screen follow-ups are addressed and verified.
+
+### Waves mobile readability fixes
+
+Enlarged mobile graph labels in Damping and Driven Resonance, source/listener and frequency captions in Doppler, trace names and distance scale in Interference, timer and cycle count in Pendulum, and axis and reflection captions in Standing Waves. Standing Waves keeps its existing amplitude, boundaries and physical grid.
+
+Wave Explorer now uses a 2 m view for wavelengths below 0.5 m and a 4 m view for wavelengths from 0.5 m up to 1 m on narrow screens. At the 0.25 m boundary, the 2 m view shows eight cycles with 0.125 m grid spacing. The displayed grid spacing follows the view; the wider layout uses the 16 m overview. The browser audit now checks the short-wavelength spacing through resizing. Cross-browser regression and replacement screenshot review remain pending.

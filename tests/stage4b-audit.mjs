@@ -36,7 +36,7 @@ if(name==='standing-waves'){
    }
  }
 }
-if(name==='wave-explorer'){await set('freq',4);await set('velocity',1);assert.match(await read('lambda'),/0\.25 m/);const a=await page.evaluate(()=>OSCModels.travelingWave(.0625,.25,0));near(a,.5);}
+if(name==='wave-explorer'){await set('freq',4);await set('velocity',1);assert.match(await read('lambda'),/0\.25 m/);assert.equal(await read('waveGridSpacing'),label==='mobile'?'0.125':'0.5');if(label==='mobile'){await page.setViewportSize({width:768,height:844});await page.waitForFunction(()=>document.getElementById('waveGridSpacing').textContent==='0.5');await page.setViewportSize(viewport);await page.waitForFunction(()=>document.getElementById('waveGridSpacing').textContent==='0.125');}const a=await page.evaluate(()=>OSCModels.travelingWave(.0625,.25,0));near(a,.5);}
 if(name==='doppler'){await set('f',400);await set('u',0);await set('v',0);assert.match(await read('result'),/Left listener: 400 Hz.*Right listener: 400 Hz/);await shot('stationary');await set('u',60);assert.match(await read('result'),/Left listener: 340 Hz.*Right listener: 485 Hz/);await shot('approach-and-recession');await set('u',150);await set('v',-100);const a=await read('result');assert.ok(!/NaN|Infinity/.test(a));}
 if(name==='interference'){
   await page.locator('#pause').click();
