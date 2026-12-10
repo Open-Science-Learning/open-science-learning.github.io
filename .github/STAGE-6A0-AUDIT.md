@@ -13,7 +13,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A3 | Assess native range/select usability (S6-D03) | Batch browser evidence complete; physical-device dropdown coverage excluded | Record readability, focus, keyboard and touch findings across engines. Implement changes where a functional deficit is observed. |
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
-| 6A.0C1 | Mechanics visualisation and layout review | In progress: Collisions and Energy accepted; 2/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C1 | Mechanics visualisation and layout review | In progress: Collisions, Energy and Forces accepted; 3/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | 0/8 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -31,8 +31,8 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 |---|---|---|---|
 | 6A.0C1 | [collisions](../collisions.html) | Batch review complete | Tablet layout, mobile labels, elastic trial and reset verified across three engines. |
 | 6A.0C1 | [energy](../energy.html) | Batch review complete | Responsive layout, conservation, playback and reset verified. The 30 m release captures confirm height-label clearance and fraction-editor agreement. |
-| 6A.0C1 | [forces](../forces.html) | In progress | Responsive apparatus reviewed. Cross-browser interaction and screenshot reconciliation pending. |
-| 6A.0C1 | [moments](../moments.html) | Pending | — |
+| 6A.0C1 | [forces](../forces.html) | Batch review complete | Reviewed the responsive apparatus and balanced, doubled-mass and leftward-force states. |
+| 6A.0C1 | [moments](../moments.html) | In progress | Default Chromium layouts previewed. Pivot drag and unequal-load balance checks awaiting CI. |
 | 6A.0C1 | [momentum-2d](../momentum-2d.html) | Pending | — |
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Pending | — |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Pending | — |
@@ -198,3 +198,7 @@ Reviewed the Forces apparatus and control regions at native scale at 390, 768 an
 Inspected the apparatus regions in all 18 Forces balanced, doubled-mass and leftward-state screenshots at 390 and 1440 px (run 48424311629, Chromium 16345175807, Firefox 16342054962, WebKit 16345540405). The balanced case shows equal 30 N arrows on a 5 kg block, so acceleration is zero. The 10 kg case with 30 N right and 10 N left gives +2.00 m/s², half the original +4.00 m/s². With 50 N left and 30 N right the longer arrow is on the left and acceleration is −2.00 m/s². Reconcile final workflow status before accepting Forces.
 
 Previewed Chromium Moments at 390, 768 and 1280 px from run 48415774262, artifact 16339814740. The default beam is balanced with two 30 N loads each 1 m from the pivot. Desktop places load controls alongside the beam. Narrow layouts put the load controls below the readings table; assess whether the table makes it harder to connect control changes with beam motion. Review all engines at native scale and exercise drag and slider changes before deciding on a layout revision.
+
+Forces accepted for C1. Run 48424311629 was superseded after its three engines uploaded the inspected screenshots. Replacement regression run 48425532864 passed on ledger revision `6a5a538f0f60471494fc9f633f9b2f4f25ecb9ee` with the same executable tree. The observed arrows and the independently calculated accelerations agree with the regression checks.
+
+The Moments audit now exercises pivot drag, unequal weights at balance, and reset at 390 and 1440 px. Dragging the pivot from 2.0 to 2.5 m with two 30 N loads gives anticlockwise and clockwise moments of 45 and 15 N·m. Setting the left load to 10 N balances both moments at 15 N·m. Fresh CI and visual inspection remain pending.

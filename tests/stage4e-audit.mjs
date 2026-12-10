@@ -6,7 +6,7 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces','moments']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
@@ -240,6 +240,36 @@ if(name==='energy'){
     return fraction.nextElementSibling.querySelector('input').value===fraction.value;
   });
   await shot('maximum-energy');
+}
+if(name==='moments'){
+  assert.match(await read('result'),/Anticlockwise: 30 N·m.*Clockwise: 30 N·m.*Net: 0 N·m/);
+  const pivot=page.locator('path[data-drag="pivot"]');
+  await pivot.scrollIntoViewIfNeeded();
+  const points=await pivot.evaluate(element=>{
+    const svg=element.ownerSVGElement;
+    const matrix=svg.getScreenCTM();
+    const bounds=element.getBBox();
+    return [0,75].map(offset=>{
+      const point=svg.createSVGPoint();
+      point.x=bounds.x+bounds.width/2+offset;
+      point.y=bounds.y+bounds.height*0.7;
+      const {x,y}=point.matrixTransform(matrix);
+      return {x,y};
+    });
+  });
+  await page.mouse.move(points[0].x,points[0].y);
+  await page.mouse.down();
+  await page.mouse.move(points[1].x,points[1].y,{steps:4});
+  await page.mouse.up();
+  assert.equal(Number(await page.locator('#p').inputValue()),2.5);
+  assert.match(await read('result'),/Anticlockwise: 45 N·m.*Clockwise: 15 N·m.*Net: 30 N·m/);
+  await shot('pivot-drag');
+  await set('w1',10);
+  assert.match(await read('result'),/Anticlockwise: 15 N·m.*Clockwise: 15 N·m.*Net: 0 N·m/);
+  await shot('unequal-balanced-loads');
+  await page.locator('#reset').click();
+  assert.equal(Number(await page.locator('#p').inputValue()),2);
+  assert.match(await read('result'),/Anticlockwise: 30 N·m.*Clockwise: 30 N·m.*Net: 0 N·m/);
 }
 await shot('boundary');
 }await page.close();
