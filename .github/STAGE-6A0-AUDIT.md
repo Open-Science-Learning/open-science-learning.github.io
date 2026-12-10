@@ -14,7 +14,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0A4 | Restore the WebKit Nuclear Decay antineutrino overbar | Draft visual check passed at 390, 768 and 1440 px | Preserve the verified distinction in integration and production. |
 | 6A.0B | Electric Field and Potential shared-state graphs and responsive layout | Draft layout and interaction checks passed; final certification pending | Review new captures, then verify synchronization, touch, keyboard, exact input, reset, resize and signed numerical references. |
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
-| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: combined screenshot review complete; mobile readability follow-ups open; 1/8 accepted | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C2 | Waves and oscillations visualisation and layout review | In progress: Acoustic Impedance, Pendulum and Wave Explorer accepted; 3/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | 0/5 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -37,13 +37,13 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Batch review complete | Revised mobile labels and both flight cases verified across three engines. |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Batch review complete | Mobile axes and complementary-angle trajectories verified across three engines. |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Batch review complete | Mobile graph spacing, visual states and numerical readouts verified across three engines. |
-| 6A.0C2 | [damping](../damping.html) | In progress | All three regimes verified. Mobile time and displacement ticks and captions need larger text. |
-| 6A.0C2 | [doppler](../doppler.html) | In progress | Stationary and moving-source states verified. Enlarge the mobile source/listener and frequency labels. |
-| 6A.0C2 | [driven-resonance](../driven-resonance.html) | In progress | At- and above-resonance states verified. Enlarge mobile response axes and ticks. |
-| 6A.0C2 | [interference](../interference.html) | In progress | Constructive and destructive states verified. Enlarge the three trace names and distance scale on mobile. |
-| 6A.0C2 | [pendulum](../pendulum.html) | In progress | Reference periods verified. Enlarge the mobile timer and completed-cycle counter. |
-| 6A.0C2 | [standing-waves](../standing-waves.html) | In progress | Boundary matrix verified. Improve mobile axis and reflection captions while preserving the string scale. |
-| 6A.0C2 | [wave-explorer](../wave-explorer.html) | In progress | Wavelength states verified. Improve mobile axis labels and short-wavelength measurement. |
+| 6A.0C2 | [damping](../damping.html) | In progress | Critical response verified. Move enlarged time ticks clear of the baseline at 390 px. |
+| 6A.0C2 | [doppler](../doppler.html) | In progress | Moving-source readouts verified. Keep the enlarged listener labels inside the SVG at the ends of the diagram. |
+| 6A.0C2 | [driven-resonance](../driven-resonance.html) | In progress | Resonance response verified. Move enlarged frequency ticks clear of the baseline and axis title at 390 px. |
+| 6A.0C2 | [interference](../interference.html) | In progress | Constructive trace verified. Separate the distance-axis title and right-hand ticks at 390 px. |
+| 6A.0C2 | [pendulum](../pendulum.html) | Batch review complete | Low-gravity state and enlarged timer and cycle counter verified across three engines. |
+| 6A.0C2 | [standing-waves](../standing-waves.html) | In progress | String, axis titles and reflection captions verified. Separate the 0 displacement tick from the left endpoint marker. |
+| 6A.0C2 | [wave-explorer](../wave-explorer.html) | Batch review complete | Verified the 2 m narrow view, eight cycles at 0.25 m and the updated 0.125 m grid readout across three engines. |
 | 6A.0C3 | [diffraction-grating](../diffraction-grating.html) | Pending | — |
 | 6A.0C3 | [double-slit](../double-slit.html) | Pending | — |
 | 6A.0C3 | [lenses](../lenses.html) | Pending | — |
@@ -276,3 +276,9 @@ The interaction review is complete for the seven labs. Keep their acceptance ope
 Enlarged mobile graph labels in Damping and Driven Resonance, source/listener and frequency captions in Doppler, trace names and distance scale in Interference, timer and cycle count in Pendulum, and axis and reflection captions in Standing Waves. Standing Waves keeps its existing amplitude, boundaries and physical grid.
 
 Wave Explorer now uses a 2 m view for wavelengths below 0.5 m and a 4 m view for wavelengths from 0.5 m up to 1 m on narrow screens. At the 0.25 m boundary, the 2 m view shows eight cycles with 0.125 m grid spacing. The displayed grid spacing follows the view; the wider layout uses the 16 m overview. The browser audit now checks the short-wavelength spacing through resizing. Cross-browser regression and replacement screenshot review remain pending.
+
+### Replacement mobile screenshot disposition
+
+All three browser jobs passed on run 48480773791. Inspected 21 native-scale 390 px replacement regions, one key interaction state per lab and browser, from Chromium 16369682326, Firefox 16369508858 and WebKit 16370693150. Pendulum's elapsed time and cycle count are legible and separate from the apparatus, and the low-gravity state remains visible. Wave Explorer shows eight cycles on the 2 m plot at the 0.25 m boundary, with a 0.125 m grid readout and separated axis labels. Both labs are accepted.
+
+Five labs need further label spacing. In Damping the enlarged time ticks sit against the plot baseline. Driven Resonance has the same baseline issue and its centre frequency tick crowds the axis title. The right listener label is clipped at the edge of the Doppler scene. In Interference the Distance (m) title overlaps the right-hand tick labels. In Standing Waves the enlarged zero-displacement tick meets the left endpoint marking. The underlying interaction checks passed. Address these five positions together and inspect the next mobile captures before accepting them.
