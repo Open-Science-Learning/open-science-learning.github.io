@@ -51,10 +51,10 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C3 | [refraction](../refraction.html) | Visual pass | Screenshot review passed. Critical-angle grazing and total internal reflection were visually distinct. |
 | 6A.0C4 | [ac-rlc](../ac-rlc.html) | Baseline layout reviewed | Check waveform readability and the distance from the controls to the graphs on narrow screens. |
 | 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Baseline layout reviewed | Both traces visible in all baseline views. Reconcile phase and diode-path interaction evidence from A2. |
-| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Baseline layout reviewed | Compare charge and discharge plots against the circuit readings, especially on mobile. |
-| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Baseline layout reviewed | The mobile tool palette wraps ahead of the workspace. Evaluate how much of the grid remains usable during wiring. |
+| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Targeted interaction verified | Verified charge and discharge, voltage continuity at switching, current reversal, paused meters and trace endpoints, and reset across three engines. Mobile axis spacing remains open. |
+| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Targeted interaction verified | Verified Battery 1 exact entry after the series preset, agreement with the range and diagram, current through the wired circuit, and editor recreation after reset across three engines. |
 | 6A.0C4 | [electric-field](../electric-field.html) | Baseline layout reviewed | The two plots stay adjacent and precede the controls at narrow widths. Reconcile drag and probe evidence from B. |
-| 6A.0C4 | [induction](../induction.html) | Baseline layout reviewed | The mobile controls sit between the magnet and the trace. Check whether users can follow EMF changes during a pass. |
+| 6A.0C4 | [induction](../induction.html) | Targeted interaction verified | Verified the moving magnet, signed and numerically checked EMF trace, pause and reset across three engines. Mobile EMF title spacing remains open. |
 | 6A.0C4 | [internal-resistance](../internal-resistance.html) | Baseline layout reviewed | The narrow layout puts the graph after the controls and summary. Check operating-point marker visibility. |
 | 6A.0C4 | [magnetic-force](../magnetic-force.html) | Baseline layout reviewed | The front and top views stack at narrow widths. Check readability of the scale and force direction under reversal. |
 | 6A.0C4 | [ohms-law](../ohms-law.html) | Baseline layout reviewed | Resistance and voltage controls flank the circuit. Check current display readability at range boundaries. |
@@ -351,3 +351,13 @@ Increased narrow-screen plot labels in AC RLC, Bridge Rectifier, Capacitor RC an
 | Resistivity | Mobile default shows distinct length and thickness handles and 0.084 Ω for copper, 5 m and 1 mm². Confirm the controls and readout in the short-length and small-area states. |
 
 Keep C4 open. Finish the interaction sweep and combine any further display or input fixes, including the plot spacing findings above, in the next group revision. C5 depends on C4 acceptance.
+
+### Circuit Builder, Capacitor RC and Induction interaction review
+
+Exercised the three labs at 390 and 1440 px in Chromium, Firefox and WebKit. The targeted checks ran on the candidate based on `6d558c514974300b0a5a1af34b728df2484db0b3`.
+
+- **Circuit Builder.** The Battery 1 exact editor appears after the series preset initialises, including in WebKit. Changing 6 V to 9.5 V updates the slider and battery label, with the three-wire series circuit and ammeter showing 0.948 A as predicted by 9.5 V divided by 10.02 Ω. Reset removes the editor and the parallel preset creates a fresh 6 V editor and shows 1.198 A. The catalogue browser check now waits for the editor and exercises exact entry before capturing the restored 6 V state.
+- **Capacitor RC.** Verified the rising capacitor voltage and positive current while charging, continuity of voltage and current reversal at the change to discharge, exponential decay of voltage, both plotted histories, and reset. Pause previously left the displayed meters and plot at the last scheduled drawing sample. Pause now records and renders the actual stopped state. Extended the deterministic browser check to cover switching, paused history and reset.
+- **Induction.** Starting a rightward pass renders a negative EMF lobe on approach, a zero crossing at the coil centre and a positive lobe on departure. The live voltage agrees with the independent flux-derivative calculation, about 0.121 V near 0.5 m. Pause retains the trace and reset clears it. The deterministic browser check now covers both signs and the rendered trace.
+
+The three interaction items above are complete. The existing mobile axis-spacing findings and the remaining C4 laboratory dispositions are still open.
