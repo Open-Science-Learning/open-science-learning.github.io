@@ -20,7 +20,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C5 | Thermal physics visualisation and layout review | Complete: 3/3 labs accepted | Cross-browser interaction and mobile label evidence recorded below. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | Complete: 6/6 labs accepted | Combined cross-browser run with C7. WebKit notation visually reconfirmed. |
 | 6A.0C7 | Astrophysics visualisation and layout review | Complete: 2/2 labs accepted | Combined cross-browser run with C6. Hubble slope and stellar radius references passed. |
-| 6A.0D1 | Candidate certification | In progress: ancestry and catalogue reconciled, regression started | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
+| 6A.0D1 | Candidate certification | In progress: all three browser suites passed; paired benchmarks pending reconciliation | Reconcile all prior batches, ancestry, regression, native-resolution screenshots, and raw performance/stability against certified Stage 6A.1. |
 | 6A.0D2 | Integration, production verification and closure | Pending | Verify the exact merged revision, GitHub Pages, live interactions, HTTP and asset hashes. Record the final revision and qualifications in the roadmap and this ledger. |
 
 ## Catalogue review checklist
@@ -407,3 +407,9 @@ All 43 catalogue labs have completed visual and interaction review on the candid
 Bound executable verification to `810ebc1bd1ce1d527d436315f1be2899497b2c1e`. Verified that the observed main head, `0106288c0dc725e5daa0573b8056faccaf7f3f36`, is an ancestor. The certified Stage 6A.1 production reference `743acf251c92a23982af51725e4b3161f08306d2` differs from that main head only in the roadmap and Stage 6A.1 audit documentation. All 43 catalogue dispositions through C7 are recorded.
 
 Started local Chromium, Firefox and WebKit regression, scientific browser checks, accessibility and SEO checks, and full-resolution explanation and audit captures on the exact candidate. Static SEO checks and the graph-coordinate, SVG-cache, playback and direct scientific model checks passed. The comparison against the certified production reference and stability runs are queued after browser regression to avoid collecting timings under parallel test load. D1 remains open pending completed regression and visual and raw benchmark reconciliation.
+
+### D1 browser regression checkpoint
+
+Firefox resumed at Stage 4E and passed Stages 4E–4H. The exact executable candidate `810ebc1bd1ce1d527d436315f1be2899497b2c1e` passed all 13 local suites in each of Chromium, Firefox and WebKit, including 129 lab and viewport checks and 1,031 browser science assertions per engine. The 387 explanation screenshot hashes independently match the candidate inventories. Native-scale mobile review reconfirmed the two Bridge Rectifier traces, the aligned charge markers on the two Electric Field and Potential plots, and the WebKit beta-minus antineutrino overbar. GitHub regression [run 326](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48516853923) passed. The branch checkpoint `c8bc63bf9ed78fd8bc81279e06488c124bd54881` changes only this ledger relative to the executable candidate.
+
+The local paired benchmark started after browser regression, using certified production revision `743acf251c92a23982af51725e4b3161f08306d2` as the baseline. D1 remains open pending benchmark results and reconciliation.
