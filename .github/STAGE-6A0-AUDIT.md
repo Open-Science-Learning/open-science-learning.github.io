@@ -16,7 +16,7 @@ Stage 6A.1 production content was certified at `743acf251c92a23982af51725e4b3161
 | 6A.0C1 | Mechanics visualisation and layout review | Complete: all seven Mechanics labs accepted; 7/7 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C2 | Waves and oscillations visualisation and layout review | Complete: all eight Waves and Oscillations labs accepted; 8/8 reviewed | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C3 | Optics visualisation and layout review | Complete: all five Optics labs visually accepted | Replacement screenshots and cross-browser regression verified. |
-| 6A.0C4 | Electricity and magnetism visualisation and layout review | 0/12 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
+| 6A.0C4 | Electricity and magnetism visualisation and layout review | In progress: 12/12 baseline layouts reviewed; interaction review pending | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C5 | Thermal physics visualisation and layout review | 0/3 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C6 | Modern and nuclear physics visualisation and layout review | 0/6 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
 | 6A.0C7 | Astrophysics visualisation and layout review | 0/2 catalogue reviews complete | Complete each lab row and record findings, disposition and evidence. |
@@ -49,18 +49,18 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C3 | [lenses](../lenses.html) | Visual pass | Screenshot review passed. Real, focal and virtual image diagrams stayed legible. |
 | 6A.0C3 | [polarization](../polarization.html) | Visual pass | Mobile captions are separated. The analyser editor matches the displayed angle in default, crossed and three-filter states at both interaction widths. |
 | 6A.0C3 | [refraction](../refraction.html) | Visual pass | Screenshot review passed. Critical-angle grazing and total internal reflection were visually distinct. |
-| 6A.0C4 | [ac-rlc](../ac-rlc.html) | Pending | — |
-| 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Pending | Known defect tracked in batch A2. |
-| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Pending | — |
-| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Pending | — |
-| 6A.0C4 | [electric-field](../electric-field.html) | Pending | Focused graph evidence in batch B. |
-| 6A.0C4 | [induction](../induction.html) | Pending | — |
-| 6A.0C4 | [internal-resistance](../internal-resistance.html) | Pending | — |
-| 6A.0C4 | [magnetic-force](../magnetic-force.html) | Pending | — |
-| 6A.0C4 | [ohms-law](../ohms-law.html) | Pending | — |
-| 6A.0C4 | [potential-divider](../potential-divider.html) | Pending | — |
-| 6A.0C4 | [potentiometer](../potentiometer.html) | Pending | — |
-| 6A.0C4 | [resistivity](../resistivity.html) | Pending | — |
+| 6A.0C4 | [ac-rlc](../ac-rlc.html) | Baseline layout reviewed | Check waveform readability and the distance from the controls to the graphs on narrow screens. |
+| 6A.0C4 | [bridge-rectifier](../bridge-rectifier.html) | Baseline layout reviewed | Both traces visible in all baseline views. Reconcile phase and diode-path interaction evidence from A2. |
+| 6A.0C4 | [capacitor-rc](../capacitor-rc.html) | Baseline layout reviewed | Compare charge and discharge plots against the circuit readings, especially on mobile. |
+| 6A.0C4 | [circuit-builder](../circuit-builder.html) | Baseline layout reviewed | The mobile tool palette wraps ahead of the workspace. Evaluate how much of the grid remains usable during wiring. |
+| 6A.0C4 | [electric-field](../electric-field.html) | Baseline layout reviewed | The two plots stay adjacent and precede the controls at narrow widths. Reconcile drag and probe evidence from B. |
+| 6A.0C4 | [induction](../induction.html) | Baseline layout reviewed | The mobile controls sit between the magnet and the trace. Check whether users can follow EMF changes during a pass. |
+| 6A.0C4 | [internal-resistance](../internal-resistance.html) | Baseline layout reviewed | The narrow layout puts the graph after the controls and summary. Check operating-point marker visibility. |
+| 6A.0C4 | [magnetic-force](../magnetic-force.html) | Baseline layout reviewed | The front and top views stack at narrow widths. Check readability of the scale and force direction under reversal. |
+| 6A.0C4 | [ohms-law](../ohms-law.html) | Baseline layout reviewed | Resistance and voltage controls flank the circuit. Check current display readability at range boundaries. |
+| 6A.0C4 | [potential-divider](../potential-divider.html) | Baseline layout reviewed | The schematic precedes the controls. Compare sensor modes and output labels at mobile width. |
+| 6A.0C4 | [potentiometer](../potentiometer.html) | Baseline layout reviewed | Check the ruler, contact location and galvanometer legibility at and around the null point. |
+| 6A.0C4 | [resistivity](../resistivity.html) | Baseline layout reviewed | Check that the wire handles and resistance display remain clear at short lengths and small areas. |
 | 6A.0C5 | [first-law](../first-law.html) | Pending | Known defect tracked in batch A1. |
 | 6A.0C5 | [gas-laws](../gas-laws.html) | Pending | — |
 | 6A.0C5 | [rms-speed](../rms-speed.html) | Pending | — |
@@ -322,3 +322,7 @@ Polarisation shows 25%, 0% and 12.5% transmitted in the default, crossed and thr
 [Regression run 48491596247](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48491596247) passed at `b6ddfdbbc3309583dff00481d80e1f08db1eb07f`. Reviewed all 45 catalogue layouts at overview scale at 390, 768 and 1280 px (Chromium 16375326924, Firefox 16374852479, WebKit 16374898834). Reviewed 24 targeted Polarisation and Diffraction Grating interaction captures at 390 and 1440 px (Chromium 16374658598, Firefox 16375422400, WebKit 16374882760), with the mobile cases checked for label clearance and editor agreement.
 
 Polarisation's analyser readout and exact editor agree at 45° in the default interaction capture and 90° in the crossed and three-filter captures. The transmitted intensities are 25%, 0% and 12.5% respectively, and the inserted middle filter is 45° in the three-filter capture. Diffraction Grating shows both grazing endpoints, with the order table and peaks consistent with 500 nm wavelength and 1 µm spacing. This closes C3. Electricity and Magnetism is the next catalogue batch.
+
+### Electricity and Magnetism baseline review started
+
+Reviewed 108 default-layout screenshots at overview scale from [run 48491596247](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48491596247), covering 12 labs at 390, 768 and 1280 px in Chromium, Firefox and WebKit. Stage 5E artifacts: 16374258873, 16374618020 and 16374284021. Stage 5F artifacts: 16375556065, 16373719280 and 16374923823. The register records responsive layout observations and the interaction states to inspect for each lab. Review mobile regions at native scale and reconcile the group’s interaction evidence before bundling any fixes.
