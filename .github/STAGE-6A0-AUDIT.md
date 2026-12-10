@@ -33,7 +33,7 @@ All 43 lab URLs appear exactly once here, reconciled against the sitemap. The fo
 | 6A.0C1 | [energy](../energy.html) | Batch review complete | Responsive layout, conservation, playback and reset verified. The 30 m release captures confirm height-label clearance and fraction-editor agreement. |
 | 6A.0C1 | [forces](../forces.html) | Batch review complete | Reviewed the responsive apparatus and balanced, doubled-mass and leftward-force states. |
 | 6A.0C1 | [moments](../moments.html) | Batch review complete | Revised responsive order and pivot agreement verified across three engines. |
-| 6A.0C1 | [momentum-2d](../momentum-2d.html) | Pending | — |
+| 6A.0C1 | [momentum-2d](../momentum-2d.html) | In progress | Tablet breakpoint and oblique-collision interaction checks awaiting CI. |
 | 6A.0C1 | [motion-graphs](../motion-graphs.html) | Pending | — |
 | 6A.0C1 | [projectile-motion](../projectile-motion.html) | Pending | — |
 | 6A.0C2 | [acoustic-impedance](../acoustic-impedance.html) | Pending | — |
@@ -212,3 +212,5 @@ Decision: use a single column at 850 px and below with the beam, pivot controls 
 ### Moments disposition
 
 Reviewed all 33 replacement views from run 48444260194: nine responsive captures (Chromium 16351674528, Firefox 16354685098, WebKit 16354455036) and 24 pivot-state captures (Chromium 16353935996, Firefox 16353182907, WebKit 16352978160). At 390 and 768 px the beam, pivot and net-moment summary precede the load controls, and the detailed readings table follows the load controls. At 1280 px the controls sit alongside the beam with the table below the beam. At 390 and 1440 px the slider, exact editor and pivot readout agree at 2.5 m after dragging and at 2 m after reset across all three engines. The unequal-load state also retains 2.5 m and equal 15 N·m moments. The targeted Moments audit passed in all three browser jobs. Full workflow completion remains pending. Moments is accepted for C1. Two-dimensional Momentum is next.
+
+Full Moments regression 48444260194 completed successfully across Chromium, Firefox and WebKit. The nine default two-dimensional momentum captures from the same Stage 5B artifacts show the 768 px apparatus compressed beside the controls and the SVG captions rendered small. Expand the apparatus at 768 px by using the shared 850 px single-column breakpoint. At 390 px the SVG captions remain small and the HTML table provides the component values. The interaction audit now checks a 30° equal-mass trial before impact, after impact and after reset. For 0.34 kg·m/s incoming momentum the predicted final components are (0.085, −0.1472) and (0.255, +0.1472) kg·m/s. Fresh screenshots and CI are required before accepting the lab.

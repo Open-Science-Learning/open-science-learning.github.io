@@ -6,7 +6,7 @@ await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:label==='mobile'});
-for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces','moments']){
+for(const name of ['electric-field','magnetic-force','induction','capacitor-rc','ac-rlc','first-law','bridge-rectifier','collisions','energy','forces','moments','momentum-2d']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 const set=async(id,v)=>page.locator('#'+id).evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));},v);
 const read=id=>page.locator('#'+id).innerText();
@@ -270,6 +270,27 @@ if(name==='moments'){
   await page.locator('#reset').click();
   assert.equal(Number(await page.locator('#p').inputValue()),2);
   assert.match(await read('result'),/Anticlockwise: 30 N·m.*Clockwise: 30 N·m.*Net: 0 N·m/);
+}
+if(name==='momentum-2d'){
+  await set('a',30);
+  const rows=await page.locator('#components tbody tr').evaluateAll(elements=>
+    elements.map(row=>Array.from(row.cells).slice(1).map(cell=>Number(cell.textContent))));
+  assert.deepEqual(rows.map(row=>row.slice(0,2)),[[0.34,0],[0,0]]);
+  // Equal masses at a 30-degree impact split the incoming momentum
+  // into orthogonal normal and tangential components.
+  const reference=[[0.085,-0.34*Math.sqrt(3)/4],[0.255,0.34*Math.sqrt(3)/4]];
+  for(const [i,row] of rows.entries()){
+    near(row[2],reference[i][0],0.0006);
+    near(row[3],reference[i][1],0.0006);
+  }
+  await page.locator('#run').click();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#viz text'))
+    .some(element=>element.textContent==='After impact'));
+  await page.locator('#playPause').click();
+  await shot('after-impact');
+  await page.locator('#reset').click();
+  assert.match(await read('result'),/Simulated time: 0 s/);
+  assert.ok((await page.locator('#viz text').allTextContents()).includes('Before impact'));
 }
 await shot('boundary');
 }await page.close();
