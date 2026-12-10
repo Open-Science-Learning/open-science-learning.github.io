@@ -360,4 +360,6 @@ Exercised the three labs at 390 and 1440 px in Chromium, Firefox and WebKit. The
 - **Capacitor RC.** Verified the rising capacitor voltage and positive current while charging, continuity of voltage and current reversal at the change to discharge, exponential decay of voltage, both plotted histories, and reset. Pause previously left the displayed meters and plot at the last scheduled drawing sample. Pause now records and renders the actual stopped state. Extended the deterministic browser check to cover switching, paused history and reset.
 - **Induction.** Starting a rightward pass renders a negative EMF lobe on approach, a zero crossing at the coil centre and a positive lobe on departure. The live voltage agrees with the independent flux-derivative calculation, about 0.121 V near 0.5 m. Pause retains the trace and reset clears it. The deterministic browser check now covers both signs and the rendered trace.
 
+A sustained drag through the coil also rendered both EMF signs and returned the live EMF to zero on release, preserving the trace. Verified at both widths in all three engines. The updated C4 browser checks passed in Chromium, Firefox and WebKit at 390, 768 and 1280 px.
+
 The three interaction items above are complete. The existing mobile axis-spacing findings and the remaining C4 laboratory dispositions are still open.
