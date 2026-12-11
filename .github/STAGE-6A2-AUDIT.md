@@ -14,16 +14,16 @@ The three archives are attached to regression run 48784341443 for the candidate 
 | Firefox | 16523130459 | `694f2360de1dbcf43c9f4bfc1347b7f66570b98ca672242d5bfc765de2e5cee0` | 10 | 25 |
 | WebKit | 16523885178 | `a0f56fb23a2fe7f09add2db908fefe287ed4d579ea691ce5f8c8501ecc1b56da` | 10 | 25 |
 
-Verified inventory: 106. Individually inspected: 5. Pass: 5. Qualified pass: 0. Fail: 0. Pending: 101.
+Verified inventory: 106. Individually inspected: 6. Pass: 6. Qualified pass: 0. Fail: 0. Pending: 100.
 
-First uninspected screenshot: 004 (chromium, `electric-field-default-mobile.png`).
+First uninspected screenshot: 005 (chromium, `electric-field-reference-desktop.png`).
 
 | ID | Browser | Lab | Viewport | Filename | Native pixels | SHA-256 | Outcome | Observation |
 |---|---|---|---|---|---|---|---|---|
 | 001 | chromium | Electric Field and Potential | desktop | `electric-field-boundary-desktop.png` | 1440 × 2166 | `f92ff29bfb4df2791c1144cff280174743cdca3433cd7bbcd8df933d719bf8d5` | PASS | White-outlined probe dots are visible between Q1 and Q2 at x=0 on both zero axes. The orange zero guides and 0 V / 0 N/C captions remain clear. The full desktop table distinguishes undefined individual terms from zero net values. |
 | 002 | chromium | Electric Field and Potential | mobile | `electric-field-boundary-mobile.png` | 390 × 3295 | `596b2f11650adb65ed6e69f31297ae8e8810c63aeb65e1ba81bedb85be9bd308` | PASS | Both coincident marker pairs leave the orange probe dot visible at zero, and the separate zero-value captions clear the tick labels. The mobile table shows a readable horizontal-scroll hint above the visible voltage column and keeps the cancellation note in the card. |
 | 003 | chromium | Electric Field and Potential | desktop | `electric-field-default-desktop.png` | 1440 × 2083 | `1f32355a4f198f58f7345a3a631d4ab3fdc887e962232fdff81c1e4f62bbde88` | PASS | Both zero-axis charge badges align at −0.75 m and +0.75 m. White-edged midpoint probe dots and the 0 V and 159.779 N/C captions remain distinct from the curves and ticks. The table displays both signed source potentials. |
-| 004 | chromium | Electric Field and Potential | mobile | `electric-field-default-mobile.png` | 390 × 3186 | `f1fb5a1b6c59eda1657eb47e906ea3e2d2942ec3b5ab77336d665a873c819a71` | NOT INSPECTED | — |
+| 004 | chromium | Electric Field and Potential | mobile | `electric-field-default-mobile.png` | 390 × 3186 | `f1fb5a1b6c59eda1657eb47e906ea3e2d2942ec3b5ab77336d665a873c819a71` | PASS | On the default mobile frame the two plots show the same ±0.75 m charge positions. The orange midpoint dots and 0 V / 159.779 N/C captions are readable, and the table explicitly prompts horizontal scrolling above the signed voltage values. |
 | 005 | chromium | Electric Field and Potential | desktop | `electric-field-reference-desktop.png` | 1440 × 2083 | `6c050c77edd5feb94ff653250c5634c58c0b63787a0a70bc70ac55e4290a5ad7` | NOT INSPECTED | — |
 | 006 | chromium | Electric Field and Potential | mobile | `electric-field-reference-mobile.png` | 390 × 3186 | `cf8cb177263e7887ea407bb01090ec0c5ac01cf9d93f39f318a9cd9ffa250567` | NOT INSPECTED | — |
 | 007 | chromium | Electric Field and Potential | desktop | `electric-field-shared-charge-positions-desktop.png` | 1440 × 2083 | `160aef5db16aa0f9d78bb463dc1aa9376c610d427a2f85ce3883a6d1cbada5b9` | NOT INSPECTED | — |

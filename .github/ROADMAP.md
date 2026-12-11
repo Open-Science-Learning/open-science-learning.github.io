@@ -2,7 +2,7 @@
 
 ## Stage 6A.2 — native-resolution visual certification pending
 
-The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) records the verified 106-image inventory and individual visual findings for the Electric Field and Potential and First Law of Thermodynamics laboratories. All 13 CI jobs succeeded for candidate `5ff38ee9cd23281a8bef7753b2e50783dc5ba5d4`. Visual certification requires review of every manifest entry.
+The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) records 106 verified screenshots from cross-browser regression run 48784341443 for fixed candidate `1eca91a57429c735e0ece317ef76791c6ff4635c`. All three browser jobs passed. The native-resolution visual audit has 6 passes and 100 entries awaiting inspection. Certification remains pending.
 
 ## Stage 1 — certified
 
