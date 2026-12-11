@@ -2,7 +2,7 @@
 
 ## Stage 6A.2 — native-resolution visual certification pending
 
-The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) records 106 verified screenshots from cross-browser regression run 48784341443 for fixed candidate `1eca91a57429c735e0ece317ef76791c6ff4635c`. All three browser jobs passed. The native-resolution visual audit has 17 passes and 89 entries awaiting inspection. Certification remains pending.
+The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) records 106 verified screenshots from cross-browser regression run 48784341443 for fixed candidate `1eca91a57429c735e0ece317ef76791c6ff4635c`. All three browser jobs passed. The native-resolution visual audit has 22 passes, 7 qualified passes and 77 entries awaiting inspection. Certification remains pending.
 
 ## Stage 1 — certified
 
