@@ -122,3 +122,16 @@ Verified ZIP SHA-256, ZIP CRCs, native PNG dimensions and individual PNG SHA-256
 | 106 | webkit | mobile | `first-law-volume-touch-mobile.png` | 390 × 1913 | `68537c40564e44fb26e690d93c4de47bfe2d06db53cdcb9bf66fb49bb348f634` | PASS | The mobile touch expansion curve reaches the ring near 8 L and stays above the baseline. |
 
 88 passes, 18 qualified passes and zero failures.
+
+## Production deployment verification
+
+PR [#15](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/15) merged to `main` as `582167e259e8e2f07ad9942647919fc65614cf9d`. Direct requests to the production GitHub Pages origin on 12 December 2026 NZDT returned HTTP 200. The response bytes matched the corresponding Git blobs at the merge commit.
+
+| Production path | Git blob SHA |
+|---|---|
+| `/` | `713c22c3778212f3837f9ba16700e7a8be66a370` |
+| `/electric-field.html` | `14b0e0fecfba9e3b1175fa5f32a3874fe5213b83` |
+| `/first-law.html` | `81e2c70235a7b0a05660253122b233396ac286cf` |
+| `/lab-svg.js` | `6c8850165532fc21429fd309f5354691dcf044f8` |
+
+Live Chromium at 1440 px and 390 px verified that dragging a charge updates both plots and the reference configuration renders both probe readouts. First Law fixed-volume heating reported zero work and retained the hollow endpoint and path at both 500 and 1000 kPa. Neither lab emitted an uncaught JavaScript error during the smoke test. The prior cross-browser candidate regression provides Firefox and WebKit coverage. The shortest fixed-volume paths remain a deferred visual qualification.

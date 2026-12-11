@@ -8,6 +8,8 @@ Follow-up for candidate `0fe4a41`: Chromium, Firefox and WebKit passed regressio
 
 The [endpoint marker verification](STAGE-6A2-ENDPOINT-VERIFICATION.md) covers candidate `a16793a`. All three browsers passed regression run 48797947615. Native-resolution review of the 63 changed endpoint regions and carry-forward of 43 identical captures yielded 88 passes, 18 qualified passes and zero failures. The hollow ring exposes the trace, but the shortest fixed-volume steps remain point-like at the available pressure scales.
 
+Production verification completed on 12 December 2026 NZDT. PR #15 merged as `582167e`. The live homepage, Electric Field and Potential, First Law of Thermodynamics, and shared `lab-svg.js` returned HTTP 200 and matched the merge commit byte for byte. Live Chromium smoke tests passed at 1440 px and 390 px. The shortest fixed-volume paths remain a deferred visual qualification.
+
 ## Stage 1 — certified
 
 Baseline `4b5de0639c068120f0ca4c5f424e81259d0bf4a2`, regression run 47620013796: Chromium, Firefox and WebKit browser, scientific, accessibility and configured anonymity steps passed. Rollback: `baseline/2026-12-06`.
