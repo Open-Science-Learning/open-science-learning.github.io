@@ -1,7 +1,7 @@
 name: Stage 3 paired performance comparison
 on:
   push:
-    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit, qa/seo-5-contextual-navigation, stage-6a1-scientific-explanations]
+    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit, qa/seo-5-contextual-navigation, stage-6a1-scientific-explanations, qa/stage-6a2]
     paths:
       - 'tests/**'
       - '.github/workflows/**'
@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      # Use post-SEO production for this release. Keep the Stage 4 reference for historical branches.
-      OSC_BASELINE_SHA: ${{ (github.ref_name == 'main' || github.ref_name == 'stage-6a1-scientific-explanations') && 'cff32a8a4d5f26098f7438addba8db23e724f9c4' || '7a94e2e20ac79eda566d7e41d5927070946fff85' }}
+      # Stage 6A.2 and main use certified Stage 6A.0 production; preserve historical branch references.
+      OSC_BASELINE_SHA: ${{ (github.ref_name == 'main' || github.ref_name == 'qa/stage-6a2') && '3efd1bf91c936fa79c4e4cb3409ea51f940c39ba' || (github.ref_name == 'stage-6a1-scientific-explanations') && 'cff32a8a4d5f26098f7438addba8db23e724f9c4' || '7a94e2e20ac79eda566d7e41d5927070946fff85' }}
       OSC_REFACTORED_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7

@@ -179,6 +179,96 @@ if(name==='first-law'){
     assert.equal(await exact.inputValue(),touchedVolume);
     await shot('volume-touch');
   }
+  // Stage 6A.2: independent references from the ideal-gas equation and
+  // reversible process integrals; compare state, controls and rendered endpoint.
+  const gasR=1.6628,cv=2.4942,cp=4.157;
+  const heatEditor=page.locator('#heat + .osc-exact-row input');
+  const selectMode=async(mode)=>{
+    await page.locator('#process').selectOption(mode);
+    await page.locator('#reset').click();
+    await set('pressureRange',500);
+    await set('heat',50);
+    assert.equal(await exact.isDisabled(),mode==='isoV');
+    assert.equal(await volume.isDisabled(),mode==='isoV');
+    assert.equal(await heatEditor.isDisabled(),mode==='adiabatic');
+    assert.equal(await page.locator('#apply').isDisabled(),mode==='adiabatic');
+  };
+  const checkState=async(v,t,q,w)=>{
+    const p=gasR*t/v;
+    const actual=await page.evaluate(()=>({V,T,Q,W}));
+    near(actual.V,v,1e-8);near(actual.T,t,1e-8);
+    near(actual.Q,q,1e-7);near(actual.W,w,1e-7);
+    near(actual.Q-actual.W,cv*(actual.T-300),1e-7);
+    near(Number(await volume.inputValue()),v,1e-8);
+    const displayedVolume=String(Number(v.toFixed(3)));
+    assert.equal(await exact.inputValue(),displayedVolume);
+    assert.equal(await page.locator('#volo').textContent(),displayedVolume+' L');
+    near(await readApparatus(50),t,0.51);
+    near(await readApparatus(75),p,0.51);
+    const points=await scene.locator('polyline').getAttribute('points');
+    const [x,y]=points.trim().split(/\s+/).at(-1).split(',').map(Number);
+    near(x,75+(v-2)*590/8,1e-6);
+    near(y,370-p*165/500,1e-6);
+    const marker=scene.locator('.pv-current-state');
+    near(Number(await marker.getAttribute('cx')),x,1e-6);
+    near(Number(await marker.getAttribute('cy')),y,1e-6);
+  };
+  const checkCurve=async(kind)=>{
+    const points=(await scene.locator('polyline').getAttribute('points')).trim().split(/\s+/).map(s=>s.split(',').map(Number));
+    assert.ok(points.length>=(kind==='isoT'||kind==='adiabatic'?3:2));
+    for(const [x,y] of points){
+      const v=2+(x-75)*8/590,p=(370-y)*500/165;
+      if(kind==='isoT')near(p*v,gasR*300,1e-6);
+      if(kind==='adiabatic')near(p*Math.pow(v,5/3),gasR*300*Math.pow(5,2/3),1e-6);
+      if(kind==='isoP')near(p,gasR*300/5,1e-6);
+      if(kind==='isoV')near(v,5,1e-6);
+    }
+  };
+  await selectMode('isoT');
+  await page.locator('#apply').click();
+  await checkState(5*Math.exp(50/(gasR*300)),300,50,50);
+  await checkCurve('isoT');
+  await shot('isothermal-heat');
+  await set('heat',-50);await page.locator('#apply').click();
+  await checkState(5,300,0,0);
+  await exact.fill('4');await exact.press('Tab');
+  await checkState(4,300,gasR*300*Math.log(4/5),gasR*300*Math.log(4/5));
+  await shot('isothermal-compression');
+  await selectMode('isoP');
+  await page.locator('#apply').click();
+  const hot=300+50/cp;
+  await checkState(5*hot/300,hot,50,gasR*(hot-300));
+  await checkCurve('isoP');
+  await shot('isobaric-heat');
+  await set('heat',-50);await page.locator('#apply').click();
+  await checkState(5,300,0,0);
+  await exact.fill('6');await exact.press('Tab');
+  await checkState(6,360,cp*60,gasR*60);
+  await shot('isobaric-expansion');
+  await selectMode('isoV');
+  await page.locator('#apply').click();
+  await checkState(5,300+50/cv,50,0);
+  const apparatus=page.locator('#viz');
+  await apparatus.scrollIntoViewIfNeeded();
+  const coords=await apparatus.evaluate(svg=>[240,310].map(x=>{
+    const p=svg.createSVGPoint();p.x=x;p.y=80;
+    const s=p.matrixTransform(svg.getScreenCTM());return {x:s.x,y:s.y};
+  }));
+  await page.mouse.move(coords[0].x,coords[0].y);await page.mouse.down();
+  await page.mouse.move(coords[1].x,coords[1].y,{steps:4});await page.mouse.up();
+  await checkState(5,300+50/cv,50,0);
+  await checkCurve('isoV');
+  await shot('isochoric-locked-piston');
+  await selectMode('adiabatic');
+  await exact.fill('4');await exact.press('Tab');
+  const compressed=300*Math.pow(5/4,2/3);
+  await checkState(4,compressed,0,cv*(300-compressed));
+  await checkCurve('adiabatic');
+  await shot('adiabatic-constrained');
+  await exact.fill('5');await exact.press('Tab');
+  await checkState(5,300,0,0);
+  await selectMode('free');
+
 }
 if(name==='bridge-rectifier'){
   const graph=page.locator('.lab-graphs svg');

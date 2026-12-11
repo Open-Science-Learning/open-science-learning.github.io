@@ -31,15 +31,16 @@ related.append(new Option('More '+group.name.toLowerCase()+' tools',''));for(con
 const labTitle=tool.querySelector('h3')?.textContent.trim()||document.title.replace(/\s*\|\s*Open Science Learning$/,'').trim();
 const feedback=document.createElement('a');feedback.className='osc-lab-feedback';feedback.textContent='Feedback about this lab';feedback.href='https://docs.google.com/forms/d/e/1FAIpQLSclkk9ji47DVlyEZXpznxDci9oNni22uIK0XmsCZvtg6NJVTA/viewform?usp=pp_url&entry.2048646645='+encodeURIComponent(labTitle);feedback.target='_blank';feedback.rel='noopener noreferrer';nav.append(feedback);tool.append(nav);
 const editors=new Map();let uid=0;
+const editorValue=range=>window.OSCUtils?.rangeDisplayValue?.(range)??range.value;
 function attach(range){
  if(editors.has(range)||range.dataset.oscNoExact!==undefined||page==='acoustic-impedance.html'&&['z1','z2'].includes(range.id))return;
- const row=document.createElement('div');row.className='osc-exact-row';const label=document.createElement('label');const edit=document.createElement('input');edit.type='number';edit.id='osc-value-'+(++uid);edit.min=range.min||'0';edit.max=range.max||'100';edit.step=range.step||'1';edit.value=range.value;edit.inputMode='decimal';label.htmlFor=edit.id;label.textContent='Set value';const originalLabel=range.labels?.[0]?.textContent?.trim()||range.getAttribute('aria-label')||range.id;edit.setAttribute('aria-label','Exact value: '+originalLabel);row.append(label,edit);range.after(row);editors.set(range,edit);
+ const row=document.createElement('div');row.className='osc-exact-row';const label=document.createElement('label');const edit=document.createElement('input');edit.type='number';edit.id='osc-value-'+(++uid);edit.min=range.min||'0';edit.max=range.max||'100';edit.step=range.step||'1';edit.value=editorValue(range);edit.inputMode='decimal';label.htmlFor=edit.id;label.textContent='Set value';const originalLabel=range.labels?.[0]?.textContent?.trim()||range.getAttribute('aria-label')||range.id;edit.setAttribute('aria-label','Exact value: '+originalLabel);row.append(label,edit);range.after(row);editors.set(range,edit);
  // Keep the existing experiment listeners authoritative; numeric entries respect the original range and increment.
- function apply(){if(edit.value===''){edit.value=range.value;return}const v=Number(edit.value);if(!Number.isFinite(v)){edit.value=range.value;return}range.value=String(v);edit.value=range.value;range.dispatchEvent(new Event('input',{bubbles:true}));range.dispatchEvent(new Event('change',{bubbles:true}));}
+ function apply(){if(edit.value===''||range.dataset.displayDecimals!==undefined&&edit.value===editorValue(range)){edit.value=editorValue(range);return}const v=Number(edit.value);if(!Number.isFinite(v)){edit.value=editorValue(range);return}range.value=String(v);edit.value=editorValue(range);range.dispatchEvent(new Event('input',{bubbles:true}));range.dispatchEvent(new Event('change',{bubbles:true}));}
  edit.addEventListener('change',apply);edit.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();edit.blur()}});
- range.addEventListener('input',()=>{if(document.activeElement!==edit)edit.value=range.value});
+ range.addEventListener('input',()=>{if(document.activeElement!==edit)edit.value=editorValue(range)});
 }
-function scan(){for(const range of tool.querySelectorAll('input[type=range]'))attach(range);for(const [range,edit] of editors){if(!range.isConnected){edit.parentElement?.remove();editors.delete(range)}else if(document.activeElement!==edit&&edit.value!==range.value)edit.value=range.value}}
+function scan(){for(const range of tool.querySelectorAll('input[type=range]'))attach(range);for(const [range,edit] of editors){if(!range.isConnected){edit.parentElement?.remove();editors.delete(range)}else if(document.activeElement!==edit&&edit.value!==editorValue(range))edit.value=editorValue(range)}}
 scan();
 // Only react to changes in the actual control structure, not to graph or SVG redraws.
 const containsRange=node=>node.nodeType===1&&(node.matches('input[type=range]')||node.querySelector('input[type=range]'));
@@ -47,7 +48,7 @@ let queued=false;
 const observer=new MutationObserver(records=>{if(queued)return;if(!records.some(r=>[...r.addedNodes,...r.removedNodes].some(containsRange)))return;queued=true;requestAnimationFrame(()=>{queued=false;scan()})});
 observer.observe(tool,{childList:true,subtree:true});
 // Sliders moved programmatically by a simulation still need their numeric readout refreshed.
-setInterval(()=>{for(const [range,edit] of editors)if(document.activeElement!==edit&&edit.value!==range.value)edit.value=range.value},250);
+setInterval(()=>{for(const [range,edit] of editors)if(document.activeElement!==edit&&edit.value!==editorValue(range))edit.value=editorValue(range)},250);
 // Full reset restores the original page state, including all internal simulation histories.
 const reset=document.createElement('button');reset.type='button';reset.className='osc-reset';reset.textContent='Restore default settings';reset.addEventListener('click',()=>{for(const input of tool.querySelectorAll('input,select,textarea'))input.setAttribute('autocomplete','off');const url=new URL(location.href);url.searchParams.set('_reset',String(Date.now()));url.hash='';location.replace(url.href)});tool.insertBefore(reset,nav);
 })();
