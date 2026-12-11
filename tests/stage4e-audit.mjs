@@ -200,13 +200,18 @@ if(name==='first-law'){
     near(actual.Q,q,1e-7);near(actual.W,w,1e-7);
     near(actual.Q-actual.W,cv*(actual.T-300),1e-7);
     near(Number(await volume.inputValue()),v,1e-8);
-    near(Number(await exact.inputValue()),v,1e-8);
+    const displayedVolume=String(Number(v.toFixed(3)));
+    assert.equal(await exact.inputValue(),displayedVolume);
+    assert.equal(await page.locator('#volo').textContent(),displayedVolume+' L');
     near(await readApparatus(50),t,0.51);
     near(await readApparatus(75),p,0.51);
     const points=await scene.locator('polyline').getAttribute('points');
     const [x,y]=points.trim().split(/\s+/).at(-1).split(',').map(Number);
     near(x,75+(v-2)*590/8,1e-6);
     near(y,370-p*165/500,1e-6);
+    const marker=scene.locator('.pv-current-state');
+    near(Number(await marker.getAttribute('cx')),x,1e-6);
+    near(Number(await marker.getAttribute('cy')),y,1e-6);
   };
   const checkCurve=async(kind)=>{
     const points=(await scene.locator('polyline').getAttribute('points')).trim().split(/\s+/).map(s=>s.split(',').map(Number));
