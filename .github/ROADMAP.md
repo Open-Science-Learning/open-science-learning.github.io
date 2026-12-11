@@ -1,5 +1,9 @@
 # QA roadmap progress
 
+## Stage 6A.2 — native-resolution visual certification pending
+
+The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) records the verified 106-image inventory and individual visual findings for the Electric Field and Potential and First Law of Thermodynamics laboratories. All 13 CI jobs succeeded for candidate `5ff38ee9cd23281a8bef7753b2e50783dc5ba5d4`. Visual certification requires review of every manifest entry.
+
 ## Stage 1 — certified
 
 Baseline `4b5de0639c068120f0ca4c5f424e81259d0bf4a2`, regression run 47620013796: Chromium, Firefox and WebKit browser, scientific, accessibility and configured anonymity steps passed. Rollback: `baseline/2026-12-06`.
