@@ -1,8 +1,8 @@
 # QA roadmap progress
 
-## Stage 6A.2 — native-resolution visual certification pending
+## Stage 6A.2 — native-resolution visual certification passed with qualifications
 
-The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) records 106 verified screenshots from cross-browser regression run 48784341443 for fixed candidate `1eca91a57429c735e0ece317ef76791c6ff4635c`. All three browser jobs passed. The native-resolution visual audit has 49 passes, 22 qualified passes and 35 entries awaiting inspection. Certification remains pending.
+The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) documents individual native-resolution findings for all 106 verified screenshots from cross-browser regression run 48784341443 for fixed candidate `1eca91a57429c735e0ece317ef76791c6ff4635c`. All three browser jobs passed. Visual outcomes were 73 passes, 33 qualified passes and zero failures. No screenshots remain uninspected.
 
 ## Stage 1 — certified
 
