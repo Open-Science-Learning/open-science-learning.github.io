@@ -6,6 +6,8 @@ The [Stage 6A.2 visual audit ledger](STAGE-6A2-AUDIT.md) documents individual na
 
 Follow-up for candidate `0fe4a41`: Chromium, Firefox and WebKit passed regression run #349. The [qualification follow-up ledger](STAGE-6A2-QUALIFICATION-VERIFICATION.md) records the native-resolution review of all 75 First Law apparatus, control and plot regions and carries forward findings for 31 byte-identical Electric Field and Potential captures. The inventory has 82 passes, 24 qualified passes and zero failures. Very short P–V paths remain hard to distinguish under the endpoint marker.
 
+The [endpoint marker verification](STAGE-6A2-ENDPOINT-VERIFICATION.md) covers candidate `a16793a`. All three browsers passed regression run 48797947615. Native-resolution review of the 63 changed endpoint regions and carry-forward of 43 identical captures yielded 88 passes, 18 qualified passes and zero failures. The hollow ring exposes the trace, but the shortest fixed-volume steps remain point-like at the available pressure scales.
+
 ## Stage 1 — certified
 
 Baseline `4b5de0639c068120f0ca4c5f424e81259d0bf4a2`, regression run 47620013796: Chromium, Firefox and WebKit browser, scientific, accessibility and configured anonymity steps passed. Rollback: `baseline/2026-12-06`.
