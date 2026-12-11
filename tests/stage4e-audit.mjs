@@ -208,9 +208,21 @@ if(name==='first-law'){
     near(x,75+(v-2)*590/8,1e-6);
     near(y,370-p*165/500,1e-6);
   };
+  const checkCurve=async(kind)=>{
+    const points=(await scene.locator('polyline').getAttribute('points')).trim().split(/\s+/).map(s=>s.split(',').map(Number));
+    assert.ok(points.length>=(kind==='isoT'||kind==='adiabatic'?3:2));
+    for(const [x,y] of points){
+      const v=2+(x-75)*8/590,p=(370-y)*500/165;
+      if(kind==='isoT')near(p*v,gasR*300,1e-6);
+      if(kind==='adiabatic')near(p*Math.pow(v,5/3),gasR*300*Math.pow(5,2/3),1e-6);
+      if(kind==='isoP')near(p,gasR*300/5,1e-6);
+      if(kind==='isoV')near(v,5,1e-6);
+    }
+  };
   await selectMode('isoT');
   await page.locator('#apply').click();
   await checkState(5*Math.exp(50/(gasR*300)),300,50,50);
+  await checkCurve('isoT');
   await shot('isothermal-heat');
   await set('heat',-50);await page.locator('#apply').click();
   await checkState(5,300,0,0);
@@ -221,6 +233,7 @@ if(name==='first-law'){
   await page.locator('#apply').click();
   const hot=300+50/cp;
   await checkState(5*hot/300,hot,50,gasR*(hot-300));
+  await checkCurve('isoP');
   await shot('isobaric-heat');
   await set('heat',-50);await page.locator('#apply').click();
   await checkState(5,300,0,0);
@@ -239,11 +252,13 @@ if(name==='first-law'){
   await page.mouse.move(coords[0].x,coords[0].y);await page.mouse.down();
   await page.mouse.move(coords[1].x,coords[1].y,{steps:4});await page.mouse.up();
   await checkState(5,300+50/cv,50,0);
+  await checkCurve('isoV');
   await shot('isochoric-locked-piston');
   await selectMode('adiabatic');
   await exact.fill('4');await exact.press('Tab');
   const compressed=300*Math.pow(5/4,2/3);
   await checkState(4,compressed,0,cv*(300-compressed));
+  await checkCurve('adiabatic');
   await shot('adiabatic-constrained');
   await exact.fill('5');await exact.press('Tab');
   await checkState(5,300,0,0);
