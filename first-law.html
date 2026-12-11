@@ -64,17 +64,18 @@ function drawPressureVolume(pressure,pressureMaximum){
   const x=volume=>left+(volume-minVolume)/(maxVolume-minVolume)*width;
   const y=value=>top+height-value/pressureMaximum*height;
   graph(left,top,width,height,minVolume,maxVolume,0,pressureMaximum,'Volume (L)','Pressure (kPa)',[]);
+  if(history.length>1&&pressure<=pressureMaximum){
+    // Draw the trace over the open marker to preserve short P–V paths.
+    el('circle',{
+      class:'pv-current-state',cx:x(V),cy:y(pressure),r:5,
+      fill:'none',stroke:'#245b60','stroke-width':2
+    });
+  }
   el('polyline',{
     points:history.filter(([, value])=>value<=pressureMaximum)
       .map(([volume,value])=>x(volume)+','+y(value)).join(' '),
     fill:'none',stroke:'#147d78','stroke-width':3
   });
-  if(history.length>1&&pressure<=pressureMaximum){
-    const marker=dot(x(V),y(pressure),8,'#147d78');
-    marker.classList.add('pv-current-state');
-    marker.setAttribute('stroke','#fff');
-    marker.setAttribute('stroke-width','2');
-  }
 }
 function renderEnergyReadout(pressureMaximum){
   const readings = [
