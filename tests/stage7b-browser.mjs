@@ -110,7 +110,10 @@ try {
       return { blockBottom: block.y + block.height, submergedBottom: submerged.y + submerged.height,
         fullyShaded: submerged.y === block.y && submerged.height === block.height };
     });
-    assert.deepEqual(bottomGeometry, { blockBottom: 239, submergedBottom: 239, fullyShaded: true });
+    // SVG getBBox returns single-precision coordinates, including fractional heights.
+    assert.ok(Math.abs(bottomGeometry.blockBottom - 239) < 0.0001);
+    assert.equal(bottomGeometry.submergedBottom, bottomGeometry.blockBottom);
+    assert.equal(bottomGeometry.fullyShaded, true);
     await audit(page, 'bottom-support', viewport.width);
     const tank = page.locator('#tank');
     await tank.scrollIntoViewIfNeeded();
