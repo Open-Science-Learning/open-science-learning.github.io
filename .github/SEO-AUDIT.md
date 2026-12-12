@@ -224,3 +224,7 @@ The dashboard evidence is user-reported. Google and Bing ownership verification 
 Google Sitemaps showed “Couldn't fetch”, last read 9 December, with zero discovered pages. URL Inspection for the sitemap said “URL is on Google” and reported a successful Googlebot smartphone fetch on 10 December at 7:32:55 pm NZDT. Crawling and indexing were permitted, and Google’s selected canonical matched the inspected sitemap URL. Resubmission on 13 December replaced the previous entry. The audited public sitemap returned HTTP 200 with 44 unique URLs and identical source bytes. The processing discrepancy remains a separate external monitoring item. The sitemap was retained.
 
 **Next eligible task:** obtain approval for the SEO-8D recommendations. Then open the authorised implementation branch from the appropriate current production revision and resolve or reconcile the baseline disclosure check. SEO-8F certification and integration authorisation follow implementation. Search performance monitoring continues separately from technical certification.
+
+### SEO-8E approved implementation candidate
+
+All 22 P1 and 13 P2 recommendations were implemented together on `seo/seo-8-keyword-optimisation` from the current `main` revision, including the optional aliases and heading accessibility update. See the [SEO-8 implementation record](SEO-8-AUDIT.md#seo-8e-implementation-record) for the changes and homepage regression assertion correction. The next eligible task is SEO-8F candidate certification. Integration awaits separate authorisation.

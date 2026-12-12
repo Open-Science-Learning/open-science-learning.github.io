@@ -18,7 +18,6 @@ const style=document.createElement('style');style.textContent=`
 @media(max-width:520px){.tool-page,.tool-page .tool,.circuit-stage{min-width:0;max-width:100%}}
 `;document.head.append(style);
 const tool=document.querySelector('main .tool');if(!tool)return;
-const pageHeading=tool.querySelector('h1,h2,h3,h4,h5,h6');if(pageHeading)pageHeading.setAttribute('aria-level','1');
 const nav=document.createElement('nav');nav.className='osc-nav';nav.setAttribute('aria-label','Laboratory catalogue and feedback');const idx=group.labs.findIndex(l=>l[0]===page);
 function link(label,url){let a=document.createElement('a');a.textContent=label;a.href=url;nav.append(a)}
 const contextualTargets=new Set([...document.querySelectorAll('.related-labs a')].map(anchor=>anchor.getAttribute('href')));
@@ -28,7 +27,7 @@ link('All tools','./#tools');
 if(next&&!contextualTargets.has(next[0]))link(next[1]+' →',next[0]);
 const related=document.createElement('select');related.setAttribute('aria-label','Other '+group.name+' laboratories');
 related.append(new Option('More '+group.name.toLowerCase()+' tools',''));for(const [url,name] of group.labs)if(url!==page)related.append(new Option(name,url));related.onchange=()=>{if(related.value)location.href=related.value};nav.append(related);
-const labTitle=tool.querySelector('h3')?.textContent.trim()||document.title.replace(/\s*\|\s*Open Science Learning$/,'').trim();
+const labTitle=tool.querySelector('h1')?.textContent.trim()||document.title.replace(/\s*\|\s*Open Science Learning$/,'').trim();
 const feedback=document.createElement('a');feedback.className='osc-lab-feedback';feedback.textContent='Feedback about this lab';feedback.href='https://docs.google.com/forms/d/e/1FAIpQLSclkk9ji47DVlyEZXpznxDci9oNni22uIK0XmsCZvtg6NJVTA/viewform?usp=pp_url&entry.2048646645='+encodeURIComponent(labTitle);feedback.target='_blank';feedback.rel='noopener noreferrer';nav.append(feedback);tool.append(nav);
 const editors=new Map();let uid=0;
 const editorValue=range=>window.OSCUtils?.rangeDisplayValue?.(range)??range.value;

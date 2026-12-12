@@ -1,6 +1,6 @@
 {
   "ac-rlc.html": {
-    "descriptionSha256": "903bce641bab70aa790b28cb8b53c854ce9488057d82de30c6dbe8776eb46f81",
+    "descriptionSha256": "6ca2e474c4718eaae4682a7ef407f22bb4f00edc358f7e9aa776339e24d3f667",
     "related": [
       "bridge-rectifier.html",
       "capacitor-rc.html",
@@ -14,7 +14,7 @@
     ]
   },
   "bridge-rectifier.html": {
-    "descriptionSha256": "fc22bde33dd110c02022290e9f4b13c31c0492d27f414950b846bad128a01ad7",
+    "descriptionSha256": "8549180a50087bff7db6961c5dac240e71e6255b45730b6841cc0e7aead2d483",
     "related": [
       "ac-rlc.html",
       "capacitor-rc.html"
@@ -29,20 +29,20 @@
     ]
   },
   "circuit-builder.html": {
-    "descriptionSha256": "17b283e4c6da4e134e1796df28bd9755198af9ffc5c25635ddb9d826e589052d",
+    "descriptionSha256": "47530603757e45da36443420c13f6ef6999197c59c58b454d49cc9d9853112e6",
     "related": [
       "ohms-law.html"
     ]
   },
   "collisions.html": {
-    "descriptionSha256": "5d684661dfd674eef20fb3904a70c7370915f2740f82931edcf51772f6066eb9",
+    "descriptionSha256": "5d3b6860da95e3e4f8342c067a0bf3d009f0a3ca3038fa4870675f3cab3bc1ac",
     "related": [
       "forces.html",
       "momentum-2d.html"
     ]
   },
   "damping.html": {
-    "descriptionSha256": "6ec3ca072683cb959a509ab9041fae67253e665fd7bb4c3ee10f5ba3643785c2",
+    "descriptionSha256": "7b01c918c4ab848ce9b632ab3d03447f40092b36ccc4b2dd4a2fcaa848f81e3c",
     "related": [
       "driven-resonance.html",
       "pendulum.html"
@@ -56,28 +56,28 @@
     ]
   },
   "doppler.html": {
-    "descriptionSha256": "c22f1c16418c1ac5e7591c38179629c9102453017f6de70d95675f9affa8cfdf",
+    "descriptionSha256": "a08949ca293ec39cfb158ae3e5fc341122a738f3ab0636c6eae1c714a34a32a1",
     "related": [
       "hubble-law.html",
       "wave-explorer.html"
     ]
   },
   "double-slit.html": {
-    "descriptionSha256": "8983a82a0cf33f16f649badc8b706766adc38b54ee37c53df0aa0b382255ad6f",
+    "descriptionSha256": "e28e0bdd160716acc92b7e463418d4e0d1dc1745fda713dfbe23d686cf2994b2",
     "related": [
       "diffraction-grating.html",
       "interference.html"
     ]
   },
   "driven-resonance.html": {
-    "descriptionSha256": "798589134a3db5dd431a2371a401a2201ee1a8a0f2810a3e1f32bae82bf0fe95",
+    "descriptionSha256": "afe5c17070f1cc8ae82353e020931206c60a5f2dd467557988b5235fe53ae235",
     "related": [
       "damping.html",
       "standing-waves.html"
     ]
   },
   "electric-field.html": {
-    "descriptionSha256": "45711aa6d204d64413f21f9872ce377d86762c3fc4b4d3382043a25908654643",
+    "descriptionSha256": "a8aa69a9638aebda69b827c0d8e0d845c1f835e875b12d9de2c4c0a146de65f4",
     "related": [
       "capacitor-rc.html"
     ]
@@ -90,7 +90,7 @@
     ]
   },
   "first-law.html": {
-    "descriptionSha256": "466f8260d8250e6f0efeebed19d09a01e0d9384104e08416cf84438a10cb1651",
+    "descriptionSha256": "a43ec5db13dca1a9309bd3036ad27553922166898a85b4b30049cbd238882c88",
     "related": [
       "gas-laws.html",
       "rms-speed.html"
@@ -104,7 +104,7 @@
     ]
   },
   "gas-laws.html": {
-    "descriptionSha256": "aef3aaf7308d23d51a650d6ff96b6b9e78a2dfba0e9f7baa3e0dc81afe854cd0",
+    "descriptionSha256": "20ea07c0fc180680a42becc0f98a650ad2a1d81b53d6393d52c2bb99cff5d9ed",
     "related": [
       "first-law.html",
       "rms-speed.html"
@@ -118,37 +118,37 @@
     ]
   },
   "index.html": {
-    "descriptionSha256": "3568430f6e0e587d0b0c97b4f5f320ac16948c2a9f53f8a3257f096c2ba33b64"
+    "descriptionSha256": "1f9652bfec80a28acb777128f4e4b3ce766c7956c2b618981f0e8ba8a6186b51"
   },
   "induction.html": {
-    "descriptionSha256": "b5972804879b878463040d2e7a3dc6ba11ea34c6298bf2db90bb4d655bbd3d0b",
+    "descriptionSha256": "b00cfc7553718c802d975858992e8ad06bed9a45d447392fa2ff57740682f5b1",
     "related": [
       "ac-rlc.html",
       "magnetic-force.html"
     ]
   },
   "interference.html": {
-    "descriptionSha256": "7e1fd9311bb65964a40f3f384b600ea89b4257c992c8e31e654126262a1fed39",
+    "descriptionSha256": "c00b1a19b65d84505d8669077c2661e02b9cb58641f685103632defe6bd3312e",
     "related": [
       "double-slit.html",
       "standing-waves.html"
     ]
   },
   "internal-resistance.html": {
-    "descriptionSha256": "5a354e800fcec4e241ba6a969686e8129a329647686208e57d9d672e6effd583",
+    "descriptionSha256": "0ca27e243af66b2d3b0969313996bf14fcc6b4f82c1c111deacd5b49acb3f4c3",
     "related": [
       "ohms-law.html",
       "potentiometer.html"
     ]
   },
   "lenses.html": {
-    "descriptionSha256": "07a8b12067315c01a0af62fbf674fa9b366e25044e13d194a84f50e17e8d6f2d",
+    "descriptionSha256": "5884ca23af8dc44015acc6ea2b2199b891b81a2b58c686733c30399cc6cc2977",
     "related": [
       "refraction.html"
     ]
   },
   "line-spectra.html": {
-    "descriptionSha256": "01004e906b2d949126f105d11c97578d459f607bf680ae9d9b79b1ff4f5a4147",
+    "descriptionSha256": "032b4059752680f84f08f9e6fe1d51965cd9aa2040051c0037078dbc2bc238fa",
     "related": [
       "diffraction-grating.html",
       "hubble-law.html",
@@ -157,7 +157,7 @@
     ]
   },
   "magnetic-force.html": {
-    "descriptionSha256": "9aff800f4c71cc375c226a1033f4708c4da9b563801dd71d0c2c6b4c3836cea7",
+    "descriptionSha256": "4c698816af1d2f08627143a5d56c41ab0d807368bce79fb813568f90efa43078",
     "related": [
       "induction.html"
     ]
@@ -169,27 +169,27 @@
     ]
   },
   "momentum-2d.html": {
-    "descriptionSha256": "761ce3c4a4400e74f8fcf66ae42617d5d1ba4d8a30092304b2e618c652b6c132",
+    "descriptionSha256": "4dfbb5b7f9021319314acdc7c25c6a3d2d328eb52a89e6d08cdc7852cbf80c3a",
     "related": [
       "collisions.html"
     ]
   },
   "motion-graphs.html": {
-    "descriptionSha256": "f28d8835cdadb76ce2a8a8bd41ea58a46b66eb97717c0c4b4da9d18ef6db5dd9",
+    "descriptionSha256": "a45f1add22fca84f8973fb12651b2f2417d75a06d3550695e273d1b726301719",
     "related": [
       "energy.html",
       "projectile-motion.html"
     ]
   },
   "nuclear-decay.html": {
-    "descriptionSha256": "d897407b350c99171522d60b11fdc0492492f3bbf6edc68e5765b699327715f3",
+    "descriptionSha256": "837a4211a137e1835d4f2c8e651e2c2fd85e2574f92c1e2025cbb996c278174f",
     "related": [
       "pet-scanning.html",
       "radioactive-decay.html"
     ]
   },
   "ohms-law.html": {
-    "descriptionSha256": "a11d3de694db3e272411fe9d09b76f01542a5a08bfb4f241540ede869a292db7",
+    "descriptionSha256": "2322aebdd62b6fb536516cc0eaf9f1a7fdf0461868f578f8057a2da0210e8cab",
     "related": [
       "circuit-builder.html",
       "internal-resistance.html",
@@ -204,7 +204,7 @@
     ]
   },
   "pet-scanning.html": {
-    "descriptionSha256": "cd009777e69dbef0eb7e4c6a7e97c2f2a49c3df4868dd808555931fb5d05ad48",
+    "descriptionSha256": "a57474dc8c84f5ed246c40232c9fd85d92cde0afdbb17a3bd7093ab28872eb0a",
     "related": [
       "nuclear-decay.html",
       "radioactive-decay.html",
@@ -212,26 +212,26 @@
     ]
   },
   "photoelectric.html": {
-    "descriptionSha256": "6a9eb21ab755cb414cff443dafafb82eea8314b48c8c380d6099ba4ebc83300f",
+    "descriptionSha256": "956c655351931fb4743ce1efdf43c041be1fde27585c93868bce9bffff9a7364",
     "related": [
       "line-spectra.html"
     ]
   },
   "polarization.html": {
-    "descriptionSha256": "b25451a78fdbadb03021da32f9cc7d64179e036fbe0c90574ccf5f886944da05",
+    "descriptionSha256": "9f9019f59bb555d0bee084fcd20cfb9cb96893d3054293c00e574d911a0241d2",
     "related": [
       "refraction.html"
     ]
   },
   "potential-divider.html": {
-    "descriptionSha256": "fd6a5c2058c58c16b45298539560ae20cd8956e3997ca789ff56dc37fa71adf2",
+    "descriptionSha256": "8636f7bf27384edf4eb16884c6d191ce38f23560568400a796afc8009daa7566",
     "related": [
       "potentiometer.html",
       "resistivity.html"
     ]
   },
   "potentiometer.html": {
-    "descriptionSha256": "ee21105a9f4be619150d55908e879e8f4d27f908ecb4b9fa86fd8e36000b6593",
+    "descriptionSha256": "0d4fcb36ed7d5adcb0ffc72e833dba663749e26ee47edecf626ef151d4cf3812",
     "related": [
       "internal-resistance.html",
       "potential-divider.html"
@@ -244,35 +244,35 @@
     ]
   },
   "radioactive-decay.html": {
-    "descriptionSha256": "2092eb630e3ac2ec2127528abf9bb1ee730f7d5985d7cd61279950d61a7cdb4a",
+    "descriptionSha256": "31bea80d4a2c1e8fbf6c1cdd66de0aefd776810ab9bd3af9518bed659482ce7a",
     "related": [
       "nuclear-decay.html",
       "pet-scanning.html"
     ]
   },
   "refraction.html": {
-    "descriptionSha256": "230d3e2911c41eb1cb8e00a7233e69c5afe7aaa630af0853e61ce9db7299f1bb",
+    "descriptionSha256": "f5cc468ca3ee3f69af85fb7f640be090b750feafbcb0ceec1e7864a91a0ba2a0",
     "related": [
       "lenses.html",
       "polarization.html"
     ]
   },
   "resistivity.html": {
-    "descriptionSha256": "67ec73e4ca4024294eb9a0f715eb8e34d02ec3b2606dc0abf71a3425ff96ae69",
+    "descriptionSha256": "418808c14d26dcd8fb190fb12cf05b5dfaa2008b00d262aab20c00543c342bd4",
     "related": [
       "ohms-law.html",
       "potential-divider.html"
     ]
   },
   "rms-speed.html": {
-    "descriptionSha256": "d64d1f0ea84898a158ac3e4292ccefe6e3fa605dd1c78ab9b8a1a858f3532214",
+    "descriptionSha256": "44c83521bb8dbf07beeb50b63bf76473d36fa67e370468562b6ad9bdf491f55d",
     "related": [
       "first-law.html",
       "gas-laws.html"
     ]
   },
   "standing-waves.html": {
-    "descriptionSha256": "3b3b78f9bcafa8e249abea5c13aa2f4ab2ed2701822398fdbcbefa8b421a605e",
+    "descriptionSha256": "6cd7b702c7937edf2dc9080ce6f8528bab78b95c8ebdea59b2ca01f8b59ae025",
     "related": [
       "driven-resonance.html",
       "interference.html",
@@ -286,7 +286,7 @@
     ]
   },
   "wave-explorer.html": {
-    "descriptionSha256": "37c2ca94e5813afebcf48758e1d45c00686c3671e87027a0b773d157d9b50555",
+    "descriptionSha256": "e98d171ea1221040f8bb1614b54220e04795dec342875d89f05098425fc8d844",
     "related": [
       "doppler.html",
       "standing-waves.html"
