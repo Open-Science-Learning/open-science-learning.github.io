@@ -1496,3 +1496,7 @@ All nine local paired stability shards passed. I reconciled 516 ordinary session
 These timing measurements describe parallel runs on one local host. The evidence package contains all nine stability reports, performance data and reconciliation inventories. Package SHA-256 `d4906192a24970f2af9771e9367ea65eef8f57530ebe6ade986f9b81438914a0`.
 
 Pre-integration evidence is complete. [PR #18](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/18) awaits integration authorisation. Production deployment and its post-integration checks remain pending.
+
+### SEO-8 integration and production verification
+
+Integration was authorised and [PR #18](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/18) merged into `main` as `c17242ea261336c51153e115c7280fd135e738f6`. The [GitHub Pages deployment](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48996387202) and [production verification](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48996388714) succeeded. The pull request records 59 exact live HTTP byte matches and Chromium checks across all 44 rendered pages. Post-merge regression and paired performance and stability workflows also succeeded. SEO-8 integration and production verification are complete.
