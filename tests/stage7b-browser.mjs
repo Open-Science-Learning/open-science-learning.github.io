@@ -104,6 +104,13 @@ try {
     await audit(page, 'floating', viewport.width);
     await numeric(page, 'object-density', 1200);
     assert.match(await page.locator('#buoyancy-results').innerText(), /1.962 N/);
+    const bottomGeometry = await page.locator('#tank').evaluate(svg => {
+      const block = svg.querySelector('#tank-block').getBBox();
+      const submerged = svg.querySelector('#tank-submerged').getBBox();
+      return { blockBottom: block.y + block.height, submergedBottom: submerged.y + submerged.height,
+        fullyShaded: submerged.y === block.y && submerged.height === block.height };
+    });
+    assert.deepEqual(bottomGeometry, { blockBottom: 239, submergedBottom: 239, fullyShaded: true });
     await audit(page, 'bottom-support', viewport.width);
     const tank = page.locator('#tank');
     await tank.scrollIntoViewIfNeeded();

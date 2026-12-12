@@ -18,12 +18,13 @@
     const floor = 239;
     const bottom = state.support > 0 ? floor : surface + pixelsPerMetre * state.depth;
     const top = bottom - pixelsPerMetre * height;
+    const submergedTop = Math.max(top, surface);
     const width = 35 + 300 * Math.sqrt(area);
     const left = 139 - width / 2;
     let tank = `<rect x="24" y="${surface}" width="230" height="${floor - surface}" fill="#daeff8"/>
       <path d="M24 22 V${floor} H254 V22" fill="none" stroke="#245b60" stroke-width="2"/>
-      <rect x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="#f4dfbb" stroke="#755118"/>
-      <rect x="${left}" y="${Math.max(top, surface)}" width="${width}" height="${Math.max(0, bottom - surface)}" fill="#9ecfc9" stroke="#245b60"/>` +
+      <rect id="tank-block" x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="#f4dfbb" stroke="#755118"/>
+      <rect id="tank-submerged" x="${left}" y="${submergedTop}" width="${width}" height="${bottom - submergedTop}" fill="#9ecfc9" stroke="#245b60"/>` +
       line(24, surface, 254, surface, '#356fa8', 2, 'stroke-dasharray="5 4"') +
       label(34, 119, 'Surface') + label(139, 256, 'Tank cross-section', 'middle') +
       label(342, 30, 'Forces on block', 'middle') +
