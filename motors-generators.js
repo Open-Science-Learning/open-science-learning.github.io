@@ -23,9 +23,11 @@
       [ax, ay, 'A', Math.sign(state.coilCurrent), colours.a],
       [bx, by, 'B', -Math.sign(state.coilCurrent), colours.b]
     ]) {
+      const labelX = px + (px < 210 ? -34 : 34);
       diagram += `<circle cx="${px}" cy="${py}" r="10" fill="#fff" stroke="${colour}" stroke-width="3"/>` +
         label(px, py + 4, sign > 0 ? '⊙' : sign < 0 ? '⊗' : '•', 'middle') +
-        label(px, py < 88 ? py - 13 : py + 22, side, 'middle');
+         `<circle cx="${labelX}" cy="${py}" r="10" fill="white"/>` +
+        label(labelX, py + 4, side, 'middle');
       const magnitude = Math.abs(state.coilCurrent) * field * number('turns') * Math.sqrt(number('coil-area'));
       if (magnitude > 0) diagram += arrow(px + 14, py, px + 14, py - sign * Math.min(37, 13 + 5 * Math.sqrt(magnitude)), colour);
     }
