@@ -57,13 +57,21 @@ async function measure(t,v,path,repeat,session=null){
 }
 function median(values){const a=values.filter(Number.isFinite).sort((a,b)=>a-b);return !a.length?null:a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;}
 try{
- const paths=await catalogue(targets[0]);assert.equal(paths.length,43);assert.equal(new Set(paths).size,43);assert.deepEqual(await catalogue(targets[1]),paths);
+ const paths=await catalogue(targets[0]),candidatePaths=await catalogue(targets[1]);
+ const addedPaths=candidatePaths.filter(path=>!paths.includes(path));
+ assert.equal(new Set(paths).size,paths.length);
+ assert.equal(new Set(candidatePaths).size,candidatePaths.length);
+ assert.deepEqual(candidatePaths.filter(path=>!addedPaths.includes(path)),paths,'Existing laboratory inventory must be preserved');
+ if(process.env.OSC_BASELINE_SHA==='7fbdb63397a53354f5fa5296f090ccc46ec08623'){
+  assert.equal(paths.length,43);assert.equal(candidatePaths.length,46);
+  assert.deepEqual(addedPaths,['density-upthrust.html','motors-generators.html','uncertainties.html']);
+ }
  for(const t of targets)await measure(t,views[0],paths[0],-1);
  for(const v of views)for(const [i,path] of paths.entries())for(let r=0;r<repeats;r++){
  const order=(i+r)%2?[...targets].reverse():targets;
  for(const t of order)samples.push(await measure(t,v,path,r));
  }
- assert.equal(samples.length,43*2*2*repeats);
+ assert.equal(samples.length,paths.length*views.length*targets.length*repeats);
  const metrics=['domContentLoadedMs','loadMs','readyTwoFramesMs','firstContentfulPaintMs','transferBytes','scriptMs','taskMs','jsHeapBytes','layoutCount','loadLayoutShift'];
  const summaries=[];
  for(const v of views)for(const path of paths){
@@ -93,7 +101,7 @@ try{
  }finally{await c.close();}
  }
  }
- assert.equal(warmSamples.length,43*2*2*repeats);
+ assert.equal(warmSamples.length,paths.length*views.length*targets.length*repeats);
  assert.equal(warmSessions.length,2*2*repeats);
  const outlierPaths=['collisions.html','rms-speed.html','wave-explorer.html','polarization.html','stellar-radius.html'];
  const outlierRepeats=15,outlierSamples=[],outlierSummaries=[];
@@ -183,7 +191,14 @@ try{
  assert.equal(pendulumRepeatSamples.length,60);
  for(const rows of [extendedAnimationSamples,pendulumRepeatSamples])assert.equal(new Set(rows.map(s=>[s.target,s.viewport,s.path,s.repeat,s.state].join('|'))).size,rows.length);
  const animationCoverageExclusions=[{path:'hubble-law.html',reason:'unused animate helper; static event-driven diagram'},{path:'nuclear-decay.html',reason:'unused animate helper; immediate state change on trigger'},{path:'stellar-radius.html',reason:'static event-driven diagram; no sustained playback'}];
- const report={extendedAnimationSamples,pendulumRepeatSamples,animationCoverageExclusions,animationSamples,animationSummaries,animationRepeats,windowMs,outlierRepeats,outlierSamples,outlierSummaries,warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
+ const newLabSamples=[];
+ for(const v of views)for(const path of addedPaths)for(let r=0;r<repeats;r++)newLabSamples.push(await measure(targets[1],v,path,r));
+ if(addedPaths.includes('motors-generators.html')){
+  for(const v of views)for(let r=0;r<animationRepeats;r++)
+   await animationMeasure(targets[1],v,['motors-generators.html','play','play',{verifyActivity:true}],r);
+ }
+ const newAnimationSamples=animationSamples.splice(initialAnimationCount);
+ const report={addedPaths,newLabSamples,newAnimationSamples,extendedAnimationSamples,pendulumRepeatSamples,animationCoverageExclusions,animationSamples,animationSummaries,animationRepeats,windowMs,outlierRepeats,outlierSamples,outlierSummaries,warmSamples,warmSessions,baselineCommit:process.env.OSC_BASELINE_SHA,refactoredCommit:process.env.OSC_REFACTORED_SHA,browser:browser.version(),node:process.version,platform:process.platform,arch:process.arch,repeats,samples,summaries};
  await writeFile('performance-comparison.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({sampleCount:samples.length,labCount:paths.length,baselineCommit:report.baselineCommit,refactoredCommit:report.refactoredCommit,browser:report.browser,aggregate:views.map(v=>({viewport:v.name,medianDeltaPct:Object.fromEntries(metrics.map(k=>[k,median(summaries.filter(s=>s.viewport===v.name).map(s=>s[k].deltaPct))]))}))},null,2));
 }finally{await browser.close();}

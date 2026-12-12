@@ -26,10 +26,10 @@ try{
  assert.ok(await footerFeedback.isVisible(),'Footer feedback link must be visible on mobile');
  await page.setViewportSize({width:1280,height:900});
  const paths=await page.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
- assert.equal(paths.length,43);assert.equal(new Set(paths).size,43);
+ assert.equal(paths.length,46);assert.equal(new Set(paths).size,46);
  const catalogueOrder=await page.locator('.domain').evaluateAll(ds=>ds.map(d=>({name:d.querySelector('.domain-name').textContent.trim(),titles:[...d.querySelectorAll('.tile h3')].map(t=>t.textContent.trim())})));
  const alphabetical=xs=>[...xs].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
- assert.equal(catalogueOrder.length,8);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
+ assert.equal(catalogueOrder.length,9);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
  for(const d of catalogueOrder)assert.deepEqual(d.titles,alphabetical(d.titles),'Alphabetical tools in '+d.name);
 
  // Stage 5A: preserve catalogue browsing context across combined filters.
@@ -37,18 +37,18 @@ try{
  const visibleTiles=()=>page.locator('.tile:not([hidden])').count();
  await mkdir('stage5a-screenshots',{recursive:true});
  const initialOpen=await openGroups();
- assert.deepEqual(initialOpen,Array(8).fill(false),'Every domain starts collapsed');
+ assert.deepEqual(initialOpen,Array(9).fill(false),'Every domain starts collapsed');
  const search=page.locator('#searchTools'),level=page.locator('#level'),status=page.locator('#searchStatus');
  for(const width of [1280,1100,1024,768,390]){
    await page.setViewportSize({width,height:900});
    const panel=await page.locator('.catalogue-controls').boundingBox(),results=await page.locator('#domains').boundingBox();
    assert.ok(width>=1100?results.x>=panel.x+panel.width:results.y>=panel.y+panel.height,'Responsive catalogue placement');
-   assert.equal(await status.textContent(),'43 matching tools');
+   assert.equal(await status.textContent(),'46 matching tools');
    await page.screenshot({path:'stage5a-screenshots/default-'+width+'.png',fullPage:true,animations:'disabled'});
    await level.selectOption('intro');
    await page.screenshot({path:'stage5a-screenshots/level-'+width+'.png',fullPage:true,animations:'disabled'});
    const introCount=await visibleTiles();
-   assert.ok(introCount>0&&introCount<43);
+   assert.ok(introCount>0&&introCount<46);
    assert.equal(await status.textContent(),introCount+' matching tools');
    await search.fill('wave');
    assert.equal(await visibleTiles(),1);
@@ -61,8 +61,8 @@ try{
    assert.equal(await visibleTiles(),introCount);
    await level.selectOption('');
    assert.deepEqual(await openGroups(),initialOpen);
-   assert.equal(await visibleTiles(),43);
-   assert.equal(await status.textContent(),'43 matching tools');
+   assert.equal(await visibleTiles(),46);
+   assert.equal(await status.textContent(),'46 matching tools');
    await search.fill('wave');
    await level.selectOption('intro');
    await level.selectOption('');

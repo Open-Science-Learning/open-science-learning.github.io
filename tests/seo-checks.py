@@ -196,7 +196,7 @@ def main():
     assert load_http(VERIFICATION, {"text/html"}) == VERIFICATION_BYTES
     print("SEO-4: Google ownership proof exists and matches local HTTP bytes")
     inventory = json.loads(pathlib.Path("tests/seo-inventory.json").read_text())
-    assert len(inventory) == 44 and "index.html" in inventory and VERIFICATION not in inventory
+    assert len(inventory) == 47 and "index.html" in inventory and VERIFICATION not in inventory
     local_pages = {path.name for path in pathlib.Path(".").glob("*.html")} - {VERIFICATION, "404.html"}
     assert local_pages == inventory.keys(), f"Unexpected public content inventory: {local_pages ^ inventory.keys()}"
     expected = {ROOT + (path if path != "index.html" else "") for path in inventory}
@@ -250,9 +250,9 @@ def main():
                 f"(missing {sorted(expected_related-actual_related)}, extra {sorted(actual_related-expected_related)})"
             )
     links = sum(map(len, graph.values()))
-    print("SEO-1: 44 canonical, indexable HTTP pages; sitemap and robots validated")
-    print("SEO-2: 44 unique source/HTTP titles and descriptions; audited descriptions match")
-    print(f"SEO-5: {links} crawlable page edges, 43 labs at depth one, zero broken links or orphans")
+    print("SEO-1: 47 canonical, indexable HTTP pages; sitemap and robots validated")
+    print("SEO-2: 47 unique source/HTTP titles and descriptions; audited descriptions match")
+    print(f"SEO-5: {links} crawlable page edges, 46 labs at depth one, zero broken links or orphans")
 
 
 if __name__ == "__main__":

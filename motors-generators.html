@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Electric Motors and Generators | Open Science Learning</title>
+<meta name="description" content="Compare a DC motor, AC generator and DC generator. Explore torque, magnetic flux, induced EMF, slip rings and split-ring commutation."><link rel="canonical" href="https://open-science-learning.github.io/motors-generators.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Science Learning">
+<meta property="og:title" content="Electric Motors and Generators | Open Science Learning">
+<meta property="og:description" content="Compare a DC motor, AC generator and DC generator. Explore torque, magnetic flux, induced EMF, slip rings and split-ring commutation.">
+<meta property="og:url" content="https://open-science-learning.github.io/motors-generators.html">
+<meta property="og:image" content="https://open-science-learning.github.io/social-preview.png">
+<meta property="og:image:secure_url" content="https://open-science-learning.github.io/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Science Learning — interactive physics labs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Electric Motors and Generators | Open Science Learning">
+<meta name="twitter:description" content="Compare a DC motor, AC generator and DC generator. Explore torque, magnetic flux, induced EMF, slip rings and split-ring commutation.">
+<meta name="twitter:image" content="https://open-science-learning.github.io/social-preview.png">
+<meta name="twitter:image:alt" content="Open Science Learning — interactive physics labs">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/motors-generators.html#resource","url":"https://open-science-learning.github.io/motors-generators.html","name":"Electric Motors and Generators","description":"Compare a DC motor, AC generator and DC generator. Explore torque, magnetic flux, induced EMF, slip rings and split-ring commutation.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
+<link rel="stylesheet" href="lab-base.css">
+<link rel="stylesheet" href="stage7b.css">
+<header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header>
+<main class="tool-page">
+<a class="back" href="./#tools">← All interactive tools</a>
+<section class="tool">
+<div class="eyebrow">Electricity</div>
+<h1>Electric Motors and Generators</h1>
+<p>Rotate the coil manually or play the motion to see the forces, contacts and graphs change together.</p>
+<div class="s7-tabs" role="tablist" aria-label="Experiment"><button type="button" role="tab" id="tab-motor" data-tab="motor" aria-controls="panel-motor">DC motor</button><button type="button" role="tab" id="tab-ac" data-tab="ac" aria-controls="panel-ac">AC generator</button><button type="button" role="tab" id="tab-dc" data-tab="dc" aria-controls="panel-dc">DC generator</button></div><section role="tabpanel" id="panel-motor" aria-labelledby="tab-motor"><p>A DC supply drives the coil through a split-ring commutator. The speed sets the imposed rotation.</p></section><section role="tabpanel" id="panel-ac" aria-labelledby="tab-ac" hidden><p>Two continuous slip rings keep each brush connected to the same coil end. The terminals are open-circuit.</p></section><section role="tabpanel" id="panel-dc" aria-labelledby="tab-dc" hidden><p>The split ring swaps which coil end touches each brush every half turn. The terminals are open-circuit.</p></section><div class="s7-grid"><div class="s7-visual"><figure><svg id="coil" viewBox="0 0 420 181" role="img" aria-label="Rotating coil in a uniform magnetic field" ></svg><figcaption>A and B mark the two active sides of the coil. ⊙ represents current toward us and ⊗ represents current away.</figcaption></figure><figure><svg id="rings" viewBox="0 0 420 168" role="img" aria-label="Stationary brushes and rotating ring contacts" ></svg><figcaption>The ring diagram is an end view. Each brush remains fixed as the rotor turns.</figcaption></figure><figure><svg id="waveforms" viewBox="0 0 420 235" role="img" aria-label="Flux linkage and torque or terminal EMF versus rotor angle" ></svg><figcaption>The orange cursor tracks the instantaneous angle on both plots.</figcaption></figure></div><div class="s7-controls"><label for="angle">Coil angle (°) <output id="angle-value"></output></label><input type="range" id="angle" min="0" max="360" step="0.1" value="45"><label for="field">Magnetic field (T) <output id="field-value"></output></label><input type="range" id="field" min="0" max="1" step="0.01" value="0.5"><label for="turns">Coil turns <output id="turns-value"></output></label><input type="range" id="turns" min="1" max="100" step="1" value="20"><label for="coil-area">Coil area (m²) <output id="coil-area-value"></output></label><input type="range" id="coil-area" min="0.001" max="0.05" step="0.001" value="0.01"><label for="current">Supply current (A) <output id="current-value"></output></label><input type="range" id="current" min="0" max="5" step="0.01" value="2"><label for="omega">Imposed angular speed (rad/s) <output id="omega-value"></output></label><input type="range" id="omega" min="-20" max="20" step="0.1" value="10"><label for="playback">Playback speed</label><select id="playback"><option value=".1">0.1×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select><div class="s7-actions"><button id="play" aria-pressed="false">Play</button></div></div></div><dl class="s7-results" id="machine-results"></dl>
+<p class="challenge">Find two angles where the induced EMF is zero. Switch from slip rings to the split ring and predict what changes when the rotation reverses.</p>
+<details class="science-explanation">
+  <summary>Explain the science</summary>
+  <div class="science-explanation-body">
+<p>We define the angle from the magnetic field to the coil normal and take increasing angle as positive rotation. In a uniform field the flux linkage of <i>N</i> turns is <i>NBA</i> cos θ. The negative rate of change gives the signed coil EMF. A generator here has open terminals, so it has an EMF with zero load current and no load torque.</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℰ</mi><mo>=</mo><mi>N</mi><mi>B</mi><mi>A</mi><mi>ω</mi><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></math></p>
+<p>We define terminal voltage using the indicated brush polarity convention. Continuous slip rings preserve the signed coil EMF. With a split ring, the brush connections swap at 0° and 180°. With positive rotation the split-ring generator gives a positive rectified EMF. Reversing rotation reverses its polarity. The ideal gap gives open brush contacts at both switching angles.</p>
+<p>For a fixed signed motor coil current the torque is −<i>NIBA</i> sin θ. The split ring reverses current after each half-turn so the torque drives in the selected direction. We reverse the motor supply polarity when a negative speed is selected. At zero speed the supply retains its forward polarity. We impose the angle or speed independently of torque. At the zero-torque positions the model provides no starting torque.</p>
+<p>When we pause or drag, we inspect a snapshot at the selected angular speed. To model a physically stationary coil and zero motional EMF, set angular speed to zero.</p>
+  </div>
+</details>
+</section>
+<nav class="related-labs" aria-labelledby="related-labs-heading">
+<strong id="related-labs-heading">Related laboratories</strong><ul role="list"><li><a href="induction.html">Electromagnetic induction</a></li><li><a href="magnetic-force.html">Force on a current-carrying wire</a></li><li><a href="bridge-rectifier.html">Bridge rectifier</a></li></ul>
+</nav>
+</main><footer></footer>
+<script src="lab-utils.js"></script>
+<script src="stage7b-models.js" defer></script>
+<script src="stage7b-ui.js" defer></script>
+<script src="motors-generators.js" defer></script>
+<script src="lab-common.js" defer></script>
+<script src="site-footer.js" defer></script>
+<script src="site-analytics.js" defer></script>
+</html>
