@@ -111,8 +111,10 @@ try {
       const point = svg.createSVGPoint();
       point.x = 139;
       point.y = 137.9;
-      const { x, y } = point.matrixTransform(svg.getScreenCTM());
-      return { x, y };
+      const transform = svg.getScreenCTM();
+      const { x, y } = point.matrixTransform(transform);
+      // Pointer events can round to a CSS pixel. Convert that error to model metres.
+      return { x, y, depthTolerance: 1 / (transform.d * 198) + 0.0001 };
     });
     if (touch) await page.touchscreen.tap(target.x, target.y);
     else {
@@ -122,7 +124,9 @@ try {
       await page.mouse.up();
     }
     assert.equal(await page.locator('#buoyancy-mode').inputValue(), 'held');
-    assert.ok(Math.abs(Number(await page.locator('#depth').inputValue()) - 0.05) < 0.002);
+    const pointerDepth = Number(await page.locator('#depth').inputValue());
+    assert.ok(Math.abs(pointerDepth - 0.05) <= target.depthTolerance,
+      `Pointer depth ${pointerDepth} m at ${viewport.width}px differs from 0.05 m by more than one CSS pixel`);
     assert.equal(await page.locator('#depth + .osc-exact-row input').getAttribute('max'), '0.1');
     await numeric(page, 'depth', 0.05);
     assert.match(await page.locator('#buoyancy-results').innerText(), /4.905 N up/);
