@@ -156,10 +156,12 @@ if(name==='first-law'){
   near(await readApparatus(50),320.05,0.51);
   near(await readApparatus(75),106.43,0.51);
   await shot('reset-and-heat');
-  const pressureAxis = page.getByLabel('Pressure axis maximum (kPa)');
+  const pressureAxis = page.getByRole('combobox',{name:'Pressure axis maximum',exact:true});
   await page.locator('#heat + .osc-exact-row input').focus();
-  await page.keyboard.press('Tab');
-  assert.ok(await pressureAxis.evaluate(control=>control===document.activeElement));
+  for(const control of [page.locator('#apply'),page.locator('#reset'),pressureAxis]){
+    await page.keyboard.press('Tab');
+    assert.ok(await control.evaluate(element=>element===document.activeElement));
+  }
   await page.keyboard.press('ArrowDown');
   assert.equal(await pressureAxis.inputValue(),'1000');
   assert.ok(await pressureAxis.evaluate(control=>control.matches(':focus-visible')));

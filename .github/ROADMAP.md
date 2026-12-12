@@ -429,3 +429,11 @@ Certified executable candidate `810ebc1bd1ce1d527d436315f1be2899497b2c1e` with a
 SEO-8A through SEO-8D are complete and await approval. The [detailed SEO-8 ledger](SEO-8-AUDIT.md) and [44-page evidence inventory](SEO-8-INVENTORY.json) pin production to `a65effa9ca797a397fa9abf747136d2a3d32c48e`, document exact response matches, external sources, observed search suggestions, per-page intent and 22 P1, 13 P2 and nine retain decisions. The approval package includes an optional heading semantics review. No public website content changes were made. The recorded production regression run failed a homepage disclosure-state assertion in all three browser engines. Recheck that qualification before certifying implementation.
 
 The 13 December Search Console checkpoint is recorded in the SEO ledger. Google supplied four initial impressions, with no clicks or disclosed query evidence, and sitemap processing remains externally unresolved. Live serving matched the audited revision. The next eligible task is approval of the recommendations, followed by SEO-8E on the appropriate current production baseline. Integration requires SEO-8F certification and authorisation. Main Stage 6 classroom evaluation remains outside this workstream.
+
+### SEO-8E approved implementation candidate
+
+All 22 P1 and 13 P2 recommendations were implemented together on `seo/seo-8-keyword-optimisation` from the current `main` revision, including the optional aliases and heading accessibility update. See the [SEO-8 implementation record](SEO-8-AUDIT.md#seo-8e-implementation-record) for the changes and homepage regression assertion correction. The next eligible task is SEO-8F candidate certification. Integration awaits separate authorisation.
+
+### SEO-8F pre-integration certification — 2026-12-13 NZDT
+
+The [SEO-8 audit ledger](SEO-8-AUDIT.md#seo-8f-pre-integration-certification--13-december-2026-nzdt) records successful Chromium, Firefox and WebKit regression, reconciliation of all 54 CI archives and 633 manifest-declared screenshot hashes, and complete paired performance and nine-shard stability results. Certified website payload `0a6ae325fdfd5b7aae2f099ec103a1aa084c2c90`. [Draft PR #18](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/18) awaits separate integration authorisation and post-merge production verification.

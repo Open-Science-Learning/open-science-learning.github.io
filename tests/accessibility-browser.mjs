@@ -35,7 +35,7 @@ try{
        const missingAlt=[...document.querySelectorAll('img:not([alt])')].filter(visible).length;
        const unlabeledSvg=[...document.querySelectorAll('svg:not([aria-hidden="true"])')].filter(e=>visible(e)&&!e.getAttribute('aria-label')&&!e.querySelector('title')&&e.getAttribute('role')==='img').length;
        const clipped=[...document.querySelectorAll('input,select,button,a')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1}).map(e=>e.id||e.getAttribute('aria-label')||e.textContent.trim().slice(0,30));
-       const levelOneHeadings=[...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role="heading"]')].filter(e=>e.tagName==='H1'||e.getAttribute('aria-level')==='1');
+       const levelOneHeadings=document.querySelectorAll('main h1');
        return {unnamed,missingAlt,unlabeledSvg,clipped,contrastText:contrastText.slice(0,12),overflow:document.documentElement.scrollWidth>innerWidth+1,levelOneHeadings:levelOneHeadings.length};
      });
      if(result.unnamed.length)problems.push(path+' '+viewport.width+': unnamed controls/links '+result.unnamed.join(', '));
@@ -43,7 +43,7 @@ try{
      if(result.unlabeledSvg)problems.push(path+' '+viewport.width+': '+result.unlabeledSvg+' named SVGs lack an accessible name');
      if(result.clipped.length)problems.push(path+' '+viewport.width+': clipped controls '+result.clipped.join(', '));
      if(result.overflow)problems.push(path+' '+viewport.width+': horizontal document overflow');
-     if(result.levelOneHeadings!==1)problems.push(path+' '+viewport.width+': expected one accessible level-one heading, found '+result.levelOneHeadings);
+     if(result.levelOneHeadings!==1)problems.push(path+' '+viewport.width+': expected one native H1 inside main, found '+result.levelOneHeadings);
      if(result.contrastText.length)problems.push(path+' '+viewport.width+': low text contrast '+JSON.stringify(result.contrastText));
      checks++;await page.close();
    }

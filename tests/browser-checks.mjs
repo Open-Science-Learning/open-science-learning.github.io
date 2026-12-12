@@ -37,6 +37,7 @@ try{
  const visibleTiles=()=>page.locator('.tile:not([hidden])').count();
  await mkdir('stage5a-screenshots',{recursive:true});
  const initialOpen=await openGroups();
+ assert.deepEqual(initialOpen,Array(8).fill(false),'Every domain starts collapsed');
  const search=page.locator('#searchTools'),level=page.locator('#level'),status=page.locator('#searchStatus');
  for(const width of [1280,1100,1024,768,390]){
    await page.setViewportSize({width,height:900});
@@ -73,8 +74,31 @@ try{
    await page.locator('#collapseAll').click();
    await page.locator('.domain summary').nth(1).focus();
    await page.keyboard.press('Enter');
-   assert.deepEqual(await openGroups(),initialOpen);
+   assert.deepEqual(await openGroups(),initialOpen.map((_,i)=>i===1),'Enter opens only the focused summary');
+   await page.keyboard.press('Enter');
+   assert.deepEqual(await openGroups(),initialOpen,'Enter closes the focused summary again');
  }
+ for(const [query,path,suggestedLevel] of [
+   ['polarisation','polarization.html','senior'],
+   ['polarization','polarization.html','senior'],
+   ['potential divider','potential-divider.html','senior'],
+   ['voltage divider','potential-divider.html','senior'],
+   ['travelling wave','wave-explorer.html','intro'],
+   ['traveling wave','wave-explorer.html','intro']
+ ]){
+   await search.fill(query);
+   const tile=page.locator(`a.tile[href="${path}"]`);
+   assert.ok(await tile.isVisible(),query);
+   const actualLevel=await tile.getAttribute('data-level');
+   assert.equal(actualLevel,suggestedLevel,query);
+   await level.selectOption(actualLevel);
+   assert.ok(await tile.isVisible(),query+' with matching level');
+   await level.selectOption(actualLevel==='intro'?'senior':'intro');
+   assert.ok(!(await tile.isVisible()),query+' with different level');
+   await level.selectOption('');
+ }
+ await search.fill('');
+ assert.deepEqual(await openGroups(),initialOpen);
  await page.setViewportSize({width:1280,height:900});
  // Stage 5B: capture inquiry prompts and expanded explanations at each viewport.
  await mkdir('stage5b-screenshots',{recursive:true});
@@ -200,7 +224,7 @@ try{
        assert.equal(analytics.token,'31aa2017f59545979f5ee699ec0c229c');
        assert.equal(await p.locator('script[data-cf-beacon]').count(),1);
        await p.locator('.osc-nav').waitFor({timeout:5000});
-       const labTitle=(await p.locator('main .tool h3').first().textContent()).trim();
+       const labTitle=(await p.locator('main .tool h1').first().textContent()).trim();
        const labFeedback=p.locator('.osc-lab-feedback');
        assert.equal(await labFeedback.count(),1);assert.equal(await labFeedback.getAttribute('target'),'_blank');
        assert.ok(await labFeedback.isVisible(),path+' feedback link must be visible');

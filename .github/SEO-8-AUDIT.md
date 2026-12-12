@@ -2,9 +2,9 @@
 
 Research checkpoint 2026-12-13 NZDT. Production baseline [`a65effa9ca797a397fa9abf747136d2a3d32c48e`](https://github.com/Open-Science-Learning/open-science-learning.github.io/commit/a65effa9ca797a397fa9abf747136d2a3d32c48e).
 
-## Decision requested
+## Decision
 
-Approve the 22 P1 proposals as the first implementation batch and optionally approve the 13 P2 proposals as a second batch. The 9 Keep entries retain their existing page-specific copy. Review the heading semantics option independently. All copy in this document is proposed. Any integration of website changes requires authorisation after certification.
+The project owner approved P1 and P2 in a single pass, including catalogue aliases and heading semantics. The nine Keep entries retain their page-specific SEO copy. The inventory below preserves the original proposals for traceability. Integration requires authorisation after certification.
 
 ## Baseline and completion criteria
 
@@ -13,8 +13,8 @@ Approve the 22 P1 proposals as the first implementation batch and optionally app
 | SEO-8A | Complete. Individually retrieved and examined 44 HTML pages from the pinned source revision. All 44 production requests returned HTTP 200 and matched the Git blob hashes. Catalogue links and the sitemap were reconciled against the inventory. See [source inventory and research observations](SEO-8-INVENTORY.json) for the complete heading hierarchy, introductory text, explanation extracts, literal internal anchors and destinations, structured data, controls, source hashes and distinct targeting inference. |
 | SEO-8B | Complete to the qualitative evidence standard. Used a topic-specific web search for each page, expanded sparse results with focused searches, reviewed curriculum sources and retrieved 62 English autocomplete responses across seven market hints. The inventory records seeds, references, status and exact returned suggestions. |
 | SEO-8C | Complete. The 44 recommendations below cover eight domains and the catalogue. Each includes an audience, intent, related and long-tail terms, evidence, qualitative confidence and overlap assessment. |
-| SEO-8D | Complete. Page proposals are prioritised and provide copy or a scoped change. See the heading semantics option and metadata consistency requirements below. Website content awaits approval. |
-| SEO-8E | Pending approval of SEO-8D. Re-read production and main, compare with this snapshot, retest the existing homepage qualification and create the approved implementation branch. |
+| SEO-8D | Complete. Page proposals are prioritised and provide copy or a scoped change. See the heading semantics option and metadata consistency requirements below. The project owner approved P1 and P2 together. |
+| SEO-8E | Implemented together on `seo/seo-8-keyword-optimisation` from `a6b1d42acbb3593bcc2dd94134fe25cb9883f305`. See the implementation record below. |
 | SEO-8F | Pending implementation and integration authorisation. Verify mapped copy, raw and rendered SEO data, canonicals, schema, crawlability, links and sitemap integrity across 44 pages. Run scientific and three-engine regression, relevant baseline comparisons, inspect native screenshots for visible changes and reconcile CI artifacts before requesting integration. Check Pages deployment and live bytes afterwards. |
 
 Production verifier [48981632552](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48981632552) passed. Paired performance and stability workflows [48981632316](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48981632316) and [48981632353](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48981632353) recorded success. This audit did not reconcile their benchmark artifacts. Regression [48981632308](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48981632308) failed in Chromium, Firefox and WebKit. The retrieved logs for jobs 150655619989, 150655620242 and 150655620149 show the same targeted browser assertion on the eight homepage disclosure states. The second state was open where the expected state was closed. Record this as an existing baseline qualification. Identify the test state that caused it and reverify on the implementation baseline before certification.
@@ -1454,5 +1454,45 @@ The linked JSON holds the complete literal anchors and schema for each URL, incl
 - **Public corroboration.** The sitemap returned HTTP 200 on the audited production revision, with 44 unique page locations and an exact pinned Git blob match. Continue treating the Google processing discrepancy as external monitoring. Keep the existing sitemap in place.
 - **Weekly during initial indexing.** Capture Google Sitemaps, aggregate Page indexing, individually inspected URLs and Bing sitemap and index observations. Keep date read, next processing or error details, indexed and excluded totals and inspection samples distinct. Check direct serving only when a concrete change or incident warrants it.
 - **Monthly as data becomes adequate.** In Search Console and Bing Webmaster Tools, compare equal completed date ranges by search surface and geography. Export impressions, clicks, CTR, average position, landing page and query. Join reported query/page rows to this mapping. Track unmapped queries and overlapping URLs, leaving suppressed data unavailable. Cloudflare Web Analytics supplies supplementary landing-page and geography context and available referrer information. Treat organic attribution and query metrics as search-console measures. Keep account data out of the public repo.
-- **Implementation record.** Public website copy edits are pending approval. The audit’s successful HTTP and source comparisons are baseline evidence only. They are independent of implementation certification and subsequent organic search outcomes.
-- **Next eligible task.** Obtain approval for the P1, P2 and optional heading-semantic scope. After approval, start SEO-8E by rechecking the current production revision, reviewing the pre-existing homepage disclosure failure, and creating the implementation branch from the appropriate current baseline. SEO-8F integration requires separate authorisation. Main Stage 6 classroom evaluation remains outside this workstream.
+- **Implementation record.** Approved website copy is implemented on the candidate branch. The audit’s successful HTTP and source comparisons are baseline evidence only. They are independent of implementation certification and subsequent organic search outcomes.
+- **Next eligible task.** Obtain integration authorisation for the certified website payload, reverify current ancestry and complete post-integration production checks. Main Stage 6 classroom evaluation remains outside this workstream.
+
+## SEO-8E implementation record
+
+P1 and P2 were implemented together, including the homepage headline, the Gas Laws introduction and the X-Ray half-value-layer explanation. The Gas Laws introduction retains a direction to drag the piston left or right. Updated HTML, Open Graph, Twitter and JSON-LD values are aligned. Contextual anchors were made more specific for the two collision intents and the two decay intents. Catalogue search matches the approved spelling and terminology aliases without changing the tile labels or existing grouping. All 43 laboratory titles are native H1 headings and the affected subordinate headings use H2. Existing laboratory heading styles and feedback form labels carry forward.
+
+The pre-existing homepage regression failure came from an assertion that expected the page's initial disclosure state after pressing Enter on the second summary. With all groups initially closed, Enter should open just that group. The revised test checks the initial state, the opened group and closing it with Enter a second time. The site keeps its approved collapsed default.
+
+The persistent raw description inventory now checks the approved descriptions. The browser suites check all three pairs of search aliases with combined level filters and a native H1 in the main content. Canonicals, sitemap, crawl rules, model calculations and lab controls were preserved. Candidate verification and production integration are tracked under SEO-8F.
+
+### Candidate verification checkpoint
+
+The dedicated project account pushed the executable candidate `5ad5da360ac586152c90bfd1f7574274f4f7c71a` to [draft PR #18](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/18). Local raw checks validated 44 unique titles and descriptions, 44 canonicals, robots, sitemap, 168 crawlable edges and 43 labs at depth one. Raw HTML comparison confirmed seven title changes, 33 description changes and exact script preservation on the 43 laboratory pages. Chromium, Firefox and WebKit each passed rendered metadata and navigation, 89 accessibility checks and 1,031 browser science assertions. The computed laboratory title styles matched the production baseline at 1280, 768 and 390 pixels in all three engines. The three copy changes were inspected in 27 captures across those sizes and engines.
+
+The initial [three-engine CI run 48988050991](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48988050991) progressed past the fixed homepage checks and failed in the historical Stage 4E test at the First Law pressure-axis combobox. Its locator expected an obsolete label. After selecting the current named combobox, the test also needed to reflect the actual Tab sequence through Transfer heat and Reset. The test-only follow-up keeps the keyboard order, selection change and focus visibility assertions.
+
+The final regression and benchmark reconciliation are recorded below. Integration and production verification require separate authorisation.
+
+## SEO-8F pre-integration certification — 13 December 2026 NZDT
+
+The certified website and tests are from candidate `0a6ae325fdfd5b7aae2f099ec103a1aa084c2c90`, paired with production baseline `a6b1d42acbb3593bcc2dd94134fe25cb9883f305`. The baseline archive matches the 44 previously verified production HTML files. The [regression run](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/48989990309) passed in Chromium, Firefox and WebKit with successful SEO, responsive, accessibility, science and anonymity checks. Job logs and screenshot manifests name CI merge `a36857626dd0b46d8869986112f8d6a4289ea56c`. GitHub’s comparison confirmed that merge and the candidate have identical trees.
+
+### Artifact reconciliation
+
+I retrieved all 54 GitHub archives and matched ZIP byte lengths, advertised SHA-256 hashes and entry counts against job logs. ZIP CRC checks and PNG structural verification passed for 1,948 images. Twelve JSON manifests matched the tested merge, browser and available evidence. All 633 manifest-declared image hashes matched, including 387 science-explanation screenshots spanning 43 labs and three widths in each of three browsers. The Chromium Stage 4E archive contains one documented additional touch capture. I reviewed the changed homepage, Gas Laws and X-ray copy in 27 CI captures and checked 63 visible link-label instances across 54 more captures. Six ambiguous OCR readings were resolved by inspecting the corresponding images.
+
+### Paired benchmarks
+
+The local Chromium performance comparison measured 516 cold, 516 warm and 300 outlier observations. The resource-transfer sums reconciled in all 1,332 observations. Median per-lab load changed +0.25% on desktop and +3.97% on mobile. Across the 564 animation windows the frame interval median was 16.7 ms on each revision. The baseline and candidate had 5 and 8 frame intervals above 50 ms and 9 and 7 long tasks, respectively. The report measures `5ad5da360ac586152c90bfd1f7574274f4f7c71a`, which matches the certified candidate’s website bytes. Raw report SHA-256 `6961b06679ec8a1c11b95ca7d34037af5de46c16615e9e5b35273a886976e75b`.
+
+All nine local paired stability shards passed. I reconciled 516 ordinary sessions, 173,556 control operations, 96 targeted interaction sessions and 48 Chromium retention sessions. The per-page comparisons match the raw checkpoints. Both revisions had 13 as the maximum additional listener count and 18 as the maximum additional node count in retention runs. All Chromium retention checkpoints recorded one document. Aggregate median settled heap was 2,446,202 bytes on the baseline and 2,446,306 bytes on the candidate. The RMS Speed shard had a larger measured heap increase from its lower initial reading, with settled medians of 2,555,894 and 2,556,120 bytes respectively. Firefox and WebKit do not expose the Chromium heap, document and listener counters in this harness.
+
+| Engine | Baseline mean control round | Candidate mean control round | Median expand and collapse time on both revisions |
+| --- | ---: | ---: | ---: |
+| Chromium 158.0.8127.0 | 128.409 ms | 128.774 ms | 33.3 ms |
+| Firefox 159.0 | 175.714 ms | 180.988 ms | 33.0 ms |
+| WebKit 27.2 | 185.612 ms | 192.367 ms | 33.0 ms |
+
+These timing measurements describe parallel runs on one local host. The evidence package contains all nine stability reports, performance data and reconciliation inventories. Package SHA-256 `d4906192a24970f2af9771e9367ea65eef8f57530ebe6ade986f9b81438914a0`.
+
+Pre-integration evidence is complete. [PR #18](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/18) awaits integration authorisation. Production deployment and its post-integration checks remain pending.
