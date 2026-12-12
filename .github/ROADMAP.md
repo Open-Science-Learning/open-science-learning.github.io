@@ -423,3 +423,9 @@ Certified executable candidate `810ebc1bd1ce1d527d436315f1be2899497b2c1e` with a
 ### Stage 6A.0 formally closed — 2026-12-11 NZDT
 
 [D2 is complete](STAGE-6A0-AUDIT.md). PR #14 merged the exact certified tree as `8a2bba7238749d74aa18af0407c4f0805263c02f`. Follow-up `3efd1bf91c936fa79c4e4cb3409ea51f940c39ba` corrected the HTML title check in the production verifier. The deployed public files match the merge revision byte for byte. Pages, three-engine regression, 59 HTTP and hash checks, 44 browser page checks and targeted live interactions passed. Main Stage 6 classroom evaluation awaits separate authorisation.
+
+## SEO-8 keyword research and optimisation — 2026-12-13 NZDT
+
+SEO-8A through SEO-8D are complete and await approval. The [detailed SEO-8 ledger](SEO-8-AUDIT.md) and [44-page evidence inventory](SEO-8-INVENTORY.json) pin production to `a65effa9ca797a397fa9abf747136d2a3d32c48e`, document exact response matches, external sources, observed search suggestions, per-page intent and 22 P1, 13 P2 and nine retain decisions. The approval package includes an optional heading semantics review. No public website content changes were made. The recorded production regression run failed a homepage disclosure-state assertion in all three browser engines. Recheck that qualification before certifying implementation.
+
+The 13 December Search Console checkpoint is recorded in the SEO ledger. Google supplied four initial impressions, with no clicks or disclosed query evidence, and sitemap processing remains externally unresolved. Live serving matched the audited revision. The next eligible task is approval of the recommendations, followed by SEO-8E on the appropriate current production baseline. Integration requires SEO-8F certification and authorisation. Main Stage 6 classroom evaluation remains outside this workstream.
