@@ -228,3 +228,7 @@ Google Sitemaps showed “Couldn't fetch”, last read 9 December, with zero dis
 ### SEO-8E approved implementation candidate
 
 All 22 P1 and 13 P2 recommendations were implemented together on `seo/seo-8-keyword-optimisation` from the current `main` revision, including the optional aliases and heading accessibility update. See the [SEO-8 implementation record](SEO-8-AUDIT.md#seo-8e-implementation-record) for the changes and homepage regression assertion correction. The next eligible task is SEO-8F candidate certification. Integration awaits separate authorisation.
+
+### SEO-8F pre-integration certification — 2026-12-13 NZDT
+
+The [SEO-8 audit ledger](SEO-8-AUDIT.md#seo-8f-pre-integration-certification--13-december-2026-nzdt) records successful Chromium, Firefox and WebKit regression, reconciliation of all 54 CI archives and 633 manifest-declared screenshot hashes, and complete paired performance and nine-shard stability results. Certified website payload `0a6ae325fdfd5b7aae2f099ec103a1aa084c2c90`. [Draft PR #18](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/18) awaits separate integration authorisation and post-merge production verification.
