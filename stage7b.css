@@ -9,6 +9,7 @@
 .s7-tabs,.s7-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .s7-tabs button[aria-selected=true]{background:#165c59;color:#fff;border-color:#165c59}
 .s7-controls select,.s7-controls input[type=number]{max-width:100%;font:inherit}
+.s7-controls input[type=range]:disabled+.osc-exact-row{display:none}
 .s7-controls label output{font-variant-numeric:tabular-nums}
 .s7-controls .s7-choice{display:flex;gap:8px;align-items:baseline}
 .s7-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:12px 0}

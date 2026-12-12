@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { $, model, number, fmt, text, results, tabs, updateRange, drag, line, label, marker } = OSC7UI;
+  const { $, model, number, fmt, text, results, tabs, updateRange, setMaximum, drag, line, label, marker } = OSC7UI;
   const instruments = {
     ruler: { max: 300, specimens: [123.4, 203.5, 78.49, 152.5] },
     caliper: { max: 150, specimens: [12.34, 78.45, 104.74, 31.86] },
@@ -23,7 +23,7 @@
     const decimals = kind === 'ruler' ? 0 : kind === 'caliper' ? 1 : 2;
     const truth = specimens[specimen % specimens.length];
     $('resolution').disabled = kind !== 'ruler';
-    $('cursor').max = max;
+    setMaximum('cursor', max);
     const cursor = number('cursor');
     const offset = number('offset');
     const indicated = model.quantise(cursor + offset, increment);
@@ -83,6 +83,7 @@
 
   function repeat(reset = false) {
     if (reset) taken = 0;
+    $('reference-length-controls').hidden = !$('repeat-truth').checked;
     const limit = number('trial-limit');
     const truth = number('repeat-length');
     const values = model.measurements(taken, truth, number('bias'), number('scatter'), number('seed'), Number($('repeat-resolution').value));

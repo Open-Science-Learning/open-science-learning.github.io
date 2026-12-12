@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { $, model, number, fmt, text, results, updateRange, drag, line, label, marker, arrow } = OSC7UI;
+  const { $, model, number, fmt, text, results, updateRange, setMaximum, drag, line, label, marker, arrow } = OSC7UI;
   const surface = 128;
   const pixelsPerMetre = 198;
 
@@ -8,7 +8,7 @@
     const area = number('area'), height = number('height'), fluid = number('fluid-density');
     const mode = $('buoyancy-mode').value;
     const depth = $('depth');
-    depth.max = String(height);
+    setMaximum('depth', height);
     depth.disabled = mode === 'free';
     const state = model.buoyancy(area, height, number('object-density'), fluid, mode, number('depth'));
     for (const id of ['area', 'height', 'object-density', 'fluid-density']) text(id + '-value', $(id).value);

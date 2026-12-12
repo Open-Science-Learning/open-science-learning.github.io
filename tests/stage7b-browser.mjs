@@ -67,6 +67,7 @@ try {
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#tab-repeats').getAttribute('aria-selected'), 'true');
     await numeric(page, 'trial-limit', 4);
+    assert.equal(await page.locator('#repeat-length').isVisible(), false);
     await page.locator('#sample').click();
     await page.locator('#sample-all').click();
     const sample = await page.locator('#readings').innerText();
@@ -102,9 +103,15 @@ try {
       return { x, y };
     });
     if (touch) await page.touchscreen.tap(target.x, target.y);
-    else await page.mouse.click(target.x, target.y);
+    else {
+      await page.mouse.move(target.x, target.y - 5);
+      await page.mouse.down();
+      await page.mouse.move(target.x, target.y, { steps: 3 });
+      await page.mouse.up();
+    }
     assert.equal(await page.locator('#buoyancy-mode').inputValue(), 'held');
     assert.ok(Math.abs(Number(await page.locator('#depth').inputValue()) - 0.05) < 0.002);
+    assert.equal(await page.locator('#depth + .osc-exact-row input').getAttribute('max'), '0.1');
     await numeric(page, 'depth', 0.05);
     assert.match(await page.locator('#buoyancy-results').innerText(), /4.905 N up/);
     await audit(page, 'held', viewport.width);

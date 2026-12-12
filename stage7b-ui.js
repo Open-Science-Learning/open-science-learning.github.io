@@ -54,6 +54,16 @@
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  function setMaximum(id, value) {
+    const range = $(id);
+    range.max = String(value);
+    const exact = range.nextElementSibling?.querySelector('input[type=number]');
+    if (exact) {
+      exact.max = range.max;
+      if (document.activeElement !== exact) exact.value = range.value;
+    }
+  }
+
   function drag(svg, onDrag) {
     function update(event) {
       const point = svg.createSVGPoint();
@@ -89,5 +99,5 @@
     return `<circle cx="${x}" cy="${y}" r="4.5" fill="${fill}" stroke="white"/>`;
   }
 
-  window.OSC7UI = { $, model, number, fmt, text, results, tabs, updateRange, drag, line, label, arrow, marker };
+  window.OSC7UI = { $, model, number, fmt, text, results, tabs, updateRange, setMaximum, drag, line, label, arrow, marker };
 })();
