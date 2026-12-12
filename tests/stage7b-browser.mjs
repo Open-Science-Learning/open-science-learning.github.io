@@ -24,6 +24,18 @@ async function audit(page, name, width) {
     })
   );
   assert.deepEqual(clipping, [], name + ' SVG labels within the viewport');
+  const overlapping = await page.locator('#instrument-view:visible, #tank:visible').evaluateAll(svgs =>
+    svgs.flatMap(svg => {
+      const labels = [...svg.querySelectorAll('text')];
+      return labels.flatMap((left, index) => labels.slice(index + 1).flatMap(right => {
+        const a = left.getBBox(), b = right.getBBox();
+        const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+        const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+        return width > 1 && height > 1 ? [left.textContent + ' / ' + right.textContent] : [];
+      }));
+    })
+  );
+  assert.deepEqual(overlapping, [], name + ' apparatus labels remain distinct');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ' page fits');
   const file = `${engine}-${width}-${name}.png`;
   const bytes = await page.locator('.tool').screenshot({ path: `${directory}/${file}`, animations: 'disabled' });

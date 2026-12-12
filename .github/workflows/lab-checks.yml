@@ -40,6 +40,18 @@ jobs:
         run: |
           python3 tests/seo-checks.py
           PW_BROWSER=${{ matrix.browser }} node tests/seo-browser.mjs
+      - name: Verify Stage 7B models, interactions and responsive layouts
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage7b-models.mjs
+          node tests/stage7b-browser.mjs
+      - name: Upload Stage 7B screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage7b-screenshots-${{ matrix.browser }}
+          path: stage7b-screenshots/
+          if-no-files-found: error
       - name: Run desktop, tablet, mobile and feedback checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
@@ -116,18 +128,6 @@ jobs:
           node tests/playback-models.mjs
           node tests/science-models.mjs
           node tests/science-browser.mjs
-      - name: Verify Stage 7B models, interactions and responsive layouts
-        env:
-          PW_BROWSER: ${{ matrix.browser }}
-        run: |
-          node tests/stage7b-models.mjs
-          node tests/stage7b-browser.mjs
-      - name: Upload Stage 7B screenshots
-        uses: actions/upload-artifact@v4
-        with:
-          name: stage7b-screenshots-${{ matrix.browser }}
-          path: stage7b-screenshots/
-          if-no-files-found: error
       - name: Run Stage 4A mechanics audit
         env:
           PW_BROWSER: ${{ matrix.browser }}

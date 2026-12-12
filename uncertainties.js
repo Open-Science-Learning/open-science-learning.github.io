@@ -31,7 +31,7 @@
     const scaleStep = kind === 'caliper' ? 1 : kind === 'micrometer' ? 0.5 : increment;
     const main = Math.floor((indicated + 1e-9) / scaleStep) * scaleStep;
     const mainX = 140;
-    const gap = kind === 'ruler' ? 46 : 25;
+    const gap = { ruler: 46, caliper: 25, micrometer: 36 }[kind];
     const graduationX = value => mainX + (value - main) * gap / scaleStep;
     let picture = label(30, 23, 'Specimen and measuring cursor') +
       `<rect x="30" y="43" width="${map(truth) - 30}" height="29" rx="4" fill="#b5d8d2" stroke="#245b60"/>` +
@@ -39,11 +39,12 @@
       line(map(cursor), 30, map(cursor), 92, '#a35617', 3);
     if (kind !== 'ruler') picture += line(30, 35, 30, 76, '#245b60', 4);
     picture += label(30, 127, 'Instrument scale (mm)') + line(30, 164, 390, 164);
-    const tickCount = kind === 'ruler' ? 5 : 9;
+    const tickCount = { ruler: 5, caliper: 9, micrometer: 6 }[kind];
     for (let i = -2; i <= tickCount; i++) {
       const value = main + i * scaleStep;
+      if (value < Math.min(0, indicated) || value > Math.max(max, indicated)) continue;
       const x = graduationX(value);
-      picture += line(x, 151, x, 164) + label(x, 146, fmt(value, kind === 'micrometer' ? 1 : 0), 'middle');
+      picture += line(x, 151, x, 164) + label(x, 146, String(value), 'middle');
     }
 
     const index = Math.round((indicated - main) / increment);

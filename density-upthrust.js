@@ -11,14 +11,15 @@
     setMaximum('depth', height);
     depth.disabled = mode === 'free';
     const state = model.buoyancy(area, height, number('object-density'), fluid, mode, number('depth'));
+    if (mode === 'free') depth.value = String(state.depth);
     for (const id of ['area', 'height', 'object-density', 'fluid-density']) text(id + '-value', $(id).value);
     text('depth-value', fmt(state.depth, 4));
 
-    const bottom = surface + pixelsPerMetre * state.depth;
+    const floor = 239;
+    const bottom = state.support > 0 ? floor : surface + pixelsPerMetre * state.depth;
     const top = bottom - pixelsPerMetre * height;
     const width = 35 + 300 * Math.sqrt(area);
     const left = 139 - width / 2;
-    const floor = state.support > 0 ? bottom : 239;
     let tank = `<rect x="24" y="${surface}" width="230" height="${floor - surface}" fill="#daeff8"/>
       <path d="M24 22 V${floor} H254 V22" fill="none" stroke="#245b60" stroke-width="2"/>
       <rect x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="#f4dfbb" stroke="#755118"/>
@@ -34,7 +35,7 @@
       [394, state.support || state.hold, '#356fa8', netLabel]
     ]) {
       if (Math.abs(force) > 1e-9) tank += arrow(x, 130, x, 130 - force * scale, color);
-      tank += label(x, 222, name, 'middle');
+      tank += label(x, x === 394 ? 240 : 222, name, 'middle');
     }
     $('tank').innerHTML = tank;
     const maximum = fluid * 9.81 * area * height;
