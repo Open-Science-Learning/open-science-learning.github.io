@@ -45,3 +45,16 @@ Candidate based on `7fbdb63397a53354f5fa5296f090ccc46ec08623`, which includes th
 Chromium screenshot review identified crowded micrometer scale numbers and force labels. The follow-up widens micrometer graduations, staggers the force labels, and adds a browser label-overlap regression check. The tank bottom stays fixed when the sink/float condition changes.
 
 Batch release requires candidate CI, visual and benchmark review, integration and live production verification. Stage 7C remains outside this batch.
+
+
+## Stage 7B closed — 13 December 2026 NZDT
+
+[PR #19](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/19) merged as `0ea183db1e17e2fff42763a4583b4589df9c18e8` with the same tree as reviewed candidate `82fb4b2546da63d7cec4508c40ebec160fb2c767`. Production now contains 46 laboratories in nine domains and 47 canonical URLs. Regression #379, performance #72, stability #69, Pages #93 and production verification #32 passed. All 68 HTTP responses returned 200 with matching hashes. All 47 browser page checks passed without errors. Stage 7C remains unstarted.
+
+### Certification evidence
+
+- Baseline `7fbdb63397a53354f5fa5296f090ccc46ec08623`. Branch and PR regressions #377 and #378 passed in Chromium, Firefox and WebKit. Candidate performance #71 and stability #68 passed. Local checks passed 86 numerical comparisons and the seed, feasibility and contact checks. SEO checks found 185 crawlable links and no orphans.
+- Screenshot review for run 49041644093 covered 14 states at 390, 768 and 1440 pixels in each engine. Verified 126 manifest hashes, compared whole images pixel by pixel with the previous candidate and inspected the scientific regions of each at native resolution. The winding crossed label A at 90° in the earlier candidate. The corrected side labels cleared the winding in all 36 machine captures. Two additional Firefox mobile differences were reviewed in the held and infeasible graph views. The other 88 images were unchanged.
+- Independently checked all ten archive digests for each of the candidate and merge runs. Recomputed load and animation medians, frame percentiles, paired outlier statistics and endpoint stability differences from raw data. Summaries agreed. Post-merge runs [49043722330](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49043722330) and [49043722339](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49043722339) used the same Stage 7A baseline. Across 43 existing labs the median load change was +0.25% desktop and +0.76% mobile. Median two-frame readiness changed by −0.22% and −0.54% respectively. Median transfer size rose 0.76% on each. These are run-specific observations.
+- New labs were measured separately with 18 load and 18 stability samples. No net DOM node growth occurred in those stability samples. Chromium reported no net listener growth. Other engines did not report listener counts. The motor recorded 91 callbacks in each of six active windows and zero in all six paused windows. Active frame p95 was 16.70–16.75 ms.
+- [Production report](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49043722356) passed on the first attempt. This certification covers the deployed revision and does not establish external indexing or classroom outcomes.

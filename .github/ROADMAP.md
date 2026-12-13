@@ -461,3 +461,10 @@ User approves extending existing potentiometer.html with accessible tabs for Pot
 ### Stage 7B candidate implementation — 2026-12-13 NZDT
 
 Implemented [Uncertainties and Errors](../uncertainties.html), [Density and Upthrust](../density-upthrust.html) and [Electric Motors and Generators](../motors-generators.html) on `stage-7b/scientific-laboratory-expansion`. Updated homepage, sitemap, contextual navigation, search metadata and inventories to 46 laboratories and 47 canonical URLs. The [Stage 7 audit](STAGE-7-AUDIT.md) records implementation decisions and the remaining certification gates.
+
+
+## Stage 7B closed — 13 December 2026 NZDT
+
+[PR #19](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/19) merged as `0ea183db1e17e2fff42763a4583b4589df9c18e8` with the same tree as reviewed candidate `82fb4b2546da63d7cec4508c40ebec160fb2c767`. Production now contains 46 laboratories in nine domains and 47 canonical URLs. Regression #379, performance #72, stability #69, Pages #93 and production verification #32 passed. All 68 HTTP responses returned 200 with matching hashes. All 47 browser page checks passed without errors. Stage 7C remains unstarted.
+
+See the [Stage 7 audit](STAGE-7-AUDIT.md) for the evidence and measurement limits.
