@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { chromium, firefox, webkit } from 'playwright';
+
+const engine = process.env.PW_BROWSER || 'chromium';
+const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
+const browser = await { chromium, firefox, webkit }[engine].launch({
+  executablePath: engine === 'chromium' ? process.env.CHROMIUM_PATH : undefined
+});
+const directory = 'stage7b-screenshots';
+const inventory = [];
+const viewports = [{ width: 1440, height: 1000 }, { width: 768, height: 1024 }, { width: 390, height: 844 }];
+
+async function audit(page, name, width) {
+  const clipping = await page.locator('.s7-visual svg:visible').evaluateAll(svgs =>
+    svgs.flatMap(svg => {
+      const frame = svg.viewBox.baseVal;
+      return [...svg.querySelectorAll('text')].filter(t => {
+        const b = t.getBBox();
+        return b.x < frame.x - 1 || b.y < frame.y - 1 ||
+          b.x + b.width > frame.x + frame.width + 1 || b.y + b.height > frame.y + frame.height + 1;
+      }).map(t => t.textContent);
+    })
+  );
+  assert.deepEqual(clipping, [], name + ' SVG labels within the viewport');
+  const overlapping = await page.locator('#instrument-view:visible, #tank:visible').evaluateAll(svgs =>
+    svgs.flatMap(svg => {
+      const labels = [...svg.querySelectorAll('text')];
+      return labels.flatMap((left, index) => labels.slice(index + 1).flatMap(right => {
+        const a = left.getBBox(), b = right.getBBox();
+        const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+        const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+        return width > 1 && height > 1 ? [left.textContent + ' / ' + right.textContent] : [];
+      }));
+    })
+  );
+  assert.deepEqual(overlapping, [], name + ' apparatus labels remain distinct');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ' page fits');
+  const file = `${engine}-${width}-${name}.png`;
+  const bytes = await page.locator('.tool').screenshot({ path: `${directory}/${file}`, animations: 'disabled' });
+  inventory.push({ file, sha256: createHash('sha256').update(bytes).digest('hex') });
+}
+
+async function numeric(page, id, value) {
+  const exact = page.locator(`#${id} + .osc-exact-row input`);
+  await exact.fill(String(value));
+  await exact.press('Tab');
+  assert.equal(Number(await page.locator('#' + id).inputValue()), value);
+}
+
+async function open(page, path) {
+  const response = await page.goto(new URL(path + '.html', base).href);
+  assert.equal(response.status(), 200);
+  await page.locator('.osc-nav').waitFor();
+}
+
+try {
+  await mkdir(directory, { recursive: true });
+  for (const viewport of viewports) {
+    const touch = viewport.width === 390;
+    const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: 'reduce' });
+    await context.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await open(page, 'uncertainties');
+    for (const [name, cursor, reading] of [
+      ['ruler', 123.4, '123 mm'], ['caliper', 12.34, '12.3 mm'], ['micrometer', 12.344, '12.34 mm']
+    ]) {
+      await page.selectOption('#instrument', name);
+      await numeric(page, 'cursor', Math.round(cursor * 100) / 100);
+      await page.locator('#record').click();
+      assert.ok((await page.locator('#instrument-results').innerText()).includes(reading));
+      await audit(page, name, viewport.width);
+    }
+    await page.locator('#tab-instrument').focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#tab-repeats').getAttribute('aria-selected'), 'true');
+    await numeric(page, 'trial-limit', 4);
+    assert.equal(await page.locator('#repeat-length').isVisible(), false);
+    await page.locator('#sample').click();
+    await page.locator('#sample-all').click();
+    const sample = await page.locator('#readings').innerText();
+    assert.equal(await page.locator('#readings tr').count(), 4);
+    await page.locator('#clear-readings').click();
+    await page.locator('#sample-all').click();
+    assert.equal(await page.locator('#readings').innerText(), sample);
+    await audit(page, 'repeats', viewport.width);
+    await page.locator('#tab-propagation').click();
+    assert.match(await page.locator('#prop-results').innerText(), /40.5000, 60.5000/);
+    await audit(page, 'propagation', viewport.width);
+    await page.locator('#tab-graph').click();
+    await numeric(page, 'points', 3);
+    await audit(page, 'feasible-graph', viewport.width);
+    const point = page.getByRole('spinbutton', { name: 'y at x = 1', exact: true });
+    await point.fill('30');
+    await point.press('Tab');
+    assert.match(await page.locator('#graph-results').innerText(), /No common straight line/);
+    await audit(page, 'infeasible-graph', viewport.width);
+
+    await open(page, 'density-upthrust');
+    await audit(page, 'floating', viewport.width);
+    await numeric(page, 'object-density', 1200);
+    assert.match(await page.locator('#buoyancy-results').innerText(), /1.962 N/);
+    const bottomGeometry = await page.locator('#tank').evaluate(svg => {
+      const block = svg.querySelector('#tank-block').getBBox();
+      const submerged = svg.querySelector('#tank-submerged').getBBox();
+      return { blockBottom: block.y + block.height, submergedBottom: submerged.y + submerged.height,
+        fullyShaded: submerged.y === block.y && submerged.height === block.height };
+    });
+    // SVG getBBox returns single-precision coordinates, including fractional heights.
+    assert.ok(Math.abs(bottomGeometry.blockBottom - 239) < 0.0001);
+    assert.equal(bottomGeometry.submergedBottom, bottomGeometry.blockBottom);
+    assert.equal(bottomGeometry.fullyShaded, true);
+    await audit(page, 'bottom-support', viewport.width);
+    const tank = page.locator('#tank');
+    await tank.scrollIntoViewIfNeeded();
+    const target = await tank.evaluate(svg => {
+      const point = svg.createSVGPoint();
+      point.x = 139;
+      point.y = 137.9;
+      const transform = svg.getScreenCTM();
+      const { x, y } = point.matrixTransform(transform);
+      // Pointer events can round to a CSS pixel. Convert that error to model metres.
+      return { x, y, depthTolerance: 1 / (transform.d * 198) + 0.0001 };
+    });
+    if (touch) await page.touchscreen.tap(target.x, target.y);
+    else {
+      await page.mouse.move(target.x, target.y - 5);
+      await page.mouse.down();
+      await page.mouse.move(target.x, target.y, { steps: 3 });
+      await page.mouse.up();
+    }
+    assert.equal(await page.locator('#buoyancy-mode').inputValue(), 'held');
+    const pointerDepth = Number(await page.locator('#depth').inputValue());
+    assert.ok(Math.abs(pointerDepth - 0.05) <= target.depthTolerance,
+      `Pointer depth ${pointerDepth} m at ${viewport.width}px differs from 0.05 m by more than one CSS pixel`);
+    assert.equal(await page.locator('#depth + .osc-exact-row input').getAttribute('max'), '0.1');
+    await numeric(page, 'depth', 0.05);
+    assert.match(await page.locator('#buoyancy-results').innerText(), /4.905 N up/);
+    await audit(page, 'held', viewport.width);
+
+    await open(page, 'motors-generators');
+    await numeric(page, 'angle', 90);
+    assert.match(await page.locator('#machine-results').innerText(), /0.2000 N·m/);
+    await audit(page, 'motor', viewport.width);
+    await page.locator('#tab-ac').click();
+    await numeric(page, 'angle', 270);
+    assert.match(await page.locator('#machine-results').innerText(), /-1.0000 V/);
+    assert.equal(await page.locator('#rings circle[fill=none]').count(), 2);
+    await audit(page, 'ac-generator', viewport.width);
+    await page.locator('#tab-dc').click();
+    assert.match(await page.locator('#rings').textContent(), /P touches coil end B/);
+    await audit(page, 'dc-generator', viewport.width);
+    await numeric(page, 'angle', 180);
+    assert.match(await page.locator('#rings').textContent(), /Both brushes open/);
+    await audit(page, 'commutation-gap', viewport.width);
+    await page.locator('#play').click();
+    await page.waitForFunction(() => document.querySelector('#angle').value !== '180');
+    await page.locator('#play').click();
+    const paused = await page.locator('#angle').inputValue();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.locator('#angle').inputValue(), paused);
+    await page.getByRole('button', { name: 'Restore default settings' }).click();
+    await page.waitForURL(/_reset=/);
+    assert.equal(await page.locator('#angle').inputValue(), '45');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  await writeFile(`${directory}/inventory-${engine}.json`, JSON.stringify(inventory, null, 2));
+  console.log(`Stage 7B: ${inventory.length} screenshots and interactions passed in ${engine}.`);
+} finally {
+  await browser.close();
+}

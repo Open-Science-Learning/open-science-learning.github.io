@@ -457,3 +457,7 @@ User approves extending existing potentiometer.html with accessible tabs for Pot
 
 ### Stage 7A formally closed — design certification (2026-12-13 NZDT)
 [Stage 7 audit and implementation specification](STAGE-7-AUDIT.md) records source gap analysis, proposed controls/ranges, scientific equations, assumptions, independent reference cases, per-batch acceptance and catalogue reconciliation gates for six new labs and three extensions. Design complete; no executable certification or public code changes. Remaining batch-specific entry gates: discover actual SEO/test workflow inventory in 7B, detailed circuit solver audit before 7F, sourced stellar track values before 7G. Next eligible task 7B only: Uncertainties and Errors, Density and Upthrust, Electric Motors and Generators. Expected release 46 labs/47 sitemap URLs. Integrate certified batch into main and verify production before 7C.
+
+### Stage 7B candidate implementation — 2026-12-13 NZDT
+
+Implemented [Uncertainties and Errors](../uncertainties.html), [Density and Upthrust](../density-upthrust.html) and [Electric Motors and Generators](../motors-generators.html) on `stage-7b/scientific-laboratory-expansion`. Updated homepage, sitemap, contextual navigation, search metadata and inventories to 46 laboratories and 47 canonical URLs. The [Stage 7 audit](STAGE-7-AUDIT.md) records implementation decisions and the remaining certification gates.

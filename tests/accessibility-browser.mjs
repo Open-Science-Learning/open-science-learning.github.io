@@ -10,7 +10,7 @@ try{
  const home=await browser.newPage({viewport:{width:1280,height:900}});
  await home.goto(base+'index.html',{waitUntil:'domcontentloaded'});
  const paths=await home.locator('a.tile').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
- assert.equal(paths.length,43,'Accessibility suite visits all 43 laboratories');
+ assert.equal(paths.length,46,'Accessibility suite visits all 46 laboratories');
  const pages=['index.html',...paths];
  for(const path of pages){
    for(const viewport of [{width:1280,height:900},{width:390,height:844}]){

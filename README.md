@@ -1,6 +1,6 @@
 # Open Science Learning
 
-Open Science Learning is a free collection of 43 interactive science laboratories for learners and educators. The project is hosted by the Open-Science-Learning organisation.
+Open Science Learning is a free collection of 46 interactive science laboratories for learners and educators. The project is hosted by the Open-Science-Learning organisation.
 
 Website: <https://open-science-learning.github.io/>
 

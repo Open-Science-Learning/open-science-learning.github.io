@@ -48,6 +48,13 @@
       "pendulum.html"
     ]
   },
+  "density-upthrust.html": {
+    "descriptionSha256": "c33f7b9a4b78cf87211960394edc5f6bb9193204e25ad5c15fe25464cd5cb778",
+    "related": [
+      "forces.html",
+      "uncertainties.html"
+    ]
+  },
   "diffraction-grating.html": {
     "descriptionSha256": "cd036f6855a285bfbc5b9dccc46464f65e4e2d512081bf56f9ddd59efdc944e0",
     "related": [
@@ -100,6 +107,7 @@
     "descriptionSha256": "0eac261e393cef5062a5582562e7983dd0378a160055333fce74f2684910136c",
     "related": [
       "collisions.html",
+      "density-upthrust.html",
       "moments.html"
     ]
   },
@@ -118,13 +126,15 @@
     ]
   },
   "index.html": {
-    "descriptionSha256": "1f9652bfec80a28acb777128f4e4b3ce766c7956c2b618981f0e8ba8a6186b51"
+    "descriptionSha256": "01f897cfb1fca92430ca4efabd894e4cc9713754574e6f33874e4d762b7c10dc",
+    "related": []
   },
   "induction.html": {
     "descriptionSha256": "b00cfc7553718c802d975858992e8ad06bed9a45d447392fa2ff57740682f5b1",
     "related": [
       "ac-rlc.html",
-      "magnetic-force.html"
+      "magnetic-force.html",
+      "motors-generators.html"
     ]
   },
   "interference.html": {
@@ -159,7 +169,8 @@
   "magnetic-force.html": {
     "descriptionSha256": "4c698816af1d2f08627143a5d56c41ab0d807368bce79fb813568f90efa43078",
     "related": [
-      "induction.html"
+      "induction.html",
+      "motors-generators.html"
     ]
   },
   "moments.html": {
@@ -178,7 +189,16 @@
     "descriptionSha256": "a45f1add22fca84f8973fb12651b2f2417d75a06d3550695e273d1b726301719",
     "related": [
       "energy.html",
-      "projectile-motion.html"
+      "projectile-motion.html",
+      "uncertainties.html"
+    ]
+  },
+  "motors-generators.html": {
+    "descriptionSha256": "ddd4ddbf867b96098eec91a8d4cf5ffc9481e5aed4e2e1d0eb92d69296dd337c",
+    "related": [
+      "bridge-rectifier.html",
+      "induction.html",
+      "magnetic-force.html"
     ]
   },
   "nuclear-decay.html": {
@@ -283,6 +303,13 @@
     "descriptionSha256": "e9733ce89cf279c9988ac504a2947ed4afb7d69e2454cc8c01f380b9cfff5b3c",
     "related": [
       "line-spectra.html"
+    ]
+  },
+  "uncertainties.html": {
+    "descriptionSha256": "4f043fab20715a031eed6e6d8dcf8c7415820d2356c13a6d6dae13761f97a3b6",
+    "related": [
+      "motion-graphs.html",
+      "ohms-law.html"
     ]
   },
   "wave-explorer.html": {

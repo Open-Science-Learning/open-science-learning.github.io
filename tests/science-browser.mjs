@@ -68,7 +68,34 @@ await lab('motion-graphs',async()=>{for(const [h,v,dt] of [[0,0,.1],[10,5,.25],[
 await lab('photoelectric',async()=>{for(const [f,w,v,i] of [[8,2,0,1],[10,3,1,2],[4,2,0,1]]){await set({f,w,v,i});const photon=.4135667696*f,ke=photon-w,current=ke>0?2*i*(8/f)*Math.max(0,Math.min(1,1+v/ke)):0;near(await page.evaluate(f=>energy(f),f),ke,1e-10,1e-10);near(await page.evaluate(([v,f,i])=>current(v,f,i),[v,f,i]),current,1e-10,1e-10)}});
 await lab('polarization',async()=>{for(const [a,b,m,third,linear] of [[0,90,45,false,false],[0,90,45,true,false],[20,65,40,true,true]]){const q=await page.evaluate(args=>model(...args),[a,b,m,third,linear]),c=x=>Math.cos(x*Math.PI/180)**2,first=linear?c(a):.5,mid=third?first*c(m-a):first,out=mid*c(b-(third?m:a));near(q.first,first,1e-10,1e-10);near(q.mid,mid,1e-10,1e-10);near(q.out,out,1e-10,1e-10)}});
 await lab('rms-speed',async()=>{for(const [T,M] of [[100,2],[300,28],[1200,40]]){const actual=await page.evaluate(([T,M])=>rms(T,M),[T,M]);near(actual,Math.sqrt(3*8.314*T/(M/1000)),1e-10,1e-10)}});
-check(coverage.size===43,'Scientific test coverage includes all 43 laboratories');
+await lab('uncertainties',async()=>{
+ await page.selectOption('#instrument','caliper');
+ await set({cursor:12.34}); await click('record');
+ assert.match(await read('instrument-results'),/Recorded reading12\.3 mm/);
+ await click('tab-repeats'); await set({'trial-limit':3,scatter:0,bias:2});
+ await click('sample-all');
+ assert.match(await read('repeat-results'),/Mean42\.0000 mmSample SD0\.0000 mmStandard error0\.0000 mm/);
+ await click('tab-propagation');
+ assert.match(await read('prop-results'),/First-order worst case±10\.0000/);
+});
+await lab('density-upthrust',async()=>{
+ assert.match(await read('buoyancy-results'),/Submerged fraction60\.0%/);
+ await set({'object-density':1200});
+ assert.match(await read('buoyancy-results'),/Bottom support1\.962 N/);
+ await set({'buoyancy-mode':'held',depth:0.05});
+ assert.match(await read('buoyancy-results'),/Upthrust4\.905 N up/);
+});
+await lab('motors-generators',async()=>{
+ await set({angle:90});
+ assert.match(await read('machine-results'),/Torque0\.2000 N·m/);
+ await click('tab-ac'); await set({angle:270});
+ assert.match(await read('machine-results'),/Terminal EMF \(P relative to Q\)-1\.0000 V/);
+ await click('tab-dc');
+ assert.match(await read('machine-results'),/Terminal EMF \(P relative to Q\)1\.0000 V/);
+ await set({omega:-10});
+ assert.match(await read('machine-results'),/Terminal EMF \(P relative to Q\)-1\.0000 V/);
+});
+check(coverage.size===46,'Scientific test coverage includes all 46 laboratories');
 // Boundary and seeded random stress are separate from the formula references above.
 let seed=0x0c1a55;
 function random(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/0x100000000}

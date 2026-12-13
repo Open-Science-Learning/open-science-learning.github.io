@@ -31,6 +31,7 @@
 <strong id="related-labs-heading">Related laboratories</strong>
 <ul role="list">
   <li><a href="induction.html">Electromagnetic Induction</a></li>
+  <li><a href="motors-generators.html">Electric Motors and Generators</a></li>
 </ul>
 </nav>
 </main><footer></footer><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script>const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',n=id=>Number($(id).value),fmt=x=>Number(x.toPrecision(4)).toString();let zero=0;function el(s,t,a,txt){let e=document.createElementNS(NS,t);for(let k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;s.append(e);return e}function line(s,x,y,X,Y,c='#245b60',w=2){return el(s,'line',{x1:x,y1:y,x2:X,y2:Y,stroke:c,'stroke-width':w,'stroke-linecap':'round'})}function text(s,x,y,t,size=15,c='#173b40'){return el(s,'text',{x,y,'font-size':size,fill:c,'text-anchor':'middle'},t)}function rect(s,x,y,w,h,c){return el(s,'rect',{x,y,width:w,height:h,rx:4,fill:c})}function arrow(s,x,y,X,Y,c,w=3){line(s,x,y,X,Y,c,w);let a=Math.atan2(Y-y,X-x);line(s,X,Y,X-11*Math.cos(a-.45),Y-11*Math.sin(a-.45),c,w);line(s,X,Y,X-11*Math.cos(a+.45),Y-11*Math.sin(a+.45),c,w)}function values(){return window.OSCModels.magneticValues(n('b'),n('i'),n('l'),n('a'))}function draw(){let {B,I,L,a,F,mass}=values(),f=$('front'),t=$('top'),q=a*Math.PI/180;f.replaceChildren();t.replaceChildren();for(let [id,v,u] of [['b',B,'T'],['i',I,'A'],['l',L,'m'],['a',a,'°']])$(id+'o').textContent=fmt(v)+' '+u;
