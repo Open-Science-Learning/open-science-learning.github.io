@@ -39,7 +39,7 @@
     tank += line(dimensionX, dimensionStart, dimensionX, bottom, '#245b60', 1.6) +
       line(dimensionX - 5, dimensionStart, dimensionX + 5, dimensionStart, '#245b60', 1.6) +
       line(dimensionX - 5, bottom, dimensionX + 5, bottom, '#245b60', 1.6) +
-      `<text x="${dimensionX - 7}" y="${dimensionMidpoint}" text-anchor="middle" transform="rotate(-90 ${dimensionX - 7} ${dimensionMidpoint})">Immersion depth d = ${fmt(state.depth, 3)} m</text>`;
+      label(154, floor + 45, `Immersion depth d = ${fmt(state.depth, 3)} m`, 'middle');
 
     // The force scale is anchored to the object's invariant weight. Upthrust is
     // allowed to grow independently; the SVG viewBox expands rather than shrinking
@@ -48,11 +48,11 @@
     const upLength = state.upthrust * forceScale;
     const holdValue = mode === 'free' ? state.support : state.hold;
     const holdLength = Math.abs(holdValue) * forceScale;
-    const baseY = compact ? floor + 100 : Math.max(155, upLength + 34, holdLength + 34);
+    const baseY = compact ? floor + 130 : Math.max(155, upLength + 34, holdLength + 34);
     const viewHeight = compact ? baseY + 100 : Math.max(290, baseY + 84, floor + 28);
     const forceCentre = compact ? 210 : 390;
     $('tank').setAttribute('viewBox', `0 0 ${compact ? 420 : 500} ${viewHeight}`);
-    tank += label(forceCentre, compact ? floor + 45 : 28, 'Forces on block', 'middle') +
+    tank += label(forceCentre, compact ? floor + 80 : 28, 'Forces on block', 'middle') +
       line(compact ? 24 : 300, baseY, compact ? 396 : 490, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
     const forceItems = compact ? [
       [80, -state.weight, '#a35617', 'Weight'],
