@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards, stage-7b/scientific-laboratory-expansion, stage-7b1/intuitive-laboratory-redesign]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards, stage-7b/scientific-laboratory-expansion, stage-7b1/intuitive-laboratory-redesign, stage-7b1/visual-certification]
   pull_request:
     branches: [main]
   workflow_dispatch:
