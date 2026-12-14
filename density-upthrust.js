@@ -29,7 +29,7 @@
       <rect id="tank-block" x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="#f4dfbb" stroke="#755118" stroke-width="1.5"/>
       <rect id="tank-submerged" x="${left}" y="${submergedTop}" width="${width}" height="${submergedHeight}" fill="#9ecfc9" stroke="#245b60" stroke-width="1.5"/>` +
       line(24, surface, 284, surface, '#356fa8', 2, 'stroke-dasharray="5 4"') +
-      label(292, 103, 'Fluid surface') + label(154, 270, 'Immersed block', 'middle');
+      label(292, 92, 'Fluid surface') + label(154, 270, 'Immersed block', 'middle');
 
     // Immersion depth is measured from the fluid surface to the bottom of the block.
     const dimensionX = left - 13;
