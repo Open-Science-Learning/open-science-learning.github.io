@@ -123,7 +123,7 @@ try {
     await tank.scrollIntoViewIfNeeded();
     const target = await tank.evaluate(svg => {
       const point = svg.createSVGPoint();
-      point.x = 139;
+      point.x = 154;
       point.y = 121.9;
       const transform = svg.getScreenCTM();
       const { x, y } = point.matrixTransform(transform);
