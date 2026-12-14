@@ -110,8 +110,9 @@ try {
       return { blockBottom: block.y + block.height, submergedBottom: submerged.y + submerged.height,
         fullyShaded: submerged.y === block.y && submerged.height === block.height };
     });
-    // SVG getBBox returns single-precision coordinates, including fractional heights.
-    assert.ok(Math.abs(bottomGeometry.blockBottom - 239) < 0.0001);
+    // The block rests above the tank floor with its full height below the surface.
+    const expectedBottom = 112 + 0.1 * 198;
+    assert.ok(Math.abs(bottomGeometry.blockBottom - expectedBottom) < 0.0001);
     assert.equal(bottomGeometry.submergedBottom, bottomGeometry.blockBottom);
     assert.equal(bottomGeometry.fullyShaded, true);
     await audit(page, 'bottom-support', viewport.width);
@@ -120,7 +121,7 @@ try {
     const target = await tank.evaluate(svg => {
       const point = svg.createSVGPoint();
       point.x = 139;
-      point.y = 137.9;
+      point.y = 121.9;
       const transform = svg.getScreenCTM();
       const { x, y } = point.matrixTransform(transform);
       // Pointer events can round to a CSS pixel. Convert that error to model metres.
