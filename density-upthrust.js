@@ -34,10 +34,12 @@
 
     // Immersion depth is measured from the fluid surface to the bottom of the block.
     const dimensionX = left - 13;
-    tank += line(dimensionX, surface, dimensionX, bottom, '#245b60', 1.6) +
-      line(dimensionX - 5, surface, dimensionX + 5, surface, '#245b60', 1.6) +
+    const dimensionStart = state.support > 0 ? top : surface;
+    const dimensionMidpoint = (dimensionStart + bottom) / 2;
+    tank += line(dimensionX, dimensionStart, dimensionX, bottom, '#245b60', 1.6) +
+      line(dimensionX - 5, dimensionStart, dimensionX + 5, dimensionStart, '#245b60', 1.6) +
       line(dimensionX - 5, bottom, dimensionX + 5, bottom, '#245b60', 1.6) +
-      `<text x="${dimensionX - 7}" y="${(surface + bottom) / 2}" text-anchor="middle" transform="rotate(-90 ${dimensionX - 7} ${(surface + bottom) / 2})">Immersion depth d = ${fmt(state.depth, 3)} m</text>`;
+      `<text x="${dimensionX - 7}" y="${dimensionMidpoint}" text-anchor="middle" transform="rotate(-90 ${dimensionX - 7} ${dimensionMidpoint})">Immersion depth d = ${fmt(state.depth, 3)} m</text>`;
 
     // The force scale is anchored to the object's invariant weight. Upthrust is
     // allowed to grow independently; the SVG viewBox expands rather than shrinking
