@@ -164,3 +164,25 @@ Relevant commits:
 - Browser regression updates: `e1b8651e66817ee661a943e861e9896300dd4de2`
 
 Regression run `49265509975` was created for the latest branch push and was pending at this checkpoint. No pass is claimed. Visual screenshot review, full browser regression, and further refinement remain outstanding. The other two laboratory redesigns have not started.
+
+
+## 2026-12-15 NZDT — 7B.1-A implementation and visual certification checkpoint
+
+**Candidate:** `bc227d48023384d2beea41108b0f3dc425bdedb4` on `stage-7b1/visual-certification`.  
+**Browser run:** [GitHub Actions run #410](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49284138978), head SHA matches the candidate. The Stage 7B model, interaction and responsive-layout test step passed in Chromium, Firefox and WebKit. The broader site-wide desktop/tablet/mobile/feedback checks were still running when this checkpoint was recorded; no claim is made here about their final outcome.
+
+Implemented and corrected in Density and Upthrust:
+- Enlarged the block and tank scene, made immersion depth explicit, and replaced the crowded numerical grid with a concise force/condition readout.
+- Anchored the common force-vector scale to the block's weight. At fixed block geometry, changing fluid density leaves the weight value and weight-arrow length invariant; upthrust and its arrow grow in direct proportion to fluid density.
+- Added browser assertions for the force-vector geometry: at a 20% fluid-density increase, the weight arrow remains exactly the same length and the upthrust arrow grows by 20%.
+- Corrected the sinking case so a supported block physically touches the tank floor. For a fully submerged floor-supported block, the immersion-depth bracket spans the block's full submerged height.
+- Stacked the force diagram beneath the tank on narrow screens and increased diagram label size for tablet/mobile layouts.
+- Updated the drag-control caption to describe the actual interaction: dragging vertically within the tank sets a held immersion depth; the slider remains the keyboard-accessible equivalent.
+- Updated the visual audit to calculate transformed SVG text bounds, avoiding false clipping/overlap reports for rotated text. Screenshots are captured before assertions so a failed visual check still leaves inspectable evidence.
+
+Screenshot evidence:
+- Workflow artifacts: `stage7b-screenshots-chromium`, `stage7b-screenshots-firefox`, and `stage7b-screenshots-webkit` from run #410.
+- Each engine generated floating, bottom-support, held-immersion and higher-fluid-density states at 390 px, 768 px and 1440 px.
+- Actual Firefox screenshots were manually inspected at all three widths, including the four states. The inspection found and led to correction of crowded force labels, undersized mobile labels, a false tank-floor gap in the sinking case, and an overlong rotated depth annotation. Final screenshots show distinct force labels, a mobile stacked force panel, physical floor contact, and a readable horizontal immersion-depth label.
+
+**7B.1-A status:** implementation, numerical/browser regression and desktop/tablet/mobile screenshot inspection complete. Paired performance/stability benchmarking, integration and production verification remain outstanding. This does not close Stage 7B.1 as a whole. The Uncertainties and Errors and Motors and Generators redesigns have not started. Stage 7C remains blocked.
