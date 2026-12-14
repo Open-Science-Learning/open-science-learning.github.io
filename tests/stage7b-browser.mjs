@@ -142,6 +142,16 @@ try {
     await numeric(page, 'depth', 0.05);
     assert.match(await page.locator('#buoyancy-results').innerText(), /4.905 N up/);
     await audit(page, 'held', viewport.width);
+    const immersionLabel = await page.locator('#tank').textContent();
+    assert.match(immersionLabel, /Immersion depth d = 0.050 m/);
+    const beforeDensityChange = await page.locator('#buoyancy-results').innerText();
+    assert.match(beforeDensityChange, /4.905 N up/);
+    const beforeWeight = beforeDensityChange.match(/Weight \(constant for this block\)\s+([0-9.]+ N down)/)?.[1];
+    await numeric(page, 'fluid-density', 1200);
+    const afterDensityChange = await page.locator('#buoyancy-results').innerText();
+    assert.match(afterDensityChange, /5.886 N up/);
+    assert.equal(afterDensityChange.match(/Weight \(constant for this block\)\s+([0-9.]+ N down)/)?.[1], beforeWeight);
+    await audit(page, 'higher-fluid-density', viewport.width);
 
     await open(page, 'motors-generators');
     await numeric(page, 'angle', 90);
