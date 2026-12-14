@@ -16,8 +16,8 @@
     for (const id of ['area', 'height', 'object-density', 'fluid-density']) text(id + '-value', $(id).value);
     text('depth-value', fmt(state.depth, 3));
 
-    const floor = 252;
-    const bottom = state.support > 0 ? floor : surface + pixelsPerMetre * state.depth;
+    const floor = surface + pixelsPerMetre * height + 35;
+    const bottom = state.support > 0 ? floor - 35 : surface + pixelsPerMetre * state.depth;
     const top = bottom - pixelsPerMetre * height;
     const submergedTop = Math.max(top, surface);
     // Keep the block visually substantial across the full area range.
@@ -46,7 +46,7 @@
     const holdValue = mode === 'free' ? state.support : state.hold;
     const holdLength = Math.abs(holdValue) * forceScale;
     const baseY = Math.max(155, upLength + 34, holdLength + 34);
-    const viewHeight = Math.max(290, baseY + 76);
+    const viewHeight = Math.max(290, baseY + 76, floor + 28);
     $('tank').setAttribute('viewBox', `0 0 420 ${viewHeight}`);
     tank += label(337, 28, 'Forces on block', 'middle') +
       line(268, baseY, 410, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
