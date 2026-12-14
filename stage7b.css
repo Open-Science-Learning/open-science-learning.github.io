@@ -24,3 +24,4 @@
 .s7-cross{touch-action:none;cursor:crosshair}
 .s7-visual svg:focus-visible,.s7-tabs button:focus-visible{outline:3px solid #a35617;outline-offset:2px}
 @media(max-width:750px){.s7-grid{grid-template-columns:1fr;gap:10px}.s7-visual,.s7-controls{padding:9px}}
+@media(max-width:800px){.s7-visual #tank text{font-size:15px}}
