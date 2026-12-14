@@ -47,11 +47,12 @@ jobs:
           node tests/stage7b-models.mjs
           node tests/stage7b-browser.mjs
       - name: Upload Stage 7B screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage7b-screenshots-${{ matrix.browser }}
           path: stage7b-screenshots/
-          if-no-files-found: error
+          if-no-files-found: warn
       - name: Run desktop, tablet, mobile and feedback checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
