@@ -13,6 +13,12 @@ const inventory = [];
 const viewports = [{ width: 1440, height: 1000 }, { width: 768, height: 1024 }, { width: 390, height: 844 }];
 
 async function audit(page, name, width) {
+  // Capture the rendered state before assertions so failed visual audits still
+  // leave inspectable evidence in the workflow artifact.
+  const file = `${engine}-${width}-${name}.png`;
+  const bytes = await page.locator('.tool').screenshot({ path: `${directory}/${file}`, animations: 'disabled' });
+  inventory.push({ file, sha256: createHash('sha256').update(bytes).digest('hex') });
+
   const clipping = await page.locator('.s7-visual svg:visible').evaluateAll(svgs =>
     svgs.flatMap(svg => {
       const frame = svg.viewBox.baseVal;
@@ -37,9 +43,6 @@ async function audit(page, name, width) {
   );
   assert.deepEqual(overlapping, [], name + ' apparatus labels remain distinct');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ' page fits');
-  const file = `${engine}-${width}-${name}.png`;
-  const bytes = await page.locator('.tool').screenshot({ path: `${directory}/${file}`, animations: 'disabled' });
-  inventory.push({ file, sha256: createHash('sha256').update(bytes).digest('hex') });
 }
 
 async function numeric(page, id, value) {
