@@ -21,15 +21,15 @@
     const top = bottom - pixelsPerMetre * height;
     const submergedTop = Math.max(top, surface);
     // Keep the block visually substantial across the full area range.
-    const width = 82 + 24 * Math.sqrt(area / 0.01);
-    const left = 139 - width / 2;
+    const width = 94 + 28 * Math.sqrt(area / 0.01);
+    const left = 154 - width / 2;
     const submergedHeight = Math.max(0, bottom - submergedTop);
-    let tank = `<rect x="24" y="${surface}" width="230" height="${floor - surface}" fill="#daeff8"/>
-      <path d="M24 22 V${floor} H254 V22" fill="none" stroke="#245b60" stroke-width="2"/>
+    let tank = `<rect x="24" y="${surface}" width="260" height="${floor - surface}" fill="#daeff8"/>
+      <path d="M24 22 V${floor} H284 V22" fill="none" stroke="#245b60" stroke-width="2"/>
       <rect id="tank-block" x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="#f4dfbb" stroke="#755118" stroke-width="1.5"/>
       <rect id="tank-submerged" x="${left}" y="${submergedTop}" width="${width}" height="${submergedHeight}" fill="#9ecfc9" stroke="#245b60" stroke-width="1.5"/>` +
-      line(24, surface, 254, surface, '#356fa8', 2, 'stroke-dasharray="5 4"') +
-      label(275, 103, 'Fluid surface') + label(139, 270, 'Immersed block', 'middle');
+      line(24, surface, 284, surface, '#356fa8', 2, 'stroke-dasharray="5 4"') +
+      label(292, 103, 'Fluid surface') + label(154, 270, 'Immersed block', 'middle');
 
     // Immersion depth is measured from the fluid surface to the bottom of the block.
     const dimensionX = left - 13;
@@ -47,13 +47,13 @@
     const holdLength = Math.abs(holdValue) * forceScale;
     const baseY = Math.max(155, upLength + 34, holdLength + 34);
     const viewHeight = Math.max(290, baseY + 84, floor + 28);
-    $('tank').setAttribute('viewBox', `0 0 420 ${viewHeight}`);
-    tank += label(335, 28, 'Forces on block', 'middle') +
-      line(268, baseY, 410, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
+    $('tank').setAttribute('viewBox', `0 0 500 ${viewHeight}`);
+    tank += label(390, 28, 'Forces on block', 'middle') +
+      line(300, baseY, 490, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
     const forceItems = [
-      [280, -state.weight, '#a35617', 'Weight'],
-      [335, state.upthrust, '#147d78', 'Upthrust'],
-      [390, holdValue, '#356fa8', mode === 'free' ? 'Support' : 'Hold']
+      [320, -state.weight, '#a35617', 'Weight'],
+      [390, state.upthrust, '#147d78', 'Upthrust'],
+      [460, holdValue, '#356fa8', mode === 'free' ? 'Support' : 'Hold']
     ];
     for (const [x, force, colour, name] of forceItems) {
       if (Math.abs(force) > 1e-9) {
@@ -62,7 +62,7 @@
       }
       tank += label(x, viewHeight - 32, name, 'middle');
     }
-    tank += label(335, viewHeight - 12, 'Fixed force scale', 'middle');
+    tank += label(390, viewHeight - 12, 'Fixed force scale', 'middle');
     $('tank').innerHTML = tank;
 
     const maximum = fluid * 9.81 * area * height;
@@ -85,7 +85,7 @@
   }
   for (const id of ['area', 'height', 'object-density', 'fluid-density', 'depth', 'buoyancy-mode']) $(id).oninput = render;
   drag($('tank'), ({ x, y }) => {
-    if (x < 24 || x > 254) return;
+    if (x < 24 || x > 284) return;
     $('buoyancy-mode').value = 'held';
     updateRange('depth', (y - surface) / pixelsPerMetre);
   });
