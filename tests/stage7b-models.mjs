@@ -65,6 +65,10 @@ near(block(600, 'held', -1).upthrust, 0);
 near(block(1000, 'free').support, 0);
 near(block(1000, 'free').fraction, 1);
 near(block(600, 'free', 0, 1200).fraction, 0.5);
+const heldLowDensity = block(600, 'held', 0.05, 1000);
+const heldHighDensity = block(600, 'held', 0.05, 1200);
+near(heldHighDensity.weight, heldLowDensity.weight);
+near(heldHighDensity.upthrust, heldLowDensity.upthrust * 1.2);
 
 const rotor = (mode, angle, omega = 10, field = 0.5, current = 2) => machine(mode, angle, field, 20, 0.01, current, omega);
 for (const angle of [0, 180, 360]) {
