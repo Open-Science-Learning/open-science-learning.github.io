@@ -35,7 +35,6 @@
     // Immersion depth is measured from the fluid surface to the bottom of the block.
     const dimensionX = left - 13;
     const dimensionStart = state.support > 0 ? top : surface;
-    const dimensionMidpoint = (dimensionStart + bottom) / 2;
     tank += line(dimensionX, dimensionStart, dimensionX, bottom, '#245b60', 1.6) +
       line(dimensionX - 5, dimensionStart, dimensionX + 5, dimensionStart, '#245b60', 1.6) +
       line(dimensionX - 5, bottom, dimensionX + 5, bottom, '#245b60', 1.6) +
@@ -49,7 +48,7 @@
     const holdValue = mode === 'free' ? state.support : state.hold;
     const holdLength = Math.abs(holdValue) * forceScale;
     const baseY = compact ? floor + 130 : Math.max(155, upLength + 34, holdLength + 34);
-    const viewHeight = compact ? baseY + 100 : Math.max(290, baseY + 84, floor + 28);
+    const viewHeight = compact ? baseY + 100 : Math.max(290, baseY + 84, floor + 72);
     const forceCentre = compact ? 210 : 390;
     $('tank').setAttribute('viewBox', `0 0 ${compact ? 420 : 500} ${viewHeight}`);
     tank += label(forceCentre, compact ? floor + 80 : 28, 'Forces on block', 'middle') +
