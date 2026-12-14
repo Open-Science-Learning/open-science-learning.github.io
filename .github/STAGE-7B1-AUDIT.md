@@ -136,3 +136,31 @@ Explain least count/resolution, precision and accuracy at the point of use. A fi
 - Performance/stability reconciliation: not started.
 - Integration and production verification: not started.
 - Stage 7C: paused pending formal 7B.1 closure.
+
+
+## 2026-12-14 — Source inspection and 7B.1-A initial implementation checkpoint
+
+Inspected the three current HTML pages, their JavaScript/model helpers, shared Stage 7B CSS, existing Stage 7B numerical and browser tests, and the actual `.github/workflows/lab-checks.yml` workflow.
+
+Findings:
+- Density and Upthrust rendered the block at a narrow width; immersion depth was only implicit in the slider/plot. Force-vector scale was recalculated from the maximum of weight, upthrust and other forces, so increasing upthrust could shorten the weight arrow. This directly contradicted the intended visual invariant.
+- Uncertainties and Errors is hard-coded as four disconnected tabs. The current repeat-measurement model is a seeded length experiment; propagation is a generic arithmetic calculator; graph uncertainty is a separate manually edited point exercise.
+- Motors and Generators shares one imposed angular-speed control across all three modes. In motor mode, angular speed is prescribed rather than emerging from electrical input and torque. The current shared plot also displays flux linkage in the motor view.
+
+Initial 7B.1-A code changes committed to this branch:
+- Widened the block rendering and added a dimension indicator with an explicit immersion-depth label.
+- Replaced the large numerical results grid with a compact force-focused readout.
+- Anchored force-arrow length to the object's weight. Upthrust and holding/support arrows now grow independently; the SVG viewport expands to preserve the same scale instead of shrinking the weight vector.
+- Adjusted tank-floor geometry so the visual immersion depth matches the model when a dense block rests on the bottom.
+- Added numerical regression assertions that changing fluid density at fixed object geometry and immersion leaves weight invariant and changes upthrust proportionally.
+- Updated browser geometry and pointer-coordinate checks and added visible immersion-label and invariant-weight checks.
+- Added `stage-7b1/intuitive-laboratory-redesign` to the push trigger for the existing Chromium/Firefox/WebKit laboratory regression workflow.
+
+Relevant commits:
+- Workflow trigger: `e7117629f7a44d485cbd46c8003b3ae8e4975532`
+- Initial buoyancy rendering: `46f14c2b753a8e50f874e03344dfd56e17b66b86`
+- Sink geometry correction: `6e08071623d57fbf44dcafa8c580db0ee6302c0e`
+- Buoyancy model assertions: recorded in the branch history after the initial rendering commit.
+- Browser regression updates: `e1b8651e66817ee661a943e861e9896300dd4de2`
+
+Regression run `49265509975` was created for the latest branch push and was pending at this checkpoint. No pass is claimed. Visual screenshot review, full browser regression, and further refinement remain outstanding. The other two laboratory redesigns have not started.
