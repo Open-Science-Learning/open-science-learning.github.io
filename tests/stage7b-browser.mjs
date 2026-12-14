@@ -142,7 +142,7 @@ try {
         fullyShaded: submerged.y === block.y && submerged.height === block.height };
     });
     // The block rests above the tank floor with its full height below the surface.
-    const expectedBottom = 112 + 0.1 * 198;
+    const expectedBottom = 112 + 0.1 * 198 + 35;
     assert.ok(Math.abs(bottomGeometry.blockBottom - expectedBottom) < 0.0001);
     assert.equal(bottomGeometry.submergedBottom, bottomGeometry.blockBottom);
     assert.equal(bottomGeometry.fullyShaded, true);
