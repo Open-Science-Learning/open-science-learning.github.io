@@ -18,7 +18,7 @@
     text('depth-value', fmt(state.depth, 3));
 
     const floor = surface + pixelsPerMetre * height + 35;
-    const bottom = state.support > 0 ? floor - 35 : surface + pixelsPerMetre * state.depth;
+    const bottom = state.support > 0 ? floor : surface + pixelsPerMetre * state.depth;
     const top = bottom - pixelsPerMetre * height;
     const submergedTop = Math.max(top, surface);
     // Keep the block visually substantial across the full area range.
