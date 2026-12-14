@@ -22,8 +22,22 @@ async function audit(page, name, width) {
   const clipping = await page.locator('.s7-visual svg:visible').evaluateAll(svgs =>
     svgs.flatMap(svg => {
       const frame = svg.viewBox.baseVal;
+      const toRoot = svg.getScreenCTM().inverse();
+      const bounds = element => {
+        const b = element.getBBox();
+        const matrix = toRoot.multiply(element.getScreenCTM());
+        const corners = [[b.x, b.y], [b.x + b.width, b.y],
+          [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => {
+          const point = svg.createSVGPoint();
+          point.x = x; point.y = y;
+          return point.matrixTransform(matrix);
+        });
+        const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+        return { x: Math.min(...xs), y: Math.min(...ys),
+          width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+      };
       return [...svg.querySelectorAll('text')].filter(t => {
-        const b = t.getBBox();
+        const b = bounds(t);
         return b.x < frame.x - 1 || b.y < frame.y - 1 ||
           b.x + b.width > frame.x + frame.width + 1 || b.y + b.height > frame.y + frame.height + 1;
       }).map(t => t.textContent);
@@ -32,9 +46,23 @@ async function audit(page, name, width) {
   assert.deepEqual(clipping, [], name + ' SVG labels within the viewport');
   const overlapping = await page.locator('#instrument-view:visible, #tank:visible').evaluateAll(svgs =>
     svgs.flatMap(svg => {
+      const toRoot = svg.getScreenCTM().inverse();
+      const bounds = element => {
+        const b = element.getBBox();
+        const matrix = toRoot.multiply(element.getScreenCTM());
+        const corners = [[b.x, b.y], [b.x + b.width, b.y],
+          [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => {
+          const point = svg.createSVGPoint();
+          point.x = x; point.y = y;
+          return point.matrixTransform(matrix);
+        });
+        const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+        return { x: Math.min(...xs), y: Math.min(...ys),
+          width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+      };
       const labels = [...svg.querySelectorAll('text')];
       return labels.flatMap((left, index) => labels.slice(index + 1).flatMap(right => {
-        const a = left.getBBox(), b = right.getBBox();
+        const a = bounds(left), b = bounds(right);
         const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
         const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
         return width > 1 && height > 1 ? [left.textContent + ' / ' + right.textContent] : [];
