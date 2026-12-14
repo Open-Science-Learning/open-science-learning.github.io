@@ -65,7 +65,7 @@
     for (const [x, force, colour, name] of forceItems) {
       if (Math.abs(force) > 1e-9) {
         const endY = baseY - force * forceScale;
-        tank += arrow(x, baseY, x, endY, colour);
+        tank += `<g data-force="${name.toLowerCase()}">` + arrow(x, baseY, x, endY, colour) + '</g>';
       }
       tank += label(x, viewHeight - (compact ? 36 : 32), name, 'middle');
     }
