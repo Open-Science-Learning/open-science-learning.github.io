@@ -48,12 +48,12 @@
     const baseY = Math.max(155, upLength + 34, holdLength + 34);
     const viewHeight = Math.max(290, baseY + 84, floor + 28);
     $('tank').setAttribute('viewBox', `0 0 420 ${viewHeight}`);
-    tank += label(337, 28, 'Forces on block', 'middle') +
+    tank += label(335, 28, 'Forces on block', 'middle') +
       line(268, baseY, 410, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
     const forceItems = [
-      [287, -state.weight, '#a35617', 'Weight'],
-      [337, state.upthrust, '#147d78', 'Upthrust'],
-      [387, holdValue, '#356fa8', mode === 'free' ? 'Support' : 'Hold']
+      [280, -state.weight, '#a35617', 'Weight'],
+      [335, state.upthrust, '#147d78', 'Upthrust'],
+      [390, holdValue, '#356fa8', mode === 'free' ? 'Support' : 'Hold']
     ];
     for (const [x, force, colour, name] of forceItems) {
       if (Math.abs(force) > 1e-9) {
@@ -62,7 +62,7 @@
       }
       tank += label(x, viewHeight - 32, name, 'middle');
     }
-    tank += label(337, viewHeight - 12, 'Fixed force scale', 'middle');
+    tank += label(335, viewHeight - 12, 'Fixed force scale', 'middle');
     $('tank').innerHTML = tank;
 
     const maximum = fluid * 9.81 * area * height;
