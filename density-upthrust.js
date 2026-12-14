@@ -4,6 +4,7 @@
   const surface = 112;
   const pixelsPerMetre = 198;
   const forceArrowLengthAtWeight = 42;
+  const compact = window.matchMedia('(max-width: 600px)').matches;
 
   function render() {
     const area = number('area'), height = number('height'), fluid = number('fluid-density');
@@ -29,7 +30,7 @@
       <rect id="tank-block" x="${left}" y="${top}" width="${width}" height="${bottom - top}" fill="#f4dfbb" stroke="#755118" stroke-width="1.5"/>
       <rect id="tank-submerged" x="${left}" y="${submergedTop}" width="${width}" height="${submergedHeight}" fill="#9ecfc9" stroke="#245b60" stroke-width="1.5"/>` +
       line(24, surface, 284, surface, '#356fa8', 2, 'stroke-dasharray="5 4"') +
-      label(292, 92, 'Fluid surface') + label(154, 270, 'Immersed block', 'middle');
+      label(292, 92, 'Fluid surface') + label(154, floor + 20, 'Immersed block', 'middle');
 
     // Immersion depth is measured from the fluid surface to the bottom of the block.
     const dimensionX = left - 13;
@@ -45,12 +46,17 @@
     const upLength = state.upthrust * forceScale;
     const holdValue = mode === 'free' ? state.support : state.hold;
     const holdLength = Math.abs(holdValue) * forceScale;
-    const baseY = Math.max(155, upLength + 34, holdLength + 34);
-    const viewHeight = Math.max(290, baseY + 84, floor + 28);
-    $('tank').setAttribute('viewBox', `0 0 500 ${viewHeight}`);
-    tank += label(390, 28, 'Forces on block', 'middle') +
-      line(300, baseY, 490, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
-    const forceItems = [
+    const baseY = compact ? floor + 100 : Math.max(155, upLength + 34, holdLength + 34);
+    const viewHeight = compact ? baseY + 100 : Math.max(290, baseY + 84, floor + 28);
+    const forceCentre = compact ? 210 : 390;
+    $('tank').setAttribute('viewBox', `0 0 ${compact ? 420 : 500} ${viewHeight}`);
+    tank += label(forceCentre, compact ? floor + 45 : 28, 'Forces on block', 'middle') +
+      line(compact ? 24 : 300, baseY, compact ? 396 : 490, baseY, '#b5c9c5', 1, 'stroke-dasharray="3 3"');
+    const forceItems = compact ? [
+      [80, -state.weight, '#a35617', 'Weight'],
+      [210, state.upthrust, '#147d78', 'Upthrust'],
+      [340, holdValue, '#356fa8', mode === 'free' ? 'Support' : 'Hold']
+    ] : [
       [320, -state.weight, '#a35617', 'Weight'],
       [390, state.upthrust, '#147d78', 'Upthrust'],
       [460, holdValue, '#356fa8', mode === 'free' ? 'Support' : 'Hold']
@@ -60,9 +66,9 @@
         const endY = baseY - force * forceScale;
         tank += arrow(x, baseY, x, endY, colour);
       }
-      tank += label(x, viewHeight - 32, name, 'middle');
+      tank += label(x, viewHeight - (compact ? 36 : 32), name, 'middle');
     }
-    tank += label(390, viewHeight - 12, 'Fixed force scale', 'middle');
+    tank += label(forceCentre, viewHeight - (compact ? 14 : 12), 'Fixed force scale', 'middle');
     $('tank').innerHTML = tank;
 
     const maximum = fluid * 9.81 * area * height;
