@@ -62,7 +62,7 @@
       }
       tank += label(x, viewHeight - 32, name, 'middle');
     }
-    tank += label(337, viewHeight - 12, 'Arrow lengths use one fixed force scale', 'middle');
+    tank += label(337, viewHeight - 12, 'Fixed force scale', 'middle');
     $('tank').innerHTML = tank;
 
     const maximum = fluid * 9.81 * area * height;
