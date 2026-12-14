@@ -178,10 +178,18 @@ try {
     const beforeDensityChange = await page.locator('#buoyancy-results').innerText();
     assert.match(beforeDensityChange, /4.905 N up/);
     const beforeWeight = beforeDensityChange.match(/Weight \(constant for this block\)\s+([0-9.]+ N down)/)?.[1];
+    const forceArrowLength = async force => page.locator(`#tank [data-force="${force}"] line`).first()
+      .evaluate(element => Math.abs(Number(element.getAttribute('y2')) - Number(element.getAttribute('y1'))));
+    const weightArrowBefore = await forceArrowLength('weight');
+    const upthrustArrowBefore = await forceArrowLength('upthrust');
     await numeric(page, 'fluid-density', 1200);
     const afterDensityChange = await page.locator('#buoyancy-results').innerText();
     assert.match(afterDensityChange, /5.886 N up/);
     assert.equal(afterDensityChange.match(/Weight \(constant for this block\)\s+([0-9.]+ N down)/)?.[1], beforeWeight);
+    assert.equal(await forceArrowLength('weight'), weightArrowBefore, 'weight arrow remains unchanged when fluid density changes');
+    const upthrustArrowAfter = await forceArrowLength('upthrust');
+    assert.ok(Math.abs(upthrustArrowAfter / upthrustArrowBefore - 1.2) < 1e-6,
+      'upthrust arrow scales with the 20% increase in fluid density');
     await audit(page, 'higher-fluid-density', viewport.width);
 
     await open(page, 'motors-generators');
