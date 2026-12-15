@@ -25,183 +25,182 @@
 <section class="tool">
 <div class="eyebrow">Measurement and Experimental Skills</div>
 <h1>Uncertainties and Errors</h1>
-<p>Start with <strong>Basics</strong> to time a pendulum and see how repeated measurements scatter around the mean on a live number line, then switch to <strong>Advanced</strong> to vary length, propagate uncertainty into <em>g</em>, and plot <em>T</em>² against <em>L</em>.</p>
+<p>Measure a simple pendulum with your own stopwatch timings, repeat readings to estimate spread, calculate gravitational acceleration <em>g</em>, compare uncertainty conventions, and inspect <em>T</em>² against <em>L</em>.</p>
 
-<section class="tool" aria-label="Simple pendulum uncertainties investigation">
-  <div class="s7-tabs" role="tablist" aria-label="Investigation level">
-    <button type="button" role="tab" id="tab-basics" aria-selected="true" aria-controls="panel-measure">Basics: Timing &amp; spread</button>
-    <button type="button" role="tab" id="tab-advanced" aria-selected="false" aria-controls="panel-measure">Advanced: Length, propagation &amp; graph</button>
+<section class="s7-stage" aria-labelledby="stage-measure-heading">
+<h2 id="stage-measure-heading">1. Explore the pendulum and time oscillations</h2>
+<div class="s7-grid">
+  <div class="s7-visual">
+    <figure>
+      <svg id="pendulum-view" viewBox="0 0 420 270" role="img" aria-label="Simple pendulum apparatus showing fixed support, pivot, string, bob centre of mass, length L, equilibrium line, release angle and one complete oscillation"></svg>
+      <figcaption>Measure <em>L</em> from the pivot to the bob’s centre of mass. Small-angle approximation (<em>θ</em>₀ ≤ 15°): <em>T</em> = 2π√(<em>L</em>/<em>g</em>) is not exact for large amplitudes. Count one complete cycle when the bob returns to the same side moving in the same direction.</figcaption>
+    </figure>
+    <div class="s7-stopwatch-box" aria-labelledby="stopwatch-heading">
+      <div class="s7-stopwatch-head">
+        <strong id="stopwatch-heading">Stopwatch</strong>
+        <span id="stopwatch-state" class="s7-badge" data-state="idle" role="status" aria-live="polite">Idle</span>
+      </div>
+      <div class="s7-readout-row">
+        <div id="analogue-wrap" class="s7-analogue-wrap" hidden>
+          <svg id="stopwatch-analogue" viewBox="0 0 120 120" role="img" aria-label="Analogue stopwatch dial"></svg>
+        </div>
+        <div>
+          <div id="stopwatch-display" class="s7-digital-display" aria-label="Stopwatch reading">0.0 s</div>
+          <p id="instrument-spec" class="s7-note"></p>
+        </div>
+      </div>
+      <div class="s7-actions">
+        <button type="button" id="sw-start">Start</button>
+        <button type="button" id="sw-stop" disabled>Stop</button>
+        <button type="button" id="sw-reset" class="s7-secondary">Reset</button>
+        <button type="button" id="sw-record" disabled>Record trial</button>
+        <button type="button" id="toggle-swing" class="s7-secondary" aria-pressed="true">Pause swing</button>
+      </div>
+      <p id="timing-convention" class="s7-note"></p>
+    </div>
   </div>
 
-  <div id="panel-measure" role="tabpanel" aria-labelledby="tab-basics">
-    <section class="s7-stage" aria-labelledby="stage-measure-heading">
-      <h2 id="stage-measure-heading">1. Time the pendulum &amp; see your spread</h2>
-      <div class="s7-grid">
-        <div class="s7-visual">
-          <figure class="s7-pendulum-fig">
-            <svg id="pendulum-view" viewBox="0 0 420 270" width="420" height="270" role="img" aria-label="Simple pendulum apparatus showing fixed pivot, string, bob centre of mass, length L, equilibrium marker and one complete oscillation"></svg>
-            <figcaption>Watch the centre marker flash each full oscillation. Tap Start, then Stop in the same spot to log a reading.</figcaption>
-          </figure>
-          <div class="s7-stopwatch-box" aria-labelledby="stopwatch-heading">
-            <div class="s7-stopwatch-head">
-              <strong id="stopwatch-heading">Stopwatch</strong>
-              <span id="stopwatch-state" class="s7-badge" data-state="idle" role="status" aria-live="polite">Ready</span>
-            </div>
-            <div class="s7-readout-row">
-              <div id="analogue-wrap" class="s7-analogue-wrap" hidden>
-                <svg id="stopwatch-analogue" viewBox="0 0 120 120" width="116" height="116" role="img" aria-label="Analogue stopwatch dial"></svg>
-              </div>
-              <div id="stopwatch-display" class="s7-digital-display" aria-label="Stopwatch reading">0.0 s</div>
-              <div class="s7-actions s7-sw-actions" role="group" aria-label="Stopwatch controls">
-                <button type="button" id="sw-toggle" class="s7-sw-toggle" data-running="false">Start</button>
-                <button type="button" id="sw-undo" class="s7-secondary" disabled>Undo last</button>
-                <button type="button" id="sw-reset" class="s7-secondary">Reset</button>
-              </div>
-            </div>
-            <p id="instrument-spec" class="s7-note"></p>
-            <p id="timing-convention" class="s7-note"></p>
-          </div>
+  <div class="s7-controls">
+    <label for="pendulum-length">Pendulum length <em>L</em>, pivot to bob centre (m) <output id="pendulum-length-value"></output></label>
+    <input type="range" id="pendulum-length" min="0.20" max="2.00" step="0.01" value="1.00">
 
-          <figure class="s7-spread-fig">
-            <svg id="spread-line" viewBox="0 0 420 124" width="420" height="124" role="img" aria-label="Number line showing each measured period, the mean, and arrows highlighting absolute uncertainty from the mean to the extremes"></svg>
-            <figcaption id="spread-caption">Each Stop plots a dot here. With 2 or more timings, arrows show the spread around the mean (absolute uncertainty ±Δ<em>T</em>).</figcaption>
-          </figure>
-        </div>
+    <label for="length-bound">Length uncertainty Δ<em>L</em> / <em>u</em><sub>L</sub> (m) <output id="length-bound-value"></output></label>
+    <input type="range" id="length-bound" min="0.001" max="0.050" step="0.001" value="0.005">
 
-        <div class="s7-controls">
-          <div id="advanced-length-controls" class="s7-advanced-only" hidden>
-            <label for="pendulum-length">Pendulum length <em>L</em> (m) <output id="pendulum-length-value"></output></label>
-            <input type="range" id="pendulum-length" min="0.20" max="2.00" step="0.01" value="1.00">
+    <label for="release-angle">Small release angle <em>θ</em>₀ (°) <output id="release-angle-value"></output></label>
+    <input type="range" id="release-angle" min="4" max="15" step="1" value="8">
 
-            <label for="length-bound">Length uncertainty Δ<em>L</em> (m) <output id="length-bound-value"></output></label>
-            <input type="range" id="length-bound" min="0.001" max="0.050" step="0.001" value="0.005">
-          </div>
-
-          <fieldset class="s7-fieldset">
-            <legend>Timing mode</legend>
-            <div class="s7-mode-group" role="group" aria-label="Number of oscillations timed">
-              <button type="button" id="mode-1" data-oscillations="1" aria-pressed="true">1 oscillation (<em>T</em> = <em>t</em>₁)</button>
-              <button type="button" id="mode-10" data-oscillations="10" aria-pressed="false">10 oscillations (<em>T</em> = <em>t</em>₁₀ / 10)</button>
-            </div>
-          </fieldset>
-
-          <label for="stopwatch-model">Stopwatch type</label>
-          <select id="stopwatch-model">
-            <option value="analogue">Analogue stopwatch (0.1 s step)</option>
-            <option value="digital-fine" selected>Digital stopwatch — fine (0.1 s step)</option>
-            <option value="digital-coarse">Digital stopwatch — coarse (0.5 s step)</option>
-          </select>
-          <p id="instrument-note" class="s7-note"></p>
-
-          <div class="s7-actions">
-            <button type="button" id="load-demo-trials" class="s7-secondary">Load demo trials</button>
-            <button type="button" id="clear-trials" class="s7-secondary" disabled>Clear trials</button>
-          </div>
-        </div>
+    <fieldset style="border:0;padding:0;margin:12px 0 4px">
+      <legend style="font-weight:600;font-size:.95rem">Timing mode</legend>
+      <div class="s7-mode-group" role="group" aria-label="Timing mode">
+        <button type="button" id="mode-1" data-oscillations="1" aria-pressed="true">1 oscillation (<em>T</em> = <em>t</em>₁)</button>
+        <button type="button" id="mode-10" data-oscillations="10" aria-pressed="false">10 oscillations (<em>T</em> = <em>t</em>₁₀ / 10)</button>
       </div>
-    </section>
+    </fieldset>
 
-    <section class="s7-stage" aria-labelledby="stage-trials-heading">
-      <h2 id="stage-trials-heading">2. Repeated readings &amp; time uncertainty</h2>
-      <p id="trials-status" class="s7-note" role="status" aria-live="polite"></p>
-      <div class="s7-scroll">
-        <table class="s7-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Mode</th>
-              <th><em>L</em> (m)</th>
-              <th>Time (s)</th>
-              <th>Period <em>T</em> (s)</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="trials-body"></tbody>
-        </table>
-      </div>
-      <dl class="s7-results" id="trial-summary"></dl>
-      <p id="basics-takeaway" class="s7-takeaway" role="status" aria-live="polite"></p>
-    </section>
+    <label for="stopwatch-model">Stopwatch instrument comparison</label>
+    <select id="stopwatch-model">
+      <option value="analogue">Analogue stopwatch (0.1 s least count)</option>
+      <option value="digital-fine" selected>Digital stopwatch — fine (0.1 s least count)</option>
+      <option value="digital-coarse">Digital stopwatch — coarse (0.5 s least count)</option>
+    </select>
 
-    <section id="advanced-propagation" class="s7-stage s7-advanced-only" aria-labelledby="stage-gravity-heading" hidden>
-      <h2 id="stage-gravity-heading">3. Estimate <em>g</em> &amp; propagate uncertainty</h2>
-      <div id="gravity-substitution" class="s7-formula">Record a trial to calculate <em>g</em> = 4π²<em>L</em> / <em>T̄</em>².</div>
-      <dl class="s7-results" id="gravity-summary"></dl>
-      <p id="intuition-takeaway" class="s7-takeaway" role="status" aria-live="polite"></p>
+    <label for="calibration-offset">Calibration offset (s) <output id="calibration-offset-value"></output></label>
+    <input type="range" id="calibration-offset" min="-0.50" max="0.50" step="0.05" value="0.00">
+    <p id="instrument-note" class="s7-note"></p>
 
-      <div class="s7-prop-grid">
-        <section class="s7-card" aria-labelledby="worst-case-heading">
-          <h3 id="worst-case-heading">Worst-case bounds (linear addition)</h3>
-          <p class="s7-note">Adds relative bounds directly: Δ<em>g</em>/<em>g</em> = Δ<em>L</em>/<em>L</em> + 2Δ<em>T</em>/<em>T</em>, using half-range Δ<em>T</em>.</p>
-          <dl class="s7-results" id="worst-case-results"></dl>
-        </section>
-        <section class="s7-card" aria-labelledby="rss-heading">
-          <h3 id="rss-heading">Independent standard uncertainties (RSS)</h3>
-          <p class="s7-note">Combines independent standard uncertainties in quadrature using standard error <em>u</em><sub>T</sub> = <em>s</em>/√<em>n</em>.</p>
-          <dl class="s7-results" id="rss-results"></dl>
-        </section>
-      </div>
-    </section>
-
-    <section id="advanced-graph" class="s7-stage s7-advanced-only" aria-labelledby="stage-graph-heading" hidden>
-      <h2 id="stage-graph-heading">4. Graph: <em>T</em>² against <em>L</em></h2>
-      <div class="s7-grid">
-        <div class="s7-visual">
-          <figure>
-            <svg id="pendulum-graph" viewBox="0 0 420 272" width="420" height="272" role="img" aria-label="Fixed-scale graph of period squared T squared against pendulum length L with error bars, best-fit line and steepest or shallowest lines"></svg>
-            <figcaption>Fixed-scale plot (0–2.2 m, 0–9.0 s²) so the axes stay steady. Use Zoom to inspect small error bars.</figcaption>
-          </figure>
-          <div class="s7-actions s7-zoom-bar" role="group" aria-label="Graph zoom controls">
-            <button type="button" id="graph-zoom-in" class="s7-secondary">Zoom in (+)</button>
-            <button type="button" id="graph-zoom-out" class="s7-secondary" disabled>Zoom out (−)</button>
-            <button type="button" id="graph-zoom-reset" class="s7-secondary" disabled>Reset zoom</button>
-            <span id="graph-zoom-level" class="s7-badge" aria-live="polite">1×</span>
-          </div>
-        </div>
-
-        <div class="s7-controls">
-          <p class="s7-note">Record trials at different lengths and add each (<em>L</em>, <em>T̄</em>) point, or load a demo multi-length set to see how the slope gives <em>g</em>.</p>
-          <div class="s7-actions">
-            <button type="button" id="graph-add-current" disabled>Add current (<em>L</em>, <em>T̄</em>)</button>
-            <button type="button" id="graph-load-demo" class="s7-secondary">Load demo set</button>
-            <button type="button" id="graph-clear" class="s7-secondary" disabled>Clear graph</button>
-          </div>
-          <p id="graph-status" class="s7-note" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-      <div class="s7-scroll">
-        <table class="s7-table">
-          <thead>
-            <tr>
-              <th><em>L</em> (m)</th>
-              <th><em>T</em> (s)</th>
-              <th>Δ<em>T</em> (s)</th>
-              <th><em>T</em>² (s²)</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="graph-points-body"></tbody>
-        </table>
-      </div>
-      <dl class="s7-results" id="graph-results"></dl>
-    </section>
+    <div class="s7-actions">
+      <button type="button" id="load-demo-trials" class="s7-secondary">Load simulated demo trials</button>
+      <button type="button" id="clear-trials" class="s7-secondary" disabled>Clear all trials</button>
+    </div>
   </div>
-
-  <p class="challenge">In Basics, take 4 timings in 1-oscillation mode and watch the dots scatter on the number line, then switch to 10 oscillations to see the spread shrink. Ready for more? Open Advanced to vary length and plot <em>T</em>² against <em>L</em>.</p>
+</div>
 </section>
 
-<details class="science"><summary>How this works</summary>
-<p>For a simple pendulum swinging through a small angle, the period <em>T</em> depends on length <em>L</em> (from pivot to the centre of the bob) and gravitational acceleration <em>g</em>:</p>
-<math display="block"><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></math>
-<math display="block"><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></math>
-<p>When you repeat a timing, small variations in reaction time scatter your readings around the mean <em>T̄</em>. Half the distance between your highest and lowest readings, Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2, is a direct measure of that spread (absolute uncertainty).</p>
-<p>Timing 10 complete oscillations and dividing <em>t</em>₁₀ by 10 once spreads your start/stop reaction error across 10 cycles, making the scatter on the number line much tighter.</p>
-<p>Worst-case bounds add relative uncertainties directly:</p>
-<math display="block"><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></math>
-<p>Independent standard uncertainties combine in quadrature (RSS):</p>
-<math display="block"><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>=</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mn>2</mn><msub><mi>u</mi><mi>T</mi></msub></mrow><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></math>
-<p>Plotting <em>T</em>² against <em>L</em> gives a straight line with slope <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The solid line is the best fit to your points; the dashed lines show the steepest and shallowest lines that pass through every vertical error bar (±2<em>T</em>Δ<em>T</em>) when a common straight line exists.</p>
-</details>
+<section class="s7-stage" aria-labelledby="stage-trials-heading">
+<h2 id="stage-trials-heading">2. Repeated readings, mean period and half-range</h2>
+<p id="trials-status" class="s7-note" role="status" aria-live="polite"></p>
+<div class="s7-scroll" tabindex="0" aria-label="Recorded pendulum trials">
+  <table class="s7-table">
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">Mode</th>
+        <th scope="col"><em>L</em> (m)</th>
+        <th scope="col">Total <em>t</em> (s)</th>
+        <th scope="col">Period <em>T</em> (s)</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody id="trials-body"></tbody>
+  </table>
+</div>
+<dl class="s7-results" id="trial-summary"></dl>
+<p class="s7-note">Half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2 estimates half the spread of repeated readings. It is not the standard deviation, standard error, or a universal confidence interval.</p>
+</section>
 
-<nav class="related-labs" aria-labelledby="related-labs-heading"><strong id="related-labs-heading">Related laboratories</strong><ul role="list"><li><a href="motion-graphs.html">Motion graphs</a></li><li><a href="ohms-law.html">Ohm’s law</a></li></ul></nav>
-</main></body></html>
+<section class="s7-stage" aria-labelledby="stage-gravity-heading">
+<h2 id="stage-gravity-heading">3. Calculate <em>g</em> and propagate uncertainty</h2>
+<div id="gravity-substitution" class="s7-formula">Record at least one trial to calculate <em>g</em> = 4π²<em>L</em> / <em>T̄</em>².</div>
+<dl class="s7-results" id="gravity-summary"></dl>
+<p class="s7-note">Timing 10 oscillations often reduces the relative contribution of start/stop reaction time to <em>T</em>, but it does not eliminate calibration error or guarantee a value closer to 9.81 m s⁻².</p>
+
+<div class="s7-prop-grid">
+  <article class="s7-card" aria-labelledby="worst-case-heading">
+    <h3 id="worst-case-heading">Worst-case bounds (linear addition)</h3>
+    <p class="s7-note">Uses absolute bounds Δ<em>L</em> and Δ<em>T</em> (such as half-range): Δ<em>g</em>/<em>g</em> ≈ Δ<em>L</em>/<em>L</em> + 2Δ<em>T</em>/<em>T</em>.</p>
+    <dl class="s7-results" id="worst-case-results"></dl>
+  </article>
+  <article class="s7-card" aria-labelledby="rss-heading">
+    <h3 id="rss-heading">Independent standard uncertainties (RSS)</h3>
+    <p class="s7-note">Assumes independent standard uncertainties <em>u</em><sub>L</sub> and <em>u</em><sub>T</sub>: <em>u</em><sub>g</sub>/<em>g</em> ≈ √[(<em>u</em><sub>L</sub>/<em>L</em>)² + (2<em>u</em><sub>T</sub>/<em>T</em>)²].</p>
+    <dl class="s7-results" id="rss-results"></dl>
+  </article>
+</div>
+</section>
+
+<section class="s7-stage" aria-labelledby="stage-graph-heading">
+<h2 id="stage-graph-heading">4. Graph: <em>T</em>² against <em>L</em></h2>
+<div class="s7-grid">
+  <div class="s7-visual">
+    <figure>
+      <svg id="pendulum-graph" viewBox="0 0 420 272" role="img" aria-label="Graph of period squared T squared against pendulum length L with error bars, least-squares fit and geometric extreme lines"></svg>
+      <figcaption>Teal solid line: ordinary least-squares fit of <em>T</em>² = <em>mL</em> + <em>c</em> (<em>g</em> = 4π²/<em>m</em>). Orange dashed lines: geometric steepest and shallowest lines compatible with all error bars when they exist (not a statistical confidence interval).</figcaption>
+    </figure>
+  </div>
+  <div class="s7-controls">
+    <p class="s7-note">Add your measured (<em>L</em>, <em>T̄</em> ± Δ<em>T</em>) points at different lengths, or load a clearly labelled simulated dataset.</p>
+    <div class="s7-actions">
+      <button type="button" id="graph-add-current" disabled>Add current (<em>L</em>, <em>T̄</em>)</button>
+      <button type="button" id="graph-load-demo" class="s7-secondary">Load simulated multi-length set</button>
+      <button type="button" id="graph-clear" class="s7-secondary" disabled>Clear graph</button>
+    </div>
+    <p id="graph-status" class="s7-note" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div class="s7-scroll" tabindex="0" aria-label="Graph data points">
+  <table class="s7-table">
+    <thead>
+      <tr>
+        <th scope="col"><em>L</em> (m)</th>
+        <th scope="col"><em>T</em> (s)</th>
+        <th scope="col">±Δ<em>T</em> (s)</th>
+        <th scope="col"><em>T</em>² (s²)</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody id="graph-points-body"></tbody>
+  </table>
+</div>
+<dl class="s7-results" id="graph-results"></dl>
+</section>
+
+<p class="challenge">Compare timing 1 oscillation against 10 oscillations at the same length, then add a calibration offset to the fine digital stopwatch to see how resolution and accuracy differ.</p>
+<details class="science-explanation">
+  <summary>Explain the science</summary>
+  <div class="science-explanation-body">
+<p>For a simple pendulum displaced by a small angle (typically under 15°), the period depends on the distance <em>L</em> from the pivot to the bob’s centre of mass and gravitational acceleration <em>g</em>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
+<p>When you time ten complete oscillations, divide the total elapsed time <em>t</em>₁₀ by 10 once to obtain the period <em>T</em>. Timing multiple cycles reduces the relative effect of start/stop reaction time on <em>T</em>, but it cannot remove systematic calibration offsets or counting errors and does not guarantee agreement with 9.81 m s⁻².</p>
+<p>Display type (analogue dial versus digital digits) and least count (resolution) are distinct from accuracy. Two stopwatches with the same 0.1 s least count can have different calibration errors, and in manual timing human reaction time often exceeds the instrument’s least count.</p>
+<p>Repeated trials let you estimate spread using the half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2. Propagating absolute bounds linearly gives a first-order worst-case bound:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
+<p>Combining independent standard uncertainties in quadrature (RSS) assumes uncorrelated random standard uncertainties:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
+<p>Plotting <em>T</em>² against <em>L</em> yields a straight line of gradient <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The ordinary least-squares line fits the central points, while the steepest and shallowest lines passing through every vertical error bar (±2<em>T</em>Δ<em>T</em>) give a geometric bound range only when a common straight line fits all intervals.</p>
+  </div>
+</details>
+</section>
+<nav class="related-labs" aria-labelledby="related-labs-heading">
+<strong id="related-labs-heading">Related laboratories</strong><ul role="list"><li><a href="motion-graphs.html">Motion graphs</a></li><li><a href="ohms-law.html">Ohm’s law</a></li></ul>
+</nav>
+</main><footer></footer>
+<script src="lab-utils.js"></script>
+<script src="stage7b-models.js" defer></script>
+<script src="stage7b-ui.js" defer></script>
+<script src="uncertainties.js" defer></script>
+<script src="lab-common.js" defer></script>
+<script src="site-footer.js" defer></script>
+<script src="site-analytics.js" defer></script>
+</html>
