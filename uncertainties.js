@@ -42,6 +42,7 @@
     swStartPerf: 0,
     swElapsed: 0,
     swRaf: 0,
+    lastDisplayedText: '',
     swingPhase: 0,
     swingLastPerf: 0,
     swingRaf: 0,
@@ -80,6 +81,8 @@
     $('advanced-length-controls').hidden = !isAdv;
     $('advanced-propagation').hidden = !isAdv;
     $('advanced-graph').hidden = !isAdv;
+    $('science-basics').hidden = isAdv;
+    $('science-advanced').hidden = !isAdv;
     drawPendulum(performance.now());
     renderTrialsAndAnalysis();
     if (isAdv) renderGraph();
@@ -244,9 +247,20 @@
     $('stopwatch-analogue').innerHTML = svg;
   }
 
-  function renderStopwatch() {
+  function renderStopwatchReadout(force) {
     const inst = activeInstrument();
     const reading = currentReading(state.swElapsed);
+    const displayText = `${fmt(reading.displayed, inst.decimals)} s`;
+    if (!force && displayText === state.lastDisplayedText) return;
+    state.lastDisplayedText = displayText;
+    text('stopwatch-display', displayText);
+    if (inst.display === 'analogue') {
+      drawAnalogueDial(reading.displayed);
+    }
+  }
+
+  function renderStopwatch() {
+    const inst = activeInstrument();
     const badge = $('stopwatch-state');
     const toggleBtn = $('sw-toggle');
     const isRunning = state.swStatus === 'running';
@@ -258,15 +272,15 @@
         ? 'Recorded'
         : 'Ready';
 
+    const nextLabel = isRunning ? 'Stop' : 'Start';
+    if (toggleBtn.textContent !== nextLabel) toggleBtn.textContent = nextLabel;
     toggleBtn.dataset.running = String(isRunning);
-    toggleBtn.textContent = isRunning ? 'Stop' : 'Start';
     toggleBtn.setAttribute('aria-pressed', String(isRunning));
 
     const showAnalogue = inst.display === 'analogue';
     $('analogue-wrap').hidden = !showAnalogue;
-    if (showAnalogue) drawAnalogueDial(reading.displayed);
+    renderStopwatchReadout(true);
 
-    text('stopwatch-display', `${fmt(reading.displayed, inst.decimals)} s`);
     text('instrument-spec', `${inst.name} · ${fmt(inst.leastCount, 1)} s step`);
     text('instrument-note', inst.note);
 
@@ -290,7 +304,7 @@
   function tickStopwatch(now) {
     if (state.swStatus !== 'running') return;
     state.swElapsed = Math.max(0, (now - state.swStartPerf) / 1000);
-    renderStopwatch();
+    renderStopwatchReadout(false);
     state.swRaf = requestAnimationFrame(tickStopwatch);
   }
 
