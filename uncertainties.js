@@ -84,7 +84,7 @@
     const arcX = pivotX + arcR * Math.sin(thetaMax);
     const arcY = pivotY + arcR * Math.cos(thetaMax);
 
-    const dimX = 78;
+    const dimX = 104;
     const cycleY = Math.min(252, eqY + 30);
     const cycleSpan = Math.max(46, pxLen * Math.sin(thetaMax) + 18);
 
@@ -119,8 +119,8 @@
     svg += line(dimX, pivotY, dimX, eqY, '#165c59', 2);
     svg += `<polygon points="${dimX},${pivotY} ${dimX - 4},${pivotY + 8} ${dimX + 4},${pivotY + 8}" fill="#165c59"/>`;
     svg += `<polygon points="${dimX},${eqY} ${dimX - 4},${eqY - 8} ${dimX + 4},${eqY - 8}" fill="#165c59"/>`;
-    svg += label(14, (pivotY + eqY) / 2 - 4, `L = ${fmt(L, 2)} m`);
-    svg += label(14, (pivotY + eqY) / 2 + 12, 'to bob centre');
+    svg += label(dimX - 10, (pivotY + eqY) / 2 - 9, `L = ${fmt(L, 2)} m`, 'end');
+    svg += label(dimX - 10, (pivotY + eqY) / 2 + 13, 'to bob centre', 'end');
 
     // One complete oscillation indicator
     svg += line(pivotX - cycleSpan, cycleY, pivotX + cycleSpan, cycleY, '#a35617', 1.6);
@@ -452,7 +452,7 @@
     text('graph-status', fit.reason + (hasSim ? ' (* indicates simulated demonstration points.)' : ''));
 
     // Draw SVG plot
-    const left = 64, right = 398, top = 22, bottom = 218;
+    const left = 64, right = 398, top = 36, bottom = 218;
     let svg = line(left, top, left, bottom) + line(left, bottom, right, bottom) +
       label(10, 18, 'T² (s²)') + label(230, 260, 'Pendulum length L (m)', 'middle');
 

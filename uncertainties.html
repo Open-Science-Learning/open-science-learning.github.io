@@ -104,10 +104,10 @@
   <table class="s7-table">
     <thead>
       <tr>
-        <th scope="col">Trial</th>
+        <th scope="col">#</th>
         <th scope="col">Mode</th>
-        <th scope="col">Length <em>L</em> (m)</th>
-        <th scope="col">Total time (s)</th>
+        <th scope="col"><em>L</em> (m)</th>
+        <th scope="col">Total <em>t</em> (s)</th>
         <th scope="col">Period <em>T</em> (s)</th>
         <th scope="col">Action</th>
       </tr>
@@ -156,21 +156,21 @@
       <button type="button" id="graph-clear" class="s7-secondary" disabled>Clear graph</button>
     </div>
     <p id="graph-status" class="s7-note" role="status" aria-live="polite"></p>
-    <div class="s7-scroll" tabindex="0" aria-label="Graph data points">
-      <table class="s7-table">
-        <thead>
-          <tr>
-            <th scope="col"><em>L</em> (m)</th>
-            <th scope="col"><em>T</em> (s)</th>
-            <th scope="col">±Δ<em>T</em> (s)</th>
-            <th scope="col"><em>T</em>² (s²)</th>
-            <th scope="col">Action</th>
-          </tr>
-        </thead>
-        <tbody id="graph-points-body"></tbody>
-      </table>
-    </div>
   </div>
+</div>
+<div class="s7-scroll" tabindex="0" aria-label="Graph data points">
+  <table class="s7-table">
+    <thead>
+      <tr>
+        <th scope="col"><em>L</em> (m)</th>
+        <th scope="col"><em>T</em> (s)</th>
+        <th scope="col">±Δ<em>T</em> (s)</th>
+        <th scope="col"><em>T</em>² (s²)</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody id="graph-points-body"></tbody>
+  </table>
 </div>
 <dl class="s7-results" id="graph-results"></dl>
 </section>
@@ -180,11 +180,14 @@
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
 <p>For a simple pendulum displaced by a small angle (typically under 15°), the period depends on the distance <em>L</em> from the pivot to the bob’s centre of mass and gravitational acceleration <em>g</em>:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt><mspace width="2em"/><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
 <p>When you time ten complete oscillations, divide the total elapsed time <em>t</em>₁₀ by 10 once to obtain the period <em>T</em>. Timing multiple cycles reduces the relative effect of start/stop reaction time on <em>T</em>, but it cannot remove systematic calibration offsets or counting errors and does not guarantee agreement with 9.81 m s⁻².</p>
 <p>Display type (analogue dial versus digital digits) and least count (resolution) are distinct from accuracy. Two stopwatches with the same 0.1 s least count can have different calibration errors, and in manual timing human reaction time often exceeds the instrument’s least count.</p>
-<p>Repeated trials let you estimate spread using the half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2. Propagating absolute bounds linearly gives a first-order worst-case bound, whereas combining independent standard uncertainties in quadrature (RSS) assumes uncorrelated random standard uncertainties:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac><mspace width="2em"/><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
+<p>Repeated trials let you estimate spread using the half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2. Propagating absolute bounds linearly gives a first-order worst-case bound:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
+<p>Combining independent standard uncertainties in quadrature (RSS) assumes uncorrelated random standard uncertainties:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
 <p>Plotting <em>T</em>² against <em>L</em> yields a straight line of gradient <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The ordinary least-squares line fits the central points, while the steepest and shallowest lines passing through every vertical error bar (±2<em>T</em>Δ<em>T</em>) give a geometric bound range only when a common straight line fits all intervals.</p>
   </div>
 </details>
