@@ -18,18 +18,18 @@
 <meta name="twitter:image:alt" content="Open Science Learning — interactive physics labs">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/uncertainties.html#resource","url":"https://open-science-learning.github.io/uncertainties.html","name":"Uncertainties and Errors","description":"Practise ruler, vernier and micrometer readings, measure random and systematic error, and explore uncertainty propagation and error-bar gradients.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
 <link rel="stylesheet" href="lab-base.css">
-<link rel="stylesheet" href="stage7b.css?v=2">
+<link rel="stylesheet" href="stage7b.css?v=3">
 <header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header>
 <main class="tool-page">
 <a class="back" href="./#tools">← All interactive tools</a>
 <section class="tool">
 <div class="eyebrow">Measurement and Experimental Skills</div>
 <h1>Uncertainties and Errors</h1>
-<p>Start with <strong>Basics</strong> to time a pendulum and see how repeated measurements scatter around the mean on a live number line, then switch to <strong>Advanced</strong> to vary length, propagate uncertainty into <em>g</em>, and plot <em>T</em>² against <em>L</em>.</p>
+<p>Start with <strong>Basics</strong> to time a pendulum and see how repeated measurements scatter around the mean on a live number line, then switch to <strong>Advanced</strong> to vary length, see how length and timing errors combine in gravity (<em>g</em>), and plot <em>T</em>² against <em>L</em>.</p>
 
 <div class="s7-tabs" role="tablist" aria-label="Investigation level">
   <button type="button" role="tab" id="tab-basics" aria-selected="true" aria-controls="panel-measure">Basics: Timing &amp; spread</button>
-  <button type="button" role="tab" id="tab-advanced" aria-selected="false" aria-controls="panel-measure">Advanced: Length, propagation &amp; graph</button>
+  <button type="button" role="tab" id="tab-advanced" aria-selected="false" aria-controls="panel-measure">Advanced: Length, gravity &amp; graph</button>
 </div>
 
 <div id="panel-measure" role="tabpanel" aria-labelledby="tab-basics">
@@ -123,20 +123,20 @@
   </section>
 
   <section id="advanced-propagation" class="s7-stage s7-advanced-only" aria-labelledby="stage-gravity-heading" hidden>
-    <h2 id="stage-gravity-heading">3. Estimate <em>g</em> &amp; propagate uncertainty</h2>
+    <h2 id="stage-gravity-heading">3. Estimate gravity (<em>g</em>) &amp; combined uncertainty</h2>
     <div id="gravity-substitution" class="s7-formula">Record a trial to calculate <em>g</em> = 4π²<em>L</em> / <em>T̄</em>².</div>
     <dl class="s7-results" id="gravity-summary"></dl>
     <p id="intuition-takeaway" class="s7-takeaway" role="status" aria-live="polite"></p>
 
     <div class="s7-prop-grid">
       <article class="s7-card" aria-labelledby="worst-case-heading">
-        <h3 id="worst-case-heading">Worst-case bounds (linear addition)</h3>
-        <p class="s7-note">Adds relative bounds directly: Δ<em>g</em>/<em>g</em> = Δ<em>L</em>/<em>L</em> + 2Δ<em>T</em>/<em>T</em>, using half-range Δ<em>T</em>.</p>
+        <h3 id="worst-case-heading">Maximum possible error (worst case)</h3>
+        <p class="s7-note">Adds percentage uncertainties directly (Δ<em>g</em>/<em>g</em> = Δ<em>L</em>/<em>L</em> + 2Δ<em>T</em>/<em>T</em>), assuming length and timing errors both push the answer the same way.</p>
         <dl class="s7-results" id="worst-case-results"></dl>
       </article>
       <article class="s7-card" aria-labelledby="rss-heading">
-        <h3 id="rss-heading">Independent standard uncertainties (RSS)</h3>
-        <p class="s7-note">Combines independent standard uncertainties in quadrature using standard error <em>u</em><sub>T</sub> = <em>s</em>/√<em>n</em>.</p>
+        <h3 id="rss-heading">Typical combined error (independent errors)</h3>
+        <p class="s7-note">Length and timing errors rarely peak in the same direction at once, so their percentage uncertainties combine like the sides of a right triangle using the average timing error.</p>
         <dl class="s7-results" id="rss-results"></dl>
       </article>
     </div>
@@ -147,13 +147,19 @@
     <div class="s7-grid">
       <div class="s7-visual">
         <figure>
-          <svg id="pendulum-graph" viewBox="0 0 420 272" width="420" height="272" role="img" aria-label="Fixed-scale graph of period squared T squared against pendulum length L with error bars, best-fit line and steepest or shallowest lines"></svg>
-          <figcaption>Fixed-scale plot (0–2.2 m, 0–9.0 s²) so the axes stay steady. Use Zoom to inspect small error bars.</figcaption>
+          <svg id="pendulum-graph" viewBox="0 0 420 272" width="420" height="272" tabindex="0" role="img" aria-label="Fixed-scale graph of period squared T squared against pendulum length L with error bars, best-fit line and steepest or shallowest lines"></svg>
+          <figcaption>Fixed-scale plot (0–2.2 m, 0–9.0 s²) so the axes stay steady. Zoom in, then drag the graph or use the arrows to inspect any error bar closely.</figcaption>
         </figure>
-        <div class="s7-actions s7-zoom-bar" role="group" aria-label="Graph zoom controls">
+        <div class="s7-actions s7-zoom-bar" role="group" aria-label="Graph zoom and pan controls">
           <button type="button" id="graph-zoom-in" class="s7-secondary">Zoom in (+)</button>
           <button type="button" id="graph-zoom-out" class="s7-secondary" disabled>Zoom out (−)</button>
-          <button type="button" id="graph-zoom-reset" class="s7-secondary" disabled>Reset zoom</button>
+          <span class="s7-pan-group" role="group" aria-label="Pan zoomed graph">
+            <button type="button" id="graph-pan-left" class="s7-secondary s7-btn-small" aria-label="Pan graph left" disabled>←</button>
+            <button type="button" id="graph-pan-up" class="s7-secondary s7-btn-small" aria-label="Pan graph up" disabled>↑</button>
+            <button type="button" id="graph-pan-down" class="s7-secondary s7-btn-small" aria-label="Pan graph down" disabled>↓</button>
+            <button type="button" id="graph-pan-right" class="s7-secondary s7-btn-small" aria-label="Pan graph right" disabled>→</button>
+          </span>
+          <button type="button" id="graph-zoom-reset" class="s7-secondary" disabled>Reset view</button>
           <span id="graph-zoom-level" class="s7-badge" aria-live="polite">1×</span>
         </div>
       </div>
@@ -213,10 +219,10 @@
     <p>For a simple pendulum swinging through a small angle, the period <em>T</em> depends on length <em>L</em> (from pivot to the bob’s centre of mass) and gravitational acceleration <em>g</em>:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
-    <p>Worst-case bounds add relative uncertainties directly:</p>
+    <p>In the worst case—when length uncertainty (Δ<em>L</em>) and timing uncertainty (Δ<em>T</em>) both push <em>g</em> in the same direction—their percentage uncertainties add directly:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
-    <p>Independent standard uncertainties combine in quadrature (RSS):</p>
-    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
+    <p>Because independent errors rarely peak in the same direction at once, the typical combined error is smaller—combining like the sides of a right triangle using the average timing error (Δ<em>T</em><sub>avg</sub>):</p>
+    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mrow><mi>Δ</mi><mi>g</mi></mrow><mtext>typical</mtext></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mrow><mi>Δ</mi><mi>T</mi></mrow><mtext>avg</mtext></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
     <p>Plotting <em>T</em>² against <em>L</em> gives a straight line with slope <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The solid line is the best fit to your points; the dashed lines show the steepest and shallowest lines that pass through every vertical error bar (±2<em>T</em>Δ<em>T</em>) when a common straight line exists.</p>
   </div>
 </template>
@@ -228,7 +234,7 @@
 <script src="lab-utils.js"></script>
 <script src="stage7b-models.js" defer></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="uncertainties.js?v=2" defer></script>
+<script src="uncertainties.js?v=3" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>
