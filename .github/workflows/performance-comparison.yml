@@ -1,7 +1,7 @@
 name: Stage 3 paired performance comparison
 on:
   push:
-    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit, qa/seo-5-contextual-navigation, stage-6a1-scientific-explanations, qa/stage-6a2, stage-7b/scientific-laboratory-expansion]
+    branches: [main, qa/stage-3-performance, stage-5-pedagogical-audit, qa/seo-5-contextual-navigation, stage-6a1-scientific-explanations, qa/stage-6a2, stage-7b/scientific-laboratory-expansion, stage-7b1/intuitive-laboratory-redesign]
     paths:
       - 'tests/**'
       - '.github/workflows/**'
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 30
     env:
       # Stage 7B compares with its main-branch starting revision.
-      OSC_BASELINE_SHA: ${{ (github.ref_name == 'main' || github.ref_name == 'stage-7b/scientific-laboratory-expansion') && '7fbdb63397a53354f5fa5296f090ccc46ec08623' || github.ref_name == 'qa/stage-6a2' && '3efd1bf91c936fa79c4e4cb3409ea51f940c39ba' || (github.ref_name == 'stage-6a1-scientific-explanations') && 'cff32a8a4d5f26098f7438addba8db23e724f9c4' || '7a94e2e20ac79eda566d7e41d5927070946fff85' }}
+      OSC_BASELINE_SHA: ${{ github.ref_name == 'stage-7b1/intuitive-laboratory-redesign' && '881044b4c47a08e78303f6808596d39992b0e699' || (github.ref_name == 'main' || github.ref_name == 'stage-7b/scientific-laboratory-expansion') && '7fbdb63397a53354f5fa5296f090ccc46ec08623' || github.ref_name == 'qa/stage-6a2' && '3efd1bf91c936fa79c4e4cb3409ea51f940c39ba' || (github.ref_name == 'stage-6a1-scientific-explanations') && 'cff32a8a4d5f26098f7438addba8db23e724f9c4' || '7a94e2e20ac79eda566d7e41d5927070946fff85' }}
       OSC_REFACTORED_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v7
