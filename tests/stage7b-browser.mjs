@@ -108,28 +108,37 @@ try {
     assert.match(await page.locator('#instrument-spec').innerText(), /0\.5 s/);
     await page.selectOption('#stopwatch-model', 'digital-fine');
 
-    // Live stopwatch state transitions: Start -> Running -> Stop -> Record trial
-    assert.equal(await page.locator('#sw-record').isDisabled(), true);
-    await page.locator('#sw-start').click();
+    // Basics tab: length/graph hidden, single Start/Stop button logs straight onto the spread number line
+    assert.equal(await page.locator('#tab-basics').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#advanced-length-controls').isVisible(), false);
+    assert.equal(await page.locator('#advanced-graph').isVisible(), false);
+    assert.equal(await page.locator('#sw-toggle').innerText(), 'Start');
+    assert.equal(await page.locator('#sw-undo').isDisabled(), true);
+    await page.locator('#sw-toggle').click();
     assert.equal(await page.locator('#stopwatch-state').innerText(), 'Running');
-    assert.equal(await page.locator('#sw-start').isDisabled(), true);
-    assert.equal(await page.locator('#sw-record').isDisabled(), true);
+    assert.equal(await page.locator('#sw-toggle').innerText(), 'Stop');
     await page.waitForTimeout(260);
-    await page.locator('#sw-stop').click();
-    assert.match(await page.locator('#stopwatch-state').innerText(), /Stopped/);
-    assert.equal(await page.locator('#sw-record').isDisabled(), false);
-    await page.locator('#sw-record').click();
+    await page.locator('#sw-toggle').click();
+    assert.equal(await page.locator('#stopwatch-state').innerText(), 'Recorded');
+    assert.equal(await page.locator('#sw-toggle').innerText(), 'Start');
     assert.equal(await page.locator('#trials-body tr').count(), 1);
+    assert.equal(await page.locator('#sw-undo').isDisabled(), false);
     assert.match(await page.locator('#trial-summary').innerText(), /Need ≥ 2 trials/);
 
-    // Switch to 10-oscillation mode and load simulated demo trials to verify statistics, g, RSS and worst-case
+    // Switch to 10-oscillation mode, load demo trials, and verify live number line spread
     await page.locator('#mode-10').click();
     assert.equal(await page.locator('#mode-10').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#mode-1').getAttribute('aria-pressed'), 'false');
     await page.locator('#load-demo-trials').click();
-    assert.equal(await page.locator('#trials-body tr').count(), 4);
+    assert.equal(await page.locator('#trials-body tr').count(), 5);
     assert.match(await page.locator('#trials-body').innerText(), /10 osc/);
-    assert.match(await page.locator('#trials-body').innerText(), /Simulated/);
+    assert.match(await page.locator('#trials-body').innerText(), /Demo/);
+    assert.match(await page.locator('#spread-line').innerHTML(), /spread ±/);
+
+    // Switch to Advanced tab: verify length controls, g propagation, worst-case & RSS
+    await page.locator('#tab-advanced').click();
+    assert.equal(await page.locator('#advanced-length-controls').isVisible(), true);
+    assert.equal(await page.locator('#advanced-graph').isVisible(), true);
     assert.match(await page.locator('#gravity-substitution').innerText(), /g = 4π²/);
     assert.match(await page.locator('#worst-case-results').innerText(), /Worst-case bound Δg/);
     assert.match(await page.locator('#rss-results').innerText(), /RSS standard uncertainty u_g/);
@@ -137,22 +146,26 @@ try {
 
     // Delete individual trial and verify recalculation
     await page.locator('#trials-body button[data-delete-trial]').first().click();
-    assert.equal(await page.locator('#trials-body tr').count(), 3);
+    assert.equal(await page.locator('#trials-body tr').count(), 4);
 
-    // T^2 vs L graph: feasible multi-length set and incompatible error-bar state
+    // Fixed-scale T^2 vs L graph with zoom controls and incompatible error-bar state
     await page.locator('#graph-load-demo').click();
-    assert.match(await page.locator('#graph-results').innerText(), /OLS gradient m/);
-    assert.match(await page.locator('#graph-results').innerText(), /Geometric extreme gradients/);
+    assert.match(await page.locator('#graph-results').innerText(), /Best-fit slope m/);
+    assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest slopes/);
+    await page.locator('#graph-zoom-in').click();
+    assert.equal(await page.locator('#graph-zoom-level').innerText(), '2×');
+    await page.locator('#graph-zoom-reset').click();
+    assert.equal(await page.locator('#graph-zoom-level').innerText(), '1×');
     await audit(page, 'pendulum-feasible-graph', viewport.width);
 
     const pointInput = page.locator('#graph-points-body input[data-key="period"]').nth(1);
     await pointInput.fill('3.500');
     await pointInput.press('Tab');
-    assert.match(await page.locator('#graph-results').innerText(), /No common straight line/);
+    assert.match(await page.locator('#graph-results').innerText(), /No single straight line/);
     await audit(page, 'pendulum-infeasible-graph', viewport.width);
 
     await page.locator('#clear-trials').click();
-    assert.match(await page.locator('#trials-body').innerText(), /No trials recorded yet/);
+    assert.match(await page.locator('#trials-body').innerText(), /No trials yet/);
 
     await open(page, 'density-upthrust');
     await audit(page, 'floating', viewport.width);
