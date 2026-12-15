@@ -111,7 +111,6 @@
     return { flux, emf, terminal: motor ? null : contact * emf, torque, coilCurrent, contact };
   }
 
-
   function pendulumPeriod(length, gravity = 9.81) {
     if (!(Number.isFinite(length) && length > 0 && Number.isFinite(gravity) && gravity > 0)) {
       throw new RangeError('Length and gravitational acceleration must be positive and finite.');
@@ -126,13 +125,20 @@
     return 4 * Math.PI ** 2 * length / period ** 2;
   }
 
+  function pendulumTrialPeriod(totalTime, oscillations = 1) {
+    if (!(Number.isFinite(totalTime) && totalTime > 0 && Number.isInteger(oscillations) && [1, 10].includes(oscillations))) {
+      throw new RangeError('Total time must be positive and finite, with 1 or 10 oscillations.');
+    }
+    return totalTime / oscillations;
+  }
+
   function pendulumSummary(totalTimes, oscillations = 1) {
     if (!Array.isArray(totalTimes) || totalTimes.length < 2 ||
         !totalTimes.every(value => Number.isFinite(value) && value > 0) ||
         !Number.isInteger(oscillations) || ![1, 10].includes(oscillations)) {
       throw new RangeError('Provide at least two positive finite timings and select 1 or 10 oscillations.');
     }
-    const periods = totalTimes.map(value => value / oscillations);
+    const periods = totalTimes.map(value => pendulumTrialPeriod(value, oscillations));
     const summary = statistics(periods);
     const minimum = Math.min(...periods), maximum = Math.max(...periods);
     return {
@@ -158,6 +164,8 @@
     const worstCaseRelative = relativeLength + relativePeriod;
     return {
       gravity,
+      relativeLength,
+      relativePeriod,
       rssRelative,
       rssAbsolute: gravity * rssRelative,
       worstCaseRelative,
@@ -165,5 +173,107 @@
     };
   }
 
-  window.OSCStage7B = { quantise, measurements, statistics, propagation, gradients, buoyancy, machine, pendulumPeriod, pendulumGravity, pendulumSummary, pendulumUncertainty };
+  function pendulumStopwatchReading(elapsed, leastCount, offset = 0) {
+    if (!(Number.isFinite(elapsed) && elapsed >= 0 && Number.isFinite(leastCount) && leastCount > 0 && Number.isFinite(offset))) {
+      throw new RangeError('Elapsed time must be non-negative, least count positive, and offset finite.');
+    }
+    const shifted = Math.max(0, elapsed + offset);
+    const displayed = Math.max(0, quantise(shifted, leastCount));
+    return { raw: elapsed, shifted, displayed, leastCount, offset };
+  }
+
+  function pendulumGraphFit(points) {
+    if (!Array.isArray(points)) {
+      throw new RangeError('Provide an array of pendulum graph points.');
+    }
+    const transformed = points.map(point => {
+      if (!point || !(Number.isFinite(point.length) && point.length > 0 &&
+          Number.isFinite(point.period) && point.period > 0 &&
+          Number.isFinite(point.periodBound) && point.periodBound >= 0)) {
+        throw new RangeError('Each graph point needs positive finite length and period, and non-negative period bound.');
+      }
+      return {
+        length: point.length,
+        period: point.period,
+        periodBound: point.periodBound,
+        t2: point.period ** 2,
+        dt2: 2 * point.period * point.periodBound
+      };
+    });
+
+    if (transformed.length < 2) {
+      return { status: 'insufficient', reason: 'Add at least two different lengths to fit T² against L.', points: transformed, nominal: null, extremes: null, gravity: null, gravityBounds: null };
+    }
+
+    const sorted = [...transformed].sort((a, b) => a.length - b.length);
+    const meanX = sorted.reduce((sum, p) => sum + p.length, 0) / sorted.length;
+    const meanY = sorted.reduce((sum, p) => sum + p.t2, 0) / sorted.length;
+    const sxx = sorted.reduce((sum, p) => sum + (p.length - meanX) ** 2, 0);
+    if (sxx <= 1e-12) {
+      return { status: 'insufficient', reason: 'At least two distinct pendulum lengths are required for a gradient.', points: sorted, nominal: null, extremes: null, gravity: null, gravityBounds: null };
+    }
+
+    const slope = sorted.reduce((sum, p) => sum + (p.length - meanX) * (p.t2 - meanY), 0) / sxx;
+    const intercept = meanY - slope * meanX;
+    const nominal = { slope, intercept };
+    const gravity = slope > 0 ? 4 * Math.PI ** 2 / slope : null;
+
+    let min = -Infinity, max = Infinity, compatible = true;
+    for (let i = 0; i < sorted.length && compatible; i++) {
+      const left = sorted[i];
+      for (let j = i + 1; j < sorted.length; j++) {
+        const right = sorted[j];
+        const dx = right.length - left.length;
+        if (dx <= 1e-12) {
+          const overlapLow = Math.max(left.t2 - left.dt2, right.t2 - right.dt2);
+          const overlapHigh = Math.min(left.t2 + left.dt2, right.t2 + right.dt2);
+          if (overlapLow > overlapHigh + 1e-12) {
+            compatible = false;
+            break;
+          }
+          continue;
+        }
+        min = Math.max(min, (right.t2 - right.dt2 - left.t2 - left.dt2) / dx);
+        max = Math.min(max, (right.t2 + right.dt2 - left.t2 + left.dt2) / dx);
+      }
+    }
+
+    function extremeLine(m) {
+      const lower = Math.max(...sorted.map(p => p.t2 - p.dt2 - m * p.length));
+      const upper = Math.min(...sorted.map(p => p.t2 + p.dt2 - m * p.length));
+      if (lower > upper + 1e-10) return null;
+      return { slope: m, intercept: (lower + upper) / 2 };
+    }
+
+    let extremes = null;
+    if (compatible && Number.isFinite(min) && Number.isFinite(max) && min <= max + 1e-12) {
+      const clampedMin = Math.min(min, max);
+      const clampedMax = Math.max(min, max);
+      const shallow = extremeLine(clampedMin);
+      const steep = extremeLine(clampedMax);
+      if (shallow && steep) extremes = [shallow, steep];
+    }
+
+    const gravityBounds = extremes && extremes[0].slope > 0 && extremes[1].slope > 0
+      ? { min: 4 * Math.PI ** 2 / extremes[1].slope, max: 4 * Math.PI ** 2 / extremes[0].slope }
+      : null;
+
+    return {
+      status: extremes ? 'feasible' : 'incompatible',
+      reason: extremes
+        ? 'Geometric extreme lines fit within all stated error bars.'
+        : 'No common straight line passes through every error bar.',
+      points: sorted,
+      nominal,
+      extremes,
+      gravity,
+      gravityBounds
+    };
+  }
+
+  window.OSCStage7B = {
+    quantise, measurements, statistics, propagation, gradients, buoyancy, machine,
+    pendulumPeriod, pendulumGravity, pendulumTrialPeriod, pendulumSummary,
+    pendulumUncertainty, pendulumStopwatchReading, pendulumGraphFit
+  };
 })();
