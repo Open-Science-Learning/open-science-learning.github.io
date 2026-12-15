@@ -242,3 +242,19 @@ Implemented and committed the first bounded sub-batch on `stage-7b1/uncertaintie
 Commits: model `d6b1a03462263f97c19cfb7ee66c57f410db33e0`; model tests `9f7c70b3eef58b16b1b7ad64f848d02cc0924488`; workflow trigger `40df2dc482d415ecf2cc91ae5c0d935aed9fc3ad`.
 
 This is the model foundation only. The new pendulum interface, live stopwatch interaction, instrument comparison, graph integration, browser assertions, visual inspection and certification remain outstanding. The existing page has not yet been replaced. No CI pass is claimed at this checkpoint.
+
+### 7B.1-B checkpoint verification & pendulum investigation implementation (2026-12-15 NZDT)
+
+- **Verified starting HEAD:** `af492e0c4abacd6def91ddb6d8212f773bf7522f` on `stage-7b1/uncertainties-pendulum-investigation` (7 commits ahead of certified `main` `440d0938fb963c835b1cfe12fd93e636026025fe`, 0 behind).
+- **Workflow run `49499209464` diagnosis:** Failed across Chromium, Firefox and WebKit at `node tests/stage7b-models.mjs` line 122 (`assert.throws(..., RangeError)` failed due to Node `vm.runInNewContext` cross-realm `RangeError` prototype mismatch).
+- **Model & test fixes (`stage7b-models.js`, `tests/stage7b-models.mjs`):** Fixed cross-realm `RangeError` matching (`{ name: 'RangeError' }`); preserved all existing reference functions and added `pendulumTrialPeriod`, `pendulumStopwatchReading` (explicit quantisation + calibration offset), relative uncertainty terms on `pendulumUncertainty`, and `pendulumGraphFit` (OLS $T^2$ vs $L$ with geometric extreme-line bounds and honest insufficient/incompatible handling). Local `node tests/stage7b-models.mjs` passed (111 numerical comparisons + edge/invalid-input assertions).
+- **Integrated pendulum investigation (`uncertainties.html`, `uncertainties.js`, `stage7b.css`):** Replaced the four disconnected tabs with one coherent investigation:
+  - Interactive simple-pendulum apparatus showing fixed pivot, string, bob centre-of-mass crosshair, pivot-to-COM length $L$, equilibrium marker, small release angle ($4^\circ$–$15^\circ$, explicit small-angle note), and one-oscillation cycle indicator, with reduced-motion-aware toggleable animation.
+  - Live `performance.now()` stopwatch state machine (`Idle` / `Running` / `Stopped — ready to record`) with Start, Stop, Reset, Record trial, prominent `1 oscillation` vs `10 oscillations` selector (converting $t_{10}/10$ once per trial), and three stopwatch models (analogue 0.1 s, digital fine 0.1 s, digital coarse 0.5 s) plus adjustable calibration offset.
+  - Repeated-readings table with per-row delete, clear all, clearly tagged simulated demonstration option, mean period, min/max, half-range (requiring $\ge 2$ trials), and distinct sample SD / standard error.
+  - Explicit $g = 4\pi^2 L / ar{T}^2$ substitution alongside $9.81\,\mathrm{m\,s^{-2}}$ comparison and separate, clearly labelled **Worst-case bounds** vs **Independent standard uncertainties (RSS)** propagation cards.
+  - Coherent $T^2$ against $L$ graph with vertical $\pm 2T\Delta T$ error bars, OLS gradient and derived $g$, and geometric extreme lines only when a common line fits every interval.
+- **Browser & scientific test updates (`tests/stage7b-browser.mjs`, `tests/science-browser.mjs`):** Updated only the `uncertainties` test blocks; all `density-upthrust` and `motors-generators` assertions remain intact.
+
+**Status:** Implemented and locally model-tested. Cross-browser CI run, screenshot inspection, performance/stability evidence, and final certification remain pending. 7B.1-C and Stage 7C remain blocked.
+
