@@ -97,4 +97,30 @@ for (const [angle, contact] of [[0.1, 1], [179.9, 1], [180.1, -1], [359.9, -1]])
   assert.equal(rotor('dc', angle).contact, contact);
   assert.equal(rotor('motor', angle).coilCurrent, -2 * contact);
 }
+
+const pendulumPeriod = window.OSCStage7B.pendulumPeriod;
+const pendulumGravity = window.OSCStage7B.pendulumGravity;
+const pendulumSummary = window.OSCStage7B.pendulumSummary;
+const pendulumUncertainty = window.OSCStage7B.pendulumUncertainty;
+near(pendulumPeriod(1), 2 * Math.PI / Math.sqrt(9.81));
+near(pendulumGravity(1, pendulumPeriod(1)), 9.81);
+const oneCycle = pendulumSummary([2.00, 2.02, 1.98], 1);
+const tenCycles = pendulumSummary([20.00, 20.20, 19.80], 10);
+near(oneCycle.meanPeriod, 2);
+near(tenCycles.meanPeriod, 2);
+near(oneCycle.halfRangePeriod, 0.02);
+near(tenCycles.halfRangePeriod, 0.02);
+assert.equal(oneCycle.count, 3);
+assert.equal(tenCycles.count, 3);
+assert.deepEqual(tenCycles.periods, [2, 2.02, 1.98]);
+const uncertainty = pendulumUncertainty(1, 2, 0.005, 0.02);
+near(uncertainty.gravity, Math.PI ** 2);
+near(uncertainty.rssRelative, Math.hypot(0.005, 0.02));
+near(uncertainty.worstCaseRelative, 0.025);
+near(uncertainty.rssAbsolute, uncertainty.gravity * uncertainty.rssRelative);
+near(uncertainty.worstCaseAbsolute, uncertainty.gravity * 0.025);
+assert.throws(() => pendulumSummary([2], 10), RangeError);
+assert.throws(() => pendulumSummary([2, 20], 5), RangeError);
+assert.throws(() => pendulumGravity(0, 2), RangeError);
+
 console.log(`Stage 7B: ${assertions} numerical comparisons passed, plus reproducibility, feasibility and contact assertions.`);
