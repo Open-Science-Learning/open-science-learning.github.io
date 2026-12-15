@@ -135,10 +135,24 @@ try {
     assert.match(await page.locator('#trials-body').innerText(), /Demo/);
     assert.match(await page.locator('#spread-line').innerHTML(), /spread ±/);
 
-    // Switch to Advanced tab: verify length controls, g propagation, worst-case & RSS
+    // Verify simplified Explain the science is active in Basics
+    assert.equal(await page.locator('#science-basics').count(), 1);
+    assert.equal(await page.locator('#science-advanced').count(), 0);
+
+    // Switch to Advanced tab: verify length controls, Start->Stop stopwatch on Advanced, science text, g propagation
     await page.locator('#tab-advanced').click();
     assert.equal(await page.locator('#advanced-length-controls').isVisible(), true);
     assert.equal(await page.locator('#advanced-graph').isVisible(), true);
+    assert.equal(await page.locator('#science-basics').count(), 0);
+    assert.equal(await page.locator('#science-advanced').count(), 1);
+    await page.locator('#sw-toggle').click();
+    assert.equal(await page.locator('#stopwatch-state').innerText(), 'Running');
+    assert.equal(await page.locator('#sw-toggle').innerText(), 'Stop');
+    await page.waitForTimeout(220);
+    await page.locator('#sw-toggle').click();
+    assert.equal(await page.locator('#stopwatch-state').innerText(), 'Recorded');
+    assert.equal(await page.locator('#sw-toggle').innerText(), 'Start');
+    await page.locator('#sw-undo').click();
     assert.match(await page.locator('#gravity-substitution').innerText(), /g = 4π²/);
     assert.match(await page.locator('#worst-case-results').innerText(), /Worst-case bound Δg/);
     assert.match(await page.locator('#rss-results').innerText(), /RSS standard uncertainty u_g/);
