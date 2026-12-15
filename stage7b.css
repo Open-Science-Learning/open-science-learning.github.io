@@ -23,5 +23,30 @@
 .s7-drag{touch-action:none;cursor:ns-resize}
 .s7-cross{touch-action:none;cursor:crosshair}
 .s7-visual svg:focus-visible,.s7-tabs button:focus-visible{outline:3px solid #a35617;outline-offset:2px}
-@media(max-width:750px){.s7-grid{grid-template-columns:1fr;gap:10px}.s7-visual,.s7-controls{padding:9px}}
+.s7-stage{margin:20px 0;padding-top:14px;border-top:1px solid #d5e1df}
+.s7-stage:first-of-type{margin-top:12px;padding-top:0;border-top:0}
+.s7-stage h2{font-size:1.15rem;margin:0 0 6px}
+.s7-note{margin:6px 0;font-size:.9rem;color:#355259}
+.s7-mode-group{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.s7-mode-group button{background:#fff;color:#173b40;border:1px solid #165c59;padding:8px 12px}
+.s7-mode-group button[aria-pressed=true]{background:#165c59;color:#fff;font-weight:600}
+.s7-stopwatch-box{background:#fff;border:1px solid #c9dcd8;border-radius:8px;padding:12px;margin-top:10px}
+.s7-stopwatch-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.s7-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.82rem;font-weight:600;background:#e8f2ee;color:#173b40;border:1px solid #b5d0cb}
+.s7-badge[data-state=running]{background:#165c59;color:#fff;border-color:#165c59}
+.s7-badge[data-state=stopped]{background:#f9ece0;color:#7a3e0d;border-color:#d8a373}
+.s7-readout-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0}
+.s7-digital-display{font:700 1.85rem/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:#123f46;background:#eef5f4;border:1px solid #c9dcd8;border-radius:6px;padding:8px 14px;min-width:140px;text-align:center}
+.s7-analogue-wrap{width:116px;flex:0 0 auto}
+.s7-analogue-wrap svg{width:116px;height:116px;display:block;background:#fff;border-radius:50%}
+.s7-secondary{background:#fff;color:#173b40;border:1px solid #7f9e9a}
+.s7-secondary:hover:not(:disabled){background:#eef5f4}
+.s7-btn-small{padding:4px 8px;font-size:.82rem;border-radius:6px}
+.s7-actions button:disabled{opacity:.48;cursor:not-allowed}
+.s7-prop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:12px 0}
+.s7-card{background:#eef5f4;border:1px solid #c9dcd8;border-radius:10px;padding:12px}
+.s7-card h3{font-size:1rem;margin:0 0 6px}
+.s7-formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;background:#fff;border:1px solid #c9dcd8;border-radius:6px;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}
+.s7-tag-sim{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-size:.78rem;background:#f9ece0;color:#7a3e0d;border:1px solid #d8a373}
+@media(max-width:750px){.s7-grid{grid-template-columns:1fr;gap:10px}.s7-visual,.s7-controls{padding:9px}.s7-table th,.s7-table td{padding:4px;font-size:.86rem}}
 @media(max-width:800px){.s7-visual #tank text{font-size:15px}}
