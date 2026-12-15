@@ -81,8 +81,11 @@
     $('advanced-length-controls').hidden = !isAdv;
     $('advanced-propagation').hidden = !isAdv;
     $('advanced-graph').hidden = !isAdv;
-    $('science-basics').hidden = isAdv;
-    $('science-advanced').hidden = !isAdv;
+    const sciBody = $('science-explanation-body');
+    const sciTpl = $(isAdv ? 'science-advanced-tpl' : 'science-basics-tpl');
+    if (sciBody && sciTpl) {
+      sciBody.replaceChildren(sciTpl.content.cloneNode(true));
+    }
     drawPendulum(performance.now());
     renderTrialsAndAnalysis();
     if (isAdv) renderGraph();

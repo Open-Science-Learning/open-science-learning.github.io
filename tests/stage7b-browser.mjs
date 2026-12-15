@@ -136,15 +136,15 @@ try {
     assert.match(await page.locator('#spread-line').innerHTML(), /spread ±/);
 
     // Verify simplified Explain the science is active in Basics
-    assert.equal(await page.locator('#science-basics').getAttribute('hidden'), null);
-    assert.notEqual(await page.locator('#science-advanced').getAttribute('hidden'), null);
+    assert.equal(await page.locator('#science-basics').count(), 1);
+    assert.equal(await page.locator('#science-advanced').count(), 0);
 
     // Switch to Advanced tab: verify length controls, Start->Stop stopwatch on Advanced, science text, g propagation
     await page.locator('#tab-advanced').click();
     assert.equal(await page.locator('#advanced-length-controls').isVisible(), true);
     assert.equal(await page.locator('#advanced-graph').isVisible(), true);
-    assert.notEqual(await page.locator('#science-basics').getAttribute('hidden'), null);
-    assert.equal(await page.locator('#science-advanced').getAttribute('hidden'), null);
+    assert.equal(await page.locator('#science-basics').count(), 0);
+    assert.equal(await page.locator('#science-advanced').count(), 1);
     await page.locator('#sw-toggle').click();
     assert.equal(await page.locator('#stopwatch-state').innerText(), 'Running');
     assert.equal(await page.locator('#sw-toggle').innerText(), 'Stop');

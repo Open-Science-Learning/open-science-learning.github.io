@@ -189,7 +189,7 @@
 <p class="challenge">In Basics, take 4 timings in 1-oscillation mode and watch the dots scatter on the number line, then switch to 10 oscillations to see the spread shrink. Ready for more? Open Advanced to vary length and plot <em>T</em>² against <em>L</em>.</p>
 <details class="science-explanation">
   <summary>Explain the science</summary>
-  <div class="science-explanation-body">
+  <div class="science-explanation-body" id="science-explanation-body">
     <div id="science-basics">
       <p>Even when the same pendulum swings steadily, manual stopwatch readings vary slightly from trial to trial because of human reaction time and the smallest step on the stopwatch display.</p>
       <p>Taking repeated timings and finding the <strong>mean</strong> <em>T̄</em> gives a better central estimate than any single reading. The spread of your dots on the number line shows how consistent those timings are.</p>
@@ -197,18 +197,29 @@
       <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mn>2</mn></mfrac></mrow></math></p>
       <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your start/stop reaction error is shared across 10 swings, shrinking the scatter on the number line.</p>
     </div>
-    <div id="science-advanced" hidden>
-      <p>For a simple pendulum swinging through a small angle, the period <em>T</em> depends on length <em>L</em> (from pivot to the bob’s centre of mass) and gravitational acceleration <em>g</em>:</p>
-      <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
-      <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
-      <p>Worst-case bounds add relative uncertainties directly:</p>
-      <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
-      <p>Independent standard uncertainties combine in quadrature (RSS):</p>
-      <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
-      <p>Plotting <em>T</em>² against <em>L</em> gives a straight line with slope <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The solid line is the best fit to your points; the dashed lines show the steepest and shallowest lines that pass through every vertical error bar (±2<em>T</em>Δ<em>T</em>) when a common straight line exists.</p>
-    </div>
   </div>
 </details>
+<template id="science-basics-tpl">
+  <div id="science-basics">
+    <p>Even when the same pendulum swings steadily, manual stopwatch readings vary slightly from trial to trial because of human reaction time and the smallest step on the stopwatch display.</p>
+    <p>Taking repeated timings and finding the <strong>mean</strong> <em>T̄</em> gives a better central estimate than any single reading. The spread of your dots on the number line shows how consistent those timings are.</p>
+    <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range—half the distance between your highest and lowest readings:</p>
+    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mn>2</mn></mfrac></mrow></math></p>
+    <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your start/stop reaction error is shared across 10 swings, shrinking the scatter on the number line.</p>
+  </div>
+</template>
+<template id="science-advanced-tpl">
+  <div id="science-advanced">
+    <p>For a simple pendulum swinging through a small angle, the period <em>T</em> depends on length <em>L</em> (from pivot to the bob’s centre of mass) and gravitational acceleration <em>g</em>:</p>
+    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
+    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
+    <p>Worst-case bounds add relative uncertainties directly:</p>
+    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
+    <p>Independent standard uncertainties combine in quadrature (RSS):</p>
+    <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
+    <p>Plotting <em>T</em>² against <em>L</em> gives a straight line with slope <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The solid line is the best fit to your points; the dashed lines show the steepest and shallowest lines that pass through every vertical error bar (±2<em>T</em>Δ<em>T</em>) when a common straight line exists.</p>
+  </div>
+</template>
 </section>
 <nav class="related-labs" aria-labelledby="related-labs-heading">
 <strong id="related-labs-heading">Related laboratories</strong><ul role="list"><li><a href="motion-graphs.html">Motion graphs</a></li><li><a href="ohms-law.html">Ohm’s law</a></li></ul>
