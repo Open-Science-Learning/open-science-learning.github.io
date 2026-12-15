@@ -163,26 +163,54 @@ Relevant commits:
 - Buoyancy model assertions: recorded in the branch history after the initial rendering commit.
 - Browser regression updates: `e1b8651e66817ee661a943e861e9896300dd4de2`
 
-Regression run `49265509975` was created for the latest branch push and was pending at this checkpoint. No pass is claimed. Visual screenshot review, full browser regression, and further refinement remain outstanding. The other two laboratory redesigns have not started.
+This was an initial implementation checkpoint. Its pending test status was superseded by the final certification record below; it is retained here only as development history.
 
 
-## 2026-12-15 NZDT — 7B.1-A implementation and visual certification checkpoint
+## 2026-12-15 NZDT — 7B.1-A final certification, integration and production verification
 
-**Candidate:** `bc227d48023384d2beea41108b0f3dc425bdedb4` on `stage-7b1/visual-certification`.  
-**Browser run:** [GitHub Actions run #410](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49284138978), head SHA matches the candidate. The Stage 7B model, interaction and responsive-layout test step passed in Chromium, Firefox and WebKit. The broader site-wide desktop/tablet/mobile/feedback checks were still running when this checkpoint was recorded; no claim is made here about their final outcome.
+**Certified candidate:** `71a5ca5f6879e3a351f8c116da1403a4b522984c` on `stage-7b1/intuitive-laboratory-redesign`.  
+**Immutable baseline:** `881044b4c47a08e78303f6808596d39992b0e699`.  
+**Integration:** [PR #20](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/20), merged using a two-parent merge commit.  
+**Production merge commit:** `099c30f00db7d2bdabd4726677b3520e657419c6`.
 
-Implemented and corrected in Density and Upthrust:
-- Enlarged the block and tank scene, made immersion depth explicit, and replaced the crowded numerical grid with a concise force/condition readout.
-- Anchored the common force-vector scale to the block's weight. At fixed block geometry, changing fluid density leaves the weight value and weight-arrow length invariant; upthrust and its arrow grow in direct proportion to fluid density.
-- Added browser assertions for the force-vector geometry: at a 20% fluid-density increase, the weight arrow remains exactly the same length and the upthrust arrow grows by 20%.
-- Corrected the sinking case so a supported block physically touches the tank floor. For a fully submerged floor-supported block, the immersion-depth bracket spans the block's full submerged height.
-- Stacked the force diagram beneath the tank on narrow screens and increased diagram label size for tablet/mobile layouts.
-- Updated the drag-control caption to describe the actual interaction: dragging vertically within the tank sets a held immersion depth; the slider remains the keyboard-accessible equivalent.
-- Updated the visual audit to calculate transformed SVG text bounds, avoiding false clipping/overlap reports for rotated text. Screenshots are captured before assertions so a failed visual check still leaves inspectable evidence.
+### Implementation and visual certification
 
-Screenshot evidence:
-- Workflow artifacts: `stage7b-screenshots-chromium`, `stage7b-screenshots-firefox`, and `stage7b-screenshots-webkit` from run #410.
-- Each engine generated floating, bottom-support, held-immersion and higher-fluid-density states at 390 px, 768 px and 1440 px.
-- Actual Firefox screenshots were manually inspected at all three widths, including the four states. The inspection found and led to correction of crowded force labels, undersized mobile labels, a false tank-floor gap in the sinking case, and an overlong rotated depth annotation. Final screenshots show distinct force labels, a mobile stacked force panel, physical floor contact, and a readable horizontal immersion-depth label.
+- Enlarged the immersed block and tank, made immersion depth explicit, and replaced the dense numerical panel with a concise force/condition readout.
+- Anchored the common force-vector scale to the object's weight. Fluid-density changes leave object weight and its arrow length invariant; at fixed displaced volume, upthrust and its arrow increase in direct proportion to fluid density.
+- Corrected floor-supported geometry and the immersion-depth indicator.
+- Stacked the force diagram below the tank on narrow screens, enlarged small-screen labels, and corrected label positioning and transformed SVG text-bound checks.
+- Dragging vertically in the tank sets a held immersion depth; the slider remains its keyboard-accessible equivalent.
+- Actual screenshots were generated for floating, bottom-supported, held-immersion and increased-fluid-density states at 390 px, 768 px and 1440 px. The mobile, tablet and desktop screenshots were manually inspected; identified overlaps, undersized labels, floor gap and depth-label issues were corrected.
 
-**7B.1-A status:** implementation, numerical/browser regression and desktop/tablet/mobile screenshot inspection complete. Paired performance/stability benchmarking, integration and production verification remain outstanding. This does not close Stage 7B.1 as a whole. The Uncertainties and Errors and Motors and Generators redesigns have not started. Stage 7C remains blocked.
+### Regression certification
+
+- [Push regression run](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49446295006): success.
+- [Pull-request regression run](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49446577548): success.
+- Chromium, Firefox and WebKit each completed all 43 workflow steps successfully. Scientific references, boundary cases, deterministic checks, responsive/accessibility checks, catalogue and Stage 4 audit checks all passed.
+- The scientific-browser test was updated to assert the redesigned condition/force readout rather than the removed submerged-fraction text.
+
+### Paired performance comparison
+
+[Performance run](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49446294944): success. Artifact: `performance-comparison`.
+
+- Compared baseline and candidate across all 46 laboratories at desktop and mobile viewports.
+- Retained 552 cold-load samples, 552 warm-cache samples, 300 repeated outlier samples, 216 animation samples, 288 extended-animation samples and 60 pendulum-repeat samples.
+- Median per-laboratory changes across the catalogue were small: approximately 0–1.2% for the principal load, readiness, script, task and heap metrics.
+- Density and Upthrust: first-contentful-paint was unchanged. Mobile load/readiness and interaction timings were effectively unchanged or slightly improved. Desktop's two-frame-ready measurement increased by about 12 ms (81.7 ms versus 69.6 ms); desktop JS heap decreased by 2.36%. Transfer increased by about 1.9 kB. Measured layout shift remained low in absolute terms (0.019 desktop, 0.027 mobile; both below 0.1). No benchmark assertions or runtime-error checks failed.
+
+### Paired stability comparison
+
+[Stability run](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49446294939): success; all 9 of 9 matrix jobs passed across Chromium, Firefox and WebKit, including the targeted long-running laboratory cases.
+
+- The full 46-laboratory set was exercised at desktop and mobile sizes, with five rounds of 20 control-change cycles per session and the retained follow-up interaction cases.
+- Across all three engines, the candidate introduced no additional DOM/SVG node growth relative to baseline.
+- Density and Upthrust retained constant node counts through all five rounds at both viewports: 190 DOM nodes and 34 SVG nodes in the candidate. The added SVG elements represent the clearer force/immersion diagram, not accumulating nodes.
+
+### Production verification
+
+- GitHub Pages build and deployment: [run #49449201856](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49449201856), success.
+- [Production verification run #49449203722](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49449203722): success on the first attempt against merge commit `099c30f00db7d2bdabd4726677b3520e657419c6`.
+- 68 of 68 HTTP resources returned 200 and matched the merged revision's expected hashes.
+- 47 of 47 browser pages passed production checks; zero errors.
+
+**7B.1-A status: complete, integrated and production-verified.** This closes only the Density and Upthrust sub-batch. The Uncertainties and Errors redesign (7B.1-B) and Motors and Generators redesign (7B.1-C) remain outstanding. Stage 7C remains blocked until the entire Stage 7B.1 programme is completed, certified, integrated and production-verified.
