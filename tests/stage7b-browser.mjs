@@ -165,7 +165,7 @@ try {
     await audit(page, 'pendulum-infeasible-graph', viewport.width);
 
     await page.locator('#clear-trials').click();
-    assert.match(await page.locator('#trials-body').innerText(), /No trials recorded yet/);
+    assert.match(await page.locator('#trials-body').innerText(), /No trials yet/);
 
     await open(page, 'density-upthrust');
     await audit(page, 'floating', viewport.width);

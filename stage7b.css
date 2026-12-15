@@ -51,7 +51,7 @@
 @media(max-width:750px){.s7-grid{grid-template-columns:1fr;gap:10px}.s7-visual,.s7-controls{padding:9px}.s7-table th,.s7-table td{padding:4px;font-size:.86rem}}
 @media(max-width:800px){.s7-visual #tank text{font-size:15px}}
 .s7-visual #pendulum-view{width:100%;height:auto;aspect-ratio:420/270}
-.s7-visual #spread-line{width:100%;height:auto;aspect-ratio:420/124}
+.s7-visual #spread-line{width:100%;height:auto;aspect-ratio:420/132}
 .s7-visual #pendulum-graph{width:100%;height:auto;aspect-ratio:420/272}
 .s7-spread-fig{margin-top:10px}
 .s7-sw-actions{margin:0;align-items:center}
@@ -63,3 +63,4 @@
 .s7-takeaway:empty{display:none}
 .s7-zoom-bar{align-items:center;margin:8px 0 0}
 @media(max-width:750px){.s7-pendulum-fig figcaption,.s7-spread-fig figcaption{font-size:.82rem}.s7-stopwatch-box{padding:8px 10px}.s7-digital-display{font-size:1.45rem;min-width:104px;padding:6px 10px}}
+.s7-tabs button[aria-selected=false]{background:#fff;color:#173b40;border:1px solid #165c59}

@@ -144,15 +144,15 @@
   }
 
   function drawSpreadNumberLine(L, periods, meanP, minP, maxP, halfRange) {
-    const left = 34, right = 386, axisY = 76;
+    const left = 34, right = 386, axisY = 84;
     const expectedT = model.pendulumPeriod(L, G_REF);
     const center = periods.length > 0 ? meanP : expectedT;
-    const baseHalfSpan = state.oscillations === 10 ? 0.15 : 0.45;
+    const baseHalfSpan = state.oscillations === 10 ? 0.05 : 0.35;
     let halfSpan = baseHalfSpan;
     if (periods.length > 0) {
       const maxDev = Math.max(Math.abs(maxP - center), Math.abs(center - minP));
-      if (maxDev > baseHalfSpan * 0.78) {
-        halfSpan = maxDev * 1.28;
+      if (maxDev > baseHalfSpan * 0.72) {
+        halfSpan = maxDev * 1.35;
       }
     }
     const minVal = Math.max(0, center - halfSpan);
@@ -160,7 +160,7 @@
     const xFor = v => left + ((v - minVal) / (maxVal - minVal)) * (right - left);
 
     let svg = '';
-    svg += label(left, 16, `Measured period T (s)`);
+    svg += label(left, 15, 'Measured period T (s)');
 
     svg += line(left, axisY, right, axisY, '#245b60', 1.8);
     const dec = halfSpan < 0.25 ? 2 : 1;
@@ -168,11 +168,11 @@
       const val = minVal + (maxVal - minVal) * (i / 4);
       const px = xFor(val);
       svg += line(px.toFixed(1), axisY - 4, px.toFixed(1), axisY + 5, '#245b60', 1.2);
-      svg += label(px.toFixed(1), axisY + 20, fmt(val, dec), 'middle');
+      svg += label(px.toFixed(1), axisY + 19, fmt(val, dec), 'middle');
     }
 
     if (periods.length === 0) {
-      svg += label(210, 48, 'Tap Start then Stop to plot your first timing', 'middle');
+      svg += label(210, 54, 'Tap Start then Stop to plot your first timing', 'middle');
       $('spread-line').innerHTML = svg;
       return;
     }
@@ -184,29 +184,29 @@
       const bandLeft = xFor(Math.max(minVal, meanP - halfRange));
       const bandRight = xFor(Math.min(maxVal, meanP + halfRange));
 
-      svg += `<rect x="${bandLeft.toFixed(1)}" y="${axisY - 22}" width="${Math.max(2, bandRight - bandLeft).toFixed(1)}" height="22" fill="#f9ece0" opacity="0.85"/>`;
-      svg += line(minX.toFixed(1), axisY - 24, minX.toFixed(1), axisY + 2, '#a35617', 1.3, 'stroke-dasharray="3 2"');
-      svg += line(maxX.toFixed(1), axisY - 24, maxX.toFixed(1), axisY + 2, '#a35617', 1.3, 'stroke-dasharray="3 2"');
+      svg += `<rect x="${bandLeft.toFixed(1)}" y="${axisY - 24}" width="${Math.max(2, bandRight - bandLeft).toFixed(1)}" height="24" fill="#f9ece0" opacity="0.9"/>`;
+      svg += line(minX.toFixed(1), axisY - 28, minX.toFixed(1), axisY + 2, '#a35617', 1.4, 'stroke-dasharray="3 2"');
+      svg += line(maxX.toFixed(1), axisY - 28, maxX.toFixed(1), axisY + 2, '#a35617', 1.4, 'stroke-dasharray="3 2"');
 
-      const arrowY = 38;
-      if (maxX - minX > 14) {
-        if (meanX - minX > 10) {
+      const arrowY = 47;
+      if (maxX - minX > 12) {
+        if (meanX - minX > 8) {
           svg += line(meanX.toFixed(1), arrowY, minX.toFixed(1), arrowY, '#a35617', 1.8);
           svg += `<polygon points="${minX.toFixed(1)},${arrowY} ${(minX + 6).toFixed(1)},${arrowY - 3.5} ${(minX + 6).toFixed(1)},${arrowY + 3.5}" fill="#a35617"/>`;
         }
-        if (maxX - meanX > 10) {
+        if (maxX - meanX > 8) {
           svg += line(meanX.toFixed(1), arrowY, maxX.toFixed(1), arrowY, '#a35617', 1.8);
           svg += `<polygon points="${maxX.toFixed(1)},${arrowY} ${(maxX - 6).toFixed(1)},${arrowY - 3.5} ${(maxX - 6).toFixed(1)},${arrowY + 3.5}" fill="#a35617"/>`;
         }
       }
-      const badgeX = Math.max(92, Math.min(328, meanX));
-      svg += `<text x="${badgeX.toFixed(1)}" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#a35617">Mean ${fmt(meanP, 3)} s · spread ±${fmt(halfRange, 3)} s</text>`;
+      const badgeX = Math.max(105, Math.min(315, meanX));
+      svg += `<text x="${badgeX.toFixed(1)}" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#a35617">Mean ${fmt(meanP, 3)} s · spread ±${fmt(halfRange, 3)} s</text>`;
     } else {
-      const badgeX = Math.max(92, Math.min(328, meanX));
-      svg += `<text x="${badgeX.toFixed(1)}" y="34" text-anchor="middle" font-size="12" font-weight="600" fill="#165c59">1 timing: ${fmt(meanP, 3)} s (take 1 more to see spread)</text>`;
+      const badgeX = Math.max(105, Math.min(315, meanX));
+      svg += `<text x="${badgeX.toFixed(1)}" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#165c59">1 timing: ${fmt(meanP, 3)} s (take 1 more to see spread)</text>`;
     }
 
-    svg += line(meanX.toFixed(1), 44, meanX.toFixed(1), axisY + 4, '#165c59', 2.4);
+    svg += line(meanX.toFixed(1), 52, meanX.toFixed(1), axisY + 4, '#165c59', 2.4);
     svg += `<polygon points="${meanX.toFixed(1)},${axisY + 4} ${(meanX - 4).toFixed(1)},${axisY + 11} ${(meanX + 4).toFixed(1)},${axisY + 11}" fill="#165c59"/>`;
 
     const placed = [];
@@ -221,10 +221,9 @@
       svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="#173b40" stroke="#fff" stroke-width="1.2"/>`;
     }
 
-    svg += `<text x="${left}" y="116" font-size="11" fill="#355259">● Each timing   │ Mean T̄   ↔ Spread (±ΔT)</text>`;
+    svg += `<text x="${left}" y="124" font-size="11" fill="#355259">● Each timing   │ Mean T̄   ↔ Spread (±ΔT)</text>`;
     $('spread-line').innerHTML = svg;
   }
-
   function drawAnalogueDial(displayedSeconds) {
     const cx = 60, cy = 60, r = 48;
     let svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#245b60" stroke-width="2.5"/>`;
