@@ -214,3 +214,16 @@ This was an initial implementation checkpoint. Its pending test status was super
 - 47 of 47 browser pages passed production checks; zero errors.
 
 **7B.1-A status: complete, integrated and production-verified.** This closes only the Density and Upthrust sub-batch. The Uncertainties and Errors redesign (7B.1-B) and Motors and Generators redesign (7B.1-C) remain outstanding. Stage 7C remains blocked until the entire Stage 7B.1 programme is completed, certified, integrated and production-verified.
+
+
+## 2026-12-15 NZDT — 7B.1-B opened and source inspection checkpoint
+
+**Working branch:** `stage-7b1/uncertainties-pendulum-investigation`  
+**Starting point:** current `main`, after the 7B.1-A documentation and production-verification commit.  
+**Scope:** the existing `uncertainties.html` and `uncertainties.js` page only; preserve its canonical URL and the existing 46-laboratory catalogue.
+
+The current implementation has four independent tabs: instrument reading, seeded repeated measurements, a generic arithmetic uncertainty calculator, and a manually edited graph exercise. The repeated-measurement model uses a fixed reference length and synthetic scatter; it is not a pendulum timing experiment. Existing shared model functions provide quantisation, seeded measurements, summary statistics, generic propagation and feasible graph gradients. The current tests exercise these existing behaviours and must be deliberately replaced or extended without weakening unrelated Stage 7B assertions.
+
+The approved redesign requirements remain those recorded above: one staged pendulum investigation; a prominent 1-or-10-oscillation timing choice; stopwatch start/stop and traceable trial records; period derived exactly once from the selected count; mean and half-range uncertainty; calculation of (g=4\pi^2L/T^2); clearly distinguished RSS standard-uncertainty and worst-case bound propagation; and a coherent (T^2)-against-(L) graph only if its error bars and acceptable gradients can be explained and independently verified. Stopwatch comparison must distinguish least count from display type and avoid claims that finer resolution guarantees accuracy. Ten-cycle timing may reduce relative reaction-time influence but must not be engineered to force a result toward (9.81\,m\,s^{-2}).
+
+**Checkpoint status:** branch created; initial source and existing test/workflow inspection underway. No laboratory code has been changed yet. No regression, screenshot, benchmark, integration or production-verification claim is made for 7B.1-B. 7B.1-C and Stage 7C remain blocked.
