@@ -13,11 +13,31 @@ const inventory = [];
 const viewports = [{ width: 1440, height: 1000 }, { width: 768, height: 1024 }, { width: 390, height: 844 }];
 
 async function audit(page, name, width) {
+  // Capture the rendered state before assertions so failed visual audits still
+  // leave inspectable evidence in the workflow artifact.
+  const file = `${engine}-${width}-${name}.png`;
+  const bytes = await page.locator('.tool').screenshot({ path: `${directory}/${file}`, animations: 'disabled' });
+  inventory.push({ file, sha256: createHash('sha256').update(bytes).digest('hex') });
+
   const clipping = await page.locator('.s7-visual svg:visible').evaluateAll(svgs =>
     svgs.flatMap(svg => {
       const frame = svg.viewBox.baseVal;
+      const toRoot = svg.getScreenCTM().inverse();
+      const bounds = element => {
+        const b = element.getBBox();
+        const matrix = toRoot.multiply(element.getScreenCTM());
+        const corners = [[b.x, b.y], [b.x + b.width, b.y],
+          [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => {
+          const point = svg.createSVGPoint();
+          point.x = x; point.y = y;
+          return point.matrixTransform(matrix);
+        });
+        const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+        return { x: Math.min(...xs), y: Math.min(...ys),
+          width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+      };
       return [...svg.querySelectorAll('text')].filter(t => {
-        const b = t.getBBox();
+        const b = bounds(t);
         return b.x < frame.x - 1 || b.y < frame.y - 1 ||
           b.x + b.width > frame.x + frame.width + 1 || b.y + b.height > frame.y + frame.height + 1;
       }).map(t => t.textContent);
@@ -26,9 +46,23 @@ async function audit(page, name, width) {
   assert.deepEqual(clipping, [], name + ' SVG labels within the viewport');
   const overlapping = await page.locator('#instrument-view:visible, #tank:visible').evaluateAll(svgs =>
     svgs.flatMap(svg => {
+      const toRoot = svg.getScreenCTM().inverse();
+      const bounds = element => {
+        const b = element.getBBox();
+        const matrix = toRoot.multiply(element.getScreenCTM());
+        const corners = [[b.x, b.y], [b.x + b.width, b.y],
+          [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => {
+          const point = svg.createSVGPoint();
+          point.x = x; point.y = y;
+          return point.matrixTransform(matrix);
+        });
+        const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+        return { x: Math.min(...xs), y: Math.min(...ys),
+          width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) };
+      };
       const labels = [...svg.querySelectorAll('text')];
       return labels.flatMap((left, index) => labels.slice(index + 1).flatMap(right => {
-        const a = left.getBBox(), b = right.getBBox();
+        const a = bounds(left), b = bounds(right);
         const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
         const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
         return width > 1 && height > 1 ? [left.textContent + ' / ' + right.textContent] : [];
@@ -37,9 +71,6 @@ async function audit(page, name, width) {
   );
   assert.deepEqual(overlapping, [], name + ' apparatus labels remain distinct');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ' page fits');
-  const file = `${engine}-${width}-${name}.png`;
-  const bytes = await page.locator('.tool').screenshot({ path: `${directory}/${file}`, animations: 'disabled' });
-  inventory.push({ file, sha256: createHash('sha256').update(bytes).digest('hex') });
 }
 
 async function numeric(page, id, value) {
@@ -110,8 +141,9 @@ try {
       return { blockBottom: block.y + block.height, submergedBottom: submerged.y + submerged.height,
         fullyShaded: submerged.y === block.y && submerged.height === block.height };
     });
-    // SVG getBBox returns single-precision coordinates, including fractional heights.
-    assert.ok(Math.abs(bottomGeometry.blockBottom - 239) < 0.0001);
+    // The block rests above the tank floor with its full height below the surface.
+    const expectedBottom = 112 + 0.1 * 198 + 35;
+    assert.ok(Math.abs(bottomGeometry.blockBottom - expectedBottom) < 0.0001);
     assert.equal(bottomGeometry.submergedBottom, bottomGeometry.blockBottom);
     assert.equal(bottomGeometry.fullyShaded, true);
     await audit(page, 'bottom-support', viewport.width);
@@ -119,8 +151,8 @@ try {
     await tank.scrollIntoViewIfNeeded();
     const target = await tank.evaluate(svg => {
       const point = svg.createSVGPoint();
-      point.x = 139;
-      point.y = 137.9;
+      point.x = 154;
+      point.y = 121.9;
       const transform = svg.getScreenCTM();
       const { x, y } = point.matrixTransform(transform);
       // Pointer events can round to a CSS pixel. Convert that error to model metres.
@@ -141,6 +173,24 @@ try {
     await numeric(page, 'depth', 0.05);
     assert.match(await page.locator('#buoyancy-results').innerText(), /4.905 N up/);
     await audit(page, 'held', viewport.width);
+    const immersionLabel = await page.locator('#tank').textContent();
+    assert.match(immersionLabel, /Immersion depth d = 0.050 m/);
+    const beforeDensityChange = await page.locator('#buoyancy-results').innerText();
+    assert.match(beforeDensityChange, /4.905 N up/);
+    const beforeWeight = beforeDensityChange.match(/Weight \(constant for this block\)\s+([0-9.]+ N down)/)?.[1];
+    const forceArrowLength = async force => page.locator(`#tank [data-force="${force}"] line`).first()
+      .evaluate(element => Math.abs(Number(element.getAttribute('y2')) - Number(element.getAttribute('y1'))));
+    const weightArrowBefore = await forceArrowLength('weight');
+    const upthrustArrowBefore = await forceArrowLength('upthrust');
+    await numeric(page, 'fluid-density', 1200);
+    const afterDensityChange = await page.locator('#buoyancy-results').innerText();
+    assert.match(afterDensityChange, /5.886 N up/);
+    assert.equal(afterDensityChange.match(/Weight \(constant for this block\)\s+([0-9.]+ N down)/)?.[1], beforeWeight);
+    assert.equal(await forceArrowLength('weight'), weightArrowBefore, 'weight arrow remains unchanged when fluid density changes');
+    const upthrustArrowAfter = await forceArrowLength('upthrust');
+    assert.ok(Math.abs(upthrustArrowAfter / upthrustArrowBefore - 1.2) < 1e-6,
+      'upthrust arrow scales with the 20% increase in fluid density');
+    await audit(page, 'higher-fluid-density', viewport.width);
 
     await open(page, 'motors-generators');
     await numeric(page, 'angle', 90);

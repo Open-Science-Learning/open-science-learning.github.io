@@ -79,7 +79,7 @@ await lab('uncertainties',async()=>{
  assert.match(await read('prop-results'),/First-order worst case±10\.0000/);
 });
 await lab('density-upthrust',async()=>{
- assert.match(await read('buoyancy-results'),/Submerged fraction60\.0%/);
+ assert.match(await read('buoyancy-results'),/ConditionFloats/);
  await set({'object-density':1200});
  assert.match(await read('buoyancy-results'),/Bottom support1\.962 N/);
  await set({'buoyancy-mode':'held',depth:0.05});

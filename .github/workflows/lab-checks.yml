@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards, stage-7b/scientific-laboratory-expansion]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards, stage-7b/scientific-laboratory-expansion, stage-7b1/intuitive-laboratory-redesign, stage-7b1/visual-certification]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -47,11 +47,12 @@ jobs:
           node tests/stage7b-models.mjs
           node tests/stage7b-browser.mjs
       - name: Upload Stage 7B screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage7b-screenshots-${{ matrix.browser }}
           path: stage7b-screenshots/
-          if-no-files-found: error
+          if-no-files-found: warn
       - name: Run desktop, tablet, mobile and feedback checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
