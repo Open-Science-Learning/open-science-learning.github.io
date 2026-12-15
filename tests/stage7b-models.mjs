@@ -10,6 +10,7 @@ function near(actual, expected) {
   assert.ok(Math.abs(actual - expected) <= Math.max(1e-9, Math.abs(expected) * 1e-6), `${actual} differs from ${expected}`);
   assertions++;
 }
+const rangeError = { name: 'RangeError' };
 
 near(quantise(12.34, 0.1), 12.3);
 near(quantise(12.35, 0.1), 12.4);
@@ -97,4 +98,87 @@ for (const [angle, contact] of [[0.1, 1], [179.9, 1], [180.1, -1], [359.9, -1]])
   assert.equal(rotor('dc', angle).contact, contact);
   assert.equal(rotor('motor', angle).coilCurrent, -2 * contact);
 }
+
+const {
+  pendulumPeriod,
+  pendulumGravity,
+  pendulumTrialPeriod,
+  pendulumSummary,
+  pendulumUncertainty,
+  pendulumStopwatchReading,
+  pendulumGraphFit
+} = window.OSCStage7B;
+
+near(pendulumPeriod(1), 2 * Math.PI / Math.sqrt(9.81));
+near(pendulumPeriod(0.25, 9.81), Math.PI / Math.sqrt(9.81));
+near(pendulumGravity(1, pendulumPeriod(1)), 9.81);
+near(pendulumTrialPeriod(2.01, 1), 2.01);
+near(pendulumTrialPeriod(20.10, 10), 2.01);
+const oneCycle = pendulumSummary([2.00, 2.02, 1.98], 1);
+const tenCycles = pendulumSummary([20.00, 20.20, 19.80], 10);
+near(oneCycle.meanPeriod, 2);
+near(tenCycles.meanPeriod, 2);
+near(oneCycle.halfRangePeriod, 0.02);
+near(tenCycles.halfRangePeriod, 0.02);
+assert.equal(oneCycle.count, 3);
+assert.equal(tenCycles.count, 3);
+assert.deepEqual(tenCycles.periods, [2, 2.02, 1.98]);
+const zeroSpread = pendulumSummary([20.0, 20.0], 10);
+near(zeroSpread.meanPeriod, 2);
+near(zeroSpread.halfRangePeriod, 0);
+
+const uncertainty = pendulumUncertainty(1, 2, 0.005, 0.02);
+near(uncertainty.gravity, Math.PI ** 2);
+near(uncertainty.relativeLength, 0.005);
+near(uncertainty.relativePeriod, 0.02);
+near(uncertainty.rssRelative, Math.hypot(0.005, 0.02));
+near(uncertainty.worstCaseRelative, 0.025);
+near(uncertainty.rssAbsolute, uncertainty.gravity * uncertainty.rssRelative);
+near(uncertainty.worstCaseAbsolute, uncertainty.gravity * 0.025);
+assert.ok(uncertainty.rssRelative < uncertainty.worstCaseRelative);
+
+const watchFine = pendulumStopwatchReading(2.04, 0.1, 0);
+const watchFineBiased = pendulumStopwatchReading(2.04, 0.1, 0.3);
+const watchCoarse = pendulumStopwatchReading(2.04, 0.5, 0);
+near(watchFine.displayed, 2.0);
+near(watchFineBiased.displayed, 2.3);
+near(watchCoarse.displayed, 2.0);
+
+const graphLengths = [0.4, 0.8, 1.2, 1.6];
+const graphPoints = graphLengths.map(length => ({ length, period: pendulumPeriod(length, 9.81), periodBound: 0.02 }));
+const graphFit = pendulumGraphFit(graphPoints);
+assert.equal(graphFit.status, 'feasible');
+near(graphFit.nominal.slope, 4 * Math.PI ** 2 / 9.81);
+near(graphFit.gravity, 9.81);
+assert.ok(graphFit.gravityBounds.min < 9.81 && graphFit.gravityBounds.max > 9.81);
+for (const line of graphFit.extremes) {
+  for (const p of graphFit.points) {
+    assert.ok(Math.abs(line.slope * p.length + line.intercept - p.t2) <= p.dt2 + 1e-9);
+  }
+}
+const singlePointGraph = pendulumGraphFit([graphPoints[0]]);
+assert.equal(singlePointGraph.status, 'insufficient');
+const duplicateLengthGraph = pendulumGraphFit([
+  { length: 1.0, period: 2.0, periodBound: 0.02 },
+  { length: 1.0, period: 2.01, periodBound: 0.02 }
+]);
+assert.equal(duplicateLengthGraph.status, 'insufficient');
+const incompatibleGraph = pendulumGraphFit([
+  { length: 0.4, period: 1.27, periodBound: 0.01 },
+  { length: 0.8, period: 2.80, periodBound: 0.01 },
+  { length: 1.2, period: 2.20, periodBound: 0.01 }
+]);
+assert.equal(incompatibleGraph.status, 'incompatible');
+assert.equal(incompatibleGraph.extremes, null);
+assert.equal(incompatibleGraph.gravityBounds, null);
+
+assert.throws(() => pendulumSummary([2], 10), rangeError);
+assert.throws(() => pendulumSummary([2, 20], 5), rangeError);
+assert.throws(() => pendulumGravity(0, 2), rangeError);
+assert.throws(() => pendulumPeriod(-1, 9.81), rangeError);
+assert.throws(() => pendulumPeriod(NaN, 9.81), rangeError);
+assert.throws(() => pendulumUncertainty(1, 2, -0.01, 0.01), rangeError);
+assert.throws(() => pendulumTrialPeriod(Infinity, 1), rangeError);
+assert.throws(() => pendulumStopwatchReading(-0.1, 0.1, 0), rangeError);
+
 console.log(`Stage 7B: ${assertions} numerical comparisons passed, plus reproducibility, feasibility and contact assertions.`);

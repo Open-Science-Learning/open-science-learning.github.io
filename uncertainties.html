@@ -25,16 +25,170 @@
 <section class="tool">
 <div class="eyebrow">Measurement and Experimental Skills</div>
 <h1>Uncertainties and Errors</h1>
-<p>Measure a specimen, repeat an experiment, or investigate how uncertainty affects a calculation or a graph.</p>
-<div class="s7-tabs" role="tablist" aria-label="Experiment"><button type="button" role="tab" id="tab-instrument" data-tab="instrument" aria-controls="panel-instrument">Instrument reading</button><button type="button" role="tab" id="tab-repeats" data-tab="repeats" aria-controls="panel-repeats">Repeated measurements</button><button type="button" role="tab" id="tab-propagation" data-tab="propagation" aria-controls="panel-propagation">Propagation</button><button type="button" role="tab" id="tab-graph" data-tab="graph" aria-controls="panel-graph">Graph uncertainty</button></div><section role="tabpanel" id="panel-instrument" aria-labelledby="tab-instrument"><div class="s7-grid"><div class="s7-visual"><figure><svg id="instrument-view" viewBox="0 0 420 218" role="img" aria-label="Length specimen with measuring jaws and enlarged instrument scale" class="s7-cross"></svg><figcaption>Drag the cursor to the right edge of the specimen, or adjust Measurement cursor. Read the enlarged scale before recording.</figcaption></figure></div><div class="s7-controls"><label for="instrument">Instrument</label><select id="instrument"><option value="ruler">Ruler</option><option value="caliper">Vernier caliper</option><option value="micrometer">Micrometer</option></select><label for="resolution">Ruler graduation (mm)</label><select id="resolution"><option value="1">1</option><option value="2">2</option><option value="5">5</option></select><label for="cursor">Measurement cursor (mm) <output id="cursor-value"></output></label><input type="range" id="cursor" min="0" max="300" step="0.01" value="12"><label for="offset">Zero offset (mm) <output id="offset-value"></output></label><input type="range" id="offset" min="-5" max="5" step="0.01" value="0"><label class="s7-choice"><input id="instrument-truth" type="checkbox"> Reveal true length</label><div class="s7-actions"><button id="new-specimen">Next specimen</button><button id="record">Record reading</button></div></div></div><dl class="s7-results" id="instrument-results"></dl></section><section role="tabpanel" id="panel-repeats" aria-labelledby="tab-repeats" hidden><div class="s7-grid"><div class="s7-visual"><p id="trial-count" role="status"></p><div class="s7-scroll" tabindex="0" aria-label="Recorded measurements"><table class="s7-table"><thead><tr><th scope="col">Trial</th><th scope="col">Reading (mm)</th></tr></thead><tbody id="readings"></tbody></table></div></div><div class="s7-controls"><label for="trial-limit">Number of readings <output id="trial-limit-value"></output></label><input type="range" id="trial-limit" min="2" max="100" step="1" value="10"><div id="reference-length-controls" hidden><label for="repeat-length">Set reference length (mm) <output id="repeat-length-value"></output></label><input type="range" id="repeat-length" min="10" max="100" step="0.1" value="40"></div><label for="bias">Systematic bias (mm) <output id="bias-value"></output></label><input type="range" id="bias" min="-5" max="5" step="0.1" value="0"><label for="scatter">Random scatter σ (mm) <output id="scatter-value"></output></label><input type="range" id="scatter" min="0" max="5" step="0.1" value="1"><label for="seed">Sequence seed <output id="seed-value"></output></label><input type="range" id="seed" min="0" max="2147483647" step="1" value="12345"><label for="repeat-resolution">Quantisation</label><select id="repeat-resolution"><option value="0">Off</option><option value=".01">0.01 mm</option><option value=".1">0.1 mm</option><option value="1">1 mm</option></select><label class="s7-choice"><input id="repeat-truth" type="checkbox"> Reveal reference and mean error</label><div class="s7-actions"><button id="sample">Take reading</button><button id="sample-all">Take remaining readings</button><button id="clear-readings">Clear readings</button><button id="new-seed">Next seed</button></div></div></div><dl class="s7-results" id="repeat-results"></dl></section><section role="tabpanel" id="panel-propagation" aria-labelledby="tab-propagation" hidden><div class="s7-grid"><div class="s7-visual"><p>Compare the same numerical inputs as maximum bounds and as independent standard uncertainties. These interpretations answer different questions.</p><dl class="s7-results" id="prop-results"></dl></div><div class="s7-controls"><label for="operation">Operation</label><select id="operation"><option value="multiply">A × B</option><option value="divide">A ÷ B</option><option value="add">A + B</option><option value="subtract">A − B</option><option value="power">A raised to a power</option></select><label for="a">A <output id="a-value"></output></label><input type="range" id="a" min="1" max="100" step="0.1" value="10"><label for="da">Uncertainty in A (%) <output id="da-value"></output></label><input type="range" id="da" min="0" max="20" step="0.1" value="10"><div id="b-controls"><label for="b">B <output id="b-value"></output></label><input type="range" id="b" min="1" max="100" step="0.1" value="5"><label for="db">Uncertainty in B (%) <output id="db-value"></output></label><input type="range" id="db" min="0" max="20" step="0.1" value="10"></div><div id="exponent-controls" hidden><label for="exponent">Exponent <output id="exponent-value"></output></label><input type="range" id="exponent" min="-4" max="4" step="0.5" value="2"></div></div></div></section><section role="tabpanel" id="panel-graph" aria-labelledby="tab-graph" hidden><div class="s7-grid"><div class="s7-visual"><figure><svg id="gradient-plot" viewBox="0 0 420 272" role="img" aria-label="Measurements with vertical error bars, least-squares fit and feasible extreme slopes" ></svg><figcaption>Teal shows the least-squares fit. Dashed orange lines show the steepest and shallowest permitted fits when they exist.</figcaption></figure></div><div class="s7-controls"><label for="points">Number of points <output id="points-value"></output></label><input type="range" id="points" min="3" max="10" step="1" value="5"><p>Edit y and its absolute bound at each fixed x.</p><table class="s7-table"><thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">± bound</th></tr></thead><tbody id="points-table"></tbody></table></div></div><dl class="s7-results" id="graph-results"></dl></section>
-<p class="challenge">Challenge yourself to make a sequence more precise without improving its accuracy. Then widen the graph error bars until a straight line fits every interval.</p>
+<p>Measure a simple pendulum with your own stopwatch timings, repeat readings to estimate spread, calculate gravitational acceleration <em>g</em>, compare uncertainty conventions, and inspect <em>T</em>² against <em>L</em>.</p>
+
+<section class="s7-stage" aria-labelledby="stage-measure-heading">
+<h2 id="stage-measure-heading">1. Explore the pendulum and time oscillations</h2>
+<div class="s7-grid">
+  <div class="s7-visual">
+    <figure>
+      <svg id="pendulum-view" viewBox="0 0 420 270" role="img" aria-label="Simple pendulum apparatus showing fixed support, pivot, string, bob centre of mass, length L, equilibrium line, release angle and one complete oscillation"></svg>
+      <figcaption>Measure <em>L</em> from the pivot to the bob’s centre of mass. Small-angle approximation (<em>θ</em>₀ ≤ 15°): <em>T</em> = 2π√(<em>L</em>/<em>g</em>) is not exact for large amplitudes. Count one complete cycle when the bob returns to the same side moving in the same direction.</figcaption>
+    </figure>
+    <div class="s7-stopwatch-box" aria-labelledby="stopwatch-heading">
+      <div class="s7-stopwatch-head">
+        <strong id="stopwatch-heading">Stopwatch</strong>
+        <span id="stopwatch-state" class="s7-badge" data-state="idle" role="status" aria-live="polite">Idle</span>
+      </div>
+      <div class="s7-readout-row">
+        <div id="analogue-wrap" class="s7-analogue-wrap" hidden>
+          <svg id="stopwatch-analogue" viewBox="0 0 120 120" role="img" aria-label="Analogue stopwatch dial"></svg>
+        </div>
+        <div>
+          <div id="stopwatch-display" class="s7-digital-display" aria-label="Stopwatch reading">0.0 s</div>
+          <p id="instrument-spec" class="s7-note"></p>
+        </div>
+      </div>
+      <div class="s7-actions">
+        <button type="button" id="sw-start">Start</button>
+        <button type="button" id="sw-stop" disabled>Stop</button>
+        <button type="button" id="sw-reset" class="s7-secondary">Reset</button>
+        <button type="button" id="sw-record" disabled>Record trial</button>
+        <button type="button" id="toggle-swing" class="s7-secondary" aria-pressed="true">Pause swing</button>
+      </div>
+      <p id="timing-convention" class="s7-note"></p>
+    </div>
+  </div>
+
+  <div class="s7-controls">
+    <label for="pendulum-length">Pendulum length <em>L</em>, pivot to bob centre (m) <output id="pendulum-length-value"></output></label>
+    <input type="range" id="pendulum-length" min="0.20" max="2.00" step="0.01" value="1.00">
+
+    <label for="length-bound">Length uncertainty Δ<em>L</em> / <em>u</em><sub>L</sub> (m) <output id="length-bound-value"></output></label>
+    <input type="range" id="length-bound" min="0.001" max="0.050" step="0.001" value="0.005">
+
+    <label for="release-angle">Small release angle <em>θ</em>₀ (°) <output id="release-angle-value"></output></label>
+    <input type="range" id="release-angle" min="4" max="15" step="1" value="8">
+
+    <fieldset style="border:0;padding:0;margin:12px 0 4px">
+      <legend style="font-weight:600;font-size:.95rem">Timing mode</legend>
+      <div class="s7-mode-group" role="group" aria-label="Timing mode">
+        <button type="button" id="mode-1" data-oscillations="1" aria-pressed="true">1 oscillation (<em>T</em> = <em>t</em>₁)</button>
+        <button type="button" id="mode-10" data-oscillations="10" aria-pressed="false">10 oscillations (<em>T</em> = <em>t</em>₁₀ / 10)</button>
+      </div>
+    </fieldset>
+
+    <label for="stopwatch-model">Stopwatch instrument comparison</label>
+    <select id="stopwatch-model">
+      <option value="analogue">Analogue stopwatch (0.1 s least count)</option>
+      <option value="digital-fine" selected>Digital stopwatch — fine (0.1 s least count)</option>
+      <option value="digital-coarse">Digital stopwatch — coarse (0.5 s least count)</option>
+    </select>
+
+    <label for="calibration-offset">Calibration offset (s) <output id="calibration-offset-value"></output></label>
+    <input type="range" id="calibration-offset" min="-0.50" max="0.50" step="0.05" value="0.00">
+    <p id="instrument-note" class="s7-note"></p>
+
+    <div class="s7-actions">
+      <button type="button" id="load-demo-trials" class="s7-secondary">Load simulated demo trials</button>
+      <button type="button" id="clear-trials" class="s7-secondary" disabled>Clear all trials</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="s7-stage" aria-labelledby="stage-trials-heading">
+<h2 id="stage-trials-heading">2. Repeated readings, mean period and half-range</h2>
+<p id="trials-status" class="s7-note" role="status" aria-live="polite"></p>
+<div class="s7-scroll" tabindex="0" aria-label="Recorded pendulum trials">
+  <table class="s7-table">
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">Mode</th>
+        <th scope="col"><em>L</em> (m)</th>
+        <th scope="col">Total <em>t</em> (s)</th>
+        <th scope="col">Period <em>T</em> (s)</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody id="trials-body"></tbody>
+  </table>
+</div>
+<dl class="s7-results" id="trial-summary"></dl>
+<p class="s7-note">Half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2 estimates half the spread of repeated readings. It is not the standard deviation, standard error, or a universal confidence interval.</p>
+</section>
+
+<section class="s7-stage" aria-labelledby="stage-gravity-heading">
+<h2 id="stage-gravity-heading">3. Calculate <em>g</em> and propagate uncertainty</h2>
+<div id="gravity-substitution" class="s7-formula">Record at least one trial to calculate <em>g</em> = 4π²<em>L</em> / <em>T̄</em>².</div>
+<dl class="s7-results" id="gravity-summary"></dl>
+<p class="s7-note">Timing 10 oscillations often reduces the relative contribution of start/stop reaction time to <em>T</em>, but it does not eliminate calibration error or guarantee a value closer to 9.81 m s⁻².</p>
+
+<div class="s7-prop-grid">
+  <article class="s7-card" aria-labelledby="worst-case-heading">
+    <h3 id="worst-case-heading">Worst-case bounds (linear addition)</h3>
+    <p class="s7-note">Uses absolute bounds Δ<em>L</em> and Δ<em>T</em> (such as half-range): Δ<em>g</em>/<em>g</em> ≈ Δ<em>L</em>/<em>L</em> + 2Δ<em>T</em>/<em>T</em>.</p>
+    <dl class="s7-results" id="worst-case-results"></dl>
+  </article>
+  <article class="s7-card" aria-labelledby="rss-heading">
+    <h3 id="rss-heading">Independent standard uncertainties (RSS)</h3>
+    <p class="s7-note">Assumes independent standard uncertainties <em>u</em><sub>L</sub> and <em>u</em><sub>T</sub>: <em>u</em><sub>g</sub>/<em>g</em> ≈ √[(<em>u</em><sub>L</sub>/<em>L</em>)² + (2<em>u</em><sub>T</sub>/<em>T</em>)²].</p>
+    <dl class="s7-results" id="rss-results"></dl>
+  </article>
+</div>
+</section>
+
+<section class="s7-stage" aria-labelledby="stage-graph-heading">
+<h2 id="stage-graph-heading">4. Graph: <em>T</em>² against <em>L</em></h2>
+<div class="s7-grid">
+  <div class="s7-visual">
+    <figure>
+      <svg id="pendulum-graph" viewBox="0 0 420 272" role="img" aria-label="Graph of period squared T squared against pendulum length L with error bars, least-squares fit and geometric extreme lines"></svg>
+      <figcaption>Teal solid line: ordinary least-squares fit of <em>T</em>² = <em>mL</em> + <em>c</em> (<em>g</em> = 4π²/<em>m</em>). Orange dashed lines: geometric steepest and shallowest lines compatible with all error bars when they exist (not a statistical confidence interval).</figcaption>
+    </figure>
+  </div>
+  <div class="s7-controls">
+    <p class="s7-note">Add your measured (<em>L</em>, <em>T̄</em> ± Δ<em>T</em>) points at different lengths, or load a clearly labelled simulated dataset.</p>
+    <div class="s7-actions">
+      <button type="button" id="graph-add-current" disabled>Add current (<em>L</em>, <em>T̄</em>)</button>
+      <button type="button" id="graph-load-demo" class="s7-secondary">Load simulated multi-length set</button>
+      <button type="button" id="graph-clear" class="s7-secondary" disabled>Clear graph</button>
+    </div>
+    <p id="graph-status" class="s7-note" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div class="s7-scroll" tabindex="0" aria-label="Graph data points">
+  <table class="s7-table">
+    <thead>
+      <tr>
+        <th scope="col"><em>L</em> (m)</th>
+        <th scope="col"><em>T</em> (s)</th>
+        <th scope="col">±Δ<em>T</em> (s)</th>
+        <th scope="col"><em>T</em>² (s²)</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody id="graph-points-body"></tbody>
+  </table>
+</div>
+<dl class="s7-results" id="graph-results"></dl>
+</section>
+
+<p class="challenge">Compare timing 1 oscillation against 10 oscillations at the same length, then add a calibration offset to the fine digital stopwatch to see how resolution and accuracy differ.</p>
 <details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
-<p>We compare the smallest marked or displayed increment with the uncertainty of a measurement. Half a graduation is an ideal analogue rounding bound. This bound describes rounding alone. A digital reading may use a full least-significant digit as a conservative instrument convention, depending on its specification. The analogue instruments here use nearest-increment rounding.</p>
-<p>We use the sample standard deviation <i>s</i> to describe the scatter of individual readings, and the estimated standard error <i>s</i>/√<i>N</i> to describe the random spread of repeated sample means. A fixed zero error shifts readings systematically and does not shrink when we repeat the measurement. Precision describes spread. Accuracy describes closeness to a reference.</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mfrac><mi>s</mi><msqrt><mi>N</mi></msqrt></mfrac></mrow></math></p>
-<p>We express an absolute uncertainty in the same units as the result. Dividing by the magnitude of the result gives the fractional uncertainty, and multiplying that fraction by 100 gives the percentage. With independent standard uncertainties we combine first-order derivative contributions in quadrature. For first-order worst-case bounds we add their magnitudes. Exact interval arithmetic uses the endpoints and may produce asymmetric limits.</p>
-<p>For the graph we assume exact x values. Each error bar restricts the possible intercept at a chosen slope. A slope is feasible only if all those intercept intervals overlap. Least squares fits the central readings and can still return a line when the bounds admit no common line.</p>
+<p>For a simple pendulum displaced by a small angle (typically under 15°), the period depends on the distance <em>L</em> from the pivot to the bob’s centre of mass and gravitational acceleration <em>g</em>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
+<p>When you time ten complete oscillations, divide the total elapsed time <em>t</em>₁₀ by 10 once to obtain the period <em>T</em>. Timing multiple cycles reduces the relative effect of start/stop reaction time on <em>T</em>, but it cannot remove systematic calibration offsets or counting errors and does not guarantee agreement with 9.81 m s⁻².</p>
+<p>Display type (analogue dial versus digital digits) and least count (resolution) are distinct from accuracy. Two stopwatches with the same 0.1 s least count can have different calibration errors, and in manual timing human reaction time often exceeds the instrument’s least count.</p>
+<p>Repeated trials let you estimate spread using the half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2. Propagating absolute bounds linearly gives a first-order worst-case bound:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
+<p>Combining independent standard uncertainties in quadrature (RSS) assumes uncorrelated random standard uncertainties:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mi>u</mi><mi>g</mi></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>L</mi></msub><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mi>u</mi><mi>T</mi></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
+<p>Plotting <em>T</em>² against <em>L</em> yields a straight line of gradient <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The ordinary least-squares line fits the central points, while the steepest and shallowest lines passing through every vertical error bar (±2<em>T</em>Δ<em>T</em>) give a geometric bound range only when a common straight line fits all intervals.</p>
   </div>
 </details>
 </section>

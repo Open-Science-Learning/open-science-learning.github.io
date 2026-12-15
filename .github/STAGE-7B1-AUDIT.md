@@ -214,3 +214,73 @@ This was an initial implementation checkpoint. Its pending test status was super
 - 47 of 47 browser pages passed production checks; zero errors.
 
 **7B.1-A status: complete, integrated and production-verified.** This closes only the Density and Upthrust sub-batch. The Uncertainties and Errors redesign (7B.1-B) and Motors and Generators redesign (7B.1-C) remain outstanding. Stage 7C remains blocked until the entire Stage 7B.1 programme is completed, certified, integrated and production-verified.
+
+
+## 2026-12-15 NZDT — 7B.1-B opened and source inspection checkpoint
+
+**Working branch:** `stage-7b1/uncertainties-pendulum-investigation`  
+**Starting point:** current `main`, after the 7B.1-A documentation and production-verification commit.  
+**Scope:** the existing `uncertainties.html` and `uncertainties.js` page only; preserve its canonical URL and the existing 46-laboratory catalogue.
+
+The current implementation has four independent tabs: instrument reading, seeded repeated measurements, a generic arithmetic uncertainty calculator, and a manually edited graph exercise. The repeated-measurement model uses a fixed reference length and synthetic scatter; it is not a pendulum timing experiment. Existing shared model functions provide quantisation, seeded measurements, summary statistics, generic propagation and feasible graph gradients. The current tests exercise these existing behaviours and must be deliberately replaced or extended without weakening unrelated Stage 7B assertions.
+
+The approved redesign requirements remain those recorded above: one staged pendulum investigation; a prominent 1-or-10-oscillation timing choice; stopwatch start/stop and traceable trial records; period derived exactly once from the selected count; mean and half-range uncertainty; calculation of (g=4\pi^2L/T^2); clearly distinguished RSS standard-uncertainty and worst-case bound propagation; and a coherent (T^2)-against-(L) graph only if its error bars and acceptable gradients can be explained and independently verified. Stopwatch comparison must distinguish least count from display type and avoid claims that finer resolution guarantees accuracy. Ten-cycle timing may reduce relative reaction-time influence but must not be engineered to force a result toward (9.81\,m\,s^{-2}).
+
+**Checkpoint status:** branch created; initial source and existing test/workflow inspection underway. No laboratory code has been changed yet. No regression, screenshot, benchmark, integration or production-verification claim is made for 7B.1-B. 7B.1-C and Stage 7C remain blocked.
+
+
+### 7B.1-B implementation checkpoint — scientific model foundation
+
+Implemented and committed the first bounded sub-batch on `stage-7b1/uncertainties-pendulum-investigation`:
+
+- Added validated simple-pendulum period and inverse gravity calculations using SI units.
+- Added repeated-trial summarisation that converts total elapsed times to per-oscillation periods exactly once for either 1 or 10 oscillations, then calculates the mean and half-range.
+- Added separate RSS standard-uncertainty and linear worst-case propagation outputs for (g=4\pi^2L/T^2).
+- Added permanent numerical reference assertions for both timing modes, the period/gravity relationship, half-range, uncertainty components and invalid inputs.
+- Added this working branch to the existing Chromium/Firefox/WebKit laboratory regression workflow.
+
+Commits: model `d6b1a03462263f97c19cfb7ee66c57f410db33e0`; model tests `9f7c70b3eef58b16b1b7ad64f848d02cc0924488`; workflow trigger `40df2dc482d415ecf2cc91ae5c0d935aed9fc3ad`.
+
+This is the model foundation only. The new pendulum interface, live stopwatch interaction, instrument comparison, graph integration, browser assertions, visual inspection and certification remain outstanding. The existing page has not yet been replaced. No CI pass is claimed at this checkpoint.
+
+### 7B.1-B checkpoint verification & pendulum investigation implementation (2026-12-15 NZDT)
+
+- **Verified starting HEAD:** `af492e0c4abacd6def91ddb6d8212f773bf7522f` on `stage-7b1/uncertainties-pendulum-investigation` (7 commits ahead of certified `main` `440d0938fb963c835b1cfe12fd93e636026025fe`, 0 behind).
+- **Workflow run `49499209464` diagnosis:** Failed across Chromium, Firefox and WebKit at `node tests/stage7b-models.mjs` line 122 (`assert.throws(..., RangeError)` failed due to Node `vm.runInNewContext` cross-realm `RangeError` prototype mismatch).
+- **Model & test fixes (`stage7b-models.js`, `tests/stage7b-models.mjs`):** Fixed cross-realm `RangeError` matching (`{ name: 'RangeError' }`); preserved all existing reference functions and added `pendulumTrialPeriod`, `pendulumStopwatchReading` (explicit quantisation + calibration offset), relative uncertainty terms on `pendulumUncertainty`, and `pendulumGraphFit` (OLS $T^2$ vs $L$ with geometric extreme-line bounds and honest insufficient/incompatible handling). Local `node tests/stage7b-models.mjs` passed (111 numerical comparisons + edge/invalid-input assertions).
+- **Integrated pendulum investigation (`uncertainties.html`, `uncertainties.js`, `stage7b.css`):** Replaced the four disconnected tabs with one coherent investigation:
+  - Interactive simple-pendulum apparatus showing fixed pivot, string, bob centre-of-mass crosshair, pivot-to-COM length $L$, equilibrium marker, small release angle ($4^\circ$–$15^\circ$, explicit small-angle note), and one-oscillation cycle indicator, with reduced-motion-aware toggleable animation.
+  - Live `performance.now()` stopwatch state machine (`Idle` / `Running` / `Stopped — ready to record`) with Start, Stop, Reset, Record trial, prominent `1 oscillation` vs `10 oscillations` selector (converting $t_{10}/10$ once per trial), and three stopwatch models (analogue 0.1 s, digital fine 0.1 s, digital coarse 0.5 s) plus adjustable calibration offset.
+  - Repeated-readings table with per-row delete, clear all, clearly tagged simulated demonstration option, mean period, min/max, half-range (requiring $\ge 2$ trials), and distinct sample SD / standard error.
+  - Explicit $g = 4\pi^2 L / ar{T}^2$ substitution alongside $9.81\,\mathrm{m\,s^{-2}}$ comparison and separate, clearly labelled **Worst-case bounds** vs **Independent standard uncertainties (RSS)** propagation cards.
+  - Coherent $T^2$ against $L$ graph with vertical $\pm 2T\Delta T$ error bars, OLS gradient and derived $g$, and geometric extreme lines only when a common line fits every interval.
+- **Browser & scientific test updates (`tests/stage7b-browser.mjs`, `tests/science-browser.mjs`):** Updated only the `uncertainties` test blocks; all `density-upthrust` and `motors-generators` assertions remain intact.
+
+**Status:** Implemented and locally model-tested. Cross-browser CI run, screenshot inspection, performance/stability evidence, and final certification remain pending. 7B.1-C and Stage 7C remain blocked.
+
+### 7B.1-B cross-browser regression & visual inspection checkpoint (2026-12-15 NZDT)
+
+- **Polish & layout fixes commit:** `5cd73ff2f19d454a2c082ff33e34e61b6f2884e6` (resolved Firefox `L = 1.00 m / to bob centre` SVG label overlap, split paired `<math display="block">` equations for 390 px mobile fit, added vertical clearance above the top Y-axis tick on `#pendulum-graph`, and moved the graph points table to full width).
+- **Cross-browser regression run [`49516438372`](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49516438372):** **success** across all three engines (**Chromium**, **Firefox**, **WebKit**), including Stage 7B model/browser tests, `science-browser.mjs`, Stage 4A–4H audits, accessibility/responsive checks, and science explanation presentation checks.
+- **Visual screenshot inspection:** Manually inspected rendered Chromium screenshots at 1440 px, 768 px, and 390 px (`pendulum-initial`, `pendulum-analogue`, `pendulum-trials-propagation`, `pendulum-feasible-graph`, `pendulum-infeasible-graph`); confirmed clean pivot-to-COM dimension spacing, legible analogue/digital stopwatches, clear worst-case vs RSS separation, unclipped graph axes/tables, and zero horizontal overflow.
+- **Performance & stability workflows:** Added `stage-7b1/uncertainties-pendulum-investigation` to `.github/workflows/performance-comparison.yml` and `.github/workflows/performance-stability.yml` against immutable certified `main` baseline `440d0938fb963c835b1cfe12fd93e636026025fe`.
+
+**Status:** Cross-browser regression passed and visually inspected. Paired performance and stability runs triggered; review and PR preparation remain pending. 7B.1-C and Stage 7C remain blocked.
+### Checkpoint 5 — Paired Performance & Stability Verification (`6da5de5aa1b1`)
+- **Status:** Tested & Visually Inspected; Paired Performance & Stability Workflows Passed (Awaiting User Review / Merge Authorisation; **NOT** yet Certified, Integrated, or Production-verified).
+- **Baseline:** `440d0938fb963c835b1cfe12fd93e636026025fe` (certified `main`)
+- **Candidate:** `6da5de5aa1b1468822e90734be153ef99ef48ad5` (`stage-7b1/uncertainties-pendulum-investigation`)
+- **CI Runs (all green):**
+  - Laboratory regression checks (Chromium, Firefox, WebKit — 3/3 jobs): [Run 49518574249](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49518574249)
+  - Stage 3 paired performance comparison (1/1 job): [Run 49518574313](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49518574313)
+  - Stage 3D paired stability comparison (9/9 matrix jobs: Chromium, Firefox, WebKit + 6 retention labs): [Run 49518574262](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49518574262)
+- **Measured `uncertainties.html` Performance (`performance-comparison.json`):**
+  - **Desktop:** FCP 40 → 60 ms (+50.0%), load 34.6 → 44 ms (+27.2%), readyTwoFrames 79.3 → 96.7 ms (+21.9%), DCL 29.4 → 24.3 ms (-17.3%), script 4.96 → 5.40 ms (+9.0%), task 39.0 → 55.5 ms (+42.2%), transfer 50444 → 79909 B (+58.4%), JS heap 2736804 → 2764480 B (+1.0%), CLS 0.009 → 0 (-100.0%), layouts 2 → 6 (+200.0%)
+  - **Mobile:** FCP 40 → 44 ms (+10.0%), load 34.1 → 44.6 ms (+30.8%), readyTwoFrames 79.3 → 83.4 ms (+5.2%), DCL 23.9 → 37.4 ms (+56.5%), script 4.31 → 5.44 ms (+26.4%), task 36.8 → 53.0 ms (+44.1%), transfer 50444 → 79909 B (+58.4%), JS heap 2766328 → 2789276 B (+0.8%), CLS 0 → 0, layouts 1 → 6 (+500.0%)
+  - Warm-cache catalogue session transfer: 671695 → 701160 B (+29465 B, +4.4%; 292/308 cached).
+- **Measured `uncertainties.html` Stability (`stability-{chromium,firefox,webkit}.json`):**
+  - **Chromium:** desktop: nodes 0 → 67 (+67), svgNodes 0 → 67 (+67), listeners 0 → 0 (+0), heap 308216 → 181464 (-126752); initial 425 nodes (30 SVG) → round-0..round-4 steady at 492→492 nodes (97→97 SVG, 0 post-init growth), listeners steady at 62→62, heap 2.27→2.46 MB | mobile: nodes 0 → 67 (+67), svgNodes 0 → 67 (+67), listeners 0 → 0 (+0), heap 310384 → 172028 (-138356); initial 425 nodes (30 SVG) → round-0..round-4 steady at 492→492 nodes (97→97 SVG, 0 post-init growth), listeners steady at 62→62, heap 2.30→2.47 MB
+  - **Firefox:** desktop: nodes 0 → 67 (+67), svgNodes 0 → 67 (+67), listeners {"baseline": null, "refactored": null, "difference": null}, heap {"baseline": null, "refactored": null, "difference": null}; initial 425 nodes (30 SVG) → round-0..round-4 steady at 492→492 nodes (97→97 SVG, 0 post-init growth) | mobile: nodes 0 → 67 (+67), svgNodes 0 → 67 (+67), listeners {"baseline": null, "refactored": null, "difference": null}, heap {"baseline": null, "refactored": null, "difference": null}; initial 425 nodes (30 SVG) → round-0..round-4 steady at 492→492 nodes (97→97 SVG, 0 post-init growth)
+  - **Webkit:** desktop: nodes 0 → 67 (+67), svgNodes 0 → 67 (+67), listeners {"baseline": null, "refactored": null, "difference": null}, heap {"baseline": null, "refactored": null, "difference": null}; initial 425 nodes (30 SVG) → round-0..round-4 steady at 492→492 nodes (97→97 SVG, 0 post-init growth) | mobile: nodes 0 → 67 (+67), svgNodes 0 → 67 (+67), listeners {"baseline": null, "refactored": null, "difference": null}, heap {"baseline": null, "refactored": null, "difference": null}; initial 425 nodes (30 SVG) → round-0..round-4 steady at 492→492 nodes (97→97 SVG, 0 post-init growth)
+  - *Note on `+67` node delta:* Across all three engines and both viewports, the entire `+67` node increase occurs once in `round-0` strictly inside SVG (`svgNodes: 30 → 97`) when the interactive stopwatch/graph SVG renders, and then remains completely flat at `492` total / `97` SVG nodes across `round-1` through `round-4` (zero growth/leak across 500 control operations).
+- **Next Gate:** Reviewable Draft PR opened against `main`; Stage 7B.1-C and Stage 7C remain blocked until Stage 7B.1-B is reviewed, authorised, merged, and production-verified.

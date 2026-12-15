@@ -44,7 +44,7 @@ async function audit(page, name, width) {
     })
   );
   assert.deepEqual(clipping, [], name + ' SVG labels within the viewport');
-  const overlapping = await page.locator('#instrument-view:visible, #tank:visible').evaluateAll(svgs =>
+  const overlapping = await page.locator('#pendulum-view:visible, #tank:visible').evaluateAll(svgs =>
     svgs.flatMap(svg => {
       const toRoot = svg.getScreenCTM().inverse();
       const bounds = element => {
@@ -97,39 +97,62 @@ try {
     page.on('pageerror', e => errors.push(e.message));
 
     await open(page, 'uncertainties');
-    for (const [name, cursor, reading] of [
-      ['ruler', 123.4, '123 mm'], ['caliper', 12.34, '12.3 mm'], ['micrometer', 12.344, '12.34 mm']
-    ]) {
-      await page.selectOption('#instrument', name);
-      await numeric(page, 'cursor', Math.round(cursor * 100) / 100);
-      await page.locator('#record').click();
-      assert.ok((await page.locator('#instrument-results').innerText()).includes(reading));
-      await audit(page, name, viewport.width);
-    }
-    await page.locator('#tab-instrument').focus();
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.locator('#tab-repeats').getAttribute('aria-selected'), 'true');
-    await numeric(page, 'trial-limit', 4);
-    assert.equal(await page.locator('#repeat-length').isVisible(), false);
-    await page.locator('#sample').click();
-    await page.locator('#sample-all').click();
-    const sample = await page.locator('#readings').innerText();
-    assert.equal(await page.locator('#readings tr').count(), 4);
-    await page.locator('#clear-readings').click();
-    await page.locator('#sample-all').click();
-    assert.equal(await page.locator('#readings').innerText(), sample);
-    await audit(page, 'repeats', viewport.width);
-    await page.locator('#tab-propagation').click();
-    assert.match(await page.locator('#prop-results').innerText(), /40.5000, 60.5000/);
-    await audit(page, 'propagation', viewport.width);
-    await page.locator('#tab-graph').click();
-    await numeric(page, 'points', 3);
-    await audit(page, 'feasible-graph', viewport.width);
-    const point = page.getByRole('spinbutton', { name: 'y at x = 1', exact: true });
-    await point.fill('30');
-    await point.press('Tab');
+    await audit(page, 'pendulum-initial', viewport.width);
+
+    // Stopwatch instrument comparison: analogue vs fine digital vs coarse digital
+    await page.selectOption('#stopwatch-model', 'analogue');
+    assert.equal(await page.locator('#analogue-wrap').isVisible(), true);
+    await audit(page, 'pendulum-analogue', viewport.width);
+    await page.selectOption('#stopwatch-model', 'digital-coarse');
+    assert.equal(await page.locator('#analogue-wrap').isVisible(), false);
+    assert.match(await page.locator('#instrument-spec').innerText(), /0\.5 s/);
+    await page.selectOption('#stopwatch-model', 'digital-fine');
+
+    // Live stopwatch state transitions: Start -> Running -> Stop -> Record trial
+    assert.equal(await page.locator('#sw-record').isDisabled(), true);
+    await page.locator('#sw-start').click();
+    assert.equal(await page.locator('#stopwatch-state').innerText(), 'Running');
+    assert.equal(await page.locator('#sw-start').isDisabled(), true);
+    assert.equal(await page.locator('#sw-record').isDisabled(), true);
+    await page.waitForTimeout(260);
+    await page.locator('#sw-stop').click();
+    assert.match(await page.locator('#stopwatch-state').innerText(), /Stopped/);
+    assert.equal(await page.locator('#sw-record').isDisabled(), false);
+    await page.locator('#sw-record').click();
+    assert.equal(await page.locator('#trials-body tr').count(), 1);
+    assert.match(await page.locator('#trial-summary').innerText(), /Need ≥ 2 trials/);
+
+    // Switch to 10-oscillation mode and load simulated demo trials to verify statistics, g, RSS and worst-case
+    await page.locator('#mode-10').click();
+    assert.equal(await page.locator('#mode-10').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#mode-1').getAttribute('aria-pressed'), 'false');
+    await page.locator('#load-demo-trials').click();
+    assert.equal(await page.locator('#trials-body tr').count(), 4);
+    assert.match(await page.locator('#trials-body').innerText(), /10 osc/);
+    assert.match(await page.locator('#trials-body').innerText(), /Simulated/);
+    assert.match(await page.locator('#gravity-substitution').innerText(), /g = 4π²/);
+    assert.match(await page.locator('#worst-case-results').innerText(), /Worst-case bound Δg/);
+    assert.match(await page.locator('#rss-results').innerText(), /RSS standard uncertainty u_g/);
+    await audit(page, 'pendulum-trials-propagation', viewport.width);
+
+    // Delete individual trial and verify recalculation
+    await page.locator('#trials-body button[data-delete-trial]').first().click();
+    assert.equal(await page.locator('#trials-body tr').count(), 3);
+
+    // T^2 vs L graph: feasible multi-length set and incompatible error-bar state
+    await page.locator('#graph-load-demo').click();
+    assert.match(await page.locator('#graph-results').innerText(), /OLS gradient m/);
+    assert.match(await page.locator('#graph-results').innerText(), /Geometric extreme gradients/);
+    await audit(page, 'pendulum-feasible-graph', viewport.width);
+
+    const pointInput = page.locator('#graph-points-body input[data-key="period"]').nth(1);
+    await pointInput.fill('3.500');
+    await pointInput.press('Tab');
     assert.match(await page.locator('#graph-results').innerText(), /No common straight line/);
-    await audit(page, 'infeasible-graph', viewport.width);
+    await audit(page, 'pendulum-infeasible-graph', viewport.width);
+
+    await page.locator('#clear-trials').click();
+    assert.match(await page.locator('#trials-body').innerText(), /No trials recorded yet/);
 
     await open(page, 'density-upthrust');
     await audit(page, 'floating', viewport.width);

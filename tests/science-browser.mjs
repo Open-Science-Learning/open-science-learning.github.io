@@ -69,14 +69,14 @@ await lab('photoelectric',async()=>{for(const [f,w,v,i] of [[8,2,0,1],[10,3,1,2]
 await lab('polarization',async()=>{for(const [a,b,m,third,linear] of [[0,90,45,false,false],[0,90,45,true,false],[20,65,40,true,true]]){const q=await page.evaluate(args=>model(...args),[a,b,m,third,linear]),c=x=>Math.cos(x*Math.PI/180)**2,first=linear?c(a):.5,mid=third?first*c(m-a):first,out=mid*c(b-(third?m:a));near(q.first,first,1e-10,1e-10);near(q.mid,mid,1e-10,1e-10);near(q.out,out,1e-10,1e-10)}});
 await lab('rms-speed',async()=>{for(const [T,M] of [[100,2],[300,28],[1200,40]]){const actual=await page.evaluate(([T,M])=>rms(T,M),[T,M]);near(actual,Math.sqrt(3*8.314*T/(M/1000)),1e-10,1e-10)}});
 await lab('uncertainties',async()=>{
- await page.selectOption('#instrument','caliper');
- await set({cursor:12.34}); await click('record');
- assert.match(await read('instrument-results'),/Recorded reading12\.3 mm/);
- await click('tab-repeats'); await set({'trial-limit':3,scatter:0,bias:2});
- await click('sample-all');
- assert.match(await read('repeat-results'),/Mean42\.0000 mmSample SD0\.0000 mmStandard error0\.0000 mm/);
- await click('tab-propagation');
- assert.match(await read('prop-results'),/First-order worst case±10\.0000/);
+ await click('mode-10');
+ await set({'pendulum-length':1.0,'length-bound':0.005});
+ await click('load-demo-trials');
+ assert.match(await read('gravity-summary'),/Calculated g[0-9.]+ m s⁻²/);
+ assert.match(await read('worst-case-results'),/Worst-case bound Δg±[0-9.]+ m s⁻²/);
+ assert.match(await read('rss-results'),/RSS standard uncertainty u_g[0-9.]+ m s⁻²/);
+ await click('graph-load-demo');
+ assert.match(await read('graph-results'),/OLS gradient m[0-9.]+ s² m⁻¹/);
 });
 await lab('density-upthrust',async()=>{
  assert.match(await read('buoyancy-results'),/ConditionFloats/);
