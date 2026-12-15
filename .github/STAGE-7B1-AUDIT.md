@@ -227,3 +227,18 @@ The current implementation has four independent tabs: instrument reading, seeded
 The approved redesign requirements remain those recorded above: one staged pendulum investigation; a prominent 1-or-10-oscillation timing choice; stopwatch start/stop and traceable trial records; period derived exactly once from the selected count; mean and half-range uncertainty; calculation of (g=4\pi^2L/T^2); clearly distinguished RSS standard-uncertainty and worst-case bound propagation; and a coherent (T^2)-against-(L) graph only if its error bars and acceptable gradients can be explained and independently verified. Stopwatch comparison must distinguish least count from display type and avoid claims that finer resolution guarantees accuracy. Ten-cycle timing may reduce relative reaction-time influence but must not be engineered to force a result toward (9.81\,m\,s^{-2}).
 
 **Checkpoint status:** branch created; initial source and existing test/workflow inspection underway. No laboratory code has been changed yet. No regression, screenshot, benchmark, integration or production-verification claim is made for 7B.1-B. 7B.1-C and Stage 7C remain blocked.
+
+
+### 7B.1-B implementation checkpoint — scientific model foundation
+
+Implemented and committed the first bounded sub-batch on `stage-7b1/uncertainties-pendulum-investigation`:
+
+- Added validated simple-pendulum period and inverse gravity calculations using SI units.
+- Added repeated-trial summarisation that converts total elapsed times to per-oscillation periods exactly once for either 1 or 10 oscillations, then calculates the mean and half-range.
+- Added separate RSS standard-uncertainty and linear worst-case propagation outputs for (g=4\pi^2L/T^2).
+- Added permanent numerical reference assertions for both timing modes, the period/gravity relationship, half-range, uncertainty components and invalid inputs.
+- Added this working branch to the existing Chromium/Firefox/WebKit laboratory regression workflow.
+
+Commits: model `d6b1a03462263f97c19cfb7ee66c57f410db33e0`; model tests `9f7c70b3eef58b16b1b7ad64f848d02cc0924488`; workflow trigger `40df2dc482d415ecf2cc91ae5c0d935aed9fc3ad`.
+
+This is the model foundation only. The new pendulum interface, live stopwatch interaction, instrument comparison, graph integration, browser assertions, visual inspection and certification remain outstanding. The existing page has not yet been replaced. No CI pass is claimed at this checkpoint.
