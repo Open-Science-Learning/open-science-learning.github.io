@@ -111,5 +111,59 @@
     return { flux, emf, terminal: motor ? null : contact * emf, torque, coilCurrent, contact };
   }
 
-  window.OSCStage7B = { quantise, measurements, statistics, propagation, gradients, buoyancy, machine };
+
+  function pendulumPeriod(length, gravity = 9.81) {
+    if (!(Number.isFinite(length) && length > 0 && Number.isFinite(gravity) && gravity > 0)) {
+      throw new RangeError('Length and gravitational acceleration must be positive and finite.');
+    }
+    return 2 * Math.PI * Math.sqrt(length / gravity);
+  }
+
+  function pendulumGravity(length, period) {
+    if (!(Number.isFinite(length) && length > 0 && Number.isFinite(period) && period > 0)) {
+      throw new RangeError('Length and period must be positive and finite.');
+    }
+    return 4 * Math.PI ** 2 * length / period ** 2;
+  }
+
+  function pendulumSummary(totalTimes, oscillations = 1) {
+    if (!Array.isArray(totalTimes) || totalTimes.length < 2 ||
+        !totalTimes.every(value => Number.isFinite(value) && value > 0) ||
+        !Number.isInteger(oscillations) || ![1, 10].includes(oscillations)) {
+      throw new RangeError('Provide at least two positive finite timings and select 1 or 10 oscillations.');
+    }
+    const periods = totalTimes.map(value => value / oscillations);
+    const summary = statistics(periods);
+    const minimum = Math.min(...periods), maximum = Math.max(...periods);
+    return {
+      count: periods.length,
+      meanTotalTime: totalTimes.reduce((sum, value) => sum + value, 0) / totalTimes.length,
+      meanPeriod: summary.mean,
+      halfRangePeriod: (maximum - minimum) / 2,
+      minimumPeriod: minimum,
+      maximumPeriod: maximum,
+      periods
+    };
+  }
+
+  function pendulumUncertainty(length, period, lengthBound, periodBound) {
+    if (![length, period].every(value => Number.isFinite(value) && value > 0) ||
+        ![lengthBound, periodBound].every(value => Number.isFinite(value) && value >= 0)) {
+      throw new RangeError('Measured values must be positive and uncertainty bounds non-negative.');
+    }
+    const gravity = pendulumGravity(length, period);
+    const relativeLength = lengthBound / length;
+    const relativePeriod = 2 * periodBound / period;
+    const rssRelative = Math.hypot(relativeLength, relativePeriod);
+    const worstCaseRelative = relativeLength + relativePeriod;
+    return {
+      gravity,
+      rssRelative,
+      rssAbsolute: gravity * rssRelative,
+      worstCaseRelative,
+      worstCaseAbsolute: gravity * worstCaseRelative
+    };
+  }
+
+  window.OSCStage7B = { quantise, measurements, statistics, propagation, gradients, buoyancy, machine, pendulumPeriod, pendulumGravity, pendulumSummary, pendulumUncertainty };
 })();
