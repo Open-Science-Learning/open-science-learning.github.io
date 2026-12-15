@@ -258,3 +258,12 @@ This is the model foundation only. The new pendulum interface, live stopwatch in
 
 **Status:** Implemented and locally model-tested. Cross-browser CI run, screenshot inspection, performance/stability evidence, and final certification remain pending. 7B.1-C and Stage 7C remain blocked.
 
+### 7B.1-B cross-browser regression & visual inspection checkpoint (2026-12-15 NZDT)
+
+- **Polish & layout fixes commit:** `5cd73ff2f19d454a2c082ff33e34e61b6f2884e6` (resolved Firefox `L = 1.00 m / to bob centre` SVG label overlap, split paired `<math display="block">` equations for 390 px mobile fit, added vertical clearance above the top Y-axis tick on `#pendulum-graph`, and moved the graph points table to full width).
+- **Cross-browser regression run [`49516438372`](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49516438372):** **success** across all three engines (**Chromium**, **Firefox**, **WebKit**), including Stage 7B model/browser tests, `science-browser.mjs`, Stage 4A–4H audits, accessibility/responsive checks, and science explanation presentation checks.
+- **Visual screenshot inspection:** Manually inspected rendered Chromium screenshots at 1440 px, 768 px, and 390 px (`pendulum-initial`, `pendulum-analogue`, `pendulum-trials-propagation`, `pendulum-feasible-graph`, `pendulum-infeasible-graph`); confirmed clean pivot-to-COM dimension spacing, legible analogue/digital stopwatches, clear worst-case vs RSS separation, unclipped graph axes/tables, and zero horizontal overflow.
+- **Performance & stability workflows:** Added `stage-7b1/uncertainties-pendulum-investigation` to `.github/workflows/performance-comparison.yml` and `.github/workflows/performance-stability.yml` against immutable certified `main` baseline `440d0938fb963c835b1cfe12fd93e636026025fe`.
+
+**Status:** Cross-browser regression passed and visually inspected. Paired performance and stability runs triggered; review and PR preparation remain pending. 7B.1-C and Stage 7C remain blocked.
+
