@@ -271,8 +271,41 @@
     };
   }
 
+  function motorStep(degrees, speed, field, turns, area, current, polarity, dt, inertia = 0.008, damping = 0.025) {
+    const dir = polarity < 0 ? -1 : 1;
+    let deg = ((degrees % 360) + 360) % 360;
+    let v = Number.isFinite(speed) ? speed : 0;
+    const initial = machine('motor', deg, field, turns, area, current, dir);
+    if (Math.abs(initial.torque) < 1e-12 && Math.abs(v) < 1e-9) {
+      return { degrees: deg, speed: 0, torque: 0, stalled: true };
+    }
+    const step = Math.max(0, Math.min(0.05, Number(dt) || 0));
+    const substeps = 4;
+    const h = step / substeps;
+    let lastTorque = initial.torque;
+    for (let i = 0; i < substeps; i++) {
+      const state = machine('motor', deg, field, turns, area, current, dir);
+      lastTorque = state.torque;
+      const alpha = (state.torque - damping * v) / inertia;
+      v += alpha * h;
+      deg = ((deg + v * h * 180 / Math.PI) % 360 + 360) % 360;
+    }
+    if ((current === 0 || field === 0) && Math.abs(v) < 0.02) v = 0;
+    return { degrees: deg, speed: v, torque: lastTorque, stalled: false };
+  }
+
+  function generatorLoad(terminalEmf, resistance) {
+    if (resistance === null || resistance === undefined || !Number.isFinite(resistance) || resistance <= 0) {
+      return { mode: 'open', current: 0, power: 0, resistance: Infinity };
+    }
+    const emf = Number.isFinite(terminalEmf) ? terminalEmf : 0;
+    const current = emf / resistance;
+    return { mode: 'loaded', current, power: emf * current, resistance };
+  }
+
   window.OSCStage7B = {
     quantise, measurements, statistics, propagation, gradients, buoyancy, machine,
+    motorStep, generatorLoad,
     pendulumPeriod, pendulumGravity, pendulumTrialPeriod, pendulumSummary,
     pendulumUncertainty, pendulumStopwatchReading, pendulumGraphFit
   };
