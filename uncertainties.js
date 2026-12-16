@@ -659,32 +659,49 @@
     if (hasSim) statusMsg += ' (* indicates demo points.)';
     text('graph-status', statusMsg);
 
-    const left = 64, right = 398, top = 36, bottom = 218;
+    const niceStep = (span, targetTicks) => {
+      const raw = span / targetTicks;
+      const exp = Math.floor(Math.log10(raw));
+      const base = Math.pow(10, exp);
+      const frac = raw / base;
+      const mult = frac <= 1.5 ? 1 : frac <= 3.5 ? 2 : frac <= 7.5 ? 5 : 10;
+      return mult * base;
+    };
+    const niceTicks = (minVal, maxVal, targetTicks) => {
+      const step = niceStep(maxVal - minVal, targetTicks);
+      const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+      const startIdx = Math.ceil((minVal - 1e-9) / step);
+      const endIdx = Math.floor((maxVal + 1e-9) / step);
+      const ticks = [];
+      for (let i = startIdx; i <= endIdx; i++) {
+        ticks.push({ value: Number((i * step).toFixed(decimals + 2)), label: fmt(i * step, decimals) });
+      }
+      return ticks;
+    };
+
+    const left = 72, right = 730, top = 32, bottom = 342;
     const vp = graphViewport(fit.points);
     const xFor = x => left + ((x - vp.xMin) / (vp.xMax - vp.xMin)) * (right - left);
     const yFor = y => bottom - ((y - vp.yMin) / (vp.yMax - vp.yMin)) * (bottom - top);
 
     let svg = `<defs><clipPath id="graph-plot-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>`;
     svg += line(left, top, left, bottom) + line(left, bottom, right, bottom) +
-      label(10, 18, 'T² (s²)') + label(230, 260, 'Pendulum length L (m)', 'middle');
+      label(12, 18, 'T² (s²)') + label((left + right) / 2, 386, 'Pendulum length L (m)', 'middle');
 
-    const yDecimals = vp.yMax - vp.yMin < 2.5 ? 2 : 1;
-    const xDecimals = vp.xMax - vp.xMin < 0.8 ? 2 : 1;
-    for (let i = 0; i <= 4; i++) {
-      const yTick = vp.yMin + (vp.yMax - vp.yMin) * (i / 4);
-      const py = yFor(yTick);
-      svg += line(left - 4, py.toFixed(1), right, py.toFixed(1), '#d5e1df', 1) +
-        label(left - 8, (py + 4).toFixed(1), fmt(yTick, yDecimals), 'end');
+    for (const tick of niceTicks(vp.yMin, vp.yMax, 6)) {
+      const py = yFor(tick.value);
+      svg += line(left - 5, py.toFixed(1), right, py.toFixed(1), '#d5e1df', 1) +
+        label(left - 10, (py + 4).toFixed(1), tick.label, 'end');
     }
-    for (let i = 0; i <= 4; i++) {
-      const xTick = vp.xMin + (vp.xMax - vp.xMin) * (i / 4);
-      const px = xFor(xTick);
-      svg += line(px.toFixed(1), bottom, px.toFixed(1), bottom + 4, '#245b60', 1) +
-        label(px.toFixed(1), bottom + 19, fmt(xTick, xDecimals), 'middle');
+    for (const tick of niceTicks(vp.xMin, vp.xMax, 8)) {
+      const px = xFor(tick.value);
+      svg += line(px.toFixed(1), top, px.toFixed(1), bottom, '#edf3f2', 1) +
+        line(px.toFixed(1), bottom, px.toFixed(1), bottom + 5, '#245b60', 1) +
+        label(px.toFixed(1), bottom + 21, tick.label, 'middle');
     }
 
     if (fit.points.length === 0) {
-      svg += label(230, 125, 'Add ≥ 2 distinct lengths to plot T² vs L', 'middle');
+      svg += label((left + right) / 2, (top + bottom) / 2, 'Add ≥ 2 distinct lengths to plot T² vs L', 'middle');
       $('pendulum-graph').innerHTML = svg;
       results('graph-results', [['Graph status', statusMsg]]);
       return;
@@ -862,8 +879,8 @@
       startCenterY: (vp.yMin + vp.yMax) / 2,
       xSpan: vp.xMax - vp.xMin,
       ySpan: vp.yMax - vp.yMin,
-      plotWidthPx: Math.max(1, rect.width * (334 / 420)),
-      plotHeightPx: Math.max(1, rect.height * (182 / 272))
+      plotWidthPx: Math.max(1, rect.width * (658 / 760)),
+      plotHeightPx: Math.max(1, rect.height * (310 / 400))
     };
     graphSvg.classList.add('s7-panning');
     if (graphSvg.setPointerCapture) graphSvg.setPointerCapture(event.pointerId);

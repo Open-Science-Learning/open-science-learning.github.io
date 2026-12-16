@@ -52,7 +52,8 @@
 @media(max-width:800px){.s7-visual #tank text{font-size:15px}}
 .s7-visual #pendulum-view{width:100%;height:auto;aspect-ratio:420/270}
 .s7-visual #spread-line{width:100%;height:auto;aspect-ratio:420/132}
-.s7-visual #pendulum-graph{width:100%;height:auto;aspect-ratio:420/272}
+.s7-visual #pendulum-graph{width:100%;height:auto;aspect-ratio:760/400}
+.s7-graph-stack{display:flex;flex-direction:column;gap:14px;margin:16px 0}
 .s7-spread-fig{margin-top:10px}
 .s7-sw-actions{margin:0;align-items:center}
 .s7-sw-toggle{min-width:96px;font-weight:700;background:#165c59;color:#fff;border:1px solid #165c59}
