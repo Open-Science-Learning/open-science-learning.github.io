@@ -39,7 +39,7 @@
   <div class="s7-hero-playback">
     <button type="button" id="play" aria-pressed="false">Play</button>
     <button type="button" id="step" class="s7-secondary">Step</button>
-    <label for="playback">Speed <select id="playback"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
+    <label for="playback">Speed <select id="playback"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option></select></label>
   </div>
   <div class="s7-view-bar">
     <button type="button" id="reset-sim" class="s7-secondary s7-btn-small">Reset particles</button>
@@ -54,9 +54,10 @@
   <div class="tt-card">
     <h2>Heat source</h2>
     <div class="s7-field">
-      <div class="s7-row"><label for="heat-level">Heat level</label><strong id="heat-level-label">Hot</strong></div>
-      <input id="heat-level" type="range" min="0" max="100" step="5" value="80">
+      <div class="s7-row"><label for="heat-temp">Temperature (K)</label><strong id="heat-temp-label">550 K</strong></div>
+      <input id="heat-temp" type="range" min="300" max="700" step="10" value="550" data-unit="K">
     </div>
+    <p>Room temperature is 300 K. Raise the source temperature to see how particles respond.</p>
   </div>
 
   <div class="tt-card" id="ctrl-conduction">
@@ -138,7 +139,7 @@
 </main><footer></footer>
 <script src="lab-utils.js"></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="thermal-transfer.js?v=1" defer></script>
+<script src="thermal-transfer.js?v=2" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>

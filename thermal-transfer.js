@@ -2,12 +2,15 @@ window.addEventListener('DOMContentLoaded', () => {
   const { $, text, tabs } = window.OSC7UI;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const T_AMBIENT = 300;
+  const T_MAX = 700;
+  const T_SPAN = T_MAX - T_AMBIENT;
+
   let mode = 'conduction';
   let frame = 0;
   let lastTime = 0;
   let simTime = 0;
 
-  // Deterministic PRNG for reproducible initial particle placement
   function mulberry32(seed) {
     let a = seed >>> 0;
     return () => {
@@ -19,9 +22,8 @@ window.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Smooth thermal colour ramp: 0 (cool blue) -> 0.5 (warm amber) -> 1 (hot red)
-  function heatColour(temp) {
-    const t = Math.max(0, Math.min(1, temp));
+  function heatColour(tempFrac) {
+    const t = Math.max(0, Math.min(1, tempFrac));
     let r, g, b;
     if (t < 0.5) {
       const k = t * 2;
@@ -37,18 +39,16 @@ window.addEventListener('DOMContentLoaded', () => {
     return `rgb(${r},${g},${b})`;
   }
 
-  function heatLabel(val) {
-    if (val <= 0) return 'Off';
-    if (val < 35) return 'Warm';
-    if (val < 75) return 'Hot';
-    return 'Very hot';
+  function fracToKelvin(frac) {
+    return Math.round(T_AMBIENT + Math.max(0, Math.min(1, frac)) * T_SPAN);
   }
 
-  function warmthWord(temp) {
-    if (temp < 0.18) return 'Cool';
-    if (temp < 0.48) return 'Warming';
-    if (temp < 0.76) return 'Warm';
-    return 'Hot';
+  function sourceTempK() {
+    return Number($('heat-temp').value);
+  }
+
+  function sourceHeatFrac() {
+    return Math.max(0, Math.min(1, (sourceTempK() - T_AMBIENT) / T_SPAN));
   }
 
   // --- CONDUCTION STATE ---
@@ -61,36 +61,36 @@ window.addEventListener('DOMContentLoaded', () => {
   function initConduction() {
     const rand = mulberry32(7301);
     condMetal = Array.from({ length: COLS }, (_, c) => ({
-      temp: c === 0 ? 0.12 : 0.04,
+      temp: c === 0 ? 0.1 : 0.0,
       phases: Array.from({ length: ROWS }, () => rand() * Math.PI * 2)
     }));
     condInsul = Array.from({ length: COLS }, (_, c) => ({
-      temp: c === 0 ? 0.12 : 0.04,
+      temp: c === 0 ? 0.1 : 0.0,
       phases: Array.from({ length: ROWS }, () => rand() * Math.PI * 2)
     }));
     freeElectrons = Array.from({ length: 24 }, (_, i) => ({
       x: 0.06 + rand() * 0.88,
       y: 0.12 + rand() * 0.76,
-      vx: (rand() < 0.5 ? -1 : 1) * (0.28 + rand() * 0.25),
-      vy: (rand() - 0.5) * 0.35,
-      energy: 0.15 + (i % 4) * 0.05
+      vx: (rand() < 0.5 ? -1 : 1) * (0.11 + rand() * 0.1),
+      vy: (rand() - 0.5) * 0.14,
+      energy: 0.12 + (i % 4) * 0.04
     }));
   }
 
   function stepConduction(dt, heatFrac) {
-    // Boundary heat source at column 0
+    const cdt = dt * 0.65;
     const targetLeft = heatFrac;
-    condMetal[0].temp += (targetLeft - condMetal[0].temp) * Math.min(1, dt * 3.2);
-    condInsul[0].temp += (targetLeft - condInsul[0].temp) * Math.min(1, dt * 2.4);
+    condMetal[0].temp += (targetLeft - condMetal[0].temp) * Math.min(1, cdt * 2.6);
+    condInsul[0].temp += (targetLeft - condInsul[0].temp) * Math.min(1, cdt * 2.0);
 
     // Lattice diffusion: insulator relies only on slow neighbour vibrations
     const nextInsul = condInsul.map(c => c.temp);
     for (let i = 1; i < COLS; i++) {
       const left = condInsul[i - 1].temp;
       const right = i < COLS - 1 ? condInsul[i + 1].temp : condInsul[i].temp;
-      const diff = (left + right - 2 * condInsul[i].temp) * 0.42;
-      const cool = (0.04 - condInsul[i].temp) * 0.04;
-      nextInsul[i] = Math.max(0.02, Math.min(1, condInsul[i].temp + (diff + cool) * dt));
+      const diff = (left + right - 2 * condInsul[i].temp) * 0.36;
+      const cool = (0 - condInsul[i].temp) * 0.03;
+      nextInsul[i] = Math.max(0, Math.min(1, condInsul[i].temp + (diff + cool) * cdt));
     }
     for (let i = 1; i < COLS; i++) condInsul[i].temp = nextInsul[i];
 
@@ -99,17 +99,17 @@ window.addEventListener('DOMContentLoaded', () => {
     for (let i = 1; i < COLS; i++) {
       const left = condMetal[i - 1].temp;
       const right = i < COLS - 1 ? condMetal[i + 1].temp : condMetal[i].temp;
-      const diff = (left + right - 2 * condMetal[i].temp) * 1.15;
-      const cool = (0.04 - condMetal[i].temp) * 0.03;
-      nextMetal[i] = Math.max(0.02, Math.min(1, condMetal[i].temp + (diff + cool) * dt));
+      const diff = (left + right - 2 * condMetal[i].temp) * 1.05;
+      const cool = (0 - condMetal[i].temp) * 0.025;
+      nextMetal[i] = Math.max(0, Math.min(1, condMetal[i].temp + (diff + cool) * cdt));
     }
     for (let i = 1; i < COLS; i++) condMetal[i].temp = nextMetal[i];
 
-    // Move free electrons and exchange kinetic energy with local metal ions
-    const speedBoost = 0.75 + 1.1 * heatFrac;
+    // Move free electrons gently so students can track individual collisions
+    const speedBoost = 0.55 + 0.65 * heatFrac;
     for (const e of freeElectrons) {
-      e.x += e.vx * speedBoost * dt;
-      e.y += e.vy * speedBoost * dt;
+      e.x += e.vx * speedBoost * cdt;
+      e.y += e.vy * speedBoost * cdt;
       if (e.x < 0.03) {
         e.x = 0.03;
         e.vx = Math.abs(e.vx);
@@ -126,10 +126,10 @@ window.addEventListener('DOMContentLoaded', () => {
       }
       const colIdx = Math.max(0, Math.min(COLS - 1, Math.floor(e.x * COLS)));
       const ionTemp = condMetal[colIdx].temp;
-      const exchange = (ionTemp - e.energy) * Math.min(0.65, dt * 3.8);
-      e.energy = Math.max(0.05, Math.min(1, e.energy + exchange));
+      const exchange = (ionTemp - e.energy) * Math.min(0.55, cdt * 3.0);
+      e.energy = Math.max(0, Math.min(1, e.energy + exchange));
       if (colIdx > 0) {
-        condMetal[colIdx].temp = Math.max(0.02, Math.min(1, condMetal[colIdx].temp - exchange * 0.28));
+        condMetal[colIdx].temp = Math.max(0, Math.min(1, condMetal[colIdx].temp - exchange * 0.25));
       }
     }
   }
@@ -148,7 +148,7 @@ window.addEventListener('DOMContentLoaded', () => {
           y: 0.1 + (r + 0.3 + rand() * 0.4) * (0.8 / rows),
           vx: (rand() - 0.5) * 0.08,
           vy: (rand() - 0.5) * 0.08,
-          temp: 0.08 + rand() * 0.05,
+          temp: 0.02 + rand() * 0.03,
           seed: rand() * Math.PI * 2
         });
       }
@@ -157,37 +157,32 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function stepConvection(dt, heatFrac, heaterPos) {
     for (const p of fluidParticles) {
-      // Heat exchange at heater and cool boundary
       if (heaterPos === 'bottom') {
         if (p.y > 0.78 && Math.abs(p.x - 0.5) < 0.28) {
           p.temp += (heatFrac - p.temp) * Math.min(1, dt * 2.8);
         }
         if (p.y < 0.18) {
-          p.temp += (0.06 - p.temp) * Math.min(1, dt * 1.4);
+          p.temp += (0.02 - p.temp) * Math.min(1, dt * 1.4);
         }
       } else {
         if (p.y < 0.22 && Math.abs(p.x - 0.5) < 0.34) {
           p.temp += (heatFrac - p.temp) * Math.min(1, dt * 2.6);
         }
         if (p.y > 0.8) {
-          p.temp += (0.06 - p.temp) * Math.min(1, dt * 0.8);
+          p.temp += (0.02 - p.temp) * Math.min(1, dt * 0.8);
         }
       }
 
-      // Gentle ambient relaxation
-      p.temp += (0.08 - p.temp) * dt * 0.14;
-      p.temp = Math.max(0.04, Math.min(1, p.temp));
+      p.temp += (0.02 - p.temp) * dt * 0.14;
+      p.temp = Math.max(0, Math.min(1, p.temp));
 
-      // Circulation field for bottom heating vs stratified stability for top heating
       const jitter = 0.06 + 0.12 * p.temp;
       const jx = Math.cos(simTime * 5 + p.seed) * jitter;
       const jy = Math.sin(simTime * 5.7 + p.seed * 1.3) * jitter;
 
       if (heaterPos === 'bottom' && heatFrac > 0.02) {
-        // Two symmetric convection cells: rise in centre, spread at top, sink along sides, return at bottom
         const strength = heatFrac * 0.42;
         const dx = p.x - 0.5;
-        const dy = p.y - 0.5;
         let flowX = 0;
         let flowY = 0;
         if (Math.abs(dx) < 0.22) {
@@ -202,8 +197,7 @@ window.addEventListener('DOMContentLoaded', () => {
         p.vx += (flowX + jx - p.vx) * Math.min(1, dt * 3.5);
         p.vy += (flowY + jy - p.vy) * Math.min(1, dt * 3.5);
       } else {
-        // Top heating: warm fluid stays buoyant near top; cool fluid stays calm below
-        const buoyY = heaterPos === 'top' && p.temp > 0.25 ? -0.18 * (p.temp - 0.2) : 0;
+        const buoyY = heaterPos === 'top' && p.temp > 0.2 ? -0.18 * (p.temp - 0.15) : 0;
         p.vx += (jx * 0.85 - p.vx) * Math.min(1, dt * 3.2);
         p.vy += (jy * 0.65 + buoyY - p.vy) * Math.min(1, dt * 3.2);
       }
@@ -221,7 +215,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // --- RADIATION STATE ---
   let radWaves = [];
   let radSpawnTimer = 0;
-  let absorberTemp = 0.08;
+  let absorberTemp = 0.05;
   let radPhases = [];
 
   function initRadiation() {
@@ -233,7 +227,7 @@ window.addEventListener('DOMContentLoaded', () => {
       { x: 285, y: 240, dir: 1, intensity: 0.85, reflected: false }
     ];
     radSpawnTimer = 0;
-    absorberTemp = 0.16;
+    absorberTemp = 0.12;
     radPhases = Array.from({ length: 24 }, () => rand() * Math.PI * 2);
   }
 
@@ -245,7 +239,7 @@ window.addEventListener('DOMContentLoaded', () => {
     radSpawnTimer += dt * rate;
     while (radSpawnTimer >= 1) {
       radSpawnTimer -= 1;
-      const lane = (radWaves.length % 5);
+      const lane = radWaves.length % 5;
       radWaves.push({
         x: 0,
         y: 88 + lane * 44 + ((simTime * 19) % 10 - 5),
@@ -261,7 +255,6 @@ window.addEventListener('DOMContentLoaded', () => {
       w.x += w.dir * 220 * dt;
       if (w.dir === 1 && w.x >= 320) {
         if (absorberFinish === 'silver') {
-          // Shiny silver reflects most waves back
           w.dir = -1;
           w.x = 320;
           w.reflected = true;
@@ -269,7 +262,6 @@ window.addEventListener('DOMContentLoaded', () => {
           absorbedPulse += 0.03 * w.intensity;
           nextWaves.push(w);
         } else {
-          // Matt black absorbs wave energy
           absorbedPulse += 0.14 * w.intensity * absorbFactor;
         }
       } else if (w.dir === -1 && w.x <= 0) {
@@ -280,13 +272,13 @@ window.addEventListener('DOMContentLoaded', () => {
     }
     radWaves = nextWaves;
 
-    const targetAbsorb = Math.min(0.95, 0.06 + heatFrac * emitFactor * absorbFactor * 0.88);
+    const targetAbsorb = Math.min(0.95, heatFrac * emitFactor * absorbFactor * 0.88);
     absorberTemp += (targetAbsorb - absorberTemp) * Math.min(1, dt * 0.55) + absorbedPulse * 0.12;
-    absorberTemp = Math.max(0.05, Math.min(0.96, absorberTemp));
+    absorberTemp = Math.max(0, Math.min(0.96, absorberTemp));
   }
 
   // --- SVG RENDERING ---
-  function renderConduction(heatFrac) {
+  function renderConduction(heatFrac, tempK) {
     const matMode = $('material-mode').value;
     const svgParts = [];
     const leftX = 112;
@@ -295,20 +287,20 @@ window.addEventListener('DOMContentLoaded', () => {
 
     function drawBar(yTop, barH, colsData, isMetal, titleText) {
       const rightTemp = colsData[COLS - 1].temp;
+      const rightK = fracToKelvin(rightTemp);
       svgParts.push(
         `<text x="${leftX}" y="${yTop - 8}" font-size="13" font-weight="700" fill="#173b40">${titleText}</text>`,
-        `<text x="${rightX}" y="${yTop - 8}" text-anchor="end" font-size="12" font-weight="600" fill="${heatColour(rightTemp)}">Far end: ${warmthWord(rightTemp)}</text>`,
+        `<text x="${rightX}" y="${yTop - 8}" text-anchor="end" font-size="12" font-weight="600" fill="${heatColour(rightTemp)}">Far end: ${rightK} K</text>`,
         `<rect x="${leftX}" y="${yTop}" width="${barW}" height="${barH}" rx="10" fill="${isMetal ? '#eef4f7' : '#f7f4ee'}" stroke="${isMetal ? '#5c7c8a' : '#8c7a62'}" stroke-width="2"/>`
       );
 
-      // Vibrating lattice atoms / ions
       const dx = barW / (COLS + 0.4);
       const dy = barH / (ROWS + 0.5);
       for (let c = 0; c < COLS; c++) {
         const temp = colsData[c].temp;
         const col = heatColour(temp);
-        const amp = 0.8 + temp * 5.2;
-        const freq = 5 + temp * 11;
+        const amp = 0.7 + temp * 4.6;
+        const freq = 2.0 + temp * 4.2;
         for (let r = 0; r < ROWS; r++) {
           const ph = colsData[c].phases[r];
           const cx = leftX + dx * (c + 0.7) + Math.sin(simTime * freq + ph) * amp;
@@ -324,13 +316,12 @@ window.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Free delocalised electrons inside metal conductor
       if (isMetal) {
         for (const e of freeElectrons) {
           const ex = leftX + 10 + e.x * (barW - 20);
           const ey = yTop + 10 + e.y * (barH - 20);
-          const trailX = ex - e.vx * 18;
-          const trailY = ey - e.vy * 14;
+          const trailX = ex - e.vx * 24;
+          const trailY = ey - e.vy * 18;
           svgParts.push(
             `<line x1="${trailX.toFixed(1)}" y1="${trailY.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#0ea5e9" stroke-width="2" stroke-opacity="0.55" stroke-linecap="round"/>`,
             `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="4.6" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.3"/>`
@@ -339,14 +330,14 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Heat source block on the left
-    const heaterCol = heatFrac > 0.02 ? heatColour(0.35 + heatFrac * 0.65) : '#8fa6ab';
+    const heaterCol = heatFrac > 0.01 ? heatColour(0.35 + heatFrac * 0.65) : '#8fa6ab';
     const heaterTop = matMode === 'compare' ? 54 : 88;
     const heaterH = matMode === 'compare' ? 246 : 168;
     svgParts.push(
-      `<rect x="28" y="${heaterTop}" width="72" height="${heaterH}" rx="10" fill="${heaterCol}" stroke="#4a2518" stroke-width="2"/>`,
-      `<text x="64" y="${heaterTop + heaterH / 2 - 6}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">Heat</text>`,
-      `<text x="64" y="${heaterTop + heaterH / 2 + 12}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">source</text>`
+      `<rect x="24" y="${heaterTop}" width="78" height="${heaterH}" rx="10" fill="${heaterCol}" stroke="#4a2518" stroke-width="2"/>`,
+      `<text x="63" y="${heaterTop + heaterH / 2 - 14}" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#fff">Heat</text>`,
+      `<text x="63" y="${heaterTop + heaterH / 2 + 2}" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#fff">source</text>`,
+      `<text x="63" y="${heaterTop + heaterH / 2 + 20}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#fff">${tempK} K</text>`
     );
 
     if (matMode === 'compare') {
@@ -364,23 +355,25 @@ window.addEventListener('DOMContentLoaded', () => {
 
     $('transfer-scene').innerHTML = svgParts.join('');
     $('transfer-legend').innerHTML =
-      '<span class="tt-swatch"><span class="tt-dot" style="background:#3482c4"></span>Cool atom / ion</span>' +
-      '<span class="tt-swatch"><span class="tt-dot" style="background:#c62828"></span>Hot vibrating atom / ion</span>' +
+      '<span class="tt-swatch"><span class="tt-dot" style="background:#3482c4"></span>Cooler atom / ion (300 K)</span>' +
+      '<span class="tt-swatch"><span class="tt-dot" style="background:#c62828"></span>Hotter vibrating atom / ion (up to 700 K)</span>' +
       '<span class="tt-swatch"><span class="tt-dot" style="background:#0284c7;border:1.5px solid #0369a1"></span>Free electron (conductors only)</span>';
 
     const status = $('transfer-status');
-    if (heatFrac <= 0.01) {
-      status.textContent = 'Heat source is off. Increase the heat level to watch thermal energy travel along the solid.';
+    const metalK = fracToKelvin(condMetal[COLS - 1].temp);
+    const insulK = fracToKelvin(condInsul[COLS - 1].temp);
+    if (heatFrac <= 0.005) {
+      status.textContent = `Heat source is at ${tempK} K (room temperature). Raise the temperature to watch thermal energy travel along the solid.`;
     } else if (matMode === 'compare') {
-      status.textContent = `Conductor far end: ${warmthWord(condMetal[COLS - 1].temp)}. Insulator far end: ${warmthWord(condInsul[COLS - 1].temp)}. Free electrons speed up heat transfer in the metal.`;
+      status.textContent = `Heat source at ${tempK} K. Conductor far end: ${metalK} K. Insulator far end: ${insulK} K. Free electrons speed up heat transfer in the metal.`;
     } else if (matMode === 'conductor') {
-      status.textContent = `Metal conductor far end: ${warmthWord(condMetal[COLS - 1].temp)}. Free electrons carry energy rapidly between vibrating ions.`;
+      status.textContent = `Heat source at ${tempK} K. Metal conductor far end: ${metalK} K. Free electrons carry energy rapidly between vibrating ions.`;
     } else {
-      status.textContent = `Non-metal insulator far end: ${warmthWord(condInsul[COLS - 1].temp)}. Energy passes slowly from neighbour to neighbour by vibration alone.`;
+      status.textContent = `Heat source at ${tempK} K. Non-metal insulator far end: ${insulK} K. Energy passes slowly from neighbour to neighbour by vibration alone.`;
     }
   }
 
-  function renderConvection(heatFrac) {
+  function renderConvection(heatFrac, tempK) {
     const heaterPos = $('heater-pos').value;
     const tankX = 110, tankY = 48, tankW = 480, tankH = 250;
     const svgParts = [
@@ -388,8 +381,7 @@ window.addEventListener('DOMContentLoaded', () => {
       `<rect x="${tankX}" y="${tankY}" width="${tankW}" height="${tankH}" rx="12" fill="#eef6f9" stroke="#3c646d" stroke-width="2.5"/>`
     ];
 
-    // Subtle convection circulation guide arrows when bottom heating is active
-    if (heaterPos === 'bottom' && heatFrac > 0.05) {
+    if (heaterPos === 'bottom' && heatFrac > 0.02) {
       svgParts.push(
         `<path d="M 332 260 C 332 180 332 100 265 92 C 190 86 162 130 162 185 C 162 240 205 266 280 266" fill="none" stroke="#c97d2e" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>`,
         `<path d="M 368 260 C 368 180 368 100 435 92 C 510 86 538 130 538 185 C 538 240 495 266 420 266" fill="none" stroke="#c97d2e" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.55"/>`,
@@ -397,14 +389,13 @@ window.addEventListener('DOMContentLoaded', () => {
         `<text x="165" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#2b5b84" fill-opacity="0.85">Cool sinks</text>`,
         `<text x="535" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#2b5b84" fill-opacity="0.85">Cool sinks</text>`
       );
-    } else if (heaterPos === 'top' && heatFrac > 0.05) {
+    } else if (heaterPos === 'top' && heatFrac > 0.02) {
       svgParts.push(
         `<text x="350" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#9c4221" fill-opacity="0.85">Warm, less dense layer stays at the top</text>`,
         `<text x="350" y="232" text-anchor="middle" font-size="12" font-weight="600" fill="#2b5b84" fill-opacity="0.85">Cooler, denser fluid stays below (no convection current)</text>`
       );
     }
 
-    // Fluid particles
     for (const p of fluidParticles) {
       const px = tankX + p.x * tankW;
       const py = tankY + p.y * tankH;
@@ -414,36 +405,36 @@ window.addEventListener('DOMContentLoaded', () => {
       );
     }
 
-    // Heater bar at bottom or top
-    const heaterCol = heatFrac > 0.02 ? heatColour(0.35 + heatFrac * 0.65) : '#8fa6ab';
+    const heaterCol = heatFrac > 0.01 ? heatColour(0.35 + heatFrac * 0.65) : '#8fa6ab';
     const hy = heaterPos === 'bottom' ? tankY + tankH + 6 : tankY - 14;
     svgParts.push(
-      `<rect x="255" y="${hy}" width="190" height="20" rx="6" fill="${heaterCol}" stroke="#4a2518" stroke-width="1.8"/>`,
-      `<text x="350" y="${hy + 14}" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#fff">Heat source (${heaterPos})</text>`,
+      `<rect x="235" y="${hy}" width="230" height="22" rx="6" fill="${heaterCol}" stroke="#4a2518" stroke-width="1.8"/>`,
+      `<text x="350" y="${hy + 15}" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#fff">Heat source (${heaterPos}, ${tempK} K)</text>`,
       `<text x="350" y="346" text-anchor="middle" font-size="12" fill="#35555b">Faster warm particles spread apart (lower density) and rise; cooler denser fluid sinks</text>`
     );
 
     $('transfer-scene').innerHTML = svgParts.join('');
     $('transfer-legend').innerHTML =
-      '<span class="tt-swatch"><span class="tt-dot" style="background:#3482c4"></span>Cooler, denser fluid particles</span>' +
+      '<span class="tt-swatch"><span class="tt-dot" style="background:#3482c4"></span>Cooler, denser fluid particles (300 K)</span>' +
       '<span class="tt-swatch"><span class="tt-dot" style="background:#c62828"></span>Warmer, faster, less dense fluid particles</span>';
 
     const status = $('transfer-status');
-    if (heatFrac <= 0.01) {
-      status.textContent = 'Heat source is off. Fluid particles move randomly with no convection current.';
+    if (heatFrac <= 0.005) {
+      status.textContent = `Heat source is at ${tempK} K (same as the fluid). Raise the temperature to drive a convection current.`;
     } else if (heaterPos === 'bottom') {
-      status.textContent = 'Bottom heating active: warm, less dense fluid rises in the centre while cooler, denser fluid sinks at the sides.';
+      status.textContent = `Bottom heating at ${tempK} K: warm, less dense fluid rises in the centre while cooler, denser fluid sinks at the sides.`;
     } else {
-      status.textContent = 'Top heating active: warm fluid stays at the top because it is already less dense, so no convection current circulates.';
+      status.textContent = `Top heating at ${tempK} K: warm fluid stays at the top because it is already less dense, so no convection current circulates.`;
     }
   }
 
-  function renderRadiation(heatFrac) {
+  function renderRadiation(heatFrac, tempK) {
     const emitFin = $('emitter-finish').value;
     const absFin = $('absorber-finish').value;
     const emitX = 56, emitW = 112;
     const absX = 532, absW = 112;
     const slabY = 58, slabH = 236;
+    const absK = fracToKelvin(absorberTemp);
 
     const emitFill = emitFin === 'black' ? '#24292e' : '#dbe3e8';
     const absFill = absFin === 'black' ? '#24292e' : '#dbe3e8';
@@ -456,29 +447,28 @@ window.addEventListener('DOMContentLoaded', () => {
       `<text x="350" y="${slabY + 22}" text-anchor="middle" font-size="12" font-weight="600" fill="#456269">Vacuum (empty space, no particles needed)</text>`,
       `<rect x="${emitX}" y="${slabY}" width="${emitW}" height="${slabH}" rx="10" fill="${emitFill}" stroke="${emitStroke}" stroke-width="2.2"/>`,
       `<rect x="${absX}" y="${slabY}" width="${absW}" height="${slabH}" rx="10" fill="${absFill}" stroke="${absStroke}" stroke-width="2.2"/>`,
-      `<text x="${emitX + emitW / 2}" y="${slabY - 8}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#173b40">Emitter (${emitFin === 'black' ? 'matt black' : 'shiny silver'})</text>`,
-      `<text x="${absX + absW / 2}" y="${slabY - 8}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#173b40">Absorber (${absFin === 'black' ? 'matt black' : 'shiny silver'})</text>`,
-      `<text x="${absX + absW / 2}" y="${slabY + slabH + 18}" text-anchor="middle" font-size="12" font-weight="600" fill="${heatColour(absorberTemp)}">Absorber: ${warmthWord(absorberTemp)}</text>`
+      `<text x="${emitX + emitW / 2}" y="${slabY - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#173b40">Emitter (${emitFin === 'black' ? 'matt black' : 'shiny silver'})</text>`,
+      `<text x="${emitX + emitW / 2}" y="${slabY + slabH + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="${heatColour(heatFrac)}">Emitter: ${tempK} K</text>`,
+      `<text x="${absX + absW / 2}" y="${slabY - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#173b40">Absorber (${absFin === 'black' ? 'matt black' : 'shiny silver'})</text>`,
+      `<text x="${absX + absW / 2}" y="${slabY + slabH + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="${heatColour(absorberTemp)}">Absorber: ${absK} K</text>`
     ];
 
-    // Vibrating emitter atoms
-    const emitAmp = 0.8 + heatFrac * 4.8;
-    const absAmp = 0.7 + absorberTemp * 4.6;
+    const emitAmp = 0.7 + heatFrac * 4.2;
+    const absAmp = 0.7 + absorberTemp * 4.0;
     for (let i = 0; i < 12; i++) {
       const col = i % 2;
       const row = Math.floor(i / 2);
       const ph = radPhases[i];
-      const ex = emitX + 34 + col * 44 + Math.sin(simTime * (6 + heatFrac * 10) + ph) * emitAmp;
-      const ey = slabY + 26 + row * 37 + Math.cos(simTime * (7 + heatFrac * 10) + ph) * emitAmp;
-      svgParts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="8" fill="${heatColour(0.08 + heatFrac * 0.9)}" stroke="#fff" stroke-width="1.1"/>`);
+      const ex = emitX + 34 + col * 44 + Math.sin(simTime * (4 + heatFrac * 7) + ph) * emitAmp;
+      const ey = slabY + 26 + row * 37 + Math.cos(simTime * (4.8 + heatFrac * 7) + ph) * emitAmp;
+      svgParts.push(`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="8" fill="${heatColour(heatFrac)}" stroke="#fff" stroke-width="1.1"/>`);
 
       const ph2 = radPhases[i + 12];
-      const ax = absX + 34 + col * 44 + Math.sin(simTime * (5 + absorberTemp * 10) + ph2) * absAmp;
-      const ay = slabY + 26 + row * 37 + Math.cos(simTime * (6 + absorberTemp * 10) + ph2) * absAmp;
+      const ax = absX + 34 + col * 44 + Math.sin(simTime * (3.5 + absorberTemp * 7) + ph2) * absAmp;
+      const ay = slabY + 26 + row * 37 + Math.cos(simTime * (4.2 + absorberTemp * 7) + ph2) * absAmp;
       svgParts.push(`<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="8" fill="${heatColour(absorberTemp)}" stroke="#fff" stroke-width="1.1"/>`);
     }
 
-    // Infrared wave packets across the vacuum
     for (const w of radWaves) {
       const startX = emitX + emitW + w.x;
       const len = 46;
@@ -510,15 +500,15 @@ window.addEventListener('DOMContentLoaded', () => {
     $('transfer-legend').innerHTML =
       '<span class="tt-swatch"><span class="tt-dot" style="background:#dc2626"></span>Emitted infrared wave</span>' +
       '<span class="tt-swatch"><span class="tt-dot" style="background:#64748b"></span>Reflected infrared wave</span>' +
-      '<span class="tt-swatch"><span class="tt-dot" style="background:#3482c4"></span>Cooler surface atoms</span>';
+      '<span class="tt-swatch"><span class="tt-dot" style="background:#3482c4"></span>Cooler surface atoms (300 K)</span>';
 
     const status = $('transfer-status');
-    if (heatFrac <= 0.01) {
-      status.textContent = 'Emitter is cool. Increase the heat level to emit infrared waves across the vacuum.';
+    if (heatFrac <= 0.005) {
+      status.textContent = `Emitter is at ${tempK} K (room temperature). Raise the emitter temperature to send net infrared radiation across the vacuum.`;
     } else if (absFin === 'silver') {
-      status.textContent = `Emitter (${emitFin}) sends infrared waves across the vacuum; shiny silver reflects most waves, keeping the absorber ${warmthWord(absorberTemp).toLowerCase()}.`;
+      status.textContent = `Emitter at ${tempK} K (${emitFin}) sends infrared waves across the vacuum; shiny silver reflects most waves, keeping the absorber near ${absK} K.`;
     } else {
-      status.textContent = `Emitter (${emitFin}) sends infrared waves across the vacuum; matt black absorbs them, making the absorber ${warmthWord(absorberTemp).toLowerCase()}.`;
+      status.textContent = `Emitter at ${tempK} K (${emitFin}) sends infrared waves across the vacuum; matt black absorbs them, warming the absorber to ${absK} K.`;
     }
   }
 
@@ -535,22 +525,22 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function render() {
-    const heatVal = Number($('heat-level').value);
-    const heatFrac = heatVal / 100;
-    text('heat-level-label', heatLabel(heatVal));
+    const tempK = sourceTempK();
+    const heatFrac = sourceHeatFrac();
+    text('heat-temp-label', `${tempK} K`);
     text('transfer-challenge', challenges[mode]);
 
     $('ctrl-conduction').hidden = mode !== 'conduction';
     $('ctrl-convection').hidden = mode !== 'convection';
     $('ctrl-radiation').hidden = mode !== 'radiation';
 
-    if (mode === 'conduction') renderConduction(heatFrac);
-    else if (mode === 'convection') renderConvection(heatFrac);
-    else renderRadiation(heatFrac);
+    if (mode === 'conduction') renderConduction(heatFrac, tempK);
+    else if (mode === 'convection') renderConvection(heatFrac, tempK);
+    else renderRadiation(heatFrac, tempK);
   }
 
   function advance(dt) {
-    const heatFrac = Number($('heat-level').value) / 100;
+    const heatFrac = sourceHeatFrac();
     simTime += dt;
     if (mode === 'conduction') stepConduction(dt, heatFrac);
     else if (mode === 'convection') stepConvection(dt, heatFrac, $('heater-pos').value);
@@ -568,7 +558,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function animate(now) {
     const rawDt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
     lastTime = now;
-    const speed = Number($('playback').value) || 1;
+    const speed = Number($('playback').value) || 0.5;
     advance(rawDt * speed);
     render();
     frame = requestAnimationFrame(animate);
@@ -587,7 +577,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (mode === 'conduction') initConduction();
     else if (mode === 'convection') initConvection();
     else initRadiation();
-    // Advance slightly so initial frame shows clear active state
     for (let i = 0; i < 6; i++) advance(0.05);
     render();
   }
@@ -608,7 +597,7 @@ window.addEventListener('DOMContentLoaded', () => {
     resetCurrent();
   };
 
-  for (const id of ['heat-level', 'material-mode', 'heater-pos', 'emitter-finish', 'absorber-finish']) {
+  for (const id of ['heat-temp', 'material-mode', 'heater-pos', 'emitter-finish', 'absorber-finish']) {
     $(id).addEventListener('input', render);
     $(id).addEventListener('change', () => {
       if (id === 'heater-pos' || id === 'emitter-finish' || id === 'absorber-finish') {
