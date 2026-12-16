@@ -507,7 +507,7 @@
     text(
       'basics-takeaway',
       hasRange
-        ? `Your period is ${fmt(meanPeriod, 3)} ± ${fmt(halfRange, 3)} s — the arrows on the number line show the half-range spread around the mean.`
+        ? `Your period is ${fmt(meanPeriod, 3)} ± ${fmt(halfRange, 3)} s. The arrows on the number line show the half-range spread around the mean.`
         : 'Take at least one more timing to see your readings scatter around the mean on the number line.'
     );
     updateModeComparison();
@@ -554,7 +554,7 @@
     if (state.oscillations === 10) {
       takeaway = `Timing 10 oscillations divides start/stop reaction delay across 10 swings (timing contributes ±${fmt(worstProp.relativePeriod * 100, 1)}% to g here), while length uncertainty and stopwatch resolution still apply.`;
     } else if (worstProp.relativePeriod > worstProp.relativeLength * 2) {
-      takeaway = `Timing spread (±${fmt(worstProp.relativePeriod * 100, 1)}%) is the largest contributor to your g range — trying 10 oscillations can reduce the relative effect of human reaction time.`;
+      takeaway = `Timing spread (±${fmt(worstProp.relativePeriod * 100, 1)}%) is the largest contributor to your g range. Trying 10 oscillations can reduce the relative effect of human reaction time.`;
     } else {
       takeaway = `Your range (${fmt(gVal - worstProp.worstCaseAbsolute, 2)} to ${fmt(gVal + worstProp.worstCaseAbsolute, 2)} m/s²) ${diffFromRef <= worstProp.worstCaseAbsolute ? 'includes' : 'sits outside'} the 9.81 m/s² reference value.`;
     }
