@@ -52,12 +52,25 @@ jobs:
         run: |
           node tests/stage7c-models.mjs
           node tests/stage7c-browser.mjs
+      - name: Verify Stage 7D models, interactions and responsive layouts
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage7d-models.mjs
+          node tests/stage7d-browser.mjs
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage7c-screenshots-${{ matrix.browser }}
           path: stage7c-screenshots/
+          if-no-files-found: warn
+      - name: Upload Stage 7D screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage7d-screenshots-${{ matrix.browser }}
+          path: stage7d-screenshots/
           if-no-files-found: warn
       - name: Upload Stage 7B screenshots
         if: always()
