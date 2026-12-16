@@ -79,7 +79,7 @@
       <div class="s7-controls">
         <p id="basics-length-note" class="s7-note"><strong>Pendulum length:</strong> fixed at <em>L</em> = 1.00 m, measured from the fixed pivot to the bob’s centre of mass (not the top of the bob).</p>
         <div id="advanced-length-controls" class="s7-advanced-only" hidden>
-          <label for="pendulum-length">Pendulum length <em>L</em> — pivot to bob centre (m) <output id="pendulum-length-value"></output></label>
+          <label for="pendulum-length">Pendulum length <em>L</em> (pivot to bob centre, m) <output id="pendulum-length-value"></output></label>
           <input type="range" id="pendulum-length" min="0.20" max="2.00" step="0.01" value="1.00">
 
           <label for="length-bound">Length uncertainty Δ<em>L</em> (m) <output id="length-bound-value"></output></label>
@@ -96,9 +96,9 @@
 
         <label for="stopwatch-model">Stopwatch type</label>
         <select id="stopwatch-model">
-          <option value="analogue">Analogue stopwatch (0.2 s divisions)</option>
-          <option value="digital-fine" selected>Digital stopwatch — fine (0.01 s resolution)</option>
-          <option value="digital-coarse">Digital stopwatch — coarse (0.5 s resolution)</option>
+          <option value="analogue">Analogue stopwatch (0.2 s)</option>
+          <option value="digital-fine" selected>Digital stopwatch (fine, 0.01 s)</option>
+          <option value="digital-coarse">Digital stopwatch (coarse, 0.5 s)</option>
         </select>
         <p id="instrument-note" class="s7-note"></p>
 
@@ -211,9 +211,9 @@
     <div id="science-basics">
       <p>Even when the same pendulum swings steadily, manual stopwatch readings vary slightly from trial to trial because of human reaction time and the smallest step on the stopwatch display.</p>
       <p>Taking repeated timings and finding the <strong>mean</strong> <em>T̄</em> gives a better central estimate than any single reading. The spread of your dots on the number line shows how consistent those timings are.</p>
-      <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range—half the distance between your highest and lowest readings:</p>
+      <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range, which is half the distance between your highest and lowest readings:</p>
       <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mn>2</mn></mfrac></mrow></math></p>
-      <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your human start/stop reaction delay is shared across 10 swings, which typically reduces the relative effect of reaction time—though any small sample can still vary, and other sources of uncertainty (length measurement, stopwatch resolution, or miscounting) remain.</p>
+      <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your human start/stop reaction delay is shared across 10 swings, which typically reduces the relative effect of reaction time. Even so, any small sample can still vary, and other sources of uncertainty (length measurement, stopwatch resolution, or miscounting) remain.</p>
     </div>
   </div>
 </details>
@@ -221,9 +221,9 @@
   <div id="science-basics">
     <p>Even when the same pendulum swings steadily, manual stopwatch readings vary slightly from trial to trial because of human reaction time and the smallest step on the stopwatch display.</p>
     <p>Taking repeated timings and finding the <strong>mean</strong> <em>T̄</em> gives a better central estimate than any single reading. The spread of your dots on the number line shows how consistent those timings are.</p>
-    <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range—half the distance between your highest and lowest readings:</p>
+    <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range, which is half the distance between your highest and lowest readings:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mn>2</mn></mfrac></mrow></math></p>
-    <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your human start/stop reaction delay is shared across 10 swings, which typically reduces the relative effect of reaction time—though any small sample can still vary, and other sources of uncertainty (length measurement, stopwatch resolution, or miscounting) remain.</p>
+    <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your human start/stop reaction delay is shared across 10 swings, which typically reduces the relative effect of reaction time. Even so, any small sample can still vary, and other sources of uncertainty (length measurement, stopwatch resolution, or miscounting) remain.</p>
   </div>
 </template>
 <template id="science-advanced-tpl">
@@ -231,9 +231,9 @@
     <p>For a simple pendulum swinging through a small angle, the period <em>T</em> depends on length <em>L</em> (from pivot to the bob’s centre of mass) and gravitational acceleration <em>g</em>:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt></mrow></math></p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mfrac><mrow><mn>4</mn><msup><mi>π</mi><mn>2</mn></msup><mi>L</mi></mrow><msup><mi>T</mi><mn>2</mn></msup></mfrac></mrow></math></p>
-    <p>In the worst case—when length uncertainty (Δ<em>L</em>) and timing uncertainty (Δ<em>T</em>) both push <em>g</em> in the same direction—their percentage uncertainties add directly:</p>
+    <p>In the worst case, when length uncertainty (Δ<em>L</em>) and timing uncertainty (Δ<em>T</em>) both push <em>g</em> in the same direction, their percentage uncertainties add directly:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>Δ</mi><mi>g</mi></mrow><mi>g</mi></mfrac><mo>≈</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>+</mo><mn>2</mn><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mi>T</mi></mfrac></mrow></math></p>
-    <p>Because independent errors rarely peak in the same direction at once, the typical combined error is smaller—combining like the sides of a right triangle using the average timing error (Δ<em>T</em><sub>avg</sub>):</p>
+    <p>Because independent errors rarely peak in the same direction at once, the typical combined error is smaller, combining like the sides of a right triangle using the average timing error (Δ<em>T</em><sub>avg</sub>):</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><msub><mrow><mi>Δ</mi><mi>g</mi></mrow><mtext>typical</mtext></msub><mi>g</mi></mfrac><mo>≈</mo><msqrt><msup><mrow><mo>(</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><mi>L</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mn>2</mn><mfrac><msub><mrow><mi>Δ</mi><mi>T</mi></mrow><mtext>avg</mtext></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></msqrt></mrow></math></p>
     <p>Plotting <em>T</em>² against <em>L</em> gives a straight line with slope <em>m</em> = 4π²/<em>g</em>, so <em>g</em> = 4π²/<em>m</em>. The solid line is the best fit to your points; the dashed lines show the steepest and shallowest lines that pass through every vertical error bar (±2<em>T</em>Δ<em>T</em>) when a common straight line exists.</p>
   </div>
@@ -246,7 +246,7 @@
 <script src="lab-utils.js"></script>
 <script src="stage7b-models.js" defer></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="uncertainties.js?v=5" defer></script>
+<script src="uncertainties.js?v=6" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>
