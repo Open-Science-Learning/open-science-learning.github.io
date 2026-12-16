@@ -134,7 +134,7 @@
 
     // Pole labels on front faces
     const nPos = project(-100, 0, -68);
-    const sPos = project(100, 0, -68);
+    const sPos = project(106, 14, -68);
     push(nPos[2] + 8, label(nPos[0], nPos[1] + 5, 'N', 'middle'));
     push(sPos[2] + 8, label(sPos[0], sPos[1] + 5, 'S', 'middle'));
 
@@ -282,7 +282,7 @@
         front: qCol, back: '#4d5d5a', top: '#94a6a2', bottom: '#4d5d5a', right: qCol, left: qCol
       }, '#2c3d3a');
 
-      const pLbl = project(-rOut - 10, 24, (zC0 + zC1) / 2);
+      const pLbl = project(-rOut - 10, -24, (zC0 + zC1) / 2);
       const qLbl = project(rOut + 10, 24, (zC0 + zC1) / 2);
       push(pLbl[2] + 20, label(pLbl[0], pLbl[1], 'P', 'middle'));
       push(qLbl[2] + 20, label(qLbl[0], qLbl[1], 'Q', 'middle'));
