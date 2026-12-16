@@ -1,16 +1,21 @@
 (() => {
   'use strict';
   const { $, model, number, fmt, text, tabs, line, label, marker, arrow } = OSC7UI;
-  const colours = { a: '#b55d18', b: '#2f6da8', field: '#147d78' };
+  // Fixed electrical polarity colours: Red = Positive (+), Black = Negative (-), Slate = Open/Neutral
+  const COL_POS = '#c62828';
+  const COL_NEG = '#1e2326';
+  const COL_OPEN = '#7c8e8a';
+  const COL_FIELD = '#147d78';
+
   let mode = 'motor', frame = 0, previous = 0, angle = number('angle');
   let motorSpeed = 0, motorStalled = false, curvesKey = '';
   const DEFAULT_YAW = -0.76, DEFAULT_PITCH = 0.24;
   let camYaw = DEFAULT_YAW, camPitch = DEFAULT_PITCH;
 
   const challenges = {
-    motor: 'Drag the 3D view and turn the coil past 180° to watch amber half A and blue half B swap between the stationary + and − brushes. Set angle to 0° or 180° and press Play to test the zero-torque dead point.',
-    ac: 'Inspect how amber lead A attaches to the rear slip ring (+ brush) while blue lead B passes through its centre to the front slip ring (− brush), letting the coil spin freely without twisting the external leads.',
-    dc: 'Watch the split-ring halves swap between the stationary + and − brushes every half turn, keeping the + terminal positive relative to − for positive rotation while the external leads stay fixed.'
+    motor: 'Drag the 3D view and turn the coil past 180° to see side A and side B swap between the stationary red (+) and black (−) brushes. Set angle to 0° or 180° and press Play to test the zero-torque dead point.',
+    ac: 'Inspect how coil end A stays on the rear slip ring (red + brush) while coil end B passes coaxially to the front slip ring (black − brush), letting the coil spin freely without twisting the external leads.',
+    dc: 'Watch the split-ring halves swap between the stationary red (+) and black (−) brushes every half turn so each coil side reverses polarity while the external leads stay fixed.'
   };
 
   function getPolarity() {
@@ -28,7 +33,6 @@
   }
 
   function apparatus(state, field, phase, currentVal) {
-    // Larger 3D scale filling ~82% of the 700x350 canvas
     const cyaw = Math.cos(camYaw), syaw = Math.sin(camYaw);
     const cpitch = Math.cos(camPitch), spitch = Math.sin(camPitch);
     const FOV = 780;
@@ -111,6 +115,20 @@
       }
     }
 
+    // Determine instantaneous electrical polarity of coil sides A and B
+    // Positive (+ brush) is ALWAYS Red (COL_POS); Negative (- brush) is ALWAYS Black (COL_NEG).
+    let colA = COL_OPEN, colB = COL_OPEN;
+    if (mode === 'ac') {
+      colA = COL_POS;
+      colB = COL_NEG;
+    } else if (state.contact !== 0) {
+      const leftSign = mode === 'motor' ? (getPolarity() > 0 ? '−' : '+') : (number('omega') < 0 ? '−' : '+');
+      const aTouchesLeft = state.contact === 1;
+      const aSign = aTouchesLeft ? leftSign : (leftSign === '+' ? '−' : '+');
+      colA = aSign === '+' ? COL_POS : COL_NEG;
+      colB = aSign === '+' ? COL_NEG : COL_POS;
+    }
+
     // 1. N and S magnet pole blocks (z = -155 .. -70)
     addBox3D(-122, -78, -46, 46, -155, -70, {
       front: 'url(#mg-n-front)', back: '#ddb585', top: '#f7e4cc', bottom: '#cfa674', right: '#e3be92', left: '#e5c49a'
@@ -142,21 +160,21 @@
     const zBack = -150, zFront = -72;
 
     addQuad([xA, yA, zBack], [xA, yA, zFront], [xB, yB, zFront], [xB, yB, zBack], '#cfe6e3', 'none', 0, 0.28);
-    addLine3D([xA, yA, zBack], [xB, yB, zBack], '#245b60', 4.8);
-    addLine3D([xA, yA, zBack], [xA, yA, zFront], colours.a, 6);
-    addLine3D([xB, yB, zBack], [xB, yB, zFront], colours.b, 6);
+    addLine3D([xA, yA, zBack], [xB, yB, zBack], '#526a6e', 4.5);
+    addLine3D([xA, yA, zBack], [xA, yA, zFront], colA, 6);
+    addLine3D([xB, yB, zBack], [xB, yB, zFront], colB, 6);
 
     const signA = mode === 'motor' ? Math.sign(state.coilCurrent) : 0;
     const signB = -signA;
 
     for (const [cx3, cy3, sign, col, name] of [
-      [xA, yA, signA, colours.a, 'A'],
-      [xB, yB, signB, colours.b, 'B']
+      [xA, yA, signA, colA, 'A'],
+      [xB, yB, signB, colB, 'B']
     ]) {
       if (sign !== 0) {
         const z1 = sign > 0 ? -132 : -90;
         const z2 = sign > 0 ? -90 : -132;
-        addArrow3D([cx3, cy3, z1], [cx3, cy3, z2], '#12383e');
+        addArrow3D([cx3, cy3, z1], [cx3, cy3, z2], col);
       }
       if (mode === 'motor') {
         const mag = Math.abs(state.coilCurrent) * field * number('turns') * Math.sqrt(number('coil-area'));
@@ -166,15 +184,14 @@
         }
       }
       const badge = project(cx3 * 1.32, cy3 * 1.32, -112);
-      push(badge[2] + 12, `<circle cx="${badge[0].toFixed(1)}" cy="${badge[1].toFixed(1)}" r="10.5" fill="#fff" stroke="${col}" stroke-width="1.8"/>` +
+      push(badge[2] + 12, `<circle cx="${badge[0].toFixed(1)}" cy="${badge[1].toFixed(1)}" r="10.5" fill="#fff" stroke="${col}" stroke-width="2"/>` +
         label(badge[0], badge[1] + 4.5, name, 'middle'));
     }
 
-    // 5. Rotating 3D rings / split-ring commutator + stationary + and − brushes
-    // Non-crossing wire rule: upper/right brush goes cleanly over top/straight right to TOP terminal;
-    // lower/left brush goes cleanly underneath to BOTTOM terminal.
+    // 5. Rotating 3D rings / split-ring commutator + stationary Red (+) and Black (−) brushes
     let topWireStart, botWireStart;
     let topTerminalSign = '+', botTerminalSign = '−';
+    let topWireCol = COL_POS, botWireCol = COL_NEG;
     let semanticRings = '';
     let description = '';
 
@@ -184,25 +201,25 @@
       const axR = (rIn + 2) * Math.cos(attachAngle), ayR = (rIn + 2) * Math.sin(attachAngle);
       const bxR = -axR, byR = -ayR;
 
-      addLine3D([xA, yA, zFront], [axR, ayR, -30], colours.a, 4);
-      addLine3D([axR, ayR, -30], [axR, ayR, 64], colours.a, 4);
+      addLine3D([xA, yA, zFront], [axR, ayR, -30], COL_POS, 4);
+      addLine3D([axR, ayR, -30], [axR, ayR, 64], COL_POS, 4);
 
       const bxBore = 7 * Math.cos(attachAngle + Math.PI), byBore = 7 * Math.sin(attachAngle + Math.PI);
-      addLine3D([xB, yB, zFront], [bxBore, byBore, -30], colours.b, 4);
-      addLine3D([bxBore, byBore, -30], [bxBore, byBore, 94], colours.b, 4);
-      addLine3D([bxBore, byBore, 94], [bxR, byR, 112], colours.b, 4);
+      addLine3D([xB, yB, zFront], [bxBore, byBore, -30], COL_NEG, 4);
+      addLine3D([bxBore, byBore, -30], [bxBore, byBore, 94], COL_NEG, 4);
+      addLine3D([bxBore, byBore, 94], [bxR, byR, 112], COL_NEG, 4);
 
-      addCylSegment(58, 78, rIn, rOut, 0, 360, 24, 'url(#mg-copper-a)', '#d9893d', '#874410');
-      addCylSegment(106, 126, rIn, rOut, 0, 360, 24, 'url(#mg-copper-b)', '#5d98ce', '#1f4f7d');
+      addCylSegment(58, 78, rIn, rOut, 0, 360, 24, 'url(#mg-pos)', '#e04848', '#7f1616');
+      addCylSegment(106, 126, rIn, rOut, 0, 360, 24, 'url(#mg-neg)', '#454d52', '#111416');
 
-      // Stationary Brush (+) on right of rear Ring A
+      // Stationary Brush (+) ALWAYS Red on right of rear Ring A
       addBox3D(rOut, rOut + 16, -7, 7, 61, 75, {
-        front: colours.a, back: '#6e380d', top: '#cf7c34', bottom: '#6e380d', right: '#8c4711', left: '#8c4711'
-      }, '#3f2209');
-      // Stationary Brush (−) on left of front Ring B
+        front: COL_POS, back: '#7f1616', top: '#e04848', bottom: '#7f1616', right: COL_POS, left: COL_POS
+      }, '#5a1010');
+      // Stationary Brush (−) ALWAYS Black on left of front Ring B
       addBox3D(-rOut - 16, -rOut, -7, 7, 109, 123, {
-        front: colours.b, back: '#1d456b', top: '#538ec4', bottom: '#1d456b', right: '#25588a', left: '#25588a'
-      }, '#132d47');
+        front: COL_NEG, back: '#101214', top: '#4a5257', bottom: '#101214', right: COL_NEG, left: COL_NEG
+      }, '#0a0c0d');
 
       const pLbl = project(rOut + 10, 22, 68);
       const qLbl = project(-rOut - 10, -24, 116);
@@ -213,6 +230,8 @@
       botWireStart = project(-rOut - 16, 0, 116);
       topTerminalSign = '+';
       botTerminalSign = '−';
+      topWireCol = COL_POS;
+      botWireCol = COL_NEG;
       description = 'Brush (+) touches coil end A · Brush (−) touches B';
 
       const cA2 = project(0, 0, 68), cB2 = project(0, 0, 116);
@@ -226,47 +245,50 @@
 
       const aRad = centerA * Math.PI / 180;
       const axR = (rIn + 4) * Math.cos(aRad), ayR = (rIn + 4) * Math.sin(aRad);
-      addLine3D([xA, yA, zFront], [axR, ayR, -24], colours.a, 4.2);
-      addLine3D([axR, ayR, -24], [axR, ayR, zC0 + 2], colours.a, 4.2);
+      addLine3D([xA, yA, zFront], [axR, ayR, -24], colA, 4.2);
+      addLine3D([axR, ayR, -24], [axR, ayR, zC0 + 2], colA, 4.2);
 
       const bRad = (centerA + 180) * Math.PI / 180;
       const bxR = (rIn + 4) * Math.cos(bRad), byR = (rIn + 4) * Math.sin(bRad);
-      addLine3D([xB, yB, zFront], [bxR, byR, -24], colours.b, 4.2);
-      addLine3D([bxR, byR, -24], [bxR, byR, zC0 + 2], colours.b, 4.2);
+      addLine3D([xB, yB, zFront], [bxR, byR, -24], colB, 4.2);
+      addLine3D([bxR, byR, -24], [bxR, byR, zC0 + 2], colB, 4.2);
 
-      addCylSegment(zC0, zC1, rIn, rOut, centerA - 90 + gapHalf, centerA + 90 - gapHalf, 12, 'url(#mg-copper-a)', '#d9893d', '#874410');
-      addCylSegment(zC0, zC1, rIn, rOut, centerA + 90 + gapHalf, centerA + 270 - gapHalf, 12, 'url(#mg-copper-b)', '#5d98ce', '#1f4f7d');
+      const ringStyle = col => col === COL_POS
+        ? ['url(#mg-pos)', '#e04848', '#7f1616']
+        : col === COL_NEG
+          ? ['url(#mg-neg)', '#454d52', '#111416']
+          : ['#8c9e9a', '#aebfbd', '#5c6c68'];
 
-      const leftSide = state.contact === 1 ? 'A' : state.contact === -1 ? 'B' : '';
-      const rightSide = state.contact === 1 ? 'B' : state.contact === -1 ? 'A' : '';
-      const leftCol = leftSide === 'A' ? colours.a : leftSide === 'B' ? colours.b : '#7c8e8a';
-      const rightCol = rightSide === 'A' ? colours.a : rightSide === 'B' ? colours.b : '#7c8e8a';
+      addCylSegment(zC0, zC1, rIn, rOut, centerA - 90 + gapHalf, centerA + 90 - gapHalf, 12, ...ringStyle(colA));
+      addCylSegment(zC0, zC1, rIn, rOut, centerA + 90 + gapHalf, centerA + 270 - gapHalf, 12, ...ringStyle(colB));
 
-      // Left brush & Right brush
-      addBox3D(-rOut - 17, -rOut, -8, 8, zC0 + 6, zC1 - 6, {
-        front: leftCol, back: '#4d5d5a', top: '#94a6a2', bottom: '#4d5d5a', right: leftCol, left: leftCol
-      }, '#2c3d3a');
-      addBox3D(rOut, rOut + 17, -8, 8, zC0 + 6, zC1 - 6, {
-        front: rightCol, back: '#4d5d5a', top: '#94a6a2', bottom: '#4d5d5a', right: rightCol, left: rightCol
-      }, '#2c3d3a');
-
-      // Polarity labels on brushes:
-      // Motor forward (pol=+1): left is −, right is +. Motor reversed (pol=-1): left is +, right is −.
-      // DC generator: left is + (positive terminal for omega > 0), right is −.
-      const leftSign = mode === 'motor' ? (getPolarity() > 0 ? '−' : '+') : '+';
+      const leftSign = mode === 'motor' ? (getPolarity() > 0 ? '−' : '+') : (number('omega') < 0 ? '−' : '+');
       const rightSign = leftSign === '+' ? '−' : '+';
+      const leftCol = leftSign === '+' ? COL_POS : COL_NEG;
+      const rightCol = rightSign === '+' ? COL_POS : COL_NEG;
+
+      // Stationary brushes ALWAYS keep their polarity colour (Red = +, Black = -)
+      addBox3D(-rOut - 17, -rOut, -8, 8, zC0 + 6, zC1 - 6, {
+        front: leftCol, back: '#101214', top: leftSign === '+' ? '#e04848' : '#4a5257', bottom: '#101214', right: leftCol, left: leftCol
+      }, '#1a1f22');
+      addBox3D(rOut, rOut + 17, -8, 8, zC0 + 6, zC1 - 6, {
+        front: rightCol, back: '#101214', top: rightSign === '+' ? '#e04848' : '#4a5257', bottom: '#101214', right: rightCol, left: rightCol
+      }, '#1a1f22');
 
       const leftLbl = project(-rOut - 10, -24, (zC0 + zC1) / 2);
       const rightLbl = project(rOut + 10, 24, (zC0 + zC1) / 2);
       push(leftLbl[2] + 20, label(leftLbl[0], leftLbl[1], leftSign, 'middle'));
       push(rightLbl[2] + 20, label(rightLbl[0], rightLbl[1], rightSign, 'middle'));
 
-      // Right brush connects cleanly over top/right to TOP terminal; Left brush routes cleanly underneath to BOTTOM terminal (ZERO crossings!)
       topWireStart = project(rOut + 17, 0, (zC0 + zC1) / 2);
       botWireStart = project(-rOut - 17, 0, (zC0 + zC1) / 2);
       topTerminalSign = rightSign;
       botTerminalSign = leftSign;
+      topWireCol = rightCol;
+      botWireCol = leftCol;
 
+      const leftSide = state.contact === 1 ? 'A' : state.contact === -1 ? 'B' : '';
+      const rightSide = state.contact === 1 ? 'B' : state.contact === -1 ? 'A' : '';
       if (state.contact === 0) {
         description = 'Both brushes open at the gaps';
       } else {
@@ -276,34 +298,30 @@
 
     drawList.sort((a, b) => a.depth - b.depth);
 
-    // 6. Non-crossing external leads + compact DC supply (motor) or clean output terminals (generators)
+    // 6. Clean, non-crossing external leads coloured Red (+) and Black (-)
     const termX = mode === 'motor' ? 592 : 610;
     const topY = 128, botY = 214;
-    const wireTop = `<polyline points="${topWireStart[0].toFixed(1)},${topWireStart[1].toFixed(1)} 528,${topWireStart[1].toFixed(1)} 528,${topY} ${termX},${topY}" fill="none" stroke="#245b60" stroke-width="2.6" stroke-linejoin="round"/>`;
-    const wireBot = `<polyline points="${botWireStart[0].toFixed(1)},${botWireStart[1].toFixed(1)} ${botWireStart[0].toFixed(1)},266 528,266 528,${botY} ${termX},${botY}" fill="none" stroke="#245b60" stroke-width="2.6" stroke-linejoin="round"/>`;
+    const wireTop = `<polyline points="${topWireStart[0].toFixed(1)},${topWireStart[1].toFixed(1)} 528,${topWireStart[1].toFixed(1)} 528,${topY} ${termX},${topY}" fill="none" stroke="${topWireCol}" stroke-width="2.8" stroke-linejoin="round"/>`;
+    const wireBot = `<polyline points="${botWireStart[0].toFixed(1)},${botWireStart[1].toFixed(1)} ${botWireStart[0].toFixed(1)},266 528,266 528,${botY} ${termX},${botY}" fill="none" stroke="${botWireCol}" stroke-width="2.8" stroke-linejoin="round"/>`;
 
     let rightCircuit = '';
     if (mode === 'motor') {
-      // Compact DC power supply symbol (long thin plate = +, short thick plate = −)
       const topIsPos = topTerminalSign === '+';
       const midY = (topY + botY) / 2;
       rightCircuit =
         '<rect x="554" y="100" width="128" height="142" rx="8" fill="#eef5f4" stroke="#245b60" stroke-width="1.8"/>' +
         label(618, 120, 'DC supply', 'middle') +
-        line(termX, topY, termX, midY - 8, '#245b60', 2.4) +
-        line(termX, botY, termX, midY + 8, '#245b60', 2.4) +
-        // Top plate
-        line(termX - (topIsPos ? 20 : 11), midY - 8, termX + (topIsPos ? 20 : 11), midY - 8, '#173b40', topIsPos ? 2.5 : 5.5) +
-        // Bottom plate
-        line(termX - (topIsPos ? 11 : 20), midY + 8, termX + (topIsPos ? 11 : 20), midY + 8, '#173b40', topIsPos ? 5.5 : 2.5) +
+        line(termX, topY, termX, midY - 8, topWireCol, 2.6) +
+        line(termX, botY, termX, midY + 8, botWireCol, 2.6) +
+        line(termX - (topIsPos ? 20 : 11), midY - 8, termX + (topIsPos ? 20 : 11), midY - 8, topWireCol, topIsPos ? 2.8 : 5.5) +
+        line(termX - (topIsPos ? 11 : 20), midY + 8, termX + (topIsPos ? 11 : 20), midY + 8, botWireCol, topIsPos ? 5.5 : 2.8) +
         label(termX + 26, midY - 4, topTerminalSign, 'start') +
         label(termX + 26, midY + 14, botTerminalSign, 'start') +
         label(618, 232, fmt(currentVal, 2) + ' A', 'middle');
     } else {
-      // Clean open-circuit output terminals (+ and −) without bulky external load card
       rightCircuit =
-        `<circle cx="${termX}" cy="${topY}" r="5.5" fill="#fff" stroke="#245b60" stroke-width="2.5"/>` +
-        `<circle cx="${termX}" cy="${botY}" r="5.5" fill="#fff" stroke="#245b60" stroke-width="2.5"/>` +
+        `<circle cx="${termX}" cy="${topY}" r="5.5" fill="#fff" stroke="${topWireCol}" stroke-width="2.6"/>` +
+        `<circle cx="${termX}" cy="${botY}" r="5.5" fill="#fff" stroke="${botWireCol}" stroke-width="2.6"/>` +
         label(termX + 14, topY + 5, topTerminalSign, 'start') +
         label(termX + 14, botY + 5, botTerminalSign, 'start') +
         label(termX + 10, (topY + botY) / 2 + 4, 'EMF', 'middle');
@@ -318,14 +336,14 @@
     const causalNote = mode === 'ac'
       ? 'Each slip ring keeps its brush on one coil end so external leads never twist'
       : mode === 'motor'
-        ? 'Split ring swaps + and − brushes every half turn to reverse coil current without twisting leads'
-        : 'Split ring swaps + and − brushes every half turn for one-way output without twisting leads';
+        ? 'Split ring swaps + (red) and − (black) brushes every half turn without twisting leads'
+        : 'Split ring swaps + (red) and − (black) brushes every half turn without twisting leads';
 
     const defs = '<defs>' +
       '<linearGradient id="mg-n-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5dbc0"/><stop offset="100%" stop-color="#e3bc8d"/></linearGradient>' +
       '<linearGradient id="mg-s-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d2e7f2"/><stop offset="100%" stop-color="#9ec5db"/></linearGradient>' +
-      '<linearGradient id="mg-copper-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e39a50"/><stop offset="48%" stop-color="#b55d18"/><stop offset="100%" stop-color="#7c3c0c"/></linearGradient>' +
-      '<linearGradient id="mg-copper-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#74addf"/><stop offset="48%" stop-color="#2f6da8"/><stop offset="100%" stop-color="#1d4872"/></linearGradient>' +
+      '<linearGradient id="mg-pos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e55353"/><stop offset="50%" stop-color="#c62828"/><stop offset="100%" stop-color="#841717"/></linearGradient>' +
+      '<linearGradient id="mg-neg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4e565c"/><stop offset="50%" stop-color="#1e2326"/><stop offset="100%" stop-color="#0d0f11"/></linearGradient>' +
       '</defs>';
 
     const ringsSvg = $('rings');
@@ -368,20 +386,20 @@
       if (isMotor) {
         const half1 = [0.5, 10, 90, 170, 179.5];
         const half2 = [180.5, 190, 270, 350, 359.5];
-        topCurve = segment(half1, s => s.coilCurrent, yTop, colours.a) +
-          segment(half2, s => s.coilCurrent, yTop, colours.a);
+        topCurve = segment(half1, s => s.coilCurrent, yTop, COL_POS) +
+          segment(half2, s => s.coilCurrent, yTop, COL_POS);
         const torqueAngles = Array.from({ length: 73 }, (_, i) => i * 5);
-        bottomCurve = segment(torqueAngles, s => s.torque, yBottom, colours.b);
+        bottomCurve = segment(torqueAngles, s => s.torque, yBottom, '#2f6da8');
       } else {
         const allAngles = Array.from({ length: 73 }, (_, i) => i * 5);
-        topCurve = segment(allAngles, s => s.flux, yTop, colours.field);
+        topCurve = segment(allAngles, s => s.flux, yTop, COL_FIELD);
         if (mode === 'dc') {
           const half1 = Array.from({ length: 37 }, (_, i) => i === 0 ? 0.5 : i === 36 ? 179.5 : i * 5);
           const half2 = Array.from({ length: 37 }, (_, i) => i === 0 ? 180.5 : i === 36 ? 359.5 : 180 + i * 5);
-          bottomCurve = segment(half1, s => s.terminal, yBottom, colours.b) +
-            segment(half2, s => s.terminal, yBottom, colours.b);
+          bottomCurve = segment(half1, s => s.terminal, yBottom, '#2f6da8') +
+            segment(half2, s => s.terminal, yBottom, '#2f6da8');
         } else {
-          bottomCurve = segment(allAngles, s => s.terminal, yBottom, colours.b);
+          bottomCurve = segment(allAngles, s => s.terminal, yBottom, '#2f6da8');
         }
       }
 
@@ -487,13 +505,17 @@
 
   let dragStart = null;
   const ringsEl = $('rings');
+  ringsEl.addEventListener('touchstart', e => { e.preventDefault(); }, { passive: false });
+  ringsEl.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
   ringsEl.addEventListener('pointerdown', e => {
+    e.preventDefault();
     dragStart = { x: e.clientX, y: e.clientY, yaw: camYaw, pitch: camPitch };
     ringsEl.classList.add('s7-orbiting');
     if (ringsEl.setPointerCapture) ringsEl.setPointerCapture(e.pointerId);
   });
   ringsEl.addEventListener('pointermove', e => {
     if (!dragStart) return;
+    e.preventDefault();
     camYaw = Math.max(-1.15, Math.min(-0.15, dragStart.yaw + (e.clientX - dragStart.x) * 0.008));
     camPitch = Math.max(-0.25, Math.min(0.75, dragStart.pitch + (e.clientY - dragStart.y) * 0.008));
     render();
