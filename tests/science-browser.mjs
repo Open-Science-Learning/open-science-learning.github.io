@@ -74,8 +74,8 @@ await lab('uncertainties',async()=>{
  await set({'pendulum-length':1.0,'length-bound':0.005});
  await click('load-demo-trials');
  assert.match(await read('gravity-summary'),/Estimated g[0-9.]+ ± [0-9.]+ m s⁻²/);
- assert.match(await read('worst-case-results'),/Worst-case bound Δg±[0-9.]+ m s⁻²/);
- assert.match(await read('rss-results'),/RSS standard uncertainty u_g[0-9.]+ m s⁻²/);
+ assert.match(await read('worst-case-results'),/Maximum uncertainty in g±[0-9.]+ m s⁻²/);
+ assert.match(await read('rss-results'),/Typical uncertainty in g±[0-9.]+ m s⁻²/);
  await click('graph-load-demo');
  assert.match(await read('graph-results'),/Best-fit slope m[0-9.]+ s² m⁻¹/);
 });

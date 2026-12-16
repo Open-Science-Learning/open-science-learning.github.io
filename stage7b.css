@@ -64,3 +64,6 @@
 .s7-zoom-bar{align-items:center;margin:8px 0 0}
 @media(max-width:750px){.s7-pendulum-fig figcaption,.s7-spread-fig figcaption{font-size:.82rem}.s7-stopwatch-box{padding:8px 10px}.s7-digital-display{font-size:1.45rem;min-width:104px;padding:6px 10px}}
 .s7-tabs button[aria-selected=false]{background:#fff;color:#173b40;border:1px solid #165c59}
+.s7-visual #pendulum-graph.s7-pannable{cursor:grab;touch-action:none}
+.s7-visual #pendulum-graph.s7-panning{cursor:grabbing;touch-action:none}
+.s7-pan-group{display:inline-flex;gap:4px;align-items:center}

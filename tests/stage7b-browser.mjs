@@ -154,20 +154,24 @@ try {
     assert.equal(await page.locator('#sw-toggle').innerText(), 'Start');
     await page.locator('#sw-undo').click();
     assert.match(await page.locator('#gravity-substitution').innerText(), /g = 4π²/);
-    assert.match(await page.locator('#worst-case-results').innerText(), /Worst-case bound Δg/);
-    assert.match(await page.locator('#rss-results').innerText(), /RSS standard uncertainty u_g/);
+    assert.match(await page.locator('#worst-case-results').innerText(), /Maximum uncertainty in g/);
+    assert.match(await page.locator('#rss-results').innerText(), /Typical uncertainty in g/);
     await audit(page, 'pendulum-trials-propagation', viewport.width);
 
     // Delete individual trial and verify recalculation
     await page.locator('#trials-body button[data-delete-trial]').first().click();
     assert.equal(await page.locator('#trials-body tr').count(), 4);
 
-    // Fixed-scale T^2 vs L graph with zoom controls and incompatible error-bar state
+    // Fixed-scale T^2 vs L graph with zoom & pan controls and incompatible error-bar state
     await page.locator('#graph-load-demo').click();
     assert.match(await page.locator('#graph-results').innerText(), /Best-fit slope m/);
     assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest slopes/);
     await page.locator('#graph-zoom-in').click();
     assert.equal(await page.locator('#graph-zoom-level').innerText(), '2×');
+    const beforePan = await page.locator('#pendulum-graph').innerHTML();
+    await page.locator('#graph-pan-right').click();
+    const afterPan = await page.locator('#pendulum-graph').innerHTML();
+    assert.notEqual(afterPan, beforePan, 'Panning zoomed graph should shift axis window');
     await page.locator('#graph-zoom-reset').click();
     assert.equal(await page.locator('#graph-zoom-level').innerText(), '1×');
     await audit(page, 'pendulum-feasible-graph', viewport.width);

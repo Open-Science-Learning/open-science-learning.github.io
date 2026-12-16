@@ -51,7 +51,10 @@
     nextTrialId: 1,
     graphPoints: [], // { id, length, period, periodBound, simulated }
     nextGraphId: 1,
-    graphZoomIndex: 0
+    graphZoomIndex: 0,
+    graphCenterX: null,
+    graphCenterY: null,
+    graphDrag: null
   };
 
   function activeLength() {
@@ -449,8 +452,8 @@
         ['Reference g', '9.81 m s⁻²']
       ]);
       text('intuition-takeaway', '');
-      results('worst-case-results', [['Status', 'Record at least 2 trials for half-range ΔT.']]);
-      results('rss-results', [['Status', 'Record at least 2 trials for repeated-trial spread.']]);
+      results('worst-case-results', [['Status', 'Record at least 2 trials to measure timing spread.']]);
+      results('rss-results', [['Status', 'Record at least 2 trials to measure timing spread.']]);
       $('graph-add-current').disabled = true;
       return;
     }
@@ -500,12 +503,12 @@
       ]);
       text('intuition-takeaway', 'Record at least 2 trials at this length to propagate timing uncertainty into g.');
       results('worst-case-results', [
-        ['Status', 'Need ≥ 2 trials for half-range ΔT'],
-        ['Length term ΔL / L', fmt(100 * dL / L, 2) + '%']
+        ['Status', 'Need ≥ 2 trials for timing spread'],
+        ['From length (ΔL / L)', fmt(100 * dL / L, 2) + '%']
       ]);
       results('rss-results', [
-        ['Status', 'Need ≥ 2 trials for standard uncertainty u_T'],
-        ['Length term u_L / L', fmt(100 * dL / L, 2) + '%']
+        ['Status', 'Need ≥ 2 trials for average timing error'],
+        ['From length', fmt(100 * dL / L, 2) + '%']
       ]);
       return;
     }
@@ -532,19 +535,19 @@
     text('intuition-takeaway', takeaway);
 
     results('worst-case-results', [
-      ['Inputs (ΔL, ΔT half-range)', `±${fmt(dL, 3)} m, ±${fmt(halfRange, 3)} s`],
-      ['Length contribution ΔL / L', fmt(worstProp.relativeLength * 100, 2) + '%'],
-      ['Period contribution 2ΔT / T', fmt(worstProp.relativePeriod * 100, 2) + '%'],
-      ['Combined worst-case %', fmt(worstProp.worstCaseRelative * 100, 2) + '%'],
-      ['Worst-case bound Δg', '±' + fmt(worstProp.worstCaseAbsolute, 2) + ' m s⁻²']
+      ['Length & timing spread', `±${fmt(dL, 3)} m, ±${fmt(halfRange, 3)} s`],
+      ['From length (ΔL / L)', fmt(worstProp.relativeLength * 100, 2) + '%'],
+      ['From period (2 × ΔT / T)', fmt(worstProp.relativePeriod * 100, 2) + '%'],
+      ['Total percentage uncertainty', fmt(worstProp.worstCaseRelative * 100, 2) + '%'],
+      ['Maximum uncertainty in g', '±' + fmt(worstProp.worstCaseAbsolute, 2) + ' m s⁻²']
     ]);
 
     results('rss-results', [
-      ['Inputs (u_L, u_T = std error)', `${fmt(dL, 3)} m, ${fmt(sem, 3)} s`],
-      ['Length term u_L / L', fmt(rssProp.relativeLength * 100, 2) + '%'],
-      ['Period term 2u_T / T', fmt(rssProp.relativePeriod * 100, 2) + '%'],
-      ['Combined RSS %', fmt(rssProp.rssRelative * 100, 2) + '%'],
-      ['RSS standard uncertainty u_g', fmt(rssProp.rssAbsolute, 2) + ' m s⁻²']
+      ['Length & average timing error', `±${fmt(dL, 3)} m, ±${fmt(sem, 3)} s`],
+      ['From length', fmt(rssProp.relativeLength * 100, 2) + '%'],
+      ['From period (×2)', fmt(rssProp.relativePeriod * 100, 2) + '%'],
+      ['Combined percentage uncertainty', fmt(rssProp.rssRelative * 100, 2) + '%'],
+      ['Typical uncertainty in g', '±' + fmt(rssProp.rssAbsolute, 2) + ' m s⁻²']
     ]);
   }
 
@@ -585,27 +588,53 @@
     const xSpan = GRAPH_X_MAX / zoom;
     const ySpan = GRAPH_Y_MAX / zoom;
     if (zoom === 1) {
+      state.graphCenterX = null;
+      state.graphCenterY = null;
       return { xMin: 0, xMax: GRAPH_X_MAX, yMin: 0, yMax: GRAPH_Y_MAX, zoom };
     }
-    let cx = GRAPH_X_MAX / 2;
-    let cy = GRAPH_Y_MAX / 2;
-    if (points.length > 0) {
-      const xs = points.map(p => p.length);
-      const ys = points.map(p => p.t2);
-      cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-      cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    let cx = state.graphCenterX;
+    let cy = state.graphCenterY;
+    if (cx === null || cy === null) {
+      cx = GRAPH_X_MAX / 2;
+      cy = GRAPH_Y_MAX / 2;
+      if (points.length > 0) {
+        const xs = points.map(p => p.length);
+        const ys = points.map(p => p.t2);
+        cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      }
     }
     const xMin = Math.max(0, Math.min(GRAPH_X_MAX - xSpan, cx - xSpan / 2));
     const yMin = Math.max(0, Math.min(GRAPH_Y_MAX - ySpan, cy - ySpan / 2));
+    state.graphCenterX = xMin + xSpan / 2;
+    state.graphCenterY = yMin + ySpan / 2;
     return { xMin, xMax: xMin + xSpan, yMin, yMax: yMin + ySpan, zoom };
+  }
+
+  function panGraphBy(dxFrac, dyFrac) {
+    const zoom = ZOOM_LEVELS[state.graphZoomIndex] || 1;
+    if (zoom <= 1) return;
+    const fit = model.pendulumGraphFit(state.graphPoints);
+    const vp = graphViewport(fit.points);
+    const xSpan = vp.xMax - vp.xMin;
+    const ySpan = vp.yMax - vp.yMin;
+    state.graphCenterX = (vp.xMin + vp.xMax) / 2 + dxFrac * xSpan;
+    state.graphCenterY = (vp.yMin + vp.yMax) / 2 + dyFrac * ySpan;
+    renderGraph();
   }
 
   function renderGraph() {
     $('graph-clear').disabled = state.graphPoints.length === 0;
     const zoom = ZOOM_LEVELS[state.graphZoomIndex] || 1;
+    const zoomed = zoom > 1;
     $('graph-zoom-in').disabled = state.graphZoomIndex >= ZOOM_LEVELS.length - 1;
-    $('graph-zoom-out').disabled = state.graphZoomIndex <= 0;
-    $('graph-zoom-reset').disabled = state.graphZoomIndex <= 0;
+    $('graph-zoom-out').disabled = !zoomed;
+    $('graph-zoom-reset').disabled = !zoomed;
+    $('graph-pan-left').disabled = !zoomed;
+    $('graph-pan-right').disabled = !zoomed;
+    $('graph-pan-up').disabled = !zoomed;
+    $('graph-pan-down').disabled = !zoomed;
+    $('pendulum-graph').classList.toggle('s7-pannable', zoomed);
     text('graph-zoom-level', `${zoom}×`);
 
     const tbody = $('graph-points-body');
@@ -784,6 +813,8 @@
   $('graph-clear').addEventListener('click', () => {
     state.graphPoints = [];
     state.graphZoomIndex = 0;
+    state.graphCenterX = null;
+    state.graphCenterY = null;
     renderGraph();
   });
   $('graph-zoom-in').addEventListener('click', () => {
@@ -800,8 +831,59 @@
   });
   $('graph-zoom-reset').addEventListener('click', () => {
     state.graphZoomIndex = 0;
+    state.graphCenterX = null;
+    state.graphCenterY = null;
     renderGraph();
   });
+  $('graph-pan-left').addEventListener('click', () => panGraphBy(-0.25, 0));
+  $('graph-pan-right').addEventListener('click', () => panGraphBy(0.25, 0));
+  $('graph-pan-up').addEventListener('click', () => panGraphBy(0, 0.25));
+  $('graph-pan-down').addEventListener('click', () => panGraphBy(0, -0.25));
+
+  const graphSvg = $('pendulum-graph');
+  graphSvg.addEventListener('keydown', event => {
+    if ((ZOOM_LEVELS[state.graphZoomIndex] || 1) <= 1) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); panGraphBy(-0.2, 0); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); panGraphBy(0.2, 0); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); panGraphBy(0, 0.2); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); panGraphBy(0, -0.2); }
+  });
+  graphSvg.addEventListener('pointerdown', event => {
+    const zoom = ZOOM_LEVELS[state.graphZoomIndex] || 1;
+    if (zoom <= 1) return;
+    const fit = model.pendulumGraphFit(state.graphPoints);
+    const vp = graphViewport(fit.points);
+    const rect = graphSvg.getBoundingClientRect();
+    state.graphDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startCenterX: (vp.xMin + vp.xMax) / 2,
+      startCenterY: (vp.yMin + vp.yMax) / 2,
+      xSpan: vp.xMax - vp.xMin,
+      ySpan: vp.yMax - vp.yMin,
+      plotWidthPx: Math.max(1, rect.width * (334 / 420)),
+      plotHeightPx: Math.max(1, rect.height * (182 / 272))
+    };
+    graphSvg.classList.add('s7-panning');
+    if (graphSvg.setPointerCapture) graphSvg.setPointerCapture(event.pointerId);
+  });
+  graphSvg.addEventListener('pointermove', event => {
+    if (!state.graphDrag || state.graphDrag.pointerId !== event.pointerId) return;
+    const d = state.graphDrag;
+    const dx = event.clientX - d.startX;
+    const dy = event.clientY - d.startY;
+    state.graphCenterX = d.startCenterX - (dx / d.plotWidthPx) * d.xSpan;
+    state.graphCenterY = d.startCenterY + (dy / d.plotHeightPx) * d.ySpan;
+    renderGraph();
+  });
+  const endGraphDrag = event => {
+    if (!state.graphDrag || (event && state.graphDrag.pointerId !== event.pointerId)) return;
+    state.graphDrag = null;
+    graphSvg.classList.remove('s7-panning');
+  };
+  graphSvg.addEventListener('pointerup', endGraphDrag);
+  graphSvg.addEventListener('pointercancel', endGraphDrag);
 
   $('graph-points-body').addEventListener('click', event => {
     const btn = event.target.closest('button[data-delete-graph]');
