@@ -37,7 +37,11 @@ async function checkExplanation(lab, viewport) {
   assert.equal(await body.isVisible(), true);
 
   const equations = body.locator('math[display="block"]');
-  assert.ok(await equations.count(), lab + ' must have a display equation');
+  if (lab === 'thermal-transfer') {
+    assert.equal(await body.locator('math').count(), 0, 'thermal-transfer must have zero equations');
+  } else {
+    assert.ok(await equations.count(), lab + ' must have a display equation');
+  }
   const layout = await body.evaluate(section => {
     const bounds = section.getBoundingClientRect();
     return {
@@ -78,8 +82,8 @@ try {
     tiles.map(tile => new URL(tile.href).pathname.split('/').pop().replace(/\.html$/, ''))
   );
   await catalogue.close();
-  assert.equal(laboratories.length, 46);
-  assert.equal(new Set(laboratories).size, 46);
+  assert.equal(laboratories.length, 48);
+  assert.equal(new Set(laboratories).size, 48);
   for (const lab of laboratories) {
     for (const viewport of viewports) await checkExplanation(lab, viewport);
   }

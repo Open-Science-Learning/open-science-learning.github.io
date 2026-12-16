@@ -26,7 +26,7 @@ try{
  assert.ok(await footerFeedback.isVisible(),'Footer feedback link must be visible on mobile');
  await page.setViewportSize({width:1280,height:900});
  const paths=await page.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
- assert.equal(paths.length,46);assert.equal(new Set(paths).size,46);
+ assert.equal(paths.length,48);assert.equal(new Set(paths).size,48);
  const catalogueOrder=await page.locator('.domain').evaluateAll(ds=>ds.map(d=>({name:d.querySelector('.domain-name').textContent.trim(),titles:[...d.querySelectorAll('.tile h3')].map(t=>t.textContent.trim())})));
  const alphabetical=xs=>[...xs].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
  assert.equal(catalogueOrder.length,9);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
@@ -43,12 +43,12 @@ try{
    await page.setViewportSize({width,height:900});
    const panel=await page.locator('.catalogue-controls').boundingBox(),results=await page.locator('#domains').boundingBox();
    assert.ok(width>=1100?results.x>=panel.x+panel.width:results.y>=panel.y+panel.height,'Responsive catalogue placement');
-   assert.equal(await status.textContent(),'46 matching tools');
+   assert.equal(await status.textContent(),'48 matching tools');
    await page.screenshot({path:'stage5a-screenshots/default-'+width+'.png',fullPage:true,animations:'disabled'});
    await level.selectOption('intro');
    await page.screenshot({path:'stage5a-screenshots/level-'+width+'.png',fullPage:true,animations:'disabled'});
    const introCount=await visibleTiles();
-   assert.ok(introCount>0&&introCount<46);
+   assert.ok(introCount>0&&introCount<48);
    assert.equal(await status.textContent(),introCount+' matching tools');
    await search.fill('wave');
    assert.equal(await visibleTiles(),1);
@@ -61,8 +61,8 @@ try{
    assert.equal(await visibleTiles(),introCount);
    await level.selectOption('');
    assert.deepEqual(await openGroups(),initialOpen);
-   assert.equal(await visibleTiles(),46);
-   assert.equal(await status.textContent(),'46 matching tools');
+   assert.equal(await visibleTiles(),48);
+   assert.equal(await status.textContent(),'48 matching tools');
    await search.fill('wave');
    await level.selectOption('intro');
    await level.selectOption('');
