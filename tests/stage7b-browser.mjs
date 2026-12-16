@@ -283,7 +283,9 @@ try {
     await page.locator('#nudge').click();
     assert.equal(await page.locator('#angle').inputValue(), '15');
     await page.locator('#tab-ac').click();
-    assert.equal(await page.locator('#nudge').isVisible(), false, 'Nudge button is hidden in AC generator mode');
+    assert.equal(await page.locator('#nudge').isVisible(), true, 'Nudge button is visible in AC generator mode');
+    await page.locator('#nudge').click();
+    assert.equal(await page.locator('#angle').inputValue(), '30');
     await numeric(page, 'angle', 270);
     assert.equal(await page.locator('#rings').getAttribute('data-terminal-emf'), '-1.0000');
     assert.match(await page.locator('#waveforms').textContent(), /Flux linkage/);
