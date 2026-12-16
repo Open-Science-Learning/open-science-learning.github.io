@@ -532,3 +532,12 @@ Working branch: `stage-7b1/motors-generators-redesign`, created from certified `
 - **Production verification:** [Run 49739035570](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49739035570) succeeded, including deployed-content verification. Project-reported live page: HTTP 200, expected cache-busted CSS/JS assets, and zero visible em dashes.
 - **Performance and stability:** [Paired stability run 49739035386](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49739035386) passed all nine jobs; [paired performance run 49739035368](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49739035368) passed.
 - **Next-stage gate:** Stage 7C remains paused. Do not commence until explicit user authorisation.
+
+
+### Stage 7B.1 Final Follow-up Closure (2026-12-16 NZDT)
+Follow-up refinements for Electric Motors and Generators (PRs #28 through #31, final `main` commit `68266a61b015`) passed 3-engine CI (`49771701620`), Pages deployment (`49771699765`), and production verification (`49771701604`), with live HTTP 200 and zero visible em dashes. Stage 7B.1 is formally closed by user authorisation.
+
+## Stage 7C — Thermal Transfer and Transformers (opened 2026-12-16 NZDT)
+- **Working branch:** `stage-7c/thermal-transfer-transformers` from certified `main` (`68266a61b015`).
+- **Scope:** Add `thermal-transfer.html` (Thermodynamics, senior: Conduction, Convection, Radiation) and `transformers.html` (Electricity, senior: ideal sinusoidal AC transformer and steady-state DC comparison), expanding the catalogue from 46 labs / 47 canonical URLs to 48 labs / 49 canonical URLs.
+- **Model foundation checkpoint:** Implemented pure SI models in `stage7c-models.js` and permanent reference assertions in `tests/stage7c-models.mjs` (46 numerical comparisons plus boundary, sign-reversal, buoyancy-state, open-load, DC steady-state, and invalid-input checks passed locally). Next: build `thermal-transfer.html`/`thermal-transfer.js`, `transformers.html`/`transformers.js`, catalogue/SEO inventory updates, and cross-browser Playwright suites.
