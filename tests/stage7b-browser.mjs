@@ -283,6 +283,7 @@ try {
     await page.locator('#nudge').click();
     assert.equal(await page.locator('#angle').inputValue(), '15');
     await page.locator('#tab-ac').click();
+    assert.equal(await page.locator('#nudge').isVisible(), false, 'Nudge button is hidden in AC generator mode');
     await numeric(page, 'angle', 270);
     assert.match(await page.locator('#machine-results').innerText(), /-1.0000 V/);
     assert.match(await page.locator('#waveforms').textContent(), /Flux linkage/);

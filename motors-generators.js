@@ -104,15 +104,15 @@
         `<circle cx="226" cy="83" r="26" fill="none" stroke="${colours.b}" stroke-width="7"/>` +
         marker(144 + 26 * Math.cos(rad), 83 + 26 * Math.sin(rad)) +
         marker(226 + 26 * Math.cos(rad), 83 + 26 * Math.sin(rad), colours.b) +
-        label(144, 87, 'A', 'middle') + label(226, 87, 'B', 'middle') +
+        '<circle cx="144" cy="83" r="9" fill="#fff"/><circle cx="226" cy="83" r="9" fill="#fff"/>' + label(144, 87, 'A', 'middle') + label(226, 87, 'B', 'middle') +
         // Stationary brush P on top of ring A
         `<rect x="134" y="42" width="20" height="12" rx="2" fill="${colours.a}"/>` +
         label(126, 52, 'P', 'end') +
-        `<polyline points="144,42 144,32 284,32 284,64 306,64" fill="none" stroke="#245b60" stroke-width="2"/>` +
+        `<polyline points="144,42 144,32 284,32 282,64 300,64" fill="none" stroke="#245b60" stroke-width="2"/>` +
         // Stationary brush Q on bottom of ring B
         `<rect x="216" y="112" width="20" height="12" rx="2" fill="${colours.b}"/>` +
         label(208, 123, 'Q', 'end') +
-        `<polyline points="226,124 226,136 284,136 284,102 306,102" fill="none" stroke="#245b60" stroke-width="2"/>`;
+        `<polyline points="226,124 226,136 284,136 282,102 300,102" fill="none" stroke="#245b60" stroke-width="2"/>`;
     } else {
       const pSide = state.contact === 1 ? 'A' : state.contact === -1 ? 'B' : '';
       const qSide = state.contact === 1 ? 'B' : state.contact === -1 ? 'A' : '';
@@ -134,8 +134,8 @@
         `<rect x="219" y="75" width="19" height="16" rx="3" fill="${pCol}"/>` +
         label(229, 68, 'P', 'middle') +
         // Fixed external leads to right box
-        `<polyline points="238,83 280,83 280,64 306,64" fill="none" stroke="#245b60" stroke-width="2"/>` +
-        `<polyline points="143,91 143,134 280,134 280,102 306,102" fill="none" stroke="#245b60" stroke-width="2"/>`;
+        `<polyline points="238,83 280,83 280,64 300,64" fill="none" stroke="#245b60" stroke-width="2"/>` +
+        `<polyline points="143,91 143,134 280,134 280,102 300,102" fill="none" stroke="#245b60" stroke-width="2"/>`;
     }
 
     // Stationary external circuit box on right
@@ -146,16 +146,16 @@
       boxLine1 = pol > 0 ? 'P (-) / Q (+)' : 'P (+) / Q (-)';
       boxLine2 = fmt(currentVal, 2) + ' A';
     } else {
-      boxTitle = 'External circuit';
+      boxTitle = 'External load';
       boxLine1 = load.mode === 'loaded' ? '10 Ω load' : 'Open circuit';
       boxLine2 = load.mode === 'loaded'
         ? (state.contact ? fmt(load.current, 2) + ' A' : '0.00 A')
         : '0 A (open)';
     }
-    diagram += '<rect x="306" y="46" width="100" height="74" rx="6" fill="#eef5f4" stroke="#245b60" stroke-width="1.8"/>' +
-      label(356, 65, boxTitle, 'middle') +
-      label(356, 87, boxLine1, 'middle') +
-      label(356, 108, boxLine2, 'middle');
+    diagram += '<rect x="300" y="46" width="110" height="74" rx="6" fill="#eef5f4" stroke="#245b60" stroke-width="1.8"/>' +
+      label(355, 65, boxTitle, 'middle') +
+      label(355, 87, boxLine1, 'middle') +
+      label(355, 108, boxLine2, 'middle');
 
     const description = state.contact === 0 ? 'Both brushes open at the gaps' :
       state.contact > 0 ? 'P touches coil end A · Q touches B' : 'P touches coil end B · Q touches A';
