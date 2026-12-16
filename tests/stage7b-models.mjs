@@ -181,4 +181,30 @@ assert.throws(() => pendulumUncertainty(1, 2, -0.01, 0.01), rangeError);
 assert.throws(() => pendulumTrialPeriod(Infinity, 1), rangeError);
 assert.throws(() => pendulumStopwatchReading(-0.1, 0.1, 0), rangeError);
 
+
+const { motorStep, generatorLoad } = window.OSCStage7B;
+for (const deadAngle of [0, 180]) {
+  const stalled = motorStep(deadAngle, 0, 0.5, 20, 0.01, 2, 1, 0.02);
+  assert.equal(stalled.stalled, true);
+  assert.equal(stalled.speed, 0);
+  near(stalled.degrees, deadAngle);
+}
+const fwd = motorStep(90, 0, 0.5, 20, 0.01, 2, 1, 0.02);
+assert.equal(fwd.stalled, false);
+assert.ok(fwd.speed > 0 && fwd.degrees > 90);
+const rev = motorStep(90, 0, 0.5, 20, 0.01, 2, -1, 0.02);
+assert.equal(rev.stalled, false);
+assert.ok(rev.speed < 0 && rev.degrees < 90);
+const crossing = motorStep(180, 4, 0.5, 20, 0.01, 2, 1, 0.02);
+assert.equal(crossing.stalled, false);
+assert.ok(crossing.degrees > 180 && crossing.speed > 0);
+const openLoad = generatorLoad(1.0, 0);
+assert.equal(openLoad.mode, 'open');
+near(openLoad.current, 0);
+near(openLoad.power, 0);
+const tenOhm = generatorLoad(-1.0, 10);
+assert.equal(tenOhm.mode, 'loaded');
+near(tenOhm.current, -0.1);
+near(tenOhm.power, 0.1);
+
 console.log(`Stage 7B: ${assertions} numerical comparisons passed, plus reproducibility, feasibility and contact assertions.`);
