@@ -97,7 +97,17 @@ await lab('motors-generators',async()=>{
  await set({omega:-10});
  assert.equal(await metric('data-terminal-emf'),'-1.0000');
 });
-check(coverage.size===46,'Scientific test coverage includes all 46 laboratories');
+await lab('thermal-transfer',async()=>{
+ assert.equal(await page.locator('math').count(),0);
+ await click('tab-convection');
+ await click('tab-radiation');
+});
+await lab('transformers',async()=>{
+ assert.equal(await page.locator('#transformer-scene').getAttribute('data-vs-rms'),'12.0000');
+ await set({np:400,ns:100,vp:12});
+ assert.equal(await page.locator('#transformer-scene').getAttribute('data-vs-rms'),'3.0000');
+});
+check(coverage.size===48,'Scientific test coverage includes all 48 laboratories');
 // Boundary and seeded random stress are separate from the formula references above.
 let seed=0x0c1a55;
 function random(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/0x100000000}

@@ -126,7 +126,7 @@
     ]
   },
   "index.html": {
-    "descriptionSha256": "01f897cfb1fca92430ca4efabd894e4cc9713754574e6f33874e4d762b7c10dc",
+    "descriptionSha256": "627adb26e6ecbe165244766c98f28a5558e0193ba3633a84e52c463bdf3e8cff",
     "related": []
   },
   "induction.html": {
@@ -303,6 +303,22 @@
     "descriptionSha256": "e9733ce89cf279c9988ac504a2947ed4afb7d69e2454cc8c01f380b9cfff5b3c",
     "related": [
       "line-spectra.html"
+    ]
+  },
+  "thermal-transfer.html": {
+    "descriptionSha256": "288d9dd1e02ee497c4fd7a2751bc98faf5942d77d64cdd7de31686bdbdcc3121",
+    "related": [
+      "first-law.html",
+      "gas-laws.html",
+      "rms-speed.html"
+    ]
+  },
+  "transformers.html": {
+    "descriptionSha256": "d8e09b18675df49d87e11b1daa890a5a7184a82cd4156d3d08abf0ce549ecda8",
+    "related": [
+      "ac-rlc.html",
+      "induction.html",
+      "motors-generators.html"
     ]
   },
   "uncertainties.html": {
