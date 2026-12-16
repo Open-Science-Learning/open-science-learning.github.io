@@ -64,7 +64,7 @@ try {
 
     // Tab 2: Metre Bridge (X=20 hidden by default, R=30 -> null at 40.0 cm)
     await page.locator('#tab-metre').click();
-    assert.ok(!(await page.locator('#viz').innerText()).includes('X = 20'), 'unknown X stays hidden until reveal');
+    assert.ok(!(await page.locator('#viz').textContent()).includes('X = 20'), 'unknown X stays hidden until reveal');
     await numeric(page, 'mb-x', 20);
     assert.ok(Number(await page.locator('#viz').getAttribute('data-current-ua')) < 0, 'metre bridge negative current below null');
     await numeric(page, 'mb-x', 70);
@@ -72,16 +72,16 @@ try {
     await numeric(page, 'mb-x', 40);
     assert.match(await page.locator('#result').innerText(), /Near null/);
     await page.locator('#mb-reveal').click();
-    assert.ok((await page.locator('#viz').innerText()).includes('X = 20'), 'unknown X visible after reveal');
+    assert.ok((await page.locator('#viz').textContent()).includes('X = 20'), 'unknown X visible after reveal');
     await audit(page, 'metre-bridge-null', viewport.width);
 
     // Tab 3: Wheatstone Bridge (R1=10, R2=20, X=60 hidden -> null at R3=30)
     await page.locator('#tab-wheatstone').click();
-    assert.ok(!(await page.locator('#viz').innerText()).includes('X = 60'), 'wheatstone X hidden until reveal');
+    assert.ok(!(await page.locator('#viz').textContent()).includes('X = 60'), 'wheatstone X hidden until reveal');
     await numeric(page, 'wb-r3', 30);
     assert.match(await page.locator('#result').innerText(), /Near null/);
     await page.locator('#wb-reveal').click();
-    assert.ok((await page.locator('#viz').innerText()).includes('X = 60'), 'wheatstone X visible after reveal');
+    assert.ok((await page.locator('#viz').textContent()).includes('X = 60'), 'wheatstone X visible after reveal');
     await audit(page, 'wheatstone-bridge-null', viewport.width);
 
     // Verify per-tab state isolation and Reset active tab
