@@ -42,7 +42,7 @@ window.addEventListener('DOMContentLoaded', () => {
       line(x0, yBot, x1, yBot, '#5c7a7e', 1.4) +
       `<text x="${x0 - 6}" y="${yTop + 8}" text-anchor="end" font-size="11" fill="#456269">${yTopLbl}</text>` +
       `<text x="${x0 - 6}" y="${midY + 4}" text-anchor="end" font-size="11" fill="#456269">0</text>` +
-      `<text x="${x0 - 6}" y="${yBot}" text-anchor="end" font-size="11" fill="#456269">-${yTopLbl.replace('±', '')}</text>` +
+      `<text x="${x0 - 6}" y="${yBot}" text-anchor="end" font-size="11" fill="#456269">-${yTopLbl.replace('+', '')}</text>` +
       `<text x="${(x0 + x1) / 2}" y="${yTop - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#173b40">${titleLbl}</text>` +
       ticks
     );
@@ -191,15 +191,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const curYs = yMid - (curW.vs / maxV) * ((yBot - yTop) / 2);
 
     $('transformer-wave').innerHTML =
-      plotAxes(x0, yTop, x1, yBot, `±${fmt(maxV, 0)} V`, 'Voltage (V)', ['0', 'T/2', 'T']) +
+      plotAxes(x0, yTop, x1, yBot, `+${fmt(maxV, 0)} V`, 'Voltage (V)', ['0', 'T/2', 'T']) +
       line(x0, yMid, x1, yMid, '#aac2be', 1.2) +
       path(ptsP, '#147d78', 2.4) +
       path(ptsS, '#c97118', 2.6) +
       line(cursorX, yTop, cursorX, yBot, '#93a8a5', 1.2, 'stroke-dasharray="4 3"') +
       `<circle cx="${cursorX.toFixed(1)}" cy="${curYp.toFixed(1)}" r="4.2" fill="#147d78"/>` +
       `<circle cx="${cursorX.toFixed(1)}" cy="${curYs.toFixed(1)}" r="4.2" fill="#c97118"/>` +
-      `<text x="${x0 + 8}" y="${yTop + 14}" font-size="11.5" font-weight="700" fill="#147d78">Input Vp</text>` +
-      `<text x="${x0 + 78}" y="${yTop + 14}" font-size="11.5" font-weight="700" fill="#c97118">Output Vs</text>`;
+      `<text x="${x0 + 18}" y="${yTop + 15}" font-size="11.5" font-weight="700" fill="#147d78">Input Vp</text>` +
+      `<text x="${x0 + 92}" y="${yTop + 15}" font-size="11.5" font-weight="700" fill="#c97118">Output Vs</text>`;
   }
 
   function render() {
@@ -259,9 +259,10 @@ window.addEventListener('DOMContentLoaded', () => {
   $('play').onclick = () => (frame ? pause() : play());
   $('reset-tr').onclick = () => {
     $('supply-mode').value = 'ac';
-    $('vp').value = '6'; $('vp-exact').value = '6';
-    $('np').value = '100'; $('np-exact').value = '100';
-    $('ns').value = '200'; $('ns-exact').value = '200';
+    for (const [id, val] of [['vp', '6'], ['np', '100'], ['ns', '200']]) {
+      $(id).value = val;
+      $(id).dispatchEvent(new Event('input', { bubbles: true }));
+    }
     phase = 0;
     render();
   };

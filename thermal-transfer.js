@@ -226,9 +226,14 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function initRadiation() {
     const rand = mulberry32(7303);
-    radWaves = [];
+    radWaves = [
+      { x: 55, y: 108, dir: 1, intensity: 0.85, reflected: false },
+      { x: 135, y: 152, dir: 1, intensity: 0.85, reflected: false },
+      { x: 215, y: 196, dir: 1, intensity: 0.85, reflected: false },
+      { x: 285, y: 240, dir: 1, intensity: 0.85, reflected: false }
+    ];
     radSpawnTimer = 0;
-    absorberTemp = 0.08;
+    absorberTemp = 0.16;
     radPhases = Array.from({ length: 24 }, () => rand() * Math.PI * 2);
   }
 
@@ -313,7 +318,7 @@ window.addEventListener('DOMContentLoaded', () => {
           );
           if (isMetal) {
             svgParts.push(
-              `<text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">+</text>`
+              `<text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" style="fill:#fff">+</text>`
             );
           }
         }
@@ -340,8 +345,8 @@ window.addEventListener('DOMContentLoaded', () => {
     const heaterH = matMode === 'compare' ? 246 : 168;
     svgParts.push(
       `<rect x="28" y="${heaterTop}" width="72" height="${heaterH}" rx="10" fill="${heaterCol}" stroke="#4a2518" stroke-width="2"/>`,
-      `<text x="64" y="${heaterTop + heaterH / 2 - 6}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Heat</text>`,
-      `<text x="64" y="${heaterTop + heaterH / 2 + 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">source</text>`
+      `<text x="64" y="${heaterTop + heaterH / 2 - 6}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">Heat</text>`,
+      `<text x="64" y="${heaterTop + heaterH / 2 + 12}" text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff">source</text>`
     );
 
     if (matMode === 'compare') {
@@ -414,7 +419,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const hy = heaterPos === 'bottom' ? tankY + tankH + 6 : tankY - 14;
     svgParts.push(
       `<rect x="255" y="${hy}" width="190" height="20" rx="6" fill="${heaterCol}" stroke="#4a2518" stroke-width="1.8"/>`,
-      `<text x="350" y="${hy + 14}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Heat source (${heaterPos})</text>`,
+      `<text x="350" y="${hy + 14}" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#fff">Heat source (${heaterPos})</text>`,
       `<text x="350" y="346" text-anchor="middle" font-size="12" fill="#35555b">Faster warm particles spread apart (lower density) and rise; cooler denser fluid sinks</text>`
     );
 

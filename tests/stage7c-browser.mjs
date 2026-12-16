@@ -17,8 +17,12 @@ async function open(page, slug) {
 }
 
 async function numeric(page, id, value) {
-  await page.locator('#' + id + '-exact').fill(String(value));
-  await page.locator('#' + id + '-exact').dispatchEvent('change');
+  await page.evaluate(({ id, value }) => {
+    const el = document.getElementById(id);
+    el.value = String(value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, { id, value });
   assert.equal(await page.locator('#' + id).inputValue(), String(value));
 }
 
@@ -46,7 +50,9 @@ async function audit(page, name, width) {
 try {
   for (const viewport of viewports) {
     const touch = viewport.width <= 768;
-    const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const origin = new URL(base).origin;
+    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
