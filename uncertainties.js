@@ -13,23 +13,23 @@
     analogue: {
       name: 'Analogue stopwatch',
       display: 'analogue',
-      leastCount: 0.1,
+      leastCount: 0.2,
       decimals: 1,
-      note: 'Analogue dial with 0.1 s graduations — same resolution as the fine digital stopwatch.'
+      note: 'Mechanical dial with 0.2 s scale divisions. Useful for seeing how scale resolution and manual reaction time both affect readings.'
     },
     'digital-fine': {
       name: 'Digital stopwatch (fine)',
       display: 'digital',
-      leastCount: 0.1,
-      decimals: 1,
-      note: 'Digital display with 0.1 s step. In manual timing, human reaction time usually dominates over this step.'
+      leastCount: 0.01,
+      decimals: 2,
+      note: '0.01 s display resolution. Extra decimal places do not make manual timing automatically more accurate when human reaction time (~0.1–0.2 s) is much larger.'
     },
     'digital-coarse': {
       name: 'Digital stopwatch (coarse)',
       display: 'digital',
       leastCount: 0.5,
       decimals: 1,
-      note: 'Digital display rounded to 0.5 s steps. Coarser resolution widens the scatter on the number line.'
+      note: 'Coarse 0.5 s rounding step. Display resolution itself becomes a major contributor to spread alongside reaction time.'
     }
   };
 
@@ -81,6 +81,7 @@
     $('tab-basics').setAttribute('aria-selected', String(!isAdv));
     $('tab-advanced').setAttribute('aria-selected', String(isAdv));
     $('panel-measure').setAttribute('aria-labelledby', isAdv ? 'tab-advanced' : 'tab-basics');
+    $('basics-length-note').hidden = isAdv;
     $('advanced-length-controls').hidden = !isAdv;
     $('advanced-propagation').hidden = !isAdv;
     $('advanced-graph').hidden = !isAdv;
@@ -118,8 +119,9 @@
 
     let svg = '';
     svg += `<rect x="135" y="14" width="150" height="12" rx="3" fill="#245b60"/>`;
-    svg += `<circle cx="${pivotX}" cy="${pivotY}" r="4.5" fill="#173b40"/>`;
-    svg += label(292, 24, 'Fixed pivot');
+    svg += `<circle cx="${pivotX}" cy="${pivotY}" r="7.5" fill="none" stroke="#165c59" stroke-width="1.5"/>`;
+    svg += `<circle cx="${pivotX}" cy="${pivotY}" r="4" fill="#a35617"/>`;
+    svg += label(292, 24, '1. Fixed pivot');
 
     svg += line(pivotX, pivotY, pivotX, eqY + 18, '#7f9e9a', 1.5, 'stroke-dasharray="4 4"');
     if (flashActive) {
@@ -132,17 +134,19 @@
 
     svg += line(pivotX, pivotY, bobX.toFixed(1), bobY.toFixed(1), '#173b40', 2.2);
     svg += `<circle cx="${bobX.toFixed(1)}" cy="${bobY.toFixed(1)}" r="13" fill="#b5d8d2" stroke="#165c59" stroke-width="2"/>`;
-    svg += line((bobX - 5).toFixed(1), bobY.toFixed(1), (bobX + 5).toFixed(1), bobY.toFixed(1), '#173b40', 1.2);
-    svg += line(bobX.toFixed(1), (bobY - 5).toFixed(1), bobX.toFixed(1), (bobY + 5).toFixed(1), '#173b40', 1.2);
-    svg += `<circle cx="${bobX.toFixed(1)}" cy="${bobY.toFixed(1)}" r="2" fill="#a35617"/>`;
+    svg += line((bobX - 6).toFixed(1), bobY.toFixed(1), (bobX + 6).toFixed(1), bobY.toFixed(1), '#a35617', 1.4);
+    svg += line(bobX.toFixed(1), (bobY - 6).toFixed(1), bobX.toFixed(1), (bobY + 6).toFixed(1), '#a35617', 1.4);
+    svg += `<circle cx="${bobX.toFixed(1)}" cy="${bobY.toFixed(1)}" r="2.2" fill="#a35617"/>`;
 
     svg += line(dimX, pivotY, pivotX - 8, pivotY, '#7f9e9a', 1, 'stroke-dasharray="3 3"');
-    svg += line(dimX, eqY, pivotX - 18, eqY, '#7f9e9a', 1, 'stroke-dasharray="3 3"');
+    svg += line(dimX, eqY, 276, eqY, '#7f9e9a', 1, 'stroke-dasharray="3 3"');
     svg += line(dimX, pivotY, dimX, eqY, '#165c59', 2);
     svg += `<polygon points="${dimX},${pivotY} ${dimX - 4},${pivotY + 8} ${dimX + 4},${pivotY + 8}" fill="#165c59"/>`;
     svg += `<polygon points="${dimX},${eqY} ${dimX - 4},${eqY - 8} ${dimX + 4},${eqY - 8}" fill="#165c59"/>`;
     svg += label(dimX - 10, (pivotY + eqY) / 2 - 9, `L = ${fmt(L, 2)} m`, 'end');
-    svg += label(dimX - 10, (pivotY + eqY) / 2 + 13, 'to bob centre', 'end');
+    svg += label(dimX - 10, (pivotY + eqY) / 2 + 13, 'pivot → centre', 'end');
+    svg += `<text x="282" y="${(eqY - 4).toFixed(1)}" font-size="11.5" font-weight="600" fill="#165c59">2. Bob centre</text>`;
+    svg += `<text x="282" y="${(eqY + 13).toFixed(1)}" font-size="10.5" fill="#355259">(not top of bob)</text>`;
 
     svg += line(pivotX - cycleSpan, cycleY, pivotX + cycleSpan, cycleY, '#a35617', 1.6);
     svg += `<polygon points="${pivotX - cycleSpan},${cycleY} ${pivotX - cycleSpan + 7},${cycleY - 4} ${pivotX - cycleSpan + 7},${cycleY + 4}" fill="#a35617"/>`;
@@ -287,7 +291,7 @@
     $('analogue-wrap').hidden = !showAnalogue;
     renderStopwatchReadout(true);
 
-    text('instrument-spec', `${inst.name} · ${fmt(inst.leastCount, 1)} s step`);
+    text('instrument-spec', `${inst.name} · ${fmt(inst.leastCount, inst.decimals)} s resolution`);
     text('instrument-note', inst.note);
 
     text(
@@ -381,7 +385,8 @@
     const osc = state.oscillations;
     const inst = activeInstrument();
     const trueT = model.pendulumPeriod(L, G_REF);
-    const reactionOffsets = osc === 1 ? [-0.04, 0.03, -0.02, 0.05] : [-0.08, 0.06, -0.05, 0.09];
+    // Same human start/stop reaction offsets applied to total timed duration (t_1 or t_10)
+    const reactionOffsets = [-0.14, 0.11, -0.09, 0.16];
     const demo = reactionOffsets.map(delta => {
       const rawTotal = Math.max(inst.leastCount, trueT * osc + delta);
       const displayed = currentReading(rawTotal).displayed;
@@ -436,6 +441,25 @@
       `${matching.length} trial${matching.length === 1 ? '' : 's'} at L = ${fmt(L, 2)} m (${modeLabel}${hasSim ? '; includes demo data' : ''}).`
     );
 
+    const otherOsc = state.oscillations === 10 ? 1 : 10;
+    const otherMatching = state.trials.filter(t => Math.abs(t.length - L) < 1e-6 && t.oscillations === otherOsc);
+    const updateModeComparison = () => {
+      if (matching.length >= 2 && otherMatching.length >= 2) {
+        const p1 = state.oscillations === 1 ? matching.map(t => t.period) : otherMatching.map(t => t.period);
+        const p10 = state.oscillations === 10 ? matching.map(t => t.period) : otherMatching.map(t => t.period);
+        const m1 = p1.reduce((a, b) => a + b, 0) / p1.length;
+        const hr1 = (Math.max(...p1) - Math.min(...p1)) / 2;
+        const m10 = p10.reduce((a, b) => a + b, 0) / p10.length;
+        const hr10 = (Math.max(...p10) - Math.min(...p10)) / 2;
+        text(
+          'mode-comparison',
+          `Comparison at L = ${fmt(L, 2)} m: 1-oscillation mean ${fmt(m1, 3)} ± ${fmt(hr1, 3)} s (n=${p1.length}) vs 10-oscillation mean ${fmt(m10, 3)} ± ${fmt(hr10, 3)} s (n=${p10.length}). Dividing t₁₀ by 10 reduces the relative contribution of start/stop reaction time, though individual samples can still differ.`
+        );
+      } else {
+        text('mode-comparison', '');
+      }
+    };
+
     if (matching.length === 0) {
       drawSpreadNumberLine(L, [], 0, 0, 0, 0);
       results('trial-summary', [
@@ -444,6 +468,7 @@
         ['Absolute uncertainty ΔT', 'Awaiting ≥ 2 trials']
       ]);
       text('basics-takeaway', '');
+      text('mode-comparison', '');
       text('gravity-substitution', 'Record a trial to calculate g = 4π²L / T̄².');
       results('gravity-summary', [
         ['Measured length L', fmt(L, 2) + ' m'],
@@ -482,9 +507,10 @@
     text(
       'basics-takeaway',
       hasRange
-        ? `Your period is ${fmt(meanPeriod, 3)} ± ${fmt(halfRange, 3)} s — the arrows on the number line show how far your readings spread from the mean.`
+        ? `Your period is ${fmt(meanPeriod, 3)} ± ${fmt(halfRange, 3)} s — the arrows on the number line show the half-range spread around the mean.`
         : 'Take at least one more timing to see your readings scatter around the mean on the number line.'
     );
+    updateModeComparison();
 
     const gVal = model.pendulumGravity(L, meanPeriod);
     text(
@@ -526,11 +552,11 @@
     const diffFromRef = Math.abs(gVal - G_REF);
     let takeaway = '';
     if (state.oscillations === 10) {
-      takeaway = `Timing 10 oscillations spreads your start/stop reaction error across 10 cycles, keeping your timing uncertainty tight (±${fmt(worstProp.relativePeriod * 100, 1)}% on g).`;
+      takeaway = `Timing 10 oscillations divides start/stop reaction delay across 10 swings (timing contributes ±${fmt(worstProp.relativePeriod * 100, 1)}% to g here), while length uncertainty and stopwatch resolution still apply.`;
     } else if (worstProp.relativePeriod > worstProp.relativeLength * 2) {
-      takeaway = `Timing spread (±${fmt(worstProp.relativePeriod * 100, 1)}%) dominates your uncertainty in g — try switching to 10 oscillations to shrink it.`;
+      takeaway = `Timing spread (±${fmt(worstProp.relativePeriod * 100, 1)}%) is the largest contributor to your g range — trying 10 oscillations can reduce the relative effect of human reaction time.`;
     } else {
-      takeaway = `Your range (${fmt(gVal - worstProp.worstCaseAbsolute, 2)} to ${fmt(gVal + worstProp.worstCaseAbsolute, 2)} m s⁻²) ${diffFromRef <= worstProp.worstCaseAbsolute ? 'includes' : 'sits outside'} the 9.81 m s⁻² reference value.`;
+      takeaway = `Your range (${fmt(gVal - worstProp.worstCaseAbsolute, 2)} to ${fmt(gVal + worstProp.worstCaseAbsolute, 2)} m/s²) ${diffFromRef <= worstProp.worstCaseAbsolute ? 'includes' : 'sits outside'} the 9.81 m/s² reference value.`;
     }
     text('intuition-takeaway', takeaway);
 
@@ -655,36 +681,53 @@
 
     const fit = model.pendulumGraphFit(state.graphPoints);
     const hasSim = state.graphPoints.some(p => p.simulated);
-    let statusMsg = fit.reason.replace(/ordinary least-squares/gi, 'best-fit').replace(/geometric extreme/gi, 'steepest/shallowest');
+    let statusMsg = fit.reason.replace(/ordinary least-squares/gi, 'best-fit').replace(/Geometric extreme/g, 'Steepest/shallowest').replace(/geometric extreme/g, 'steepest/shallowest');
     if (hasSim) statusMsg += ' (* indicates demo points.)';
     text('graph-status', statusMsg);
 
-    const left = 64, right = 398, top = 36, bottom = 218;
+    const niceStep = (span, targetTicks) => {
+      const raw = span / targetTicks;
+      const exp = Math.floor(Math.log10(raw));
+      const base = Math.pow(10, exp);
+      const frac = raw / base;
+      const mult = frac <= 1.5 ? 1 : frac <= 3.5 ? 2 : frac <= 7.5 ? 5 : 10;
+      return mult * base;
+    };
+    const niceTicks = (minVal, maxVal, targetTicks) => {
+      const step = niceStep(maxVal - minVal, targetTicks);
+      const decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+      const startIdx = Math.ceil((minVal - 1e-9) / step);
+      const endIdx = Math.floor((maxVal + 1e-9) / step);
+      const ticks = [];
+      for (let i = startIdx; i <= endIdx; i++) {
+        ticks.push({ value: Number((i * step).toFixed(decimals + 2)), label: fmt(i * step, decimals) });
+      }
+      return ticks;
+    };
+
+    const left = 72, right = 730, top = 32, bottom = 342;
     const vp = graphViewport(fit.points);
     const xFor = x => left + ((x - vp.xMin) / (vp.xMax - vp.xMin)) * (right - left);
     const yFor = y => bottom - ((y - vp.yMin) / (vp.yMax - vp.yMin)) * (bottom - top);
 
     let svg = `<defs><clipPath id="graph-plot-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>`;
     svg += line(left, top, left, bottom) + line(left, bottom, right, bottom) +
-      label(10, 18, 'T² (s²)') + label(230, 260, 'Pendulum length L (m)', 'middle');
+      label(12, 18, 'T² (s²)') + label((left + right) / 2, 386, 'Pendulum length L (m)', 'middle');
 
-    const yDecimals = vp.yMax - vp.yMin < 2.5 ? 2 : 1;
-    const xDecimals = vp.xMax - vp.xMin < 0.8 ? 2 : 1;
-    for (let i = 0; i <= 4; i++) {
-      const yTick = vp.yMin + (vp.yMax - vp.yMin) * (i / 4);
-      const py = yFor(yTick);
-      svg += line(left - 4, py.toFixed(1), right, py.toFixed(1), '#d5e1df', 1) +
-        label(left - 8, (py + 4).toFixed(1), fmt(yTick, yDecimals), 'end');
+    for (const tick of niceTicks(vp.yMin, vp.yMax, 6)) {
+      const py = yFor(tick.value);
+      svg += line(left - 5, py.toFixed(1), right, py.toFixed(1), '#d5e1df', 1) +
+        label(left - 10, (py + 4).toFixed(1), tick.label, 'end');
     }
-    for (let i = 0; i <= 4; i++) {
-      const xTick = vp.xMin + (vp.xMax - vp.xMin) * (i / 4);
-      const px = xFor(xTick);
-      svg += line(px.toFixed(1), bottom, px.toFixed(1), bottom + 4, '#245b60', 1) +
-        label(px.toFixed(1), bottom + 19, fmt(xTick, xDecimals), 'middle');
+    for (const tick of niceTicks(vp.xMin, vp.xMax, 8)) {
+      const px = xFor(tick.value);
+      svg += line(px.toFixed(1), top, px.toFixed(1), bottom, '#edf3f2', 1) +
+        line(px.toFixed(1), bottom, px.toFixed(1), bottom + 5, '#245b60', 1) +
+        label(px.toFixed(1), bottom + 21, tick.label, 'middle');
     }
 
     if (fit.points.length === 0) {
-      svg += label(230, 125, 'Add ≥ 2 distinct lengths to plot T² vs L', 'middle');
+      svg += label((left + right) / 2, (top + bottom) / 2, 'Add ≥ 2 distinct lengths to plot T² vs L', 'middle');
       $('pendulum-graph').innerHTML = svg;
       results('graph-results', [['Graph status', statusMsg]]);
       return;
@@ -731,17 +774,24 @@
       return;
     }
 
+    const theoSlope = (4 * Math.PI * Math.PI) / G_REF;
+    const cSign = fit.nominal.intercept >= 0 ? '+' : '−';
+    const eqText = `T² = ${fmt(fit.nominal.slope, 3)} L ${cSign} ${fmt(Math.abs(fit.nominal.intercept), 3)} s²`;
+    const slopePctDiff = ((fit.nominal.slope - theoSlope) / theoSlope) * 100;
+    const diffSign = slopePctDiff >= 0 ? '+' : '';
     const graphEntries = [
-      ['Best-fit slope m', fmt(fit.nominal.slope, 3) + ' s² m⁻¹'],
-      ['g from graph (4π² / m)', fit.gravity ? fmt(fit.gravity, 2) + ' m s⁻²' : 'Undefined (m ≤ 0)']
+      ['Best-fit gradient m', `${fmt(fit.nominal.slope, 3)} s²/m`],
+      ['Fitted line equation', eqText],
+      ['Gravity from gradient', fit.gravity ? `g = 4π² / ${fmt(fit.nominal.slope, 3)} = ${fmt(fit.gravity, 2)} m/s²` : 'Undefined (m ≤ 0)'],
+      ['Theoretical gradient (g = 9.81 m/s²)', `${fmt(theoSlope, 3)} s²/m (${diffSign}${fmt(slopePctDiff, 1)}% vs fit)`]
     ];
     if (fit.extremes) {
       graphEntries.push(
-        ['Steepest / shallowest slopes', `${fmt(fit.extremes[0].slope, 3)} to ${fmt(fit.extremes[1].slope, 3)} s² m⁻¹`],
-        ['g range from error bars', fit.gravityBounds ? `${fmt(fit.gravityBounds.min, 2)} to ${fmt(fit.gravityBounds.max, 2)} m s⁻²` : 'Undefined']
+        ['Steepest / shallowest gradients', `${fmt(fit.extremes[0].slope, 3)} to ${fmt(fit.extremes[1].slope, 3)} s²/m`],
+        ['g range from error bars', fit.gravityBounds ? `${fmt(fit.gravityBounds.min, 2)} to ${fmt(fit.gravityBounds.max, 2)} m/s²` : 'Undefined']
       );
     } else {
-      graphEntries.push(['Steepest / shallowest slopes', 'No single straight line fits all error bars']);
+      graphEntries.push(['Steepest / shallowest gradients', 'No single straight line fits all error bars']);
     }
     results('graph-results', graphEntries);
   }
@@ -862,8 +912,8 @@
       startCenterY: (vp.yMin + vp.yMax) / 2,
       xSpan: vp.xMax - vp.xMin,
       ySpan: vp.yMax - vp.yMin,
-      plotWidthPx: Math.max(1, rect.width * (334 / 420)),
-      plotHeightPx: Math.max(1, rect.height * (182 / 272))
+      plotWidthPx: Math.max(1, rect.width * (658 / 760)),
+      plotHeightPx: Math.max(1, rect.height * (310 / 400))
     };
     graphSvg.classList.add('s7-panning');
     if (graphSvg.setPointerCapture) graphSvg.setPointerCapture(event.pointerId);

@@ -77,7 +77,7 @@ await lab('uncertainties',async()=>{
  assert.match(await read('worst-case-results'),/Maximum uncertainty in g±[0-9.]+ m s⁻²/);
  assert.match(await read('rss-results'),/Typical uncertainty in g±[0-9.]+ m s⁻²/);
  await click('graph-load-demo');
- assert.match(await read('graph-results'),/Best-fit slope m[0-9.]+ s² m⁻¹/);
+ assert.match(await read('graph-results'),/Best-fit gradient m[0-9.]+ s²\/m/);
 });
 await lab('density-upthrust',async()=>{
  assert.match(await read('buoyancy-results'),/ConditionFloats/);

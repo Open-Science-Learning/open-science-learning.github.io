@@ -162,10 +162,30 @@ try {
     await page.locator('#trials-body button[data-delete-trial]').first().click();
     assert.equal(await page.locator('#trials-body tr').count(), 4);
 
-    // Fixed-scale T^2 vs L graph with zoom & pan controls and incompatible error-bar state
+    // Fixed-scale T^2 vs L graph with zoom & pan controls, equation, gradient units and incompatible error-bar state
     await page.locator('#graph-load-demo').click();
-    assert.match(await page.locator('#graph-results').innerText(), /Best-fit slope m/);
-    assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest slopes/);
+    const graphTableCheck = await page.evaluate(() => {
+      const inputs = [...document.querySelectorAll('#graph-points-body input[type="number"]')];
+      const minWidth = inputs.reduce((m, el) => Math.min(m, el.getBoundingClientRect().width), Infinity);
+      const scroller = document.querySelector('#advanced-graph .s7-scroll');
+      const overflowX = scroller ? getComputedStyle(scroller).overflowX : '';
+      return {
+        inputCount: inputs.length,
+        minWidth,
+        overflowX,
+        scrollerFits: scroller ? scroller.scrollWidth >= scroller.clientWidth && scroller.clientWidth > 0 : false,
+        pageOverflow: document.documentElement.scrollWidth > window.innerWidth + 1
+      };
+    });
+    assert.ok(graphTableCheck.inputCount >= 4, 'Graph table numeric inputs rendered');
+    assert.ok(graphTableCheck.minWidth >= 68, `Graph table input width (${graphTableCheck.minWidth}px) should be >= 68px`);
+    assert.ok(['auto', 'scroll'].includes(graphTableCheck.overflowX) && graphTableCheck.scrollerFits, 'Graph table scroll container accommodates its contents');
+    assert.equal(graphTableCheck.pageOverflow, false, 'Document has no horizontal overflow at ' + viewport.width + 'px');
+    assert.match(await page.locator('#graph-results').innerText(), /Best-fit gradient m/);
+    assert.match(await page.locator('#graph-results').innerText(), /s²\/m/);
+    assert.match(await page.locator('#graph-results').innerText(), /Fitted line equation/);
+    assert.match(await page.locator('#graph-results').innerText(), /Theoretical gradient/);
+    assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest gradients/);
     await page.locator('#graph-zoom-in').click();
     assert.equal(await page.locator('#graph-zoom-level').innerText(), '2×');
     const beforePan = await page.locator('#pendulum-graph').innerHTML();

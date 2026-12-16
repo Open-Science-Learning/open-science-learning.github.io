@@ -18,7 +18,7 @@
 <meta name="twitter:image:alt" content="Open Science Learning — interactive physics labs">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/uncertainties.html#resource","url":"https://open-science-learning.github.io/uncertainties.html","name":"Uncertainties and Errors","description":"Practise ruler, vernier and micrometer readings, measure random and systematic error, and explore uncertainty propagation and error-bar gradients.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
 <link rel="stylesheet" href="lab-base.css">
-<link rel="stylesheet" href="stage7b.css?v=3">
+<link rel="stylesheet" href="stage7b.css?v=6">
 <header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header>
 <main class="tool-page">
 <a class="back" href="./#tools">← All interactive tools</a>
@@ -59,6 +59,15 @@
           </div>
           <p id="instrument-spec" class="s7-note"></p>
           <p id="timing-convention" class="s7-note"></p>
+          <details class="s7-concept-box">
+            <summary>Resolution, precision, accuracy &amp; reaction time</summary>
+            <ul>
+              <li><strong>Resolution:</strong> the smallest step the display shows (e.g. 0.01 s, 0.2 s, or 0.5 s).</li>
+              <li><strong>Precision:</strong> how closely repeated readings agree with each other.</li>
+              <li><strong>Accuracy:</strong> how close your measured value is to the true physical value.</li>
+              <li><strong>Reaction time:</strong> human start/stop delay (~0.1–0.2 s). More decimal places increase resolution, not accuracy, when reaction time dominates.</li>
+            </ul>
+          </details>
         </div>
 
         <figure class="s7-spread-fig">
@@ -68,8 +77,9 @@
       </div>
 
       <div class="s7-controls">
+        <p id="basics-length-note" class="s7-note"><strong>Pendulum length:</strong> fixed at <em>L</em> = 1.00 m, measured from the fixed pivot to the bob’s centre of mass (not the top of the bob).</p>
         <div id="advanced-length-controls" class="s7-advanced-only" hidden>
-          <label for="pendulum-length">Pendulum length <em>L</em> (m) <output id="pendulum-length-value"></output></label>
+          <label for="pendulum-length">Pendulum length <em>L</em> — pivot to bob centre (m) <output id="pendulum-length-value"></output></label>
           <input type="range" id="pendulum-length" min="0.20" max="2.00" step="0.01" value="1.00">
 
           <label for="length-bound">Length uncertainty Δ<em>L</em> (m) <output id="length-bound-value"></output></label>
@@ -86,9 +96,9 @@
 
         <label for="stopwatch-model">Stopwatch type</label>
         <select id="stopwatch-model">
-          <option value="analogue">Analogue stopwatch (0.1 s step)</option>
-          <option value="digital-fine" selected>Digital stopwatch — fine (0.1 s step)</option>
-          <option value="digital-coarse">Digital stopwatch — coarse (0.5 s step)</option>
+          <option value="analogue">Analogue stopwatch (0.2 s divisions)</option>
+          <option value="digital-fine" selected>Digital stopwatch — fine (0.01 s resolution)</option>
+          <option value="digital-coarse">Digital stopwatch — coarse (0.5 s resolution)</option>
         </select>
         <p id="instrument-note" class="s7-note"></p>
 
@@ -120,6 +130,7 @@
     </div>
     <dl class="s7-results" id="trial-summary"></dl>
     <p id="basics-takeaway" class="s7-takeaway" role="status" aria-live="polite"></p>
+    <p id="mode-comparison" class="s7-note" role="status" aria-live="polite"></p>
   </section>
 
   <section id="advanced-propagation" class="s7-stage s7-advanced-only" aria-labelledby="stage-gravity-heading" hidden>
@@ -144,10 +155,11 @@
 
   <section id="advanced-graph" class="s7-stage s7-advanced-only" aria-labelledby="stage-graph-heading" hidden>
     <h2 id="stage-graph-heading">4. Graph: <em>T</em>² against <em>L</em></h2>
-    <div class="s7-grid">
+    <p class="s7-graph-why"><strong>Why plot <em>T</em>² against <em>L</em>?</strong> Because <em>T</em> = 2π√(<em>L</em>/<em>g</em>) is a curve, squaring both sides gives a straight line: <em>T</em>² = (4π²/<em>g</em>)<em>L</em>. Its gradient is <em>m</em> = 4π²/<em>g</em> (in s²/m), so <em>g</em> = 4π²/<em>m</em>.</p>
+    <div class="s7-graph-stack">
       <div class="s7-visual">
         <figure>
-          <svg id="pendulum-graph" viewBox="0 0 420 272" width="420" height="272" tabindex="0" role="img" aria-label="Fixed-scale graph of period squared T squared against pendulum length L with error bars, best-fit line and steepest or shallowest lines"></svg>
+          <svg id="pendulum-graph" viewBox="0 0 760 400" width="760" height="400" tabindex="0" role="img" aria-label="Fixed-scale graph of period squared T squared against pendulum length L with error bars, best-fit line and steepest or shallowest lines"></svg>
           <figcaption>Fixed-scale plot (0–2.2 m, 0–9.0 s²) so the axes stay steady. Zoom in, then drag the graph or use the arrows to inspect any error bar closely.</figcaption>
         </figure>
         <div class="s7-actions s7-zoom-bar" role="group" aria-label="Graph zoom and pan controls">
@@ -192,7 +204,7 @@
   </section>
 </div>
 
-<p class="challenge">In Basics, take 4 timings in 1-oscillation mode and watch the dots scatter on the number line, then switch to 10 oscillations to see the spread shrink. Ready for more? Open Advanced to vary length and plot <em>T</em>² against <em>L</em>.</p>
+<p class="challenge">In Basics, take repeated timings in 1-oscillation and 10-oscillation modes to compare how timing 10 swings affects the spread on the number line. Ready for more? Open Advanced to vary length, estimate <em>g</em>, and test the straight-line gradient of <em>T</em>² against <em>L</em>.</p>
 <details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body" id="science-explanation-body">
@@ -201,7 +213,7 @@
       <p>Taking repeated timings and finding the <strong>mean</strong> <em>T̄</em> gives a better central estimate than any single reading. The spread of your dots on the number line shows how consistent those timings are.</p>
       <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range—half the distance between your highest and lowest readings:</p>
       <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mn>2</mn></mfrac></mrow></math></p>
-      <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your start/stop reaction error is shared across 10 swings, shrinking the scatter on the number line.</p>
+      <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your human start/stop reaction delay is shared across 10 swings, which typically reduces the relative effect of reaction time—though any small sample can still vary, and other sources of uncertainty (length measurement, stopwatch resolution, or miscounting) remain.</p>
     </div>
   </div>
 </details>
@@ -211,7 +223,7 @@
     <p>Taking repeated timings and finding the <strong>mean</strong> <em>T̄</em> gives a better central estimate than any single reading. The spread of your dots on the number line shows how consistent those timings are.</p>
     <p>A simple way to state the <strong>absolute uncertainty</strong> is the half-range—half the distance between your highest and lowest readings:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>T</mi><mtext>max</mtext></msub><mo>−</mo><msub><mi>T</mi><mtext>min</mtext></msub></mrow><mn>2</mn></mfrac></mrow></math></p>
-    <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your start/stop reaction error is shared across 10 swings, shrinking the scatter on the number line.</p>
+    <p>When you time <strong>10 complete oscillations</strong> and divide the total time <em>t</em>₁₀ by 10, your human start/stop reaction delay is shared across 10 swings, which typically reduces the relative effect of reaction time—though any small sample can still vary, and other sources of uncertainty (length measurement, stopwatch resolution, or miscounting) remain.</p>
   </div>
 </template>
 <template id="science-advanced-tpl">
@@ -234,7 +246,7 @@
 <script src="lab-utils.js"></script>
 <script src="stage7b-models.js" defer></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="uncertainties.js?v=3" defer></script>
+<script src="uncertainties.js?v=5" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>
