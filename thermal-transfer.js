@@ -1,6 +1,5 @@
 window.addEventListener('DOMContentLoaded', () => {
-  const { $, text } = window.OSCUtils;
-  const ui = window.OSCStage7BUI;
+  const { $, text, tabs } = window.OSC7UI;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let mode = 'conduction';
@@ -588,7 +587,7 @@ window.addEventListener('DOMContentLoaded', () => {
     render();
   }
 
-  ui.bindTabs(document.querySelector('.s7-tabs'), nextMode => {
+  tabs(nextMode => {
     mode = nextMode;
     updateExplanation();
     resetCurrent();
