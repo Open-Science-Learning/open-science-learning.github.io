@@ -681,7 +681,7 @@
 
     const fit = model.pendulumGraphFit(state.graphPoints);
     const hasSim = state.graphPoints.some(p => p.simulated);
-    let statusMsg = fit.reason.replace(/ordinary least-squares/gi, 'best-fit').replace(/geometric extreme/gi, 'steepest/shallowest');
+    let statusMsg = fit.reason.replace(/ordinary least-squares/gi, 'best-fit').replace(/Geometric extreme/g, 'Steepest/shallowest').replace(/geometric extreme/g, 'steepest/shallowest');
     if (hasSim) statusMsg += ' (* indicates demo points.)';
     text('graph-status', statusMsg);
 
