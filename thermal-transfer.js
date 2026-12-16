@@ -342,7 +342,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     if (matMode === 'compare') {
       drawBar(54, 106, condMetal, true, 'Metal conductor (vibrating ions + fast free electrons)');
-      drawBar(194, 106, condInsul, false, 'Non-metal insulator (vibrating atoms only, no free electrons)');
+      drawBar(194, 106, condInsul, false, 'Non-metal insulator (bound vibrating atoms only)');
     } else if (matMode === 'conductor') {
       drawBar(88, 168, condMetal, true, 'Metal conductor (vibrating positive ions + fast free electrons)');
     } else {
