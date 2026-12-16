@@ -60,6 +60,8 @@ try {
     // 1. Thermal Transfer (zero equations, conduction compare, convection, radiation)
     await open(page, 'thermal-transfer');
     assert.equal(await page.locator('math').count(), 0, 'thermal-transfer must have zero equations');
+    assert.equal(await page.locator('#playback').inputValue(), '0.5', 'thermal-transfer defaults to 0.5x speed');
+    assert.match(await page.locator('#heat-temp-label').innerText(), /\d+\s*K/, 'thermal-transfer shows absolute temperature in K');
     await page.locator('#step').click();
     await audit(page, 'thermal-conduction', viewport.width);
 
@@ -77,6 +79,7 @@ try {
 
     // 2. Transformers (AC step-up, AC step-down, DC steady-state 0 V)
     await open(page, 'transformers');
+    assert.equal(await page.locator('#transformer-wave').count(), 0, 'transformers has no waveform graph');
     assert.equal(await page.locator('#transformer-scene').getAttribute('data-vs-rms'), '12.0000');
     await audit(page, 'transformers-step-up', viewport.width);
 
