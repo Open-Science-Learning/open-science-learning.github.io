@@ -164,7 +164,7 @@
     addLine3D([xA, yA, zBack], [xA, yA, zFront], colA, 6);
     addLine3D([xB, yB, zBack], [xB, yB, zFront], colB, 6);
 
-    const signA = mode === 'motor' ? Math.sign(state.coilCurrent) : 0;
+    const signA = mode === 'motor' ? Math.sign(state.coilCurrent) : (Math.abs(state.emf) > 1e-9 ? Math.sign(state.emf) : 0);
     const signB = -signA;
 
     for (const [cx3, cy3, sign, col, name] of [
@@ -334,10 +334,10 @@
         : '3D DC generator: coil in magnetic field, split-ring commutator and terminals';
 
     const causalNote = mode === 'ac'
-      ? 'Each slip ring keeps its brush on one coil end so external leads never twist'
+      ? 'Each slip ring keeps its brush on one coil end; arrows show induced EMF direction'
       : mode === 'motor'
         ? 'Split ring swaps + (red) and − (black) brushes every half turn without twisting leads'
-        : 'Split ring swaps + (red) and − (black) brushes every half turn without twisting leads';
+        : 'Split ring swaps + (red) and − (black) brushes every half turn; arrows show induced EMF';
 
     const defs = '<defs>' +
       '<linearGradient id="mg-n-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5dbc0"/><stop offset="100%" stop-color="#e3bc8d"/></linearGradient>' +
@@ -434,7 +434,7 @@
     $('current').disabled = !isMotor;
     $('omega').disabled = isMotor;
     $('motor-polarity-group').hidden = !isMotor;
-    $('nudge').hidden = !isMotor;
+    $('nudge').hidden = false;
 
     for (const id of ['angle', 'field', 'turns', 'coil-area', 'current']) text(id + '-value', $(id).value);
     text('omega-value', isMotor ? 'driven by torque' : $('omega').value);
@@ -463,7 +463,14 @@
       }
     } else {
       statusEl.dataset.state = 'ready';
-      statusEl.textContent = 'Open-circuit terminals: rotate the coil to compare flux linkage and induced EMF.';
+      if (state.contact === 0) {
+        statusEl.textContent = 'At 0° or 180°, brushes cross the commutator gaps and coil sides move parallel to B (0 V).';
+      } else if (Math.abs(state.emf) <= 1e-9) {
+        statusEl.textContent = 'Induced EMF is 0 V because field B, angular speed, or sin θ is zero.';
+      } else {
+        const signText = state.terminal >= 0 ? 'positive (+)' : 'negative (−)';
+        statusEl.textContent = `Induced EMF arrows follow Fleming's right-hand rule; terminal EMF is ${signText}.`;
+      }
     }
   }
 
