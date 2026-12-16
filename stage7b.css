@@ -81,3 +81,8 @@
 .s7-visual #rings.s7-orbiting{cursor:grabbing}
 .s7-visual #rings text{font-size:14px}
 .s7-view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0;font-size:.86rem;color:#355259}
+.s7-hero-visual{background:#eef5f4;border:1px solid #c9dcd8;border-radius:10px;padding:12px;margin:14px 0}
+.s7-hero-visual figure{margin:0}
+.s7-hero-visual svg{width:100%;display:block;background:#fff;border-radius:6px}
+.s7-hero-visual svg text{font:14px system-ui,sans-serif;fill:#173b40}
+.s7-hero-visual figcaption{margin:6px 0 0;font-size:.9rem}

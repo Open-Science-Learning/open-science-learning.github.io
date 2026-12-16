@@ -87,14 +87,15 @@ await lab('density-upthrust',async()=>{
  assert.match(await read('buoyancy-results'),/Upthrust4\.905 N up/);
 });
 await lab('motors-generators',async()=>{
+ const metric=attr=>page.locator('#rings').getAttribute(attr);
  await set({angle:90});
- assert.match(await read('machine-results'),/Torque0\.2000 N·m/);
+ assert.equal(await metric('data-torque'),'0.2000');
  await click('tab-ac'); await set({angle:270});
- assert.match(await read('machine-results'),/Terminal EMF \(P relative to Q\)-1\.0000 V/);
+ assert.equal(await metric('data-terminal-emf'),'-1.0000');
  await click('tab-dc');
- assert.match(await read('machine-results'),/Terminal EMF \(P relative to Q\)1\.0000 V/);
+ assert.equal(await metric('data-terminal-emf'),'1.0000');
  await set({omega:-10});
- assert.match(await read('machine-results'),/Terminal EMF \(P relative to Q\)-1\.0000 V/);
+ assert.equal(await metric('data-terminal-emf'),'-1.0000');
 });
 check(coverage.size===46,'Scientific test coverage includes all 46 laboratories');
 // Boundary and seeded random stress are separate from the formula references above.
