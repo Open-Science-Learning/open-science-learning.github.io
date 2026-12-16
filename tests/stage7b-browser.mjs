@@ -162,10 +162,13 @@ try {
     await page.locator('#trials-body button[data-delete-trial]').first().click();
     assert.equal(await page.locator('#trials-body tr').count(), 4);
 
-    // Fixed-scale T^2 vs L graph with zoom & pan controls and incompatible error-bar state
+    // Fixed-scale T^2 vs L graph with zoom & pan controls, equation, gradient units and incompatible error-bar state
     await page.locator('#graph-load-demo').click();
-    assert.match(await page.locator('#graph-results').innerText(), /Best-fit slope m/);
-    assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest slopes/);
+    assert.match(await page.locator('#graph-results').innerText(), /Best-fit gradient m/);
+    assert.match(await page.locator('#graph-results').innerText(), /s²\/m/);
+    assert.match(await page.locator('#graph-results').innerText(), /Fitted line equation/);
+    assert.match(await page.locator('#graph-results').innerText(), /Theoretical gradient/);
+    assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest gradients/);
     await page.locator('#graph-zoom-in').click();
     assert.equal(await page.locator('#graph-zoom-level').innerText(), '2×');
     const beforePan = await page.locator('#pendulum-graph').innerHTML();
