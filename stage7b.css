@@ -77,12 +77,16 @@
 .s7-control-group[hidden],.s7-actions button[hidden]{display:none}
 .s7-status-box{margin:10px 0 0;padding:8px 10px;border-radius:6px;font-size:.88rem;background:#fff;border:1px solid #c9dcd8;color:#173b40}
 .s7-status-box[data-state=stalled]{background:#f9ece0;border-color:#d8a373;color:#7a3e0d}
-.s7-visual #rings{cursor:grab;touch-action:none}
-.s7-visual #rings.s7-orbiting{cursor:grabbing}
-.s7-visual #rings text{font-size:14px}
+.s7-hero-visual #rings{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.s7-hero-visual #rings.s7-orbiting{cursor:grabbing}
+.s7-hero-visual #rings text{font-size:14px}
 .s7-view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 0;font-size:.86rem;color:#355259}
 .s7-hero-visual{background:#eef5f4;border:1px solid #c9dcd8;border-radius:10px;padding:12px;margin:14px 0}
 .s7-hero-visual figure{margin:0}
 .s7-hero-visual svg{width:100%;display:block;background:#fff;border-radius:6px}
 .s7-hero-visual svg text{font:14px system-ui,sans-serif;fill:#173b40}
 .s7-hero-visual figcaption{margin:6px 0 0;font-size:.9rem}
+.s7-hero-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px}
+.s7-hero-playback{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.s7-hero-playback select{font:inherit;padding:5px 8px;border:1px solid #7f9e9a;border-radius:6px;background:#fff}
+.s7-hero-playback button[hidden]{display:none}
