@@ -5,7 +5,7 @@
   let mode = 'motor', frame = 0, previous = 0, angle = number('angle');
   let motorSpeed = 0, motorStalled = false, curvesKey = '';
   // Default 3/4 camera orientation (radians): clear view of coil + coaxial rings + brushes
-  const DEFAULT_YAW = -0.62, DEFAULT_PITCH = 0.24;
+  const DEFAULT_YAW = -0.78, DEFAULT_PITCH = 0.25;
   let camYaw = DEFAULT_YAW, camPitch = DEFAULT_PITCH;
 
   const challenges = {
@@ -38,7 +38,7 @@
     const cyaw = Math.cos(camYaw), syaw = Math.sin(camYaw);
     const cpitch = Math.cos(camPitch), spitch = Math.sin(camPitch);
     const FOV = 760;
-    const ORIGIN_X = 250, ORIGIN_Y = 166;
+    const ORIGIN_X = 232, ORIGIN_Y = 166;
 
     function project(x, y, z) {
       // Shift scene center slightly so coil+rings sit balanced in x=30..470
@@ -125,35 +125,35 @@
     }
 
     // 1. N and S magnet pole blocks flanking the coil (z = -105 .. -15)
-    addBox3D(-128, -82, -46, 46, -105, -15, {
+    addBox3D(-122, -78, -46, 46, -155, -70, {
       front: 'url(#mg-n-front)', back: '#ddb585', top: '#f7e4cc', bottom: '#cfa674', right: '#e3be92', left: '#e5c49a'
     }, '#a5845c');
-    addBox3D(82, 128, -46, 46, -105, -15, {
+    addBox3D(78, 122, -46, 46, -155, -70, {
       front: 'url(#mg-s-front)', back: '#9bc2d6', top: '#d8ebf4', bottom: '#8ab4ca', right: '#a7cde0', left: '#9cc4d8'
     }, '#628aa0');
 
     // Pole labels on front faces
-    const nPos = project(-105, 0, -13);
-    const sPos = project(105, 0, -13);
+    const nPos = project(-100, 0, -68);
+    const sPos = project(100, 0, -68);
     push(nPos[2] + 8, label(nPos[0], nPos[1] + 5, 'N', 'middle'));
     push(sPos[2] + 8, label(sPos[0], sPos[1] + 5, 'S', 'middle'));
 
     // 2. Uniform magnetic field arrows (N -> S)
     if (field > 0) {
       for (const yOff of [-26, 0, 26]) {
-        addArrow3D([-78, yOff, -60], [78, yOff, -60], '#9bc6c1');
+        addArrow3D([-74, yOff, -112], [74, yOff, -112], '#9bc6c1');
       }
     }
 
     // 3. Central shaft axis (from back of coil through rings)
-    addLine3D([0, 0, -118], [0, 0, mode === 'ac' ? 148 : 118], '#7c9296', 3.5, 'stroke-dasharray="5 3"');
+    addLine3D([0, 0, -166], [0, 0, mode === 'ac' ? 148 : 116], '#7c9296', 3.5, 'stroke-dasharray="5 3"');
 
     // 4. Rotating rectangular coil between magnets (z = -100 .. -18)
     const rad = phase * Math.PI / 180;
     const R = 44;
     const xA = -R * Math.sin(rad), yA = R * Math.cos(rad);
     const xB = -xA, yB = -yA;
-    const zBack = -100, zFront = -18;
+    const zBack = -150, zFront = -72;
 
     // Translucent coil plane for depth clarity
     addQuad([xA, yA, zBack], [xA, yA, zFront], [xB, yB, zFront], [xB, yB, zBack], '#cfe6e3', 'none', 0, 0.28);
@@ -175,18 +175,18 @@
       [xB, yB, signB, colours.b, 'B']
     ]) {
       if (sign !== 0) {
-        const z1 = sign > 0 ? -82 : -36;
-        const z2 = sign > 0 ? -36 : -82;
+        const z1 = sign > 0 ? -132 : -90;
+        const z2 = sign > 0 ? -90 : -132;
         addArrow3D([cx3, cy3, z1], [cx3, cy3, z2], '#12383e');
       }
       if (mode === 'motor') {
         const mag = Math.abs(state.coilCurrent) * field * number('turns') * Math.sqrt(number('coil-area'));
         if (mag > 0) {
           const flen = Math.min(34, 15 + 5 * Math.sqrt(mag));
-          addArrow3D([cx3, cy3, -58], [cx3, cy3 + sign * flen, -58], col);
+          addArrow3D([cx3, cy3, -112], [cx3, cy3 + sign * flen, -112], col);
         }
       }
-      const badge = project(cx3 * 1.32, cy3 * 1.32, -58);
+      const badge = project(cx3 * 1.32, cy3 * 1.32, -112);
       push(badge[2] + 12, `<circle cx="${badge[0].toFixed(1)}" cy="${badge[1].toFixed(1)}" r="10" fill="#fff" stroke="${col}" stroke-width="1.8"/>` +
         label(badge[0], badge[1] + 4.5, name, 'middle'));
     }
@@ -198,19 +198,19 @@
     if (mode === 'ac') {
       // Two continuous coaxial 3D slip rings: Ring A at z=58..78 (amber), Ring B at z=106..126 (blue)
       const rIn = 18, rOut = 27;
-      const attachAngle = (90 - phase) * Math.PI / 180; // matches Side A angular position in (x,y)
-      const axR = rIn * Math.cos(attachAngle), ayR = rIn * Math.sin(attachAngle);
+      const attachAngle = (90 + phase) * Math.PI / 180; // matches Side A angular position in (x,y)
+      const axR = (rIn + 2) * Math.cos(attachAngle), ayR = (rIn + 2) * Math.sin(attachAngle);
       const bxR = -axR, byR = -ayR;
 
       // Rigid Lead A: from front of Side A radially inward to rIn, then straight to Ring A
-      addLine3D([xA, yA, zFront], [axR, ayR, 14], colours.a, 3.8);
-      addLine3D([axR, ayR, 14], [axR, ayR, 64], colours.a, 3.8);
+      addLine3D([xA, yA, zFront], [axR, ayR, -30], colours.a, 3.8);
+      addLine3D([axR, ayR, -30], [axR, ayR, 64], colours.a, 3.8);
 
-      // Rigid Lead B: from front of Side B radially inward to shaft bore (r=8), passing INSULATED through Ring A, then out to Ring B
-      const bxBore = -8 * Math.sin(rad), byBore = 8 * Math.cos(rad);
-      addLine3D([xB, yB, zFront], [-bxBore, -byBore, 14], colours.b, 3.8);
-      addLine3D([-bxBore, -byBore, 14], [-bxBore, -byBore, 96], colours.b, 3.8);
-      addLine3D([-bxBore, -byBore, 96], [bxR, byR, 112], colours.b, 3.8);
+      // Rigid Lead B: from front of Side B radially inward to shaft bore (r=7), passing INSULATED through Ring A, then out to Ring B
+      const bxBore = 7 * Math.cos(attachAngle + Math.PI), byBore = 7 * Math.sin(attachAngle + Math.PI);
+      addLine3D([xB, yB, zFront], [bxBore, byBore, -30], colours.b, 3.8);
+      addLine3D([bxBore, byBore, -30], [bxBore, byBore, 94], colours.b, 3.8);
+      addLine3D([bxBore, byBore, 94], [bxR, byR, 112], colours.b, 3.8);
 
       // 3D cylindrical Slip Ring A (amber) and Slip Ring B (blue)
       addCylSegment(58, 78, rIn, rOut, 0, 360, 24, 'url(#mg-copper-a)', '#d9893d', '#874410');
@@ -256,14 +256,14 @@
       // Rigid Lead A from front of Side A straight onto back rim of Half A
       const aRad = centerA * Math.PI / 180;
       const axR = (rIn + 4) * Math.cos(aRad), ayR = (rIn + 4) * Math.sin(aRad);
-      addLine3D([xA, yA, zFront], [axR, ayR, 24], colours.a, 4);
-      addLine3D([axR, ayR, 24], [axR, ayR, zC0 + 2], colours.a, 4);
+      addLine3D([xA, yA, zFront], [axR, ayR, -24], colours.a, 4);
+      addLine3D([axR, ayR, -24], [axR, ayR, zC0 + 2], colours.a, 4);
 
       // Rigid Lead B from front of Side B straight onto back rim of Half B
       const bRad = (centerA + 180) * Math.PI / 180;
       const bxR = (rIn + 4) * Math.cos(bRad), byR = (rIn + 4) * Math.sin(bRad);
-      addLine3D([xB, yB, zFront], [bxR, byR, 24], colours.b, 4);
-      addLine3D([bxR, byR, 24], [bxR, byR, zC0 + 2], colours.b, 4);
+      addLine3D([xB, yB, zFront], [bxR, byR, -24], colours.b, 4);
+      addLine3D([bxR, byR, -24], [bxR, byR, zC0 + 2], colours.b, 4);
 
       // 3D cylindrical split-ring shells (Half A amber, Half B blue)
       addCylSegment(zC0, zC1, rIn, rOut, centerA - 90 + gapHalf, centerA + 90 - gapHalf, 12, 'url(#mg-copper-a)', '#d9893d', '#874410');
