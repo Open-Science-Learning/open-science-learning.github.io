@@ -93,15 +93,10 @@
         return { i: v * G_OFF, g: G_OFF };
       }
       case 'Buzzer': {
-        // Polarised active DC buzzer: continuous 100 ohm load when forward-biased, reverse blocking
-        // Sound/indicator threshold (3 V) is applied post-solve so I(V) stays continuous.
-        const pol = p.polarity === -1 ? -1 : 1;
-        const vf = pol * v;
-        if (vf > 0) {
-          const g = 1 / 100 + G_OFF;
-          return { i: pol * vf * g, g };
-        }
-        return { i: v * G_OFF, g: G_OFF };
+        // Non-polar DC buzzer: symmetric continuous 100 ohm resistive load in either polarity.
+        // Sound/indicator threshold (|V| >= 3 V) is applied post-solve so I(V) stays continuous.
+        const g = 1 / 100;
+        return { i: v * g, g };
       }
       default: {
         const g = 1 / defaultResistance;
@@ -478,9 +473,8 @@
           powerW: pw,
         });
       } else if (p.t === 'Buzzer') {
-        const pol = p.polarity === -1 ? -1 : 1;
-        const vf = pol * vab;
-        const active = vf >= 3.0 - 1e-9;
+        const vMag = Math.abs(vab);
+        const active = vMag >= 3.0 - 1e-9;
         const pw = Math.max(0, vab * cur);
         read.push(-cur);
         dissipatedPower += vab * cur;
@@ -488,8 +482,8 @@
         partStates.push({
           type: 'Buzzer',
           active,
-          reverseBiased: vf < -1e-4,
-          forwardVoltageV: vf,
+          reverseBiased: false,
+          voltageV: vMag,
           currentA: Math.abs(cur),
           powerW: pw,
         });

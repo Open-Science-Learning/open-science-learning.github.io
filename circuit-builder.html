@@ -42,6 +42,12 @@
 .flow-controls button:disabled { opacity: 0.55; cursor: not-allowed; }
 .flow-status { font-size: 13px; color: #2b4c50; margin-left: 4px; }
 #hint { margin: 8px 0 4px; font-size: 13.5px; color: #2b4c50; }
+.cb-board-wrap { position: relative; }
+.cb-part-editor { position: absolute; z-index: 10; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; background: #fff; border: 1.5px solid #147d78; border-radius: 8px; box-shadow: 0 4px 12px rgba(23, 59, 64, 0.16); font-size: 12.5px; color: #173b40; white-space: nowrap; }
+.cb-part-editor[hidden] { display: none; }
+.cb-part-editor label { margin: 0; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.cb-part-editor input[type="number"] { width: 64px; padding: 3px 6px; font: inherit; font-size: 12.5px; border: 1px solid #9ab7b2; border-radius: 5px; margin: 0; }
+.cb-part-editor button { margin: 0; padding: 3px 8px; font-size: 12px; min-height: 26px; }
 @media (max-width: 960px) {
   .cb-workspace { grid-template-columns: 1fr; }
   .cb-sidebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
@@ -65,7 +71,10 @@
       <button type="button" id="flowPause" disabled>Pause flow</button>
       <span id="flowStatus" class="flow-status" aria-live="polite">Flow hidden</span>
     </div>
-    <svg id="board" viewBox="0 0 720 360" style="width:100%;display:block;background:#eef5f4;border-radius:10px;touch-action:none" aria-label="Interactive circuit construction grid"></svg>
+    <div class="cb-board-wrap">
+      <svg id="board" viewBox="0 0 720 360" style="width:100%;display:block;background:#eef5f4;border-radius:10px;touch-action:none" aria-label="Interactive circuit construction grid"></svg>
+      <div id="partEditor" class="cb-part-editor" role="dialog" aria-label="Edit component value" hidden></div>
+    </div>
     <p class="result" id="result"></p>
     <p id="hint" aria-live="polite"></p>
   </div>
@@ -117,7 +126,7 @@
 <p>This expresses conservation of charge. For a resistor with voltage difference <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math> in volts and resistance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math> in ohms, the current in amperes is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><mi>V</mi><mi>/</mi><mi>R</mi></mrow></math>. A battery raises or lowers the potential as we cross it, depending on which terminal we enter. Each battery has its own electromotive force and polarity, and each resistor can be adjusted independently.</p>
 <p>The current flow view illustrates steady-state charge movement along each branch. Conventional current (orange + circles) flows from the positive to the negative battery terminal through the external circuit, whereas negatively charged electrons (blue − circles) drift in the opposite direction. Particle speed scales monotonically with the branch current and stops completely on open or zero-current branches; charge is neither created nor consumed inside resistors. If wires form a closed loop with no components inside it, individual wire currents are indeterminate for zero-resistance wires, so the lab displays the deterministic split assuming equal small wire resistance and flags the loop.</p>
 <p>The meter models have finite resistances. An ammeter has 0.01 Ω and is placed in series so the branch current passes through it. A voltmeter has 1 GΩ and is connected across two nodes, so it draws very little current. Each battery has 0.01 Ω internal resistance and wires have negligible resistance. These model choices influence the readings, especially when the external resistance is very small.</p>
-<p>Additional DC components use bounded, monotone piecewise-linear models solved iteratively until node currents balance. A switch acts as 0.01 Ω when closed and an open circuit when open. A filament lamp uses an illustrative symmetric curve (2 Ω below 1 V, 10 Ω differential resistance above 1 V) with brightness increasing with electrical power rather than modelling filament temperature directly. An LED conducts above a 2 V forward knee (20 Ω differential resistance) and blocks reverse current in this idealised model. An active DC buzzer draws a continuous 100 Ω forward load, blocks reverse current, and sounds (when unmuted) at 3 V or above. A fuse acts as 0.01 Ω until its illustrative overload dose integral reaches 1 s (tripping in 1/3 s at twice its rated current) and then stays open until replaced; this illustrates overload behaviour rather than a real protection rating.</p>
+<p>Additional DC components use bounded, monotone piecewise-linear models solved iteratively until node currents balance. A switch acts as 0.01 Ω when closed and an open circuit when open. A filament lamp uses an illustrative symmetric curve (2 Ω below 1 V, 10 Ω differential resistance above 1 V) with brightness increasing with electrical power rather than modelling filament temperature directly. An LED conducts above a 2 V forward knee (20 Ω differential resistance) and blocks reverse current in this idealised model. A DC buzzer acts as a non-polar 100 Ω resistive load and sounds (when unmuted) whenever the voltage across it reaches 3 V or more in either polarity. A fuse acts as 0.01 Ω until its illustrative overload dose integral reaches 1 s (tripping in 1/3 s at twice its rated current) and then stays open until replaced; this illustrates overload behaviour rather than a real protection rating.</p>
   </div>
 </details></section>
 <nav class="related-labs" aria-labelledby="related-labs-heading">
@@ -132,7 +141,7 @@ let parts=[],wires=[],mode='edit',pending=null,gesture=null,selectedWire=null,se
 const bends=new WeakMap();
 const types=['Battery','Resistor','Switch','Lamp','LED','Buzzer','Fuse','Ammeter','Voltmeter'];
 let flowMode='off',flowPaused=false,flowRaf=null,lastFlowTs=0,wirePhases=[],partPhases=[],lastSolve=null,lastRoutes=[],flowLayer=null;
-let fuseTimer=null,lastFuseTs=0,buzzerSoundEnabled=false,audioCtx=null,buzzerOsc=null,buzzerGain=null;
+let fuseTimer=null,lastFuseTs=0,buzzerSoundEnabled=false,audioCtx=null,buzzerOsc=null,buzzerGain=null,editorPart=null,editorStateKey='',inlineDirty=false;
 
 function snapshotState(){
   return {
@@ -194,7 +203,7 @@ function defaultProps(t){
   if(t==='Battery')return {emf:6,polarity:1};
   if(t==='Resistor')return {r:defaultR()};
   if(t==='Switch')return {closed:true};
-  if(t==='LED'||t==='Buzzer')return {polarity:-1};
+  if(t==='LED')return {polarity:-1};
   if(t==='Fuse')return {rating:1.0,blown:false,dose:0};
   return {};
 }
@@ -388,7 +397,10 @@ function routeWires(parts,wires,bends){
 let controlBatteries=[],controlResistors=[],controlExtraKey='';
 function batteryControls(){
   let list=parts.filter(p=>p.t==='Battery');
-  if(list.length===controlBatteries.length&&list.every((p,i)=>p===controlBatteries[i]))return;
+  if(list.length===controlBatteries.length&&list.every((p,i)=>p===controlBatteries[i])){
+    list.forEach((p,i)=>{let bEl=$('battery-emf-'+(i+1));if(bEl&&Number(bEl.value)!==p.emf){bEl.value=p.emf;let out=bEl.previousElementSibling?.querySelector('output');if(out)out.textContent=p.emf+' V'}});
+    return;
+  }
   controlBatteries=list;
   let box=$('batteryControls');box.replaceChildren();
   list.forEach((p,i)=>{
@@ -429,7 +441,7 @@ function extraControls(){
   let sig=[
     switches.map(p=>p.closed!==false?'1':'0').join(''),
     leds.map(p=>p.polarity===-1?'-':'+').join(''),
-    buzzers.map(p=>p.polarity===-1?'-':'+').join(''),
+    String(buzzers.length),
     fuses.map(p=>(p.blown?'B':'I')+':'+(p.rating??1)).join(','),
     buzzerSoundEnabled?'S1':'S0'
   ].join('|');
@@ -448,13 +460,6 @@ function extraControls(){
     let row=document.createElement('div'),btn=document.createElement('button');
     btn.type='button';btn.id='led-flip-'+(i+1);
     btn.textContent='LED '+(i+1)+': Reverse polarity';
-    btn.onclick=()=>{pushUndo();p.polarity=(p.polarity===-1?1:-1);draw()};
-    row.append(btn);box.append(row);
-  });
-  buzzers.forEach((p,i)=>{
-    let row=document.createElement('div'),btn=document.createElement('button');
-    btn.type='button';btn.id='buzzer-flip-'+(i+1);
-    btn.textContent='Buzzer '+(i+1)+': Reverse polarity';
     btn.onclick=()=>{pushUndo();p.polarity=(p.polarity===-1?1:-1);draw()};
     row.append(btn);box.append(row);
   });
@@ -569,19 +574,16 @@ function draw(){
       let txt=st.active?fmtCurrent(st.forwardCurrentA||0):st.reverseBiased?'Blocked':'Off';
       child('text',{x,y:y-23,'text-anchor':'middle',fill:'#173b40','font-size':12},'LED'+num+': '+txt);
     }else if(p.t==='Buzzer'){
-      let pol=p.polarity===-1?-1:1;
       let on=!!st.active;
       child('rect',{x:x-38,y:y-22,width:76,height:44,fill:'transparent','pointer-events':'all'});
       child('line',{x1:x-50,y1:y,x2:x-18,y2:y,stroke:'#245b60','stroke-width':3});
       child('line',{x1:x+18,y1:y,x2:x+50,y2:y,stroke:'#245b60','stroke-width':3});
       child('path',{d:`M${x-18} ${y+6} L${x+18} ${y+6} A18 18 0 0 0 ${x-18} ${y+6} Z`,fill:on?'#fde68a':'#fff',stroke:'#245b60','stroke-width':2.2});
-      child('text',{x:pol===1?x-26:x+26,y:y-7,'text-anchor':'middle',fill:'#35565a','font-size':10,'font-weight':700},'+');
       if(on){
         child('path',{d:`M${x-10} ${y-15} Q${x} ${y-22} ${x+10} ${y-15}`,fill:'none',stroke:'#c05b13','stroke-width':2,'stroke-linecap':'round'});
         child('path',{d:`M${x-15} ${y-19} Q${x} ${y-28} ${x+15} ${y-19}`,fill:'none',stroke:'#c05b13','stroke-width':1.8,'stroke-linecap':'round'});
       }
-      let txt=on?'ON':st.reverseBiased?'Blocked':'Off';
-      child('text',{x,y:y-27,'text-anchor':'middle',fill:'#173b40','font-size':12},'BZ'+num+': '+txt);
+      child('text',{x,y:y-27,'text-anchor':'middle',fill:'#173b40','font-size':12},'BZ'+num+': '+(on?'ON':'Off'));
     }else if(p.t==='Fuse'){
       let blown=!!p.blown,dose=Math.min(1,Math.max(0,p.dose||0));
       child('rect',{x:x-38,y:y-22,width:76,height:44,fill:'transparent','pointer-events':'all'});
@@ -610,9 +612,6 @@ function draw(){
       child('rect',{...box,fill:'none',stroke:'#c05b13','stroke-width':2.5,'stroke-dasharray':'6 3','pointer-events':'none'});
     }
     g.onclick=e=>{e.stopPropagation();if(mode==='erase'){removePart(p);return}selectedPart=p;selectedWire=null;draw()};
-    if(p.t==='Switch'){
-      g.ondblclick=e=>{e.stopPropagation();if(mode==='erase')return;pushUndo();p.closed=!(p.closed!==false);draw()};
-    }
   });
   flowLayer=el('g',{id:'flowLayer','pointer-events':'none'});
   for(let k of new Set(parts.flatMap(ends).concat(wires.flat()))){
@@ -622,23 +621,102 @@ function draw(){
     e.onclick=ev=>{if(mode!=='erase'){ev.stopPropagation();terminal(k)}};
     e.onkeydown=ev=>{if(mode!=='erase'&&['Enter',' '].includes(ev.key)){ev.preventDefault();terminal(k)}};
   }
-  $('hint').textContent=mode==='erase'?'Click any component or wire to remove it. Click Remove item again to finish.':types.includes(mode)?'Click a grid point to place '+mode+', or drag it directly from Components.':pending?'Select a second terminal to connect the wire.':(selectedPart||selectedWire)?'Item selected. Press Delete or Backspace to remove, drag to move, or press Ctrl+Z to undo.':'Click two terminals to connect a wire, click a component or wire to select it (Delete/Backspace to remove), or drag to move.';
+  $('hint').textContent=mode==='erase'?'Click any component or wire to remove it. Click Remove item again to finish.':types.includes(mode)?'Click a grid point to place '+mode+', or drag it directly from Components.':pending?'Select a second terminal to connect the wire.':(selectedPart||selectedWire)?'Item selected. Edit its value above, press Delete or Backspace to remove, drag to move, or press Ctrl+Z to undo.':'Click two terminals to connect a wire, click a switch to open or close it, click a component to edit its value, or drag to move.';
   $('result').textContent=msg+(routes.some(r=>r.fallback)?' · Dashed purple route: crowded layout. Move components to clear the route.':'');
-  updateFlowUi();renderFlowParticles();syncFlowLoop();syncFuseTimer();syncBuzzerAudio();
+  updateFlowUi();renderFlowParticles();syncFlowLoop();syncFuseTimer();syncBuzzerAudio();updatePartEditor();
+}
+
+function updatePartEditor(){
+  let box=$('partEditor');
+  if(!box)return;
+  let p=selectedPart;
+  if(!p||mode==='erase'||!['Battery','Resistor','Fuse','LED'].includes(p.t)){
+    box.hidden=true;editorPart=null;editorStateKey='';inlineDirty=false;return;
+  }
+  let [cx,cy]=xy(key(p.x,p.y));
+  let leftPct=Math.max(15,Math.min(85,(cx/720)*100));
+  let flipBelow=cy<=80;
+  let topPct=flipBelow?((cy+30)/360)*100:((cy-36)/360)*100;
+  box.style.left=leftPct.toFixed(2)+'%';
+  box.style.top=topPct.toFixed(2)+'%';
+  box.style.transform=flipBelow?'translate(-50%, 0)':'translate(-50%, -100%)';
+  box.hidden=false;
+
+  let sameList=parts.filter(q=>q.t===p.t);
+  let num=sameList.indexOf(p)+1;
+  let curStateKey=p.t+':'+num+':'+(p.t==='Fuse'?String(!!p.blown):'');
+  let activeInput=$('inlinePartValue');
+  if(p===editorPart&&curStateKey===editorStateKey){
+    if(activeInput&&document.activeElement!==activeInput){
+      let val=p.t==='Battery'?(p.emf??6):p.t==='Resistor'?(p.r??defaultR()):p.t==='Fuse'?Number(p.rating??1):'';
+      if(String(activeInput.value)!==String(val))activeInput.value=val;
+    }
+    return;
+  }
+  editorPart=p;editorStateKey=curStateKey;inlineDirty=false;
+  box.replaceChildren();
+
+  if(p.t==='Battery'||p.t==='Resistor'||p.t==='Fuse'){
+    let lbl=document.createElement('label');
+    let inp=document.createElement('input');
+    inp.id='inlinePartValue';inp.type='number';
+    let unit='';
+    if(p.t==='Battery'){
+      lbl.textContent='B'+num+' ';unit='V';
+      inp.min='0';inp.max='24';inp.step='0.5';inp.value=p.emf??6;
+      inp.setAttribute('aria-label','Battery '+num+' voltage (V)');
+    }else if(p.t==='Resistor'){
+      lbl.textContent='R'+num+' ';unit='Ω';
+      inp.min='2';inp.max='30';inp.step='1';inp.value=p.r??defaultR();
+      inp.setAttribute('aria-label','Resistor R'+num+' resistance (ohms)');
+    }else{
+      lbl.textContent='F'+num+' ';unit='A';
+      inp.min='0.1';inp.max='5';inp.step='0.1';inp.value=Number(p.rating??1);
+      inp.setAttribute('aria-label','Fuse F'+num+' rating (A)');
+    }
+    inp.addEventListener('input',()=>{
+      let v=Number(inp.value);
+      if(!Number.isFinite(v))return;
+      let lo=Number(inp.min),hi=Number(inp.max);
+      if(v<lo||v>hi)return;
+      if(!inlineDirty){pushUndo();inlineDirty=true}
+      if(p.t==='Battery')p.emf=v;
+      else if(p.t==='Resistor')p.r=v;
+      else p.rating=v;
+      draw();
+    });
+    inp.addEventListener('change',()=>{inlineDirty=false});
+    inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){selectedPart=null;draw()}});
+    lbl.append(inp,document.createTextNode(' '+unit));
+    box.append(lbl);
+  }
+  if(p.t==='Battery'||p.t==='LED'){
+    let flip=document.createElement('button');
+    flip.type='button';flip.id='inlinePartFlip';flip.textContent='Flip ±';
+    flip.onclick=e=>{e.stopPropagation();pushUndo();p.polarity=(p.polarity===-1?1:-1);draw()};
+    box.append(flip);
+  }
+  if(p.t==='Fuse'&&p.blown){
+    let rep=document.createElement('button');
+    rep.type='button';rep.id='inlineFuseReplace';rep.textContent='Replace';
+    rep.onclick=e=>{e.stopPropagation();pushUndo();p.blown=false;p.dose=0;draw()};
+    box.append(rep);
+  }
 }
 
 function raw(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 svg.addEventListener('pointerdown',e=>{
   if(mode==='erase'||types.includes(mode)||e.button!==0||e.target.closest('[data-terminal]'))return;
   let part=e.target.closest('[data-part]'),wire=e.target.closest('[data-wire]');
-  if(part){let p=parts[+part.dataset.part];selectedPart=p;selectedWire=null;gesture={p,old:ends(p),start:raw(e),x:p.x,y:p.y,before:snapshotState(),changed:false};draw()}
-  else if(wire){let w=wires[+wire.dataset.wire];selectedWire=w;selectedPart=null;gesture={w,start:raw(e),mid:[raw(e).x,raw(e).y],before:snapshotState(),changed:false};draw()}
+  if(part){let p=parts[+part.dataset.part];selectedPart=p;selectedWire=null;gesture={p,old:ends(p),start:raw(e),x:p.x,y:p.y,before:snapshotState(),changed:false,moved:false};draw()}
+  else if(wire){let w=wires[+wire.dataset.wire];selectedWire=w;selectedPart=null;gesture={w,start:raw(e),mid:[raw(e).x,raw(e).y],before:snapshotState(),changed:false,moved:false};draw()}
   else{if(selectedPart||selectedWire){selectedPart=null;selectedWire=null;draw()}return}
   svg.setPointerCapture(e.pointerId);e.preventDefault();
 });
 svg.addEventListener('pointermove',e=>{
   if(!gesture)return;
   let g=gesture,pos=raw(e);
+  if(Math.hypot(pos.x-g.start.x,pos.y-g.start.y)>5)g.moved=true;
   if(g.p){
     let x=Math.max(1,Math.min(11,g.x+Math.round((pos.x-g.start.x)/50))),y=Math.max(0,Math.min(5,g.y+Math.round((pos.y-g.start.y)/50)));
     if(parts.some(p=>p!==g.p&&p.y===y&&Math.abs(p.x-x)<=2))return;
@@ -648,16 +726,24 @@ svg.addEventListener('pointermove',e=>{
     let occupied=new Set(parts.filter(p=>p!==g.p).flatMap(ends).concat(wires.flat().filter(k=>!old.includes(k))));
     if(next.some(k=>occupied.has(k)))return;
     if(!g.changed){pushUndo(g.before);g.changed=true}
+    g.moved=true;
     g.p.x=x;g.p.y=y;
     for(let w of wires)for(let j=0;j<2;j++){let i=old.indexOf(w[j]);if(i>=0&&!shared[i])w[j]=next[i]}
     for(let i=0;i<2;i++)if(shared[i]&&old[i]!==next[i])wires.push([old[i],next[i]]);
   }else{
     if(!g.changed){pushUndo(g.before);g.changed=true}
+    g.moved=true;
     bends.set(g.w,[Math.max(10,Math.min(710,g.mid[0]+pos.x-g.start.x)),Math.max(15,Math.min(345,g.mid[1]+pos.y-g.start.y))]);
   }
   draw();
 });
-for(let ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,()=>gesture=null);
+svg.addEventListener('pointerup',()=>{
+  let g=gesture;gesture=null;
+  if(g&&g.p&&g.p.t==='Switch'&&!g.moved&&!g.changed&&mode!=='erase'){
+    pushUndo();g.p.closed=!(g.p.closed!==false);draw();
+  }
+});
+for(let ev of ['pointercancel','lostpointercapture'])svg.addEventListener(ev,()=>gesture=null);
 $('resistance').addEventListener('input',()=>{if(!sliderDirty){pushUndo();sliderDirty=true}let r=defaultR();parts.forEach(p=>{if(p.t==='Resistor')p.r=r});draw()});
 $('resistance').addEventListener('change',()=>{sliderDirty=false});
 document.addEventListener('keydown',e=>{

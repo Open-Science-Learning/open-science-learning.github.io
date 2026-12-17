@@ -61,12 +61,21 @@ try {
     await page.locator('#flowConventional').click();
     await audit(page, 'lamp-switch-on', vp.width);
 
-    await page.locator('#switch-toggle-1').click();
+    // Click directly on the Switch on the board to open it, then click again to close it
+    await page.locator('#board [data-type="Switch"]').click();
     const lampOff = await page.evaluate(() => solve());
-    assert.ok(Math.abs(lampOff.read[0]) < 1e-6, 'Opening switch must stop current');
+    assert.ok(Math.abs(lampOff.read[0]) < 1e-6, 'Clicking switch directly must open it and stop current');
     assert.equal(lampOff.partStates[2].active, false, 'Lamp must turn off when switch opens');
+    await page.locator('#board [data-type="Switch"]').click();
+    assert.ok(Math.abs(await page.evaluate(() => solve().read[0])) > 0.9, 'Clicking switch again must close it');
+
+    // Click Battery to open inline voltage editor right above Battery and type 12 V
+    await page.locator('#board [data-type="Battery"]').click();
+    assert.equal(await page.locator('#partEditor').isVisible(), true, 'Inline value editor must appear when clicking Battery');
+    await page.locator('#inlinePartValue').fill('12');
+    assert.equal(await page.evaluate(() => parts[0].emf), 12, 'Inline battery voltage input must update EMF');
     await page.locator('#undo').click();
-    assert.ok(Math.abs(await page.evaluate(() => solve().read[0])) > 0.9, 'Undo must re-close switch');
+    assert.equal(await page.evaluate(() => parts[0].emf), 6, 'Undo must restore battery EMF');
 
     // 2. LED & Fuse preset: forward glowing -> reverse blocks -> overload blows fuse -> replace restores
     await page.locator('#presetLedFuse').click();
@@ -74,6 +83,14 @@ try {
     assert.equal(ledFwd.converged, true);
     assert.equal(ledFwd.partStates[3].active, true, 'LED should be active in preset');
     assert.ok(Math.abs(ledFwd.partStates[3].forwardCurrentA - 0.1) < 0.005, `LED preset current unexpected: ${ledFwd.partStates[3].forwardCurrentA}`);
+    // Click Resistor & Fuse to verify inline value editor appears and updates values
+    await page.locator('#board [data-type="Resistor"]').click();
+    assert.equal(await page.locator('#partEditor').isVisible(), true, 'Inline value editor must appear for Resistor');
+    await page.locator('#inlinePartValue').fill('10');
+    assert.equal(await page.evaluate(() => parts[2].r), 10, 'Inline resistor input must update R');
+    await page.locator('#undo').click();
+    await page.locator('#board [data-type="Fuse"]').click();
+    assert.equal(await page.locator('#partEditor').isVisible(), true, 'Inline value editor must appear for Fuse');
     if (vp.width === 1440) {
       await audit(page, 'led-fuse-active', vp.width);
     }
@@ -113,24 +130,26 @@ try {
     assert.equal(restored.partStates[1].blown, false, 'Replace fuse must restore intact fuse');
     assert.equal(restored.partStates[3].active, true, 'LED must light again after replacing fuse');
 
-    // 3. Active DC Buzzer: muted by default, activates at >=3V forward, blocks in reverse
+    // 3. Non-polar DC Buzzer: muted by default, activates at >=3V in BOTH polarities
     await page.locator('#reset').click();
     await page.evaluate(() => {
       parts = [
         { t: 'Battery', x: 6, y: 4, emf: 6, polarity: 1 },
-        { t: 'Buzzer', x: 6, y: 1, polarity: -1 },
+        { t: 'Buzzer', x: 6, y: 1 },
       ];
       wires = [['5,4', '5,1'], ['7,4', '7,1']];
       draw();
     });
+    assert.equal(await page.locator('#buzzer-flip-1').count(), 0, 'Non-polar buzzer must not have a Reverse polarity button');
     assert.equal(await page.locator('#buzzerAudioToggle').getAttribute('aria-pressed'), 'false', 'Buzzer sound must be muted by default');
     const buzOn = await page.evaluate(() => solve());
-    assert.equal(buzOn.partStates[1].active, true, 'Buzzer must activate at 6V forward');
+    assert.equal(buzOn.partStates[1].active, true, 'Buzzer must activate at 6V');
     assert.ok(Math.abs(Math.abs(buzOn.read[0]) - 0.06) < 0.002, `Buzzer 6V current unexpected: ${buzOn.read[0]}`);
-    await page.locator('#buzzer-flip-1').click();
+    // Reverse battery polarity -> non-polar buzzer stays active at 0.06 A
+    await page.locator('#batteryControls button').first().click();
     const buzRev = await page.evaluate(() => solve());
-    assert.equal(buzRev.partStates[1].active, false, 'Reversed buzzer must be inactive');
-    assert.ok(Math.abs(buzRev.read[0]) < 1e-6, 'Reversed buzzer must block current');
+    assert.equal(buzRev.partStates[1].active, true, 'Non-polar buzzer must stay active when battery polarity is reversed');
+    assert.ok(Math.abs(Math.abs(buzRev.read[0]) - 0.06) < 0.002, `Non-polar buzzer reverse current unexpected: ${buzRev.read[0]}`);
 
     assert.equal(errors.length, 0, `${engine} ${vp.width} console/page errors: ${errors.join(' | ')}`);
     await page.close();
