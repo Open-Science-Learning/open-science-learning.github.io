@@ -112,13 +112,13 @@ function check(cond, msg) {
   approx(Math.abs(low.partCurrents[1]), 0.025, 1e-6, 'Buzzer 2.5V continuous load = 0.025 A');
   check(low.partStates[1].active === false, 'Buzzer inactive below 3V');
 
-  // Reverse polarity: blocked & inactive
+  // Reverse polarity: non-polar buzzer still conducts 0.06 A and stays active
   parts[0].emf = 6;
-  parts[1].polarity = 1;
+  parts[0].polarity = -1;
   const rev = M.solveNetwork(parts, wires, 10, { batteryResistance: 1e-6 });
-  check(Math.abs(rev.partCurrents[1]) < 1e-7, 'Buzzer reverse blocking');
-  check(rev.partStates[1].active === false, 'Buzzer inactive in reverse');
-  check(rev.partStates[1].reverseBiased === true, 'Buzzer reports reverseBiased');
+  approx(Math.abs(rev.partCurrents[1]), 0.06, 1e-6, 'Non-polar buzzer 6V reverse current = 0.06 A');
+  check(rev.partStates[1].active === true, 'Non-polar buzzer active in reverse polarity');
+  check(rev.partStates[1].reverseBiased === false, 'Non-polar buzzer not reverseBiased');
 }
 
 // 4. Switch: closed vs open in parallel circuit
