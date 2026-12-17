@@ -549,3 +549,12 @@ Follow-up refinements for Electric Motors and Generators (PRs #28 through #31, f
 ## Stage 7D — Potentiometer, Metre Bridge and Wheatstone Bridge (opened 2026-12-17 NZDT)
 - **Working branch:** `stage-7d/potentiometer-bridge-measurements` from certified `main` (`d7e403adbbb1`).
 - **Scope:** Extend existing `potentiometer.html` in place with accessible tabs for **Potentiometer**, **Metre Bridge**, and **Wheatstone Bridge**, preserving existing EMF functionality, canonical URL (`https://open-science-learning.github.io/potentiometer.html`), and the 48-lab / 49-URL inventory. Rename homepage card to **Potentiometer and Bridge Measurements** with bridge search aliases and reconcile metadata and tests.
+
+### Stage 7D Formal Closure (2026-12-17 NZDT)
+- **Status:** Complete, certified, integrated into `main`, and production-verified. Formally closed by user authorisation.
+- **Integration:** PR [#34](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/34) (`da81f2ea0fd64c69ad455e2d76851562a5d65eff`) extended `potentiometer.html` in place (`potentiometer.js?v=1`, `stage7d-models.js?v=1`) with accessible tabs for **Potentiometer**, **Metre Bridge**, and **Wheatstone Bridge**, Thévenin-equivalent galvanometer currents, hidden-until-reveal unknown `X`, zero visible em dashes, and restored pinch-to-zoom viewport declaration (`width=device-width,initial-scale=1`).
+- **Post-merge verification on `main` (`da81f2e`):** Pages deployment (`49942863350`), Production verification (`49942865316`), and 3-engine `Laboratory regression checks` (`49942865412`) all completed with `success`; live `https://open-science-learning.github.io/potentiometer.html` returned HTTP 200 with zero visible em dashes and pinch-to-zoom retained.
+
+## Stage 7E — PET Scanning Reconstruction (opened 2026-12-17 NZDT)
+- **Working branch:** `stage-7e/pet-reconstruction` from certified `main` (`da81f2ea0fd64c69ad455e2d76851562a5d65eff`).
+- **Scope:** Upgrade existing `pet-scanning.html` in place (preserving canonical URL `https://open-science-learning.github.io/pet-scanning.html` and the 48-lab / 49-URL catalogue) with seeded 2D phantom (one or two hotspots), even detector count `16–128`, batch event collection `10–5000`, optional labelled random/scatter contamination, detector binning, LOR display, and bounded `64–128` unfiltered backprojection heatmap with separate true-source overlay toggle. Retain pinch-to-zoom viewport meta and zero visible em dashes.
