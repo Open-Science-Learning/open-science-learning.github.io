@@ -44,6 +44,7 @@ async function audit(page, name, width) {
 try {
   for (const vp of viewports) {
     const page = await browser.newPage({ viewport: vp });
+    await page.route('**/*', r => new URL(r.request().url()).origin === new URL(base).origin ? r.continue() : r.abort());
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
