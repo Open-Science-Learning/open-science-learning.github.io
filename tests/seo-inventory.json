@@ -251,7 +251,7 @@
     ]
   },
   "potentiometer.html": {
-    "descriptionSha256": "0d4fcb36ed7d5adcb0ffc72e833dba663749e26ee47edecf626ef151d4cf3812",
+    "descriptionSha256": "25955a1e8ed7280dca58999095c132501aca958bb7d8cd5638dddc303d85b544",
     "related": [
       "internal-resistance.html",
       "potential-divider.html"
