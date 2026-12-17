@@ -45,33 +45,76 @@ try {
 
     await page.goto(base + 'circuit-builder.html', { waitUntil: 'networkidle' });
 
+    // No obsolete #move or #wire buttons
+    assert.equal(await page.locator('#move').count(), 0);
+    assert.equal(await page.locator('#wire').count(), 0);
+
+    // Desktop sidebar sits to the right of the main board without shrinking it
+    if (vp.width === 1440) {
+      const boxes = await page.evaluate(() => {
+        const b = document.getElementById('board').getBoundingClientRect();
+        const s = document.querySelector('.cb-sidebar').getBoundingClientRect();
+        return { boardWidth: b.width, boardRight: b.right, sidebarLeft: s.left };
+      });
+      assert.ok(boxes.boardWidth >= 700, `Board should stay wide on desktop, got ${boxes.boardWidth}`);
+      assert.ok(boxes.sidebarLeft >= boxes.boardRight - 2, 'Sidebar should sit to the right of the board on desktop');
+    }
+
     // Default state: flow Off, pause disabled, zero particles
     assert.equal(await page.locator('#flowOff').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#flowPause').isDisabled(), true);
     assert.equal(await page.locator('[data-flow-particle]').count(), 0);
 
-    // Series example + Conventional current
+    // Series example + Conventional current -> orange + circles
     await page.locator('#example').click();
     assert.match(await page.locator('#result').innerText(), /0\.599 A/);
     await page.locator('#flowConventional').click();
     assert.equal(await page.locator('#flowConventional').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#flowPause').isDisabled(), false);
-    const convCount = await page.locator('[data-flow-particle]').count();
-    assert.ok(convCount > 8, `Expected flow particles on series circuit, got ${convCount}`);
+    const convInfo = await page.evaluate(() => {
+      const circles = [...document.querySelectorAll('[data-flow-particle]')];
+      const texts = [...document.querySelectorAll('#flowLayer text')].map(t => t.textContent);
+      return { count: circles.length, r: circles[0]?.getAttribute('r'), fill: circles[0]?.getAttribute('fill'), texts };
+    });
+    assert.ok(convInfo.count > 6, `Expected flow particles on series circuit, got ${convInfo.count}`);
+    assert.equal(convInfo.r, '6.5');
+    assert.equal(convInfo.fill, '#d95f0e');
+    assert.ok(convInfo.texts.length === convInfo.count && convInfo.texts.every(t => t === '+'));
 
     // Pause stops flow cleanly
     await page.locator('#flowPause').click();
     assert.match(await page.locator('#flowStatus').innerText(), /Paused/);
     await page.locator('#flowPause').click();
 
-    // Parallel example + Electron flow
+    // Parallel example + Electron flow -> blue − circles + individual resistor controls
     await page.locator('#parallel').click();
     assert.match(await page.locator('#result').innerText(), /1\.198 A/);
+    assert.equal(await page.locator('#resistor-r-1').count(), 1);
+    assert.equal(await page.locator('#resistor-r-2').count(), 1);
+
+    // Independently set R1 = 6 ohm and R2 = 12 ohm -> ~1.0 A and ~0.5 A, total ~1.496 A
+    await page.evaluate(() => {
+      const r1 = document.getElementById('resistor-r-1');
+      const r2 = document.getElementById('resistor-r-2');
+      r1.value = '6';
+      r1.dispatchEvent(new Event('input', { bubbles: true }));
+      r2.value = '12';
+      r2.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const indRead = await page.evaluate(() => solve().read);
+    assert.ok(Math.abs(Math.abs(indRead[1]) - 6 / (6 + 0.01 * (1 + 6 / 12))) < 0.01, `R1=6 ohm branch current unexpected: ${indRead[1]}`);
+    assert.ok(Math.abs(Math.abs(indRead[2]) - 6 / (12 + 0.01 * (1 + 12 / 6))) < 0.01, `R2=12 ohm branch current unexpected: ${indRead[2]}`);
+
     await page.locator('#flowElectron').click();
     assert.equal(await page.locator('#flowElectron').getAttribute('aria-pressed'), 'true');
-    assert.match(await page.locator('#flowStatus').innerText(), /electrons/i);
-    const parCount = await page.locator('[data-flow-particle]').count();
-    assert.ok(parCount > 10, `Expected flow particles on parallel circuit, got ${parCount}`);
+    const elecInfo = await page.evaluate(() => {
+      const circles = [...document.querySelectorAll('[data-flow-particle]')];
+      const texts = [...document.querySelectorAll('#flowLayer text')].map(t => t.textContent);
+      return { count: circles.length, fill: circles[0]?.getAttribute('fill'), texts };
+    });
+    assert.ok(elecInfo.count > 8);
+    assert.equal(elecInfo.fill, '#1d5fd6');
+    assert.ok(elecInfo.texts.length === elecInfo.count && elecInfo.texts.every(t => t === '−'));
 
     // Verify KCL residual and polarity reversal
     const kclBefore = await page.evaluate(() => {
@@ -79,11 +122,9 @@ try {
       return { res: s.kclMaxResidual, w0: s.wireCurrents[0] };
     });
     assert.ok(kclBefore.res < 1e-8, `KCL residual too high: ${kclBefore.res}`);
-
     await page.locator('#batteryControls button').first().click();
     const w0After = await page.evaluate(() => solve().wireCurrents[0]);
     assert.ok(Math.abs(w0After + kclBefore.w0) < 1e-8, 'Reversing polarity must reverse wire current sign');
-    // Flip back to normal polarity for screenshot
     await page.locator('#batteryControls button').first().click();
 
     if (vp.width === 1440) {
@@ -91,15 +132,13 @@ try {
     }
     await audit(page, 'parallel-electron-flow', vp.width);
 
-    // Ideal wire loop ambiguity indicator check
-    await page.evaluate(() => {
-      wires.push([key(7, 4), key(7, 0)]);
-      draw();
-    });
+    // Direct terminal-to-terminal wiring without clicking any "Connect wires" button
+    const wiresBefore = await page.evaluate(() => wires.length);
+    await page.locator('[data-terminal="7,4"]').click();
+    await page.locator('[data-terminal="7,0"]').click();
+    const wiresAfter = await page.evaluate(() => wires.length);
+    assert.equal(wiresAfter, wiresBefore + 1, 'Clicking two terminals directly must connect a wire');
     assert.match(await page.locator('#flowStatus').innerText(), /Ideal wire loop/);
-    if (vp.width === 1440) {
-      await audit(page, 'wire-loop-ambiguity', vp.width);
-    }
 
     // Reduced-motion emulation: static direction markers rendered, no active rAF loop, positions unchanged
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -111,7 +150,7 @@ try {
       coords: [...document.querySelectorAll('[data-flow-particle]')].map(e => [e.getAttribute('cx'), e.getAttribute('cy')]),
     }));
     assert.equal(rmBefore.raf, null, 'reduced motion must not start requestAnimationFrame loop');
-    assert.ok(rmBefore.coords.length > 8, 'reduced motion must still render static direction markers');
+    assert.ok(rmBefore.coords.length > 6, 'reduced motion must still render static direction markers');
     await page.waitForTimeout(150);
     const rmAfter = await page.evaluate(() => ({
       raf: flowRaf,

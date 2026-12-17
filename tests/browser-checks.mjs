@@ -512,7 +512,7 @@ try{
  assert.match(await page.locator('#result').innerText(),/0\.345 A/);
  await emf.fill('6');await emf.press('Tab');assert.match(await page.locator('#result').innerText(),/0\.599 A/);
 
- await page.locator('#move').click();let part=page.locator('[data-part="1"]').first(),r=await part.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2,r.y+r.height/2+60,{steps:8});await page.mouse.up();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
+ let part=page.locator('[data-part="1"]').first(),r=await part.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.mouse.move(r.x+r.width/2,r.y+r.height/2+60,{steps:8});await page.mouse.up();assert.match(await page.locator('#result').innerText(),/0\.599 A/);
  await page.goto(base+'induction.html');await page.locator('#restart').click();await page.locator('#slower').click();assert.match(await page.locator('#rateLabel').innerText(),/0\.25/);await page.locator('#freeze').focus();await page.locator('#freeze').press('Space');assert.equal(await page.locator('#freeze').innerText(),'Resume playback','Induction pause control must acknowledge activation');const before=await page.evaluate(()=>({transform:document.getElementById('magnet').getAttribute('transform'),x,simNow,frozen}));assert.equal(before.frozen,true);await page.waitForTimeout(300);const after=await page.evaluate(()=>({transform:document.getElementById('magnet').getAttribute('transform'),x,simNow,frozen}));assert.deepEqual(after,before,'Induction pause must freeze rendered position and simulation clock');
 // Independently exercise real pointer activation and resume at each layout.
 for(const width of [1280,768,390]){
@@ -535,7 +535,7 @@ for(const width of [1280,768,390]){
  await page.goto(base+'lenses.html');await page.locator('#zoomOut').click();assert.match(await page.locator('#rangeLabel').innerText(),/80/);await page.locator('#zoomIn').click();assert.match(await page.locator('#rangeLabel').innerText(),/40/);
  const touchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
  const touchPage=await touchContext.newPage();
- await touchPage.goto(base+'circuit-builder.html');await touchPage.locator('#parallel').click();await touchPage.locator('#move').click();
+ await touchPage.goto(base+'circuit-builder.html');await touchPage.locator('#parallel').click();
  const originalX=await touchPage.evaluate(()=>parts[1].x);
  const board=touchPage.locator('#board'),component=touchPage.locator('[data-part="1"]'),box=await component.boundingBox(),boardBox=await board.boundingBox();
  await board.evaluate(svg=>{svg.setPointerCapture=()=>{}});
