@@ -60,7 +60,8 @@ try {
       assert.ok(boxes.sidebarLeft >= boxes.boardRight - 2, 'Sidebar should sit to the right of the board on desktop');
     }
 
-    // Default state: flow Off, pause disabled, zero particles
+    // Default state: flow Off, pause disabled, undo disabled, zero particles
+    assert.equal(await page.locator('#undo').isDisabled(), true);
     assert.equal(await page.locator('#flowOff').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#flowPause').isDisabled(), true);
     assert.equal(await page.locator('[data-flow-particle]').count(), 0);
@@ -160,9 +161,29 @@ try {
     assert.deepEqual(rmAfter.coords, rmBefore.coords, 'reduced motion markers must remain static');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
-    // Clear resets to zero particles even while flow mode is active
+    // Select component + Backspace removes it; Ctrl+Z restores it; Delete removes it; Undo button restores it
+    await page.locator('#parallel').click();
+    assert.equal(await page.locator('#undo').isDisabled(), false);
+    const partsBeforeDel = await page.evaluate(() => parts.length);
+    await page.locator('[data-part="1"]').click();
+    assert.equal(await page.locator('[data-part="1"]').getAttribute('data-selected'), 'true');
+    await page.keyboard.press('Backspace');
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel - 1, 'Backspace must remove selected component');
+    await page.keyboard.press('Control+z');
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Ctrl+Z must undo component removal');
+    await page.locator('[data-part="2"]').click();
+    assert.equal(await page.locator('[data-part="2"]').getAttribute('data-selected'), 'true');
+    await page.keyboard.press('Delete');
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel - 1, 'Delete must remove selected component');
+    await page.locator('#undo').click();
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore removed component');
+
+    // Clear resets to zero particles even while flow mode is active, and Undo restores it
     await page.locator('#reset').click();
     assert.equal(await page.locator('[data-flow-particle]').count(), 0);
+    await page.locator('#undo').click();
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore cleared circuit');
+    await page.locator('#reset').click();
     await page.locator('#flowOff').click();
 
     assert.equal(errors.length, 0, `${engine} ${vp.width} console/page errors: ${errors.join(' | ')}`);
