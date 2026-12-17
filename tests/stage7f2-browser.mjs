@@ -62,15 +62,15 @@ try {
     await audit(page, 'lamp-switch-on', vp.width);
 
     // Click directly on the Switch on the board to open it, then click again to close it
-    await page.locator('[data-type="Switch"]').click();
+    await page.locator('#board [data-type="Switch"]').click();
     const lampOff = await page.evaluate(() => solve());
     assert.ok(Math.abs(lampOff.read[0]) < 1e-6, 'Clicking switch directly must open it and stop current');
     assert.equal(lampOff.partStates[2].active, false, 'Lamp must turn off when switch opens');
-    await page.locator('[data-type="Switch"]').click();
+    await page.locator('#board [data-type="Switch"]').click();
     assert.ok(Math.abs(await page.evaluate(() => solve().read[0])) > 0.9, 'Clicking switch again must close it');
 
     // Click Battery to open inline voltage editor right above Battery and type 12 V
-    await page.locator('[data-type="Battery"]').click();
+    await page.locator('#board [data-type="Battery"]').click();
     assert.equal(await page.locator('#partEditor').isVisible(), true, 'Inline value editor must appear when clicking Battery');
     await page.locator('#inlinePartValue').fill('12');
     assert.equal(await page.evaluate(() => parts[0].emf), 12, 'Inline battery voltage input must update EMF');
@@ -84,12 +84,12 @@ try {
     assert.equal(ledFwd.partStates[3].active, true, 'LED should be active in preset');
     assert.ok(Math.abs(ledFwd.partStates[3].forwardCurrentA - 0.1) < 0.005, `LED preset current unexpected: ${ledFwd.partStates[3].forwardCurrentA}`);
     // Click Resistor & Fuse to verify inline value editor appears and updates values
-    await page.locator('[data-type="Resistor"]').click();
+    await page.locator('#board [data-type="Resistor"]').click();
     assert.equal(await page.locator('#partEditor').isVisible(), true, 'Inline value editor must appear for Resistor');
     await page.locator('#inlinePartValue').fill('10');
     assert.equal(await page.evaluate(() => parts[2].r), 10, 'Inline resistor input must update R');
     await page.locator('#undo').click();
-    await page.locator('[data-type="Fuse"]').click();
+    await page.locator('#board [data-type="Fuse"]').click();
     assert.equal(await page.locator('#partEditor').isVisible(), true, 'Inline value editor must appear for Fuse');
     if (vp.width === 1440) {
       await audit(page, 'led-fuse-active', vp.width);
