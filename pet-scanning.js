@@ -10,125 +10,123 @@
   const bpCtx = bpCanvas.getContext('2d');
   const { el, line, text, dot } = window.OSCSvg.create(NS, () => svg);
 
-  // Geometry constants compatible with existing detector-radius checks (r = 165)
+  // Geometry constants (preserves detector radius 165 and 48 detectors)
   const CX = 215;
   const CY = 205;
   const RING_R = 155;
   const DET_R = 165;
-  const MM_TO_PX = 1.4; // 60 mm -> 84 px, well inside 155 px ring
+  const DETECTOR_COUNT = 48;
+  const MM_TO_PX = 1.4;
   const FOV_RADIUS_MM = 110;
   const FOV_RADIUS_PX = FOV_RADIUS_MM * MM_TO_PX;
+  const GRID_SIZE = 64;
   const MAX_DISPLAY_LINES = 160;
+  const C_MM_PER_PS = 0.299792458; // speed of light in mm/ps
+  const FLIGHT_SPEED_PX = 210; // visual speed so students can clearly watch both photons fly
 
   // Exposed globals expected by existing browser regression tests
   window.playbackRate = 1;
   window.events = [];
   window.totalEvents = 0;
 
-  const playbackRates = [0.0625, 0.125, 0.25, 0.5, 1, 2];
   let run = false;
   let acc = 0;
-  let trueEvents = 0;
-  let randomEvents = 0;
-  let lastEventMeta = null;
-  let eventKinds = []; // parallel to window.events ('true' | 'random')
-  let gridSize = 64;
-  let grid = M.createBackprojectionGrid(gridSize);
+  let grid = M.createBackprojectionGrid(GRID_SIZE);
   let rng = M.createRng(2026);
-  let offscreenCanvas = document.createElement('canvas');
-  let offscreenCtx = offscreenCanvas.getContext('2d');
-  let offscreenImage = null;
+  let lastEvent = null;
+  let activeFlight = null; // { sx, sy, nearP, farP, nearDet, farDet, dNear, dFar, dtPs, distPx }
 
-  function getParams() {
-    const mode = $('hotspotMode').value === 'two' ? 'two' : 'single';
-    const x1 = clamp(n('x'), -60, 60);
-    const y1 = clamp(n('y'), -60, 60);
-    const x2 = clamp(n('x2'), -60, 60);
-    const y2 = clamp(n('y2'), -60, 60);
-    let detectorCount = Math.round(n('detectors'));
-    if (detectorCount % 2 !== 0) detectorCount += 1;
-    detectorCount = clamp(detectorCount, 16, 128);
-    const scatterFraction = clamp(n('scatter'), 0, 0.4);
-    const seed = Math.floor(Number($('seed').value) || 2026);
-    const batchCount = clamp(Math.round(Number($('batchCount').value) || 500), 10, 5000);
-    return { mode, x1, y1, x2, y2, detectorCount, scatterFraction, seed, batchCount };
-  }
+  const offscreenCanvas = document.createElement('canvas');
+  offscreenCanvas.width = GRID_SIZE;
+  offscreenCanvas.height = GRID_SIZE;
+  const offscreenCtx = offscreenCanvas.getContext('2d');
+  const offscreenImage = offscreenCtx.createImageData(GRID_SIZE, GRID_SIZE);
 
-  function resetRng() {
-    const p = getParams();
-    rng = M.createRng(p.seed);
+  function getPos() {
+    return {
+      xMm: clamp(n('x'), -60, 60),
+      yMm: clamp(n('y'), -60, 60),
+    };
   }
 
   function clearData() {
     window.events = [];
     window.totalEvents = 0;
-    trueEvents = 0;
-    randomEvents = 0;
-    eventKinds = [];
-    lastEventMeta = null;
-    gridSize = clamp(parseInt($('gridSize').value, 10) || 64, 64, 128);
-    grid = M.createBackprojectionGrid(gridSize);
-    resetRng();
+    lastEvent = null;
+    activeFlight = null;
+    grid = M.createBackprojectionGrid(GRID_SIZE);
+    rng = M.createRng(2026);
   }
 
-  function changePlayback(delta) {
-    let idx = playbackRates.indexOf(window.playbackRate);
-    if (idx < 0) idx = 4;
-    window.playbackRate = playbackRates[Math.max(0, Math.min(playbackRates.length - 1, idx + delta))];
-    $('playRate').textContent = 'Playback: ' + window.playbackRate + '×';
-    $('playSlower').disabled = window.playbackRate === playbackRates[0];
-    $('playFaster').disabled = window.playbackRate === playbackRates[playbackRates.length - 1];
-  }
-
-  function syncHotspotVisibility() {
-    const isTwo = $('hotspotMode').value === 'two';
-    const h2Wrap = $('hotspot2Controls');
-    if (h2Wrap) h2Wrap.hidden = !isTwo;
-    const h1Title = $('hotspot1Title');
-    if (h1Title) h1Title.textContent = isTwo ? 'Hotspot 1 position' : 'Hotspot position';
-  }
-
-  function recordSingleEvent() {
-    const p = getParams();
+  function buildEventRecord() {
+    const { xMm, yMm } = getPos();
+    const sx = xMm * MM_TO_PX;
+    const sy = -yMm * MM_TO_PX;
     const ev = M.sampleEvent({
-      mode: p.mode,
-      hotspot1: [p.x1 * MM_TO_PX, -p.y1 * MM_TO_PX],
-      hotspot2: [p.x2 * MM_TO_PX, -p.y2 * MM_TO_PX],
-      detectorCount: p.detectorCount,
+      mode: 'single',
+      hotspot1: [sx, sy],
+      detectorCount: DETECTOR_COUNT,
       ringRadius: RING_R,
       detectorRadius: DET_R,
-      scatterFraction: p.scatterFraction,
+      scatterFraction: 0,
     }, rng);
 
-    window.totalEvents += 1;
-    if (ev.kind === 'true') trueEvents += 1;
-    else randomEvents += 1;
+    const d1Px = Math.hypot(ev.rawP1[0] - sx, ev.rawP1[1] - sy);
+    const d2Px = Math.hypot(ev.rawP2[0] - sx, ev.rawP2[1] - sy);
+    const firstIs1 = d1Px <= d2Px;
+    const dNearPx = firstIs1 ? d1Px : d2Px;
+    const dFarPx = firstIs1 ? d2Px : d1Px;
+    const nearP = firstIs1 ? ev.p1 : ev.p2;
+    const farP = firstIs1 ? ev.p2 : ev.p1;
+    const nearRaw = firstIs1 ? ev.rawP1 : ev.rawP2;
+    const farRaw = firstIs1 ? ev.rawP2 : ev.rawP1;
+    const dtPs = ((dFarPx - dNearPx) / MM_TO_PX) / C_MM_PER_PS;
 
+    window.totalEvents += 1;
     window.events.push([ev.p1[0], ev.p1[1], ev.p2[0], ev.p2[1]]);
-    eventKinds.push(ev.kind);
     if (window.events.length > MAX_DISPLAY_LINES) {
       window.events.shift();
-      eventKinds.shift();
     }
-    lastEventMeta = ev;
-    M.accumulateLOR(grid, gridSize, FOV_RADIUS_PX, ev.p1[0], ev.p1[1], ev.p2[0], ev.p2[1], 1);
+    M.accumulateLOR(grid, GRID_SIZE, FOV_RADIUS_PX, ev.p1[0], ev.p1[1], ev.p2[0], ev.p2[1], 1);
+
+    lastEvent = {
+      sx,
+      sy,
+      nearP,
+      farP,
+      nearRaw,
+      farRaw,
+      dNearPx,
+      dFarPx,
+      dtPs,
+    };
+    return lastEvent;
+  }
+
+  function startFlight(rec) {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    activeFlight = {
+      ...rec,
+      distPx: reduced ? rec.dFarPx + 10 : 0,
+    };
   }
 
   function event() {
-    recordSingleEvent();
+    const rec = buildEventRecord();
+    startFlight(rec);
     update();
   }
   window.event = event;
 
   function collectBatch() {
-    const p = getParams();
-    for (let i = 0; i < p.batchCount; i++) {
-      recordSingleEvent();
+    let rec = null;
+    for (let i = 0; i < 200; i++) {
+      rec = buildEventRecord();
     }
+    if (rec) startFlight(rec);
     update();
   }
 
-  // Perceptually clear dark-teal -> teal -> amber -> warm-white colormap for unfiltered backprojection
   function colorMap(t) {
     const v = clamp(t, 0, 1);
     if (v <= 0) return [17, 45, 50];
@@ -156,17 +154,9 @@
     ];
   }
 
-  function drawHeatmap(p) {
+  function drawHeatmap() {
     const w = bpCanvas.width;
     const h = bpCanvas.height;
-    if (offscreenCanvas.width !== gridSize || offscreenCanvas.height !== gridSize) {
-      offscreenCanvas.width = gridSize;
-      offscreenCanvas.height = gridSize;
-      offscreenImage = offscreenCtx.createImageData(gridSize, gridSize);
-    } else if (!offscreenImage) {
-      offscreenImage = offscreenCtx.createImageData(gridSize, gridSize);
-    }
-
     const stats = M.gridStats(grid);
     const maxVal = stats.maxVal;
     const data = offscreenImage.data;
@@ -186,7 +176,7 @@
     bpCtx.imageSmoothingEnabled = false;
     bpCtx.drawImage(offscreenCanvas, 0, 0, w, h);
 
-    // Subtle circular body cross-section outline for spatial context
+    // Subtle body cross-section outline for spatial reference
     const pxPerMm = w / (2 * FOV_RADIUS_MM);
     bpCtx.save();
     bpCtx.strokeStyle = 'rgba(255,255,255,0.28)';
@@ -197,150 +187,133 @@
     bpCtx.stroke();
     bpCtx.restore();
 
-    // Optional separate ground-truth overlay (never rendered as reconstructed data)
-    if ($('showTruth').checked) {
-      const drawMarker = (xMm, yMm, label) => {
-        const mx = (xMm + FOV_RADIUS_MM) * pxPerMm;
-        const my = (FOV_RADIUS_MM - yMm) * pxPerMm;
-        bpCtx.save();
-        bpCtx.strokeStyle = '#111c20';
-        bpCtx.lineWidth = 3;
-        bpCtx.beginPath();
-        bpCtx.arc(mx, my, 6, 0, Math.PI * 2);
-        bpCtx.stroke();
-        bpCtx.strokeStyle = '#ffffff';
-        bpCtx.lineWidth = 1.5;
-        bpCtx.beginPath();
-        bpCtx.moveTo(mx - 10, my);
-        bpCtx.lineTo(mx + 10, my);
-        bpCtx.moveTo(mx, my - 10);
-        bpCtx.lineTo(mx, my + 10);
-        bpCtx.stroke();
-        bpCtx.font = 'bold 11px system-ui, sans-serif';
-        bpCtx.fillStyle = '#ffffff';
-        bpCtx.fillText(label, mx + 9, my - 7);
-        bpCtx.restore();
-      };
-      drawMarker(p.x1, p.y1, p.mode === 'two' ? 'H1' : 'True');
-      if (p.mode === 'two') drawMarker(p.x2, p.y2, 'H2');
-    }
-
-    $('bpMax').textContent = maxVal > 0 ? Math.round(maxVal) + ' LORs' : '0 LORs';
-    $('bpGridInfo').textContent = gridSize + '×' + gridSize + ' px · FOV ±' + FOV_RADIUS_MM + ' mm';
+    $('bpMax').textContent = maxVal > 0 ? Math.round(maxVal) + ' crossings' : '0 crossings';
   }
 
   function meter(x, y, label, val) {
-    el('rect', { x, y, width: 132, height: 48, rx: 6, fill: '#245b60' });
-    el('text', { x: x + 9, y: y + 16, fill: '#d4e9e5', 'font-size': 10.5 }, label);
-    el('text', { x: x + 9, y: y + 36, fill: 'white', 'font-size': 16, 'font-weight': 600 }, val);
+    el('rect', { x, y, width: 132, height: 50, rx: 6, fill: '#245b60' });
+    el('text', { x: x + 9, y: y + 17, fill: '#d4e9e5', 'font-size': 10.5 }, label);
+    el('text', { x: x + 9, y: y + 38, fill: 'white', 'font-size': 16.5, 'font-weight': 600 }, val);
   }
 
-  function drawRing(p) {
+  function drawRing() {
+    const { xMm, yMm } = getPos();
+    const hx = CX + xMm * MM_TO_PX;
+    const hy = CY - yMm * MM_TO_PX;
+
     svg.replaceChildren();
     el('circle', { cx: CX, cy: CY, r: RING_R, fill: '#d4e9e5', stroke: '#245b60', 'stroke-width': 8 });
     el('ellipse', { cx: CX, cy: CY, rx: 115, ry: 99, fill: '#aabfbb' });
 
-    // Evenly spaced detectors around the ring
-    const N = p.detectorCount;
-    const detRadiusPx = N > 80 ? 2.6 : N > 48 ? 3.5 : 4.5;
-    for (let j = 0; j < N; j++) {
-      const a = (j * 2 * Math.PI) / N;
-      const dx = CX + DET_R * Math.cos(a);
-      const dy = CY + DET_R * Math.sin(a);
-      dot(dx, dy, detRadiusPx, '#245b60');
+    // 48 evenly spaced gamma detectors
+    for (let j = 0; j < DETECTOR_COUNT; j++) {
+      const a = (j * 2 * Math.PI) / DETECTOR_COUNT;
+      dot(CX + DET_R * Math.cos(a), CY + DET_R * Math.sin(a), 4.5, '#245b60');
     }
 
-    // Accumulated lines of response (recent 160)
-    for (let i = 0; i < window.events.length; i++) {
+    // Past lines of response (skip the very last one while its photons are still in flight)
+    const inFlight = activeFlight && activeFlight.distPx < activeFlight.dFarPx;
+    const pastCount = inFlight ? Math.max(0, window.events.length - 1) : window.events.length;
+    for (let i = 0; i < pastCount; i++) {
       const [a, b, c, d] = window.events[i];
-      if (eventKinds[i] === 'random') {
-        el('line', {
-          x1: CX + a,
-          y1: CY + b,
-          x2: CX + c,
-          y2: CY + d,
-          stroke: '#6c4d8a',
-          'stroke-width': 0.9,
-          'stroke-dasharray': '4 3',
-          opacity: 0.75,
+      line(CX + a, CY + b, CX + c, CY + d, '#147d78', 0.85);
+    }
+
+    // Draggable tracer hotspot with soft glow
+    el('circle', { cx: hx, cy: hy, r: 14, fill: 'rgba(209, 138, 39, 0.28)' });
+    el('circle', { cx: hx, cy: hy, r: 8, fill: '#d18a27', stroke: '#173d41', 'stroke-width': 1.5, style: 'cursor:grab' });
+
+    // Latest event: either animating two opposite 511 keV gamma photons or showing completed LOR
+    if (activeFlight) {
+      const f = activeFlight;
+      const ox = CX + f.sx;
+      const oy = CY + f.sy;
+      const ux1 = (f.nearRaw[0] - f.sx) / f.dNearPx;
+      const uy1 = (f.nearRaw[1] - f.sy) / f.dNearPx;
+      const ux2 = (f.farRaw[0] - f.sx) / f.dFarPx;
+      const uy2 = (f.farRaw[1] - f.sy) / f.dFarPx;
+
+      const nearArrived = f.distPx >= f.dNearPx;
+      const farArrived = f.distPx >= f.dFarPx;
+
+      // Brief annihilation flash near start
+      if (f.distPx < 28) {
+        el('circle', {
+          cx: ox,
+          cy: oy,
+          r: 8 + f.distPx * 0.45,
+          fill: 'none',
+          stroke: '#fff7d6',
+          'stroke-width': 2.5,
+          opacity: Math.max(0, 1 - f.distPx / 28),
         });
+      }
+
+      if (!farArrived) {
+        // Photon 1 (towards nearer detector)
+        const d1 = Math.min(f.distPx, f.dNearPx);
+        const p1x = ox + ux1 * d1;
+        const p1y = oy + uy1 * d1;
+        line(ox, oy, p1x, p1y, '#d18a27', 2);
+        if (!nearArrived) {
+          dot(p1x, p1y, 5, '#fff7d6');
+          el('circle', { cx: p1x, cy: p1y, r: 5, fill: 'none', stroke: '#b56b25', 'stroke-width': 2 });
+        }
+
+        // Photon 2 (towards farther detector)
+        const d2 = Math.min(f.distPx, f.dFarPx);
+        const p2x = ox + ux2 * d2;
+        const p2y = oy + uy2 * d2;
+        line(ox, oy, p2x, p2y, '#d18a27', 2);
+        dot(p2x, p2y, 5, '#fff7d6');
+        el('circle', { cx: p2x, cy: p2y, r: 5, fill: 'none', stroke: '#b56b25', 'stroke-width': 2 });
+
+        if (nearArrived) {
+          dot(CX + f.nearP[0], CY + f.nearP[1], 7.5, '#d18a27');
+          el('text', {
+            x: CX + f.nearP[0] * 1.12,
+            y: CY + f.nearP[1] * 1.12 + 4,
+            fill: '#173d41',
+            'font-size': 11,
+            'font-weight': 700,
+            'text-anchor': 'middle',
+          }, '1st');
+        }
       } else {
-        line(CX + a, CY + b, CX + c, CY + d, '#147d78', 0.85);
+        // Both photons arrived: highlight line of response and both detectors
+        line(CX + f.nearP[0], CY + f.nearP[1], CX + f.farP[0], CY + f.farP[1], '#b56b25', 2.5);
+        dot(CX + f.nearP[0], CY + f.nearP[1], 7, '#d18a27');
+        dot(CX + f.farP[0], CY + f.farP[1], 7, '#d18a27');
       }
     }
 
-    // Highlight latest accepted coincidence pair
-    const last = window.events.at(-1);
-    if (last) {
-      const [a, b, c, d] = last;
-      const isRand = lastEventMeta && lastEventMeta.kind === 'random';
-      const strokeColor = isRand ? '#7a44a6' : '#b56b25';
-      el('line', {
-        x1: CX + a,
-        y1: CY + b,
-        x2: CX + c,
-        y2: CY + d,
-        stroke: strokeColor,
-        'stroke-width': 2.5,
-        'stroke-dasharray': isRand ? '6 4' : null,
-      });
-      dot(CX + a, CY + b, 6.5, isRand ? '#7a44a6' : '#d18a27');
-      dot(CX + c, CY + d, 6.5, isRand ? '#7a44a6' : '#d18a27');
-    }
+    // Status readouts on right side of ring
+    meter(408, 42, 'COINCIDENCES', String(window.totalEvents));
+    meter(408, 104, 'PHOTON ENERGY', '511 keV');
+    const dtLabel = lastEvent ? Math.round(lastEvent.dtPs) + ' ps' : '0 ps';
+    meter(408, 166, 'ARRIVAL GAP Δt', dtLabel);
 
-    // True hotspot overlay ONLY when explicitly toggled on
-    if ($('showTruth').checked) {
-      const drawTrue = (xMm, yMm, label) => {
-        const px = CX + xMm * MM_TO_PX;
-        const py = CY - yMm * MM_TO_PX;
-        el('circle', { cx: px, cy: py, r: 8, fill: '#d18a27', stroke: '#111c20', 'stroke-width': 1.5 });
-        el('text', { x: px + 11, y: py + 4, fill: '#111c20', 'font-size': 11, 'font-weight': 700 }, label);
-      };
-      drawTrue(p.x1, p.y1, p.mode === 'two' ? 'H1' : 'True');
-      if (p.mode === 'two') drawTrue(p.x2, p.y2, 'H2');
-    }
+    text(408, 250, 'Two opposite gamma');
+    text(408, 270, 'photons travel at c.');
+    text(408, 304, 'Closer detector fires');
+    text(408, 324, 'first, giving Δt.');
+    text(408, 358, 'Drag orange hotspot');
 
-    // Right-side status meters inside the ring SVG
-    meter(408, 38, 'COINCIDENCES', String(window.totalEvents));
-    meter(408, 96, 'TRUE PAIRS', String(trueEvents));
-    meter(408, 154, 'RANDOM / SCATTER', String(randomEvents));
-    meter(408, 212, 'PHOTON ENERGY', '511 keV');
-
-    text(408, 286, N + ' detectors');
-    text(408, 306, 'Δθ ≈ ' + (360 / N).toFixed(1) + '° per bin');
-    if (lastEventMeta) {
-      text(408, 338, lastEventMeta.kind === 'random' ? 'Last: random pair' : 'Last: true pair');
-      text(408, 356, 'Det ' + lastEventMeta.det1 + ' and ' + lastEventMeta.det2);
-    } else {
-      text(408, 338, 'Collect an event or');
-      text(408, 356, 'a batch to begin');
-    }
-
-    text(30, 412, 'Detector ring · teal: true LORs · dashed violet: random/scatter LORs');
+    text(36, 412, 'Detector ring · body cross-section · line of response');
   }
 
   function update() {
     window.OSCUtils.updateRangeLabels();
-    syncHotspotVisibility();
-    const p = getParams();
-    drawRing(p);
-    drawHeatmap(p);
-    const posText = p.mode === 'two'
-      ? 'H1 (' + p.x1 + ', ' + p.y1 + ') mm · H2 (' + p.x2 + ', ' + p.y2 + ') mm'
-      : 'Hotspot: (' + p.x1 + ', ' + p.y1 + ') mm';
+    const { xMm, yMm } = getPos();
+    drawRing();
+    drawHeatmap();
+    const dtNote = lastEvent ? ' · Last Δt: ' + Math.round(lastEvent.dtPs) + ' ps' : '';
     setResult(
       'Total coincidences: ' + window.totalEvents +
       ' · Displayed lines: ' + window.events.length +
-      ' · True: ' + trueEvents +
-      ' · Random/scatter: ' + randomEvents +
-      ' · ' + posText
+      ' · Hotspot: (' + xMm + ', ' + yMm + ') mm' + dtNote
     );
   }
-
-  // Event bindings
-  $('playSlower').onclick = () => changePlayback(-1);
-  $('playFaster').onclick = () => changePlayback(1);
-  changePlayback(0);
 
   $('run').onclick = () => {
     run = !run;
@@ -354,34 +327,15 @@
     $('run').textContent = 'Start scan';
     update();
   };
-  $('newSeed').onclick = () => {
-    const next = Math.floor(Math.random() * 90000) + 1000;
-    $('seed').value = String(next);
-    clearData();
-    update();
-  };
 
-  // Controls that invalidate accumulated detections when changed
-  for (const id of ['x', 'y', 'x2', 'y2', 'hotspotMode', 'detectors', 'gridSize', 'scatter', 'seed']) {
-    const elNode = $(id);
-    if (elNode) {
-      elNode.addEventListener('input', () => {
-        clearData();
-        update();
-      });
-      elNode.addEventListener('change', () => {
-        clearData();
-        update();
-      });
-    }
+  for (const id of ['x', 'y']) {
+    $(id).addEventListener('input', () => {
+      clearData();
+      update();
+    });
   }
 
-  // Display-only controls
-  $('activity').addEventListener('input', update);
-  $('batchCount').addEventListener('input', () => window.OSCUtils.updateRangeLabels());
-  $('showTruth').addEventListener('change', update);
-
-  // Dragging works when truth overlay is visible
+  // Always allow dragging the tracer hotspot inside the body cross-section
   let dragging = false;
   svg.style.touchAction = 'none';
   function pointerToSvg(e) {
@@ -391,7 +345,6 @@
     return pt.matrixTransform(svg.getScreenCTM().inverse());
   }
   svg.onpointerdown = e => {
-    if (!$('showTruth').checked) return;
     const pt = pointerToSvg(e);
     if (Math.hypot(pt.x - CX, pt.y - CY) < 125) {
       dragging = true;
@@ -412,17 +365,30 @@
   };
   svg.onpointerup = svg.onpointercancel = () => { dragging = false; };
 
-  // Animation loop honoring playbackRate
   let lastNow = performance.now();
   function tick(now) {
     const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000)) * window.playbackRate;
     lastNow = now;
+
+    let needRedraw = false;
+    if (activeFlight && activeFlight.distPx < activeFlight.dFarPx) {
+      activeFlight.distPx += dt * FLIGHT_SPEED_PX;
+      needRedraw = true;
+    }
+
     if (run) {
-      acc += dt * n('activity');
-      if (acc > 0.8) {
+      acc += dt;
+      if (acc > 0.65) {
         acc = 0;
-        event();
+        const rec = buildEventRecord();
+        startFlight(rec);
+        update();
+        needRedraw = false;
       }
+    }
+
+    if (needRedraw) {
+      drawRing();
     }
     requestAnimationFrame(tick);
   }

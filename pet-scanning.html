@@ -19,9 +19,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/pet-scanning.html#resource","url":"https://open-science-learning.github.io/pet-scanning.html","name":"PET Scanning Physics Simulation","description":"Explore positron emission tomography (PET). Detect coincident 511 keV photons, inspect lines of response, and build an unfiltered backprojection heatmap.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
 <link rel="stylesheet" href="lab-base.css">
 <style>
-.tool-page{max-width:1400px}
-.tool button,.tool input,.tool select{touch-action:manipulation}
-.pet-workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:stretch;margin:12px 0}
+.tool-page{max-width:1360px}
+.tool button,.tool input{touch-action:manipulation}
+.pet-workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:stretch;margin:12px 0}
 .pet-panel{min-width:0;background:#eef5f4;padding:12px;border-radius:10px;display:flex;flex-direction:column}
 .pet-panel h2{font-size:14px;font-weight:700;margin:0 0 8px;color:#173d41}
 .pet-panel svg{display:block;width:100%;height:auto;max-width:none;margin:0;border-radius:8px;background:#eef5f4}
@@ -29,22 +29,12 @@
 #bp-canvas{display:block;width:100%;max-width:340px;aspect-ratio:1/1;border-radius:8px;border:1px solid #b5cbc7;image-rendering:pixelated;background:#112d32}
 .bp-legend{display:flex;align-items:center;gap:8px;width:100%;max-width:340px;font-size:12px;color:#2c4c50}
 .bp-bar{flex:1;height:10px;border-radius:999px;background:linear-gradient(90deg,#112d32 0%,#147d78 35%,#d18a27 70%,#fff7d6 100%)}
-.bp-note{font-size:12px;color:#35565a;margin:4px 0 0;text-align:center;line-height:1.35}
+.bp-note{font-size:12px;color:#35565a;margin:4px 0 0;text-align:center;line-height:1.4;max-width:340px}
 .pet-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.playback-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:6px 10px;background:#e5efed;border-radius:8px}
-.playback-controls button{padding:6px 11px}
-.playback-controls span{font-size:13px;font-weight:600}
-.pet-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;background:#f4f9f8;border:1px solid #d4e5e2;border-radius:10px;padding:12px;margin:12px 0}
-.pet-group{min-width:0;display:flex;flex-direction:column;gap:6px}
-.pet-group-title{font-size:13px;font-weight:700;color:#173d41;margin:0 0 2px}
-.pet-group label{margin:0;font-size:13px}
-.pet-group input[type=range]{margin:2px 0 4px}
-.pet-group select,.pet-group input[type=number]{width:100%;max-width:220px;padding:6px 8px;border:1px solid #9ab7b2;border-radius:6px;background:#fff;color:#173d41;font-size:14px}
-.pet-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pet-inline input[type=number]{max-width:110px}
-.pet-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#173d41;cursor:pointer;margin-top:4px}
-.pet-check input{width:auto;margin:0}
-.pet-group[hidden]{display:none}
+.pet-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;background:#f4f9f8;border:1px solid #d4e5e2;border-radius:10px;padding:12px;margin:12px 0}
+.pet-control{min-width:0}
+.pet-control label{margin:0;font-size:14px}
+.pet-control input[type=range]{margin:4px 0 6px}
 @media(max-width:900px){.pet-workspace{grid-template-columns:1fr}.tool-page{padding:12px}}
 </style>
 </head><body>
@@ -53,105 +43,53 @@
 <section class="tool">
 <div class="eyebrow">Nuclear physics</div>
 <h1>PET scanning laboratory</h1>
-<p>Collect coincident 511 keV photon pairs from one or two simulated tracer hotspots, inspect the discrete lines of response (LORs), and build an unfiltered backprojection heatmap.</p>
+<p>Move the tracer hotspot inside the body, watch pairs of opposite 511 keV gamma photons reach the detector ring, and see how many detections build a composite image.</p>
 
 <div class="pet-workspace">
   <div class="pet-panel">
-    <h2>Detector ring and lines of response</h2>
-    <svg id="viz" viewBox="0 0 560 430" role="img" aria-label="PET detector ring and lines of response"></svg>
+    <h2>Scanner ring and photon detection</h2>
+    <svg id="viz" viewBox="0 0 560 430" role="img" aria-label="PET detector ring and gamma photon pairs"></svg>
   </div>
   <div class="pet-panel">
-    <h2>Unfiltered backprojection heatmap</h2>
+    <h2>Composite image</h2>
     <div class="bp-wrap">
-      <canvas id="bp-canvas" width="256" height="256" aria-label="Unfiltered backprojection heatmap"></canvas>
-      <div class="bp-legend"><span>0</span><div class="bp-bar" aria-hidden="true"></div><span id="bpMax">0 LORs</span></div>
-      <p class="bp-note"><strong id="bpGridInfo">64×64 px · FOV ±110 mm</strong><br>Illustrative unfiltered backprojection only (not clinical reconstruction). Ground truth stays hidden unless you turn on the separate overlay below.</p>
+      <canvas id="bp-canvas" width="256" height="256" aria-label="Composite PET image"></canvas>
+      <div class="bp-legend"><span>Low</span><div class="bp-bar" aria-hidden="true"></div><span id="bpMax">0 crossings</span></div>
+      <p class="bp-note">Each detected pair adds a line across the image. Where many lines overlap, a bright spot reveals where the tracer concentrated.</p>
     </div>
   </div>
 </div>
 
 <div class="pet-actions">
   <button type="button" id="run">Start / pause scan</button>
-  <button type="button" id="event">Single coincidence</button>
-  <button type="button" id="collectBatch">Collect batch</button>
-  <button type="button" id="reset">Clear detections</button>
-  <div class="playback-controls">
-    <button type="button" id="playSlower">− Slower</button>
-    <button type="button" id="playFaster">+ Faster</button>
-    <span id="playRate" aria-live="polite">Playback: 1×</span>
-  </div>
+  <button type="button" id="event">Single event</button>
+  <button type="button" id="collectBatch">Build image (+200)</button>
+  <button type="button" id="reset">Clear</button>
 </div>
 
 <p class="result" id="result" aria-live="polite"></p>
 
 <div class="pet-controls">
-  <div class="pet-group">
-    <p class="pet-group-title">Phantom and overlay</p>
-    <label for="hotspotMode">Hotspot mode</label>
-    <select id="hotspotMode">
-      <option value="single">One hotspot</option>
-      <option value="two">Two hotspots</option>
-    </select>
-    <label class="pet-check" for="showTruth">
-      <input id="showTruth" type="checkbox">
-      <span>Show true hotspot overlay</span>
-    </label>
-    <label for="activity">Relative tracer activity <output id="activityo"></output></label>
-    <input id="activity" type="range" min="1" max="10" step="1" value="5" data-unit="">
-  </div>
-
-  <div class="pet-group">
-    <p class="pet-group-title" id="hotspot1Title">Hotspot position</p>
+  <div class="pet-control">
     <label for="x">Hotspot x position <output id="xo"></output></label>
     <input id="x" type="range" min="-60" max="60" step="1" value="25" data-unit="mm">
+  </div>
+  <div class="pet-control">
     <label for="y">Hotspot y position <output id="yo"></output></label>
     <input id="y" type="range" min="-60" max="60" step="1" value="-15" data-unit="mm">
   </div>
-
-  <div class="pet-group" id="hotspot2Controls" hidden>
-    <p class="pet-group-title">Hotspot 2 position</p>
-    <label for="x2">Hotspot 2 x position <output id="x2o"></output></label>
-    <input id="x2" type="range" min="-60" max="60" step="1" value="-30" data-unit="mm">
-    <label for="y2">Hotspot 2 y position <output id="y2o"></output></label>
-    <input id="y2" type="range" min="-60" max="60" step="1" value="20" data-unit="mm">
-  </div>
-
-  <div class="pet-group">
-    <p class="pet-group-title">Scanner and batch</p>
-    <label for="detectors">Detectors (even) <output id="detectorso"></output></label>
-    <input id="detectors" type="range" min="16" max="128" step="2" value="48" data-unit="">
-    <label for="batchCount">Batch size <output id="batchCounto"></output></label>
-    <input id="batchCount" type="range" min="10" max="5000" step="10" value="500" data-unit="events">
-    <label for="gridSize">Heatmap grid</label>
-    <select id="gridSize">
-      <option value="64" selected>64 × 64 pixels</option>
-      <option value="96">96 × 96 pixels</option>
-      <option value="128">128 × 128 pixels</option>
-    </select>
-  </div>
-
-  <div class="pet-group">
-    <p class="pet-group-title">Contamination and seed</p>
-    <label for="scatter">Random / scatter fraction <output id="scattero"></output></label>
-    <input id="scatter" type="range" min="0" max="0.4" step="0.05" value="0" data-unit="">
-    <label for="seed">Random seed</label>
-    <div class="pet-inline">
-      <input id="seed" type="number" min="1" max="999999" step="1" value="2026">
-      <button type="button" id="newSeed">New seed</button>
-    </div>
-  </div>
 </div>
 
-<p class="challenge">Challenge: Keep the hotspot fixed and collect one coincidence. Can one line locate the source uniquely? Collect ten more, then collect a batch of 500 events and inspect the heatmap. Next, switch to two hotspots and test how random/scatter contamination reduces contrast before turning on the true hotspot overlay.</p>
+<p class="challenge">Challenge: Keep the hotspot off-centre and trigger one event. Notice which detector fires first, and ask yourself: can one line locate the source uniquely? Now build the image with 200 events, then move the hotspot somewhere else and repeat.</p>
 
 <details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
-    <p>A PET radiotracer emits a positron in beta-plus decay. The scanner does not detect the emission site directly: the positron travels a short distance before annihilating with a nearby electron. In the ideal case of annihilation at rest, their rest energy converts into two opposite gamma photons, each with the rest energy of one electron.</p>
+    <p>In a PET scan, a patient is injected with a small dose of a radioactive tracer (such as a glucose-like molecule tagged with fluorine-18). Different parts of the body absorb the tracer at different concentrations: tissues with high metabolic activity take up more of it, creating a hotspot.</p>
+    <p>The tracer decays by emitting positrons (the antimatter counterparts of electrons). Within a short distance, each positron meets an electron and undergoes annihilation. Their combined rest energy converts into two high-energy gamma photons travelling in opposite directions, each carrying:</p>
     <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>γ</mi></msub><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup><mo>≈</mo><mn>511</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">V</mi></mrow></mrow></math></p>
-    <p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>m</mi><mi>e</mi></msub></math> is the electron mass and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> is the speed of light. When two detectors register photons within the coincidence window, they define a line of response (LOR) connecting their centres. Because each detector has finite angular width, binning shifts the true intersection slightly and limits spatial resolution.</p>
-    <p>One line alone cannot locate an annihilation uniquely because the event could have occurred anywhere along that chord. Collecting many isotropic pairs and adding each LOR onto a pixel grid produces an unfiltered backprojection heatmap. Bright peaks form where true LORs cross repeatedly, while the faint radiating streaks arise from the classic <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mi>r</mi></mrow></math> blur of unfiltered backprojection.</p>
-    <p>This two-dimensional model shows true pairs and an optional, separately labelled random or scatter contamination fraction. Unfiltered backprojection is illustrative and is not clinical reconstruction: real PET scanners apply filtering or iterative reconstruction, attenuation correction, and often time-of-flight (TOF) information to sharpen images and suppress background haze.</p>
+    <p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>m</mi><mi>e</mi></msub></math> is the electron mass and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> is the speed of light. A ring of gamma detectors surrounds the patient. When two detectors register photons almost simultaneously, they define a line of response passing through the annihilation site.</p>
+    <p>Because both photons travel at speed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>, the photon heading toward the nearer side of the ring arrives slightly earlier by a tiny time difference <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>t</mi></mrow></math>. In time-of-flight PET, this arrival gap narrows down where along the line the annihilation happened by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>c</mi><mspace width="0.167em"></mspace><mi>Δ</mi><mi>t</mi></mrow></math>. Even with fast detectors, one event still leaves uncertainty, so the scanner combines many detections from different angles into a composite image. This simplified two-dimensional model uses unfiltered backprojection to illustrate how overlapping lines reveal the hotspot; clinical scanners apply further filtering and corrections to sharpen the final image.</p>
   </div>
 </details>
 </section>
@@ -170,6 +108,6 @@
 <script src="lab-format.js"></script>
 <script src="lab-svg.js"></script>
 <script src="stage7e-models.js?v=1"></script>
-<script src="pet-scanning.js?v=1"></script>
+<script src="pet-scanning.js?v=2"></script>
 <script src="lab-common.js" defer></script>
 </body></html>
