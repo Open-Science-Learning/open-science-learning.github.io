@@ -45,9 +45,10 @@ try {
 
     await page.goto(base + 'circuit-builder.html', { waitUntil: 'networkidle' });
 
-    // No obsolete #move or #wire buttons
+    // No obsolete #move, #wire, or #wireSelect controls
     assert.equal(await page.locator('#move').count(), 0);
     assert.equal(await page.locator('#wire').count(), 0);
+    assert.equal(await page.locator('#wireSelect').count(), 0);
 
     // Desktop sidebar sits to the right of the main board without shrinking it
     if (vp.width === 1440) {
@@ -60,7 +61,8 @@ try {
       assert.ok(boxes.sidebarLeft >= boxes.boardRight - 2, 'Sidebar should sit to the right of the board on desktop');
     }
 
-    // Default state: flow Off, pause disabled, zero particles
+    // Default state: flow Off, pause disabled, undo disabled, zero particles
+    assert.equal(await page.locator('#undo').isDisabled(), true);
     assert.equal(await page.locator('#flowOff').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('#flowPause').isDisabled(), true);
     assert.equal(await page.locator('[data-flow-particle]').count(), 0);
@@ -160,9 +162,43 @@ try {
     assert.deepEqual(rmAfter.coords, rmBefore.coords, 'reduced motion markers must remain static');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
-    // Clear resets to zero particles even while flow mode is active
+    // Select component + Backspace removes it; Ctrl+Z restores it; Delete removes it; Undo button restores it
+    await page.locator('#parallel').click();
+    assert.equal(await page.locator('#undo').isDisabled(), false);
+    const partsBeforeDel = await page.evaluate(() => parts.length);
+    await page.locator('[data-part="1"]').click();
+    assert.equal(await page.locator('[data-part="1"]').getAttribute('data-selected'), 'true');
+    await page.keyboard.press('Backspace');
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel - 1, 'Backspace must remove selected component');
+    await page.keyboard.press('Control+z');
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Ctrl+Z must undo component removal');
+    await page.locator('[data-part="2"]').click();
+    assert.equal(await page.locator('[data-part="2"]').getAttribute('data-selected'), 'true');
+    await page.keyboard.press('Delete');
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel - 1, 'Delete must remove selected component');
+    await page.locator('#undo').click();
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore removed component');
+    // Clicking a wire directly still highlights it in orange
+    await page.locator('#board').scrollIntoViewIfNeeded();
+    const wirePt = await page.evaluate(() => {
+      const l = document.querySelector('[data-wire="0"]');
+      const svg = document.getElementById('board');
+      const pt = svg.createSVGPoint();
+      pt.x = (Number(l.getAttribute('x1')) + Number(l.getAttribute('x2'))) / 2;
+      pt.y = (Number(l.getAttribute('y1')) + Number(l.getAttribute('y2'))) / 2;
+      const sc = pt.matrixTransform(svg.getScreenCTM());
+      return { x: sc.x, y: sc.y };
+    });
+    await page.mouse.click(wirePt.x, wirePt.y);
+    const wireHighlight = await page.evaluate(() => document.querySelectorAll('#board line[stroke="#c05b13"]').length);
+    assert.ok(wireHighlight > 0, 'Clicking a wire must still highlight it');
+
+    // Clear resets to zero particles even while flow mode is active, and Undo restores it
     await page.locator('#reset').click();
     assert.equal(await page.locator('[data-flow-particle]').count(), 0);
+    await page.locator('#undo').click();
+    assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore cleared circuit');
+    await page.locator('#reset').click();
     await page.locator('#flowOff').click();
 
     assert.equal(errors.length, 0, `${engine} ${vp.width} console/page errors: ${errors.join(' | ')}`);
