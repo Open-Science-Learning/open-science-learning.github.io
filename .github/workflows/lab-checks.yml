@@ -64,6 +64,12 @@ jobs:
         run: |
           node tests/stage7e-models.mjs
           node tests/stage7e-browser.mjs
+      - name: Verify Stage 7F.1 Circuit Builder current flow models and layouts
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage7f1-models.mjs
+          node tests/stage7f1-browser.mjs
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -84,6 +90,13 @@ jobs:
         with:
           name: stage7e-screenshots-${{ matrix.browser }}
           path: stage7e-screenshots/
+          if-no-files-found: warn
+      - name: Upload Stage 7F.1 screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage7f1-screenshots-${{ matrix.browser }}
+          path: stage7f1-screenshots/
           if-no-files-found: warn
       - name: Upload Stage 7B screenshots
         if: always()
