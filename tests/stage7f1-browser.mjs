@@ -179,6 +179,7 @@ try {
     await page.locator('#undo').click();
     assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore removed component');
     // Clicking a wire directly still highlights it in orange
+    await page.locator('#board').scrollIntoViewIfNeeded();
     const wirePt = await page.evaluate(() => {
       const l = document.querySelector('[data-wire="0"]');
       const svg = document.getElementById('board');
