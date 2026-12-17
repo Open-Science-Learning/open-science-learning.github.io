@@ -45,9 +45,10 @@ try {
 
     await page.goto(base + 'circuit-builder.html', { waitUntil: 'networkidle' });
 
-    // No obsolete #move or #wire buttons
+    // No obsolete #move, #wire, or #wireSelect controls
     assert.equal(await page.locator('#move').count(), 0);
     assert.equal(await page.locator('#wire').count(), 0);
+    assert.equal(await page.locator('#wireSelect').count(), 0);
 
     // Desktop sidebar sits to the right of the main board without shrinking it
     if (vp.width === 1440) {
@@ -177,6 +178,10 @@ try {
     assert.equal(await page.evaluate(() => parts.length), partsBeforeDel - 1, 'Delete must remove selected component');
     await page.locator('#undo').click();
     assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore removed component');
+    // Clicking a wire directly still highlights it in orange
+    await page.locator('[data-wire="0"]').first().click();
+    const wireHighlight = await page.evaluate(() => document.querySelectorAll('#board line[stroke="#c05b13"]').length);
+    assert.ok(wireHighlight > 0, 'Clicking a wire must still highlight it');
 
     // Clear resets to zero particles even while flow mode is active, and Undo restores it
     await page.locator('#reset').click();
