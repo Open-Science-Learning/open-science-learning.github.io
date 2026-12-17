@@ -101,6 +101,26 @@ try {
       await audit(page, 'wire-loop-ambiguity', vp.width);
     }
 
+    // Reduced-motion emulation: static direction markers rendered, no active rAF loop, positions unchanged
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#example').click();
+    await page.locator('#flowConventional').click();
+    assert.match(await page.locator('#flowStatus').innerText(), /Reduced motion: static direction markers/);
+    const rmBefore = await page.evaluate(() => ({
+      raf: flowRaf,
+      coords: [...document.querySelectorAll('[data-flow-particle]')].map(e => [e.getAttribute('cx'), e.getAttribute('cy')]),
+    }));
+    assert.equal(rmBefore.raf, null, 'reduced motion must not start requestAnimationFrame loop');
+    assert.ok(rmBefore.coords.length > 8, 'reduced motion must still render static direction markers');
+    await page.waitForTimeout(150);
+    const rmAfter = await page.evaluate(() => ({
+      raf: flowRaf,
+      coords: [...document.querySelectorAll('[data-flow-particle]')].map(e => [e.getAttribute('cx'), e.getAttribute('cy')]),
+    }));
+    assert.equal(rmAfter.raf, null, 'reduced motion must keep rAF null');
+    assert.deepEqual(rmAfter.coords, rmBefore.coords, 'reduced motion markers must remain static');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
     // Clear resets to zero particles even while flow mode is active
     await page.locator('#reset').click();
     assert.equal(await page.locator('[data-flow-particle]').count(), 0);
