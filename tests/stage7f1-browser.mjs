@@ -179,7 +179,16 @@ try {
     await page.locator('#undo').click();
     assert.equal(await page.evaluate(() => parts.length), partsBeforeDel, 'Undo button must restore removed component');
     // Clicking a wire directly still highlights it in orange
-    await page.locator('[data-wire="0"]').first().click();
+    const wirePt = await page.evaluate(() => {
+      const l = document.querySelector('[data-wire="0"]');
+      const svg = document.getElementById('board');
+      const pt = svg.createSVGPoint();
+      pt.x = (Number(l.getAttribute('x1')) + Number(l.getAttribute('x2'))) / 2;
+      pt.y = (Number(l.getAttribute('y1')) + Number(l.getAttribute('y2'))) / 2;
+      const sc = pt.matrixTransform(svg.getScreenCTM());
+      return { x: sc.x, y: sc.y };
+    });
+    await page.mouse.click(wirePt.x, wirePt.y);
     const wireHighlight = await page.evaluate(() => document.querySelectorAll('#board line[stroke="#c05b13"]').length);
     assert.ok(wireHighlight > 0, 'Clicking a wire must still highlight it');
 
