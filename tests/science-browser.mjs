@@ -109,10 +109,10 @@ await lab('transformers',async()=>{
 });
 await lab('stellar-life-cycle',async()=>{
  assert.match(await page.locator('#stageTitle').textContent(),/Interstellar cloud/);
- await page.locator('#pathway button[data-stage-index="3"]').click();
+ await page.locator('#stageTicks button[data-stage-index="3"]').click();
  assert.match(await page.locator('#stageTitle').textContent(),/Red giant/);
  await page.locator('#massSelect').selectOption('25');
- await page.locator('#pathway button[data-stage-index="5"]').click();
+ await page.locator('#stageTicks button[data-stage-index="5"]').click();
  assert.match(await page.locator('#stageTitle').textContent(),/Black hole/);
 });
 check(coverage.size===49,'Scientific test coverage includes all 49 laboratories');

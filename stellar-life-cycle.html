@@ -25,28 +25,34 @@
 .slc-mass-control label{font-size:14px;font-weight:700;color:#173b40;margin:0}
 .slc-mass-control select{font:inherit;padding:9px 10px;border:1px solid #8ea8a3;border-radius:8px;background:#fff;color:#173b40;touch-action:manipulation}
 .slc-actions{display:flex;flex-wrap:wrap;gap:6px}
-.slc-btn{background:#fff;color:#173b40;border:1px solid #8ea8a3;border-radius:8px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.slc-btn{background:#fff;color:#173b40;border:1px solid #8ea8a3;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
 .slc-btn:hover{background:#e1efec}
-.slc-btn:focus-visible,.slc-mass-control select:focus-visible,.slc-step:focus-visible{outline:3px solid #147d78;outline-offset:2px}
+.slc-btn:focus-visible,.slc-mass-control select:focus-visible,.slc-scrubber:focus-visible,.slc-tick:focus-visible{outline:3px solid #147d78;outline-offset:2px}
 .slc-btn.active,.slc-btn[aria-pressed="true"]{background:#147d78;color:#fff;border-color:#147d78}
 .slc-btn:disabled{opacity:.45;cursor:not-allowed}
 .slc-stage-svg{display:block;width:100%;height:auto;border-radius:10px;background:#0f1c24;color:#f0f6fa}
-.slc-pathway-label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#456269;margin:14px 0 8px}
-.slc-pathway{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.slc-step{background:#fff;color:#173b40;border:1px solid #b5cac6;border-radius:8px;padding:8px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;touch-action:manipulation;line-height:1.25}
-.slc-step:hover{background:#e1efec}
-.slc-step.active{background:#147d78;color:#fff;border-color:#147d78}
-.slc-arrow{color:#5e7c82;font-weight:700;font-size:15px;user-select:none}
-.slc-info{background:#fff;border:1px solid #d5e1df;border-radius:10px;padding:12px 14px;margin-top:12px}
-.slc-info h2{font-size:19px;margin:0 0 6px;color:#173b40}
-.slc-info p{margin:5px 0;font-size:15px;line-height:1.5;color:#244348}
+.slc-duration-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #d5e1df;border-radius:10px;padding:10px 14px;margin-top:10px}
+.slc-stage-now{font-size:18px;font-weight:700;color:#173b40;margin:0}
+.slc-duration-pill{font-size:14px;font-weight:600;color:#173b40;background:#e4f1ee;border:1px solid #b5d2cc;border-radius:999px;padding:4px 12px}
+.slc-timeline-wrap{margin-top:12px}
+.slc-scrubber{position:relative;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none;user-select:none}
+.slc-track{position:relative;width:100%;height:8px;background:#cfe0dd;border-radius:999px;overflow:hidden}
+.slc-fill{height:100%;background:#147d78;border-radius:999px;width:0%}
+.slc-thumb{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#147d78;border:3px solid #fff;box-shadow:0 1px 4px rgba(15,28,36,.35);transform:translate(-50%,-50%);left:0%}
+.slc-ticks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slc-tick{background:#fff;color:#173b40;border:1px solid #c0d4d0;border-radius:7px;padding:5px 9px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.slc-tick:hover{background:#e1efec}
+.slc-tick.active{background:#147d78;color:#fff;border-color:#147d78}
+.slc-info{background:#fff;border:1px solid #d5e1df;border-radius:10px;padding:12px 14px;margin-top:10px}
+.slc-info p{margin:4px 0;font-size:15px;line-height:1.5;color:#244348}
 .slc-key{background:#eef5f4;border-left:4px solid #147d78;padding:7px 10px;border-radius:6px;font-size:14px;color:#173b40;margin-top:8px}
 .slc-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle;background:#f6e5cc;color:#76470c}
-.slc-pathway-summary{font-size:14px;color:#335158;margin:10px 0 0}
 @media(max-width:640px){
   .tool-page{padding:12px}
-  .slc-step{font-size:12.5px;padding:7px 9px}
-  .slc-btn{font-size:13px;padding:7px 10px}
+  .slc-stage-now{font-size:16px}
+  .slc-duration-pill{font-size:13px}
+  .slc-tick{font-size:12px;padding:5px 8px}
+  .slc-btn{font-size:13px;padding:7px 11px}
 }
 </style>
 <header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header>
@@ -55,7 +61,7 @@
   <section class="tool">
     <div class="eyebrow">Astrophysics</div>
     <h1>Stellar life cycle</h1>
-    <p>Choose a star’s initial mass and step through its life cycle from birth inside an interstellar cloud to its final remnant.</p>
+    <p>Choose a star’s initial mass and watch its life cycle animate smoothly from an interstellar cloud to its final remnant, with approximate stage durations shown below.</p>
 
     <div class="slc-card">
       <div class="slc-topbar">
@@ -69,29 +75,35 @@
             <option value="25">25 M&#9737; (Very high-mass star)</option>
           </select>
         </div>
-        <div class="slc-actions" role="group" aria-label="Life cycle controls">
-          <button type="button" class="slc-btn" id="prevStage">Previous</button>
-          <button type="button" class="slc-btn" id="playPause" aria-pressed="false">Play</button>
-          <button type="button" class="slc-btn" id="nextStage">Next</button>
-          <button type="button" class="slc-btn" id="resetBtn">Reset</button>
+        <div class="slc-actions" role="group" aria-label="Animation controls">
+          <button type="button" class="slc-btn" id="playPause" aria-pressed="false">Play animation</button>
+          <button type="button" class="slc-btn" id="restartBtn">Restart</button>
         </div>
       </div>
 
-      <svg id="stageSvg" class="slc-stage-svg" viewBox="0 0 820 320" role="img" aria-label="Illustration of the current stage in the star life cycle"></svg>
+      <svg id="stageSvg" class="slc-stage-svg" viewBox="0 0 820 320" role="img" aria-label="Animated illustration of a star evolving from birth to death"></svg>
 
-      <p class="slc-pathway-label">Life cycle stages (click any stage)</p>
-      <div id="pathway" class="slc-pathway" role="group" aria-label="Life cycle stages"></div>
-      <p id="pathwaySummary" class="slc-pathway-summary"></p>
+      <div class="slc-duration-bar" aria-live="polite">
+        <h2 id="stageTitle" class="slc-stage-now">Interstellar cloud</h2>
+        <span id="stageDuration" class="slc-duration-pill">Roughly lasts: A few million years</span>
+      </div>
 
-      <div class="slc-info" aria-live="polite">
-        <h2 id="stageTitle">1. Interstellar cloud</h2>
+      <div class="slc-timeline-wrap">
+        <div id="scrubber" class="slc-scrubber" role="slider" tabindex="0" aria-label="Life cycle animation progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="Interstellar cloud">
+          <div class="slc-track"><div id="scrubFill" class="slc-fill"></div></div>
+          <div id="scrubThumb" class="slc-thumb"></div>
+        </div>
+        <div id="stageTicks" class="slc-ticks" role="group" aria-label="Jump to stage"></div>
+      </div>
+
+      <div class="slc-info">
         <p id="stageSummary"></p>
         <p id="stageKey" class="slc-key"></p>
       </div>
     </div>
 
     <p class="result" id="result"></p>
-    <p class="challenge">Challenge: Step through the full life cycle of a 1 M&#9737; star and then switch to a 15 M&#9737; or 25 M&#9737; star. Compare what happens after each star runs out of hydrogen in its centre, and describe what is left behind at the end.</p>
+    <p class="challenge">Challenge: Watch the full life cycle of a 1 M&#9737; star and note roughly how long each stage lasts. Then switch to a 15 M&#9737; or 25 M&#9737; star and compare both the stable lifetime and what happens after core hydrogen runs out.</p>
 
     <details class="science-explanation">
       <summary>Explain the science</summary>
@@ -101,7 +113,7 @@
         <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mtext>gravity</mtext></msub><mo>=</mo><msub><mi>F</mi><mtext>outward</mtext></msub></mrow></math></p>
         <p>All stars eventually run out of hydrogen fuel in their centre. Once most of the central hydrogen has been converted to helium, the balance changes: less massive stars expand to form <strong>red giants</strong>, while more massive stars expand to form <strong>red supergiants</strong>.</p>
         <p>A red giant from a less massive star sheds its outer layers to form a <strong>planetary nebula</strong> with a hot <strong>white dwarf</strong> star left at its centre. A red supergiant ends much more violently, exploding as a <strong>supernova</strong> that forms a nebula containing hydrogen and new heavier elements while leaving a <strong>neutron star</strong> or a <strong>black hole</strong> at its centre. Over time, the nebula from a supernova may collapse to form new stars with orbiting planets.</p>
-        <p>Note: Star sizes, colours, and durations shown in the diagram are illustrative so every stage from a compact remnant to a red supergiant stays clearly visible.</p>
+        <p>Note: The animation compresses billions of years into seconds so every transition is easy to watch; rough physical durations for each stage are labelled beneath the view. Star sizes and colours are illustrative.</p>
       </div>
     </details>
   </section>
@@ -119,7 +131,7 @@
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>
 <script src="lab-format.js"></script>
-<script src="stage7g-models.js?v=2"></script>
+<script src="stage7g-models.js?v=3"></script>
 <script>
 (() => {
   'use strict';
@@ -129,41 +141,60 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let currentMass = 1;
-  let currentStageIdx = 0;
-  let timerId = null;
+  let progress = 0; // continuous in [0, stages.length - 1]
+  let playing = false;
+  let rafId = null;
+  let lastTime = 0;
+  let ambientPhase = 0;
+  let lastRenderedActiveIdx = -1;
+
+  const STAGES_PER_SECOND = 0.28; // ~3.5s per transition for calm, readable viewing
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(t) { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); }
+
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function mixColor(c1, c2, t) {
+    const a = hexToRgb(c1), b = hexToRgb(c2), u = clamp(t, 0, 1);
+    return 'rgb(' + Math.round(lerp(a[0], b[0], u)) + ',' + Math.round(lerp(a[1], b[1], u)) + ',' + Math.round(lerp(a[2], b[2], u)) + ')';
+  }
 
   function svgEl(tag, attrs, text) {
     const node = document.createElementNS(NS, tag);
     if (attrs) {
-      for (const [k, v] of Object.entries(attrs)) {
-        node.setAttribute(k, String(v));
-      }
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
     }
     if (text !== undefined) node.textContent = text;
     return node;
   }
 
-  function addArrow(parent, x1, y1, x2, y2, color) {
-    parent.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+  function addArrow(parent, x1, y1, x2, y2, color, opacity) {
+    if (opacity <= 0.02) return;
+    const g = svgEl('g', { opacity: opacity.toFixed(2) });
+    g.appendChild(svgEl('line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: color, 'stroke-width': 3, 'stroke-linecap': 'round' }));
     const a = Math.atan2(y2 - y1, x2 - x1);
     const h = 9;
-    const p1x = x2 - h * Math.cos(a - 0.5);
-    const p1y = y2 - h * Math.sin(a - 0.5);
-    const p2x = x2 - h * Math.cos(a + 0.5);
-    const p2y = y2 - h * Math.sin(a + 0.5);
-    parent.appendChild(svgEl('polygon', {
-      points: x2 + ',' + y2 + ' ' + p1x.toFixed(1) + ',' + p1y.toFixed(1) + ' ' + p2x.toFixed(1) + ',' + p2y.toFixed(1),
+    const p1x = x2 - h * Math.cos(a - 0.5), p1y = y2 - h * Math.sin(a - 0.5);
+    const p2x = x2 - h * Math.cos(a + 0.5), p2y = y2 - h * Math.sin(a + 0.5);
+    g.appendChild(svgEl('polygon', {
+      points: x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' + p1x.toFixed(1) + ',' + p1y.toFixed(1) + ' ' + p2x.toFixed(1) + ',' + p2y.toFixed(1),
       fill: color
     }));
+    parent.appendChild(g);
   }
 
   function stopPlayback() {
-    if (timerId !== null) {
-      window.clearInterval(timerId);
-      timerId = null;
+    playing = false;
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
     }
     const btn = $('playPause');
-    btn.textContent = 'Play';
+    btn.textContent = 'Play animation';
     btn.setAttribute('aria-pressed', 'false');
     btn.classList.remove('active');
   }
@@ -171,269 +202,398 @@
   function startPlayback() {
     if (reducedMotion) return;
     const track = M.getTrack(currentMass);
-    if (currentStageIdx >= track.stages.length - 1) {
-      currentStageIdx = 0;
-      render();
+    if (progress >= track.stages.length - 1 - 1e-4) {
+      progress = 0;
     }
+    playing = true;
+    lastTime = performance.now();
     const btn = $('playPause');
     btn.textContent = 'Pause';
     btn.setAttribute('aria-pressed', 'true');
     btn.classList.add('active');
-    timerId = window.setInterval(() => {
-      const tr = M.getTrack(currentMass);
-      if (currentStageIdx < tr.stages.length - 1) {
-        currentStageIdx++;
-        render();
-      } else {
-        stopPlayback();
-      }
-    }, 2200);
+    if (rafId === null) {
+      rafId = window.requestAnimationFrame(tick);
+    }
   }
 
-  function drawStage(info) {
+  function tick(now) {
+    if (!playing) { rafId = null; return; }
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    ambientPhase += dt;
+    const maxP = M.getTrack(currentMass).stages.length - 1;
+    progress += dt * STAGES_PER_SECOND;
+    if (progress >= maxP) {
+      progress = maxP;
+      renderFrame();
+      stopPlayback();
+      return;
+    }
+    renderFrame();
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function stageWeight(sample, kind) {
+    let w = 0;
+    const u = smoothstep(sample.frac);
+    if (sample.fromStage.kind === kind) w += (1 - u);
+    if (sample.toStage.kind === kind) w += u;
+    return clamp(w, 0, 1);
+  }
+
+  function drawAnimatedScene(sample) {
     const svg = $('stageSvg');
     svg.replaceChildren();
-    const st = info.stage;
     const cx = 410;
     const cy = 152;
-    const r = st.visualRadius;
+    const u = smoothstep(sample.frac);
+    const a = sample.fromStage;
+    const b = sample.toStage;
 
-    // Deep-space background & deterministic starfield
+    // Deep-space background & subtle static stars
     svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 820, height: 320, fill: '#0f1c24' }));
     for (let i = 0; i < 48; i++) {
       const sx = (i * 113 + 31) % 820;
       const sy = (i * 67 + 19) % 280;
       const sr = i % 4 === 0 ? 1.5 : 0.9;
-      svg.appendChild(svgEl('circle', { cx: sx, cy: sy, r: sr, fill: '#d8e7ef', opacity: 0.3 + (i % 5) * 0.12 }));
+      svg.appendChild(svgEl('circle', { cx: sx, cy: sy, r: sr, fill: '#d8e7ef', opacity: 0.28 + (i % 5) * 0.12 }));
     }
 
+    const wNebula = stageWeight(sample, 'nebula');
+    const wProto = stageWeight(sample, 'protostar');
+    const wStable = stageWeight(sample, 'stable-star');
+    const wRedGiant = stageWeight(sample, 'red-giant');
+    const wRedSuper = stageWeight(sample, 'red-supergiant');
+    const wGiant = clamp(wRedGiant + wRedSuper, 0, 1);
+    const wPN = stageWeight(sample, 'planetary-nebula');
+    const wWD = stageWeight(sample, 'white-dwarf');
+    const wSN = stageWeight(sample, 'supernova');
+    const wNS = stageWeight(sample, 'neutron-star');
+    const wBH = stageWeight(sample, 'black-hole');
+    const wNewSys = stageWeight(sample, 'new-stars-planets');
+
+    // Continuous body radius & colour interpolation for stellar body phases
+    const bodyWeight = clamp(wProto + wStable + wGiant + wWD, 0, 1);
+    const bodyR = lerp(a.visualRadius, b.visualRadius, u);
+    const bodyColor = mixColor(a.color, b.color, u);
+
     const defs = svgEl('defs');
-    const grad = svgEl('radialGradient', { id: 'slcGlow', cx: '50%', cy: '50%', r: '50%' });
-    grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': st.color, 'stop-opacity': '0.95' }));
-    grad.appendChild(svgEl('stop', { offset: '55%', 'stop-color': st.color, 'stop-opacity': '0.4' }));
-    grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': st.color, 'stop-opacity': '0' }));
-    defs.appendChild(grad);
+    const glow = svgEl('radialGradient', { id: 'slcAnimGlow', cx: '50%', cy: '50%', r: '50%' });
+    glow.appendChild(svgEl('stop', { offset: '0%', 'stop-color': bodyColor, 'stop-opacity': '0.92' }));
+    glow.appendChild(svgEl('stop', { offset: '55%', 'stop-color': bodyColor, 'stop-opacity': '0.38' }));
+    glow.appendChild(svgEl('stop', { offset: '100%', 'stop-color': bodyColor, 'stop-opacity': '0' }));
+    defs.appendChild(glow);
     svg.appendChild(defs);
 
-    if (st.kind === 'nebula') {
-      // Soft interstellar cloud of gas and dust
+    // 1. Interstellar cloud -> contracting into Protostar
+    const cloudOp = clamp(wNebula + wProto * 0.55, 0, 1);
+    if (cloudOp > 0.02) {
+      // Scale shrinks smoothly from 1.0 (nebula) down to 0.45 (protostar collapse)
+      const scale = lerp(1.0, 0.45, clamp(wProto + (wStable > 0 ? 1 : 0), 0, 1));
       const puffs = [
-        { dx: -55, dy: -12, rx: 78, ry: 48, fill: '#4e88ad', op: 0.45 },
-        { dx: 48, dy: 10, rx: 82, ry: 52, fill: '#6c68a8', op: 0.42 },
-        { dx: 0, dy: -22, rx: 70, ry: 44, fill: '#3ca39c', op: 0.38 },
-        { dx: -14, dy: 18, rx: 64, ry: 38, fill: '#86b8d8', op: 0.35 }
+        { dx: -56, dy: -12, rx: 82, ry: 50, fill: '#4e88ad', op: 0.46 },
+        { dx: 50, dy: 10, rx: 86, ry: 54, fill: '#6c68a8', op: 0.42 },
+        { dx: 0, dy: -22, rx: 74, ry: 44, fill: '#3ca39c', op: 0.38 },
+        { dx: -14, dy: 20, rx: 66, ry: 40, fill: '#86b8d8', op: 0.36 }
       ];
+      const g = svgEl('g', { opacity: cloudOp.toFixed(2) });
       for (const p of puffs) {
-        svg.appendChild(svgEl('ellipse', { cx: cx + p.dx, cy: cy + p.dy, rx: p.rx, ry: p.ry, fill: p.fill, opacity: p.op }));
+        g.appendChild(svgEl('ellipse', {
+          cx: (cx + p.dx * scale).toFixed(1),
+          cy: (cy + p.dy * scale).toFixed(1),
+          rx: (p.rx * scale).toFixed(1),
+          ry: (p.ry * scale).toFixed(1),
+          fill: p.fill,
+          opacity: p.op
+        }));
       }
       for (let i = 0; i < 24; i++) {
-        const ang = (i / 24) * Math.PI * 2;
-        const dist = 20 + (i * 29) % 95;
-        svg.appendChild(svgEl('circle', {
-          cx: cx + Math.cos(ang) * dist,
-          cy: cy + Math.sin(ang) * (dist * 0.6),
-          r: 2.1,
+        const ang = (i / 24) * Math.PI * 2 + ambientPhase * 0.15;
+        const dist = (22 + (i * 29) % 95) * scale;
+        g.appendChild(svgEl('circle', {
+          cx: (cx + Math.cos(ang) * dist).toFixed(1),
+          cy: (cy + Math.sin(ang) * dist * 0.62).toFixed(1),
+          r: 2.0,
           fill: '#e8f5ff',
           opacity: 0.7
         }));
       }
-      svg.appendChild(svgEl('text', { x: cx, y: 274, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Interstellar cloud of gas and dust (hydrogen)'));
-    } else if (st.kind === 'protostar') {
-      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 122, ry: 74, fill: '#5d7ea0', opacity: 0.28 }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: r * 1.65, fill: 'url(#slcGlow)' }));
-      svg.appendChild(svgEl('circle', { cx, cy, r, fill: st.color }));
-      // Inward gravity arrows
+      svg.appendChild(g);
+    }
+
+    // 2. Main glowing stellar sphere (protostar, stable star, red giant/supergiant, white dwarf)
+    if (bodyWeight > 0.02) {
+      const g = svgEl('g', { opacity: bodyWeight.toFixed(2) });
+      g.appendChild(svgEl('circle', { cx, cy, r: Math.min(142, bodyR * 1.55).toFixed(1), fill: 'url(#slcAnimGlow)' }));
+      g.appendChild(svgEl('circle', { cx, cy, r: bodyR.toFixed(1), fill: bodyColor }));
+      if (wWD > 0.3) {
+        g.appendChild(svgEl('circle', { cx, cy, r: bodyR.toFixed(1), fill: 'none', stroke: '#90cdf4', 'stroke-width': 2.2, opacity: wWD.toFixed(2) }));
+      }
+      svg.appendChild(g);
+    }
+
+    // 3. Protostar inward gravity arrows
+    if (wProto > 0.05) {
+      const rOuter = bodyR + 54 - 8 * (ambientPhase % 1);
+      const rInner = bodyR + 14;
       for (let i = 0; i < 6; i++) {
         const ang = (i / 6) * Math.PI * 2 + 0.25;
-        const r1 = r + 52;
-        const r2 = r + 14;
-        addArrow(svg, cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1, cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2, '#63b3ed');
+        addArrow(svg, cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter, cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner, '#63b3ed', wProto);
       }
-      svg.appendChild(svgEl('text', { x: cx, y: 274, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Protostar: gravity pulls gas inward and heats the core'));
-    } else if (st.kind === 'stable-star') {
-      svg.appendChild(svgEl('circle', { cx, cy, r: r * 1.65, fill: 'url(#slcGlow)' }));
-      svg.appendChild(svgEl('circle', { cx, cy, r, fill: st.color }));
-      // Balanced inward gravity arrows (blue) and outward hot-centre force arrows (orange)
-      const dirs = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
-      for (const ang of dirs) {
-        addArrow(svg, cx + Math.cos(ang) * (r + 54), cy + Math.sin(ang) * (r + 54), cx + Math.cos(ang) * (r + 12), cy + Math.sin(ang) * (r + 12), '#63b3ed');
+    }
+
+    // 4. Stable star balanced inward gravity vs outward hot-centre force arrows
+    if (wStable > 0.05) {
+      for (const ang of [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2]) {
+        addArrow(svg, cx + Math.cos(ang) * (bodyR + 54), cy + Math.sin(ang) * (bodyR + 54), cx + Math.cos(ang) * (bodyR + 12), cy + Math.sin(ang) * (bodyR + 12), '#63b3ed', wStable);
       }
-      const outDirs = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
-      for (const ang of outDirs) {
-        addArrow(svg, cx + Math.cos(ang) * 14, cy + Math.sin(ang) * 14, cx + Math.cos(ang) * (r - 6), cy + Math.sin(ang) * (r - 6), '#c05621');
+      for (const ang of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
+        addArrow(svg, cx + Math.cos(ang) * 12, cy + Math.sin(ang) * 12, cx + Math.cos(ang) * Math.max(22, bodyR - 6), cy + Math.sin(ang) * Math.max(22, bodyR - 6), '#c05621', wStable);
       }
-      // Clear legend callouts left and right
-      svg.appendChild(svgEl('text', { x: 165, y: cy - 10, 'text-anchor': 'middle', fill: '#7cc4fa', 'font-size': 14, 'font-weight': 700 }, 'Inward gravity'));
-      svg.appendChild(svgEl('text', { x: 165, y: cy + 12, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 13 }, '(pulls star inward)'));
-      svg.appendChild(svgEl('text', { x: 655, y: cy - 10, 'text-anchor': 'middle', fill: '#f6ad55', 'font-size': 14, 'font-weight': 700 }, 'Outward force'));
-      svg.appendChild(svgEl('text', { x: 655, y: cy + 12, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 13 }, '(from hot centre)'));
-      svg.appendChild(svgEl('text', { x: cx, y: 286, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Stable star: inward and outward forces are balanced'));
-    } else if (st.kind === 'red-giant' || st.kind === 'red-supergiant') {
-      svg.appendChild(svgEl('circle', { cx, cy, r: Math.min(136, r * 1.25), fill: 'url(#slcGlow)' }));
-      svg.appendChild(svgEl('circle', { cx, cy, r, fill: st.color }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 16, fill: '#fff1c1', opacity: 0.9 }));
-      svg.appendChild(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', fill: '#5c2408', 'font-size': 11, 'font-weight': 700 }, 'He'));
-      // Outward expansion arrows
+      const lbl = svgEl('g', { opacity: wStable.toFixed(2) });
+      lbl.appendChild(svgEl('text', { x: 155, y: cy - 10, 'text-anchor': 'middle', fill: '#7cc4fa', 'font-size': 14, 'font-weight': 700 }, 'Inward gravity'));
+      lbl.appendChild(svgEl('text', { x: 155, y: cy + 12, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 13 }, '(pulls star inward)'));
+      lbl.appendChild(svgEl('text', { x: 665, y: cy - 10, 'text-anchor': 'middle', fill: '#f6ad55', 'font-size': 14, 'font-weight': 700 }, 'Outward force'));
+      lbl.appendChild(svgEl('text', { x: 665, y: cy + 12, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 13 }, '(from hot centre)'));
+      svg.appendChild(lbl);
+    }
+
+    // 5. Red giant / Red supergiant helium core + expansion arrows
+    if (wGiant > 0.05) {
+      const g = svgEl('g', { opacity: wGiant.toFixed(2) });
+      g.appendChild(svgEl('circle', { cx, cy, r: 16, fill: '#fff1c1', opacity: 0.9 }));
+      g.appendChild(svgEl('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', fill: '#5c2408', 'font-size': 11, 'font-weight': 700 }, 'He'));
+      svg.appendChild(g);
       for (const ang of [0, Math.PI]) {
-        addArrow(svg, cx + Math.cos(ang) * (r - 22), cy, cx + Math.cos(ang) * (r + 22), cy, '#fbd38d');
+        addArrow(svg, cx + Math.cos(ang) * (bodyR - 22), cy, cx + Math.cos(ang) * (bodyR + 22), cy, '#fbd38d', wGiant);
       }
-      const cap = st.kind === 'red-supergiant'
-        ? 'Red supergiant: massive star expands as core hydrogen runs out'
-        : 'Red giant: outer layers expand after central hydrogen converts to helium';
-      svg.appendChild(svgEl('text', { x: cx, y: 292, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, cap));
-    } else if (st.kind === 'planetary-nebula') {
-      svg.appendChild(svgEl('circle', { cx, cy, r: 96, fill: 'none', stroke: '#4fd1c5', 'stroke-width': 18, opacity: 0.42 }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 74, fill: 'none', stroke: '#f6ad55', 'stroke-width': 8, opacity: 0.48 }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 12, fill: '#eef8ff', stroke: '#90cdf4', 'stroke-width': 2 }));
-      svg.appendChild(svgEl('text', { x: 645, y: cy - 34, 'text-anchor': 'middle', fill: '#81e6d9', 'font-size': 14, 'font-weight': 700 }, 'Expanding gas shell'));
-      svg.appendChild(svgEl('text', { x: 645, y: cy + 38, 'text-anchor': 'middle', fill: '#e2f1ff', 'font-size': 14, 'font-weight': 700 }, 'White dwarf at centre'));
-      svg.appendChild(svgEl('text', { x: cx, y: 288, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Planetary nebula with a white dwarf at its centre'));
-    } else if (st.kind === 'white-dwarf') {
-      svg.appendChild(svgEl('circle', { cx, cy, r: 44, fill: 'url(#slcGlow)' }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 18, fill: '#edf7ff', stroke: '#90cdf4', 'stroke-width': 2.5 }));
-      svg.appendChild(svgEl('text', { x: cx, y: 274, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'White dwarf: hot, dense remnant slowly cooling'));
-    } else if (st.kind === 'supernova') {
-      svg.appendChild(svgEl('circle', { cx, cy, r: 118, fill: 'none', stroke: '#f6ad55', 'stroke-width': 12, opacity: 0.35 }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 100, fill: 'url(#slcGlow)' }));
+    }
+
+    // 6. Planetary nebula expanding shell + central white dwarf
+    if (wPN > 0.02) {
+      const expand = (a.kind === 'red-giant' && b.kind === 'planetary-nebula') ? lerp(58, 98, u)
+        : (a.kind === 'planetary-nebula' && b.kind === 'white-dwarf') ? lerp(98, 138, u)
+        : 98;
+      const g = svgEl('g', { opacity: wPN.toFixed(2) });
+      g.appendChild(svgEl('circle', { cx, cy, r: expand.toFixed(1), fill: 'none', stroke: '#4fd1c5', 'stroke-width': 18, opacity: 0.46 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: (expand * 0.77).toFixed(1), fill: 'none', stroke: '#f6ad55', 'stroke-width': 8, opacity: 0.5 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: 12, fill: '#eef8ff', stroke: '#90cdf4', 'stroke-width': 2 }));
+      g.appendChild(svgEl('text', { x: 650, y: cy - 34, 'text-anchor': 'middle', fill: '#81e6d9', 'font-size': 14, 'font-weight': 700 }, 'Expanding gas shell'));
+      g.appendChild(svgEl('text', { x: 650, y: cy + 38, 'text-anchor': 'middle', fill: '#e2f1ff', 'font-size': 14, 'font-weight': 700 }, 'White dwarf at centre'));
+      svg.appendChild(g);
+    }
+
+    // 7. Supernova explosion wave + starburst
+    if (wSN > 0.02) {
+      const shockR = (a.kind === 'red-supergiant' && b.kind === 'supernova') ? lerp(35, 118, u)
+        : (a.kind === 'supernova') ? lerp(118, 150, u)
+        : 118;
+      const g = svgEl('g', { opacity: wSN.toFixed(2) });
+      g.appendChild(svgEl('circle', { cx, cy, r: shockR.toFixed(1), fill: 'none', stroke: '#f6ad55', 'stroke-width': 12, opacity: 0.42 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: (shockR * 0.82).toFixed(1), fill: '#fff0b8', opacity: 0.28 }));
       for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2;
-        const len = i % 2 === 0 ? 112 : 76;
-        svg.appendChild(svgEl('line', {
-          x1: cx + Math.cos(ang) * 18, y1: cy + Math.sin(ang) * 18,
-          x2: cx + Math.cos(ang) * len, y2: cy + Math.sin(ang) * len,
+        const ang = (i / 16) * Math.PI * 2 + ambientPhase * 0.08;
+        const len = (i % 2 === 0 ? 112 : 76) * (shockR / 118);
+        g.appendChild(svgEl('line', {
+          x1: (cx + Math.cos(ang) * 16).toFixed(1), y1: (cy + Math.sin(ang) * 16).toFixed(1),
+          x2: (cx + Math.cos(ang) * len).toFixed(1), y2: (cy + Math.sin(ang) * len).toFixed(1),
           stroke: i % 2 === 0 ? '#fff3c4' : '#63b3ed',
           'stroke-width': i % 2 === 0 ? 3.2 : 2,
           opacity: 0.85
         }));
       }
-      svg.appendChild(svgEl('circle', { cx, cy, r: 28, fill: '#fffdf0' }));
-      svg.appendChild(svgEl('text', { x: cx, y: 292, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Supernova: nebula containing hydrogen and new heavier elements'));
-    } else if (st.kind === 'neutron-star') {
-      svg.appendChild(svgEl('line', { x1: cx - 58, y1: cy - 72, x2: cx + 58, y2: cy + 72, stroke: '#7dd3fc', 'stroke-width': 4, opacity: 0.8 }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 42, fill: 'url(#slcGlow)' }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 13, fill: '#e0f2fe', stroke: '#38bdf8', 'stroke-width': 2.5 }));
-      svg.appendChild(svgEl('text', { x: cx, y: 274, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Neutron star left behind at the centre'));
-    } else if (st.kind === 'black-hole') {
-      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 88, ry: 22, fill: 'none', stroke: '#f59e0b', 'stroke-width': 6, opacity: 0.88 }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 28, fill: '#04070a', stroke: '#fbd38d', 'stroke-width': 3 }));
-      svg.appendChild(svgEl('text', { x: cx, y: 274, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Black hole left behind at the centre'));
-    } else if (st.kind === 'new-stars-planets') {
-      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 190, ry: 82, fill: '#3ca39c', opacity: 0.16 }));
-      // Orbiting planet tracks
-      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 72, ry: 28, fill: 'none', stroke: '#9db8c4', 'stroke-width': 1.3, 'stroke-dasharray': '4 4' }));
-      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 124, ry: 48, fill: 'none', stroke: '#9db8c4', 'stroke-width': 1.3, 'stroke-dasharray': '4 4' }));
-      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 172, ry: 66, fill: 'none', stroke: '#9db8c4', 'stroke-width': 1.3, 'stroke-dasharray': '4 4' }));
-      // Young star
-      svg.appendChild(svgEl('circle', { cx, cy, r: 44, fill: 'url(#slcGlow)' }));
-      svg.appendChild(svgEl('circle', { cx, cy, r: 24, fill: '#ffe082' }));
-      // Orbiting planets
-      svg.appendChild(svgEl('circle', { cx: cx + 68, cy: cy + 9, r: 5.5, fill: '#63b3ed' }));
-      svg.appendChild(svgEl('circle', { cx: cx - 108, cy: cy - 24, r: 8, fill: '#f6ad55' }));
-      svg.appendChild(svgEl('circle', { cx: cx + 154, cy: cy - 28, r: 6.5, fill: '#81e6d9' }));
-      svg.appendChild(svgEl('text', { x: cx, y: 284, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, 'Supernova nebula forms new stars with orbiting planets'));
+      g.appendChild(svgEl('circle', { cx, cy, r: 24, fill: '#fffdf0' }));
+      svg.appendChild(g);
     }
 
-    // Top-left stage pill badge
-    svg.appendChild(svgEl('rect', { x: 16, y: 14, width: 210, height: 30, rx: 15, fill: 'rgba(20,125,120,0.88)' }));
-    svg.appendChild(svgEl('text', { x: 121, y: 34, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 13, 'font-weight': 700 }, info.track.shortLabel + '  |  Stage ' + (info.stageIndex + 1) + ' of ' + info.track.stages.length));
+    // 8. Neutron star at centre
+    if (wNS > 0.02) {
+      const beamAng = -0.85 + Math.sin(ambientPhase * 1.4) * 0.12;
+      const bx = Math.cos(beamAng) * 86;
+      const by = Math.sin(beamAng) * 86;
+      const g = svgEl('g', { opacity: wNS.toFixed(2) });
+      g.appendChild(svgEl('line', { x1: (cx - bx).toFixed(1), y1: (cy - by).toFixed(1), x2: (cx + bx).toFixed(1), y2: (cy + by).toFixed(1), stroke: '#7dd3fc', 'stroke-width': 4, opacity: 0.8 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: 36, fill: '#a8e4ff', opacity: 0.25 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: 13, fill: '#e0f2fe', stroke: '#38bdf8', 'stroke-width': 2.5 }));
+      svg.appendChild(g);
+    }
+
+    // 9. Black hole at centre
+    if (wBH > 0.02) {
+      const g = svgEl('g', { opacity: wBH.toFixed(2) });
+      g.appendChild(svgEl('ellipse', { cx, cy, rx: 88, ry: 22, fill: 'none', stroke: '#f59e0b', 'stroke-width': 6, opacity: 0.88 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: 28, fill: '#04070a', stroke: '#fbd38d', 'stroke-width': 3 }));
+      svg.appendChild(g);
+    }
+
+    // 10. New stars with orbiting planets formed from supernova nebula
+    if (wNewSys > 0.02) {
+      const g = svgEl('g', { opacity: wNewSys.toFixed(2) });
+      g.appendChild(svgEl('ellipse', { cx, cy, rx: 192, ry: 82, fill: '#3ca39c', opacity: 0.18 }));
+      const orbits = [
+        { rx: 72, ry: 28, speed: 1.1, phase: 0.2, r: 5.5, fill: '#63b3ed' },
+        { rx: 124, ry: 48, speed: 0.7, phase: 2.5, r: 8, fill: '#f6ad55' },
+        { rx: 172, ry: 66, speed: 0.45, phase: 5.1, r: 6.5, fill: '#81e6d9' }
+      ];
+      for (const orb of orbits) {
+        g.appendChild(svgEl('ellipse', { cx, cy, rx: orb.rx, ry: orb.ry, fill: 'none', stroke: '#9db8c4', 'stroke-width': 1.3, 'stroke-dasharray': '4 4' }));
+      }
+      g.appendChild(svgEl('circle', { cx, cy, r: 42, fill: '#ffd97a', opacity: 0.28 }));
+      g.appendChild(svgEl('circle', { cx, cy, r: 24, fill: '#ffe082' }));
+      for (const orb of orbits) {
+        const ang = orb.phase + ambientPhase * orb.speed;
+        g.appendChild(svgEl('circle', {
+          cx: (cx + Math.cos(ang) * orb.rx).toFixed(1),
+          cy: (cy + Math.sin(ang) * orb.ry).toFixed(1),
+          r: orb.r,
+          fill: orb.fill
+        }));
+      }
+      svg.appendChild(g);
+    }
+
+    // Top-left stage pill badge & bottom canvas label
+    svg.appendChild(svgEl('rect', { x: 16, y: 14, width: 225, height: 30, rx: 15, fill: 'rgba(20,125,120,0.9)' }));
+    svg.appendChild(svgEl('text', { x: 128, y: 34, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 13, 'font-weight': 700 }, sample.track.shortLabel + '  |  ' + sample.activeStage.label));
+    svg.appendChild(svgEl('text', { x: cx, y: 294, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, sample.activeStage.label + '  (roughly ' + sample.activeStage.duration.toLowerCase() + ')'));
   }
 
-  function renderPathway(track) {
-    const host = $('pathway');
+  function rebuildTicks(track) {
+    const host = $('stageTicks');
     host.replaceChildren();
     track.stages.forEach((st, idx) => {
-      if (idx > 0) {
-        const arr = document.createElement('span');
-        arr.className = 'slc-arrow';
-        arr.setAttribute('aria-hidden', 'true');
-        arr.textContent = '\u2192';
-        host.appendChild(arr);
-      }
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'slc-step' + (idx === currentStageIdx ? ' active' : '');
+      btn.className = 'slc-tick';
       btn.setAttribute('data-stage-index', String(idx));
-      btn.setAttribute('aria-pressed', idx === currentStageIdx ? 'true' : 'false');
       btn.textContent = (idx + 1) + '. ' + st.label;
       btn.addEventListener('click', () => {
         stopPlayback();
-        currentStageIdx = idx;
-        render();
+        progress = idx;
+        renderFrame();
       });
       host.appendChild(btn);
     });
   }
 
-  function render() {
-    const info = M.getStage(currentMass, currentStageIdx);
-    currentStageIdx = info.stageIndex;
-    const st = info.stage;
-    const track = info.track;
+  function renderFrame() {
+    const sample = M.sampleTrack(currentMass, progress);
+    const st = sample.activeStage;
+    const pct = sample.maxProgress > 0 ? (sample.progress / sample.maxProgress) * 100 : 0;
 
+    $('scrubFill').style.width = pct.toFixed(2) + '%';
+    $('scrubThumb').style.left = pct.toFixed(2) + '%';
+    const scrubber = $('scrubber');
+    scrubber.setAttribute('aria-valuemax', String(sample.maxProgress));
+    scrubber.setAttribute('aria-valuenow', sample.progress.toFixed(2));
+    scrubber.setAttribute('aria-valuetext', st.label + ', roughly ' + st.duration);
+
+    if (lastRenderedActiveIdx !== sample.activeIndex) {
+      lastRenderedActiveIdx = sample.activeIndex;
+      const titleEl = $('stageTitle');
+      titleEl.replaceChildren();
+      titleEl.append(document.createTextNode(st.label));
+      if (st.projectedFuture) {
+        const badge = document.createElement('span');
+        badge.className = 'slc-badge';
+        badge.textContent = 'Projected future';
+        titleEl.appendChild(badge);
+      }
+      $('stageDuration').textContent = 'Roughly lasts: ' + st.duration;
+      $('stageSummary').textContent = st.summary;
+      $('stageKey').textContent = 'Key idea: ' + st.keyIdea;
+      $('result').textContent = sample.track.label + ' | ' + st.label + ' (Roughly lasts: ' + st.duration + ')';
+
+      document.querySelectorAll('#stageTicks .slc-tick').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === sample.activeIndex);
+      });
+    }
+
+    drawAnimatedScene(sample);
+  }
+
+  function setMass(newMass) {
+    stopPlayback();
+    currentMass = newMass;
+    progress = 0;
+    lastRenderedActiveIdx = -1;
     $('massSelect').value = String(currentMass);
-    $('prevStage').disabled = currentStageIdx <= 0;
-    $('nextStage').disabled = currentStageIdx >= track.stages.length - 1;
-    if (reducedMotion) {
-      $('playPause').disabled = true;
-      $('playPause').title = 'Auto-play disabled under reduced-motion preference';
-    }
-
-    const titleEl = $('stageTitle');
-    titleEl.replaceChildren();
-    titleEl.append(document.createTextNode((currentStageIdx + 1) + '. ' + st.label));
-    if (st.projectedFuture) {
-      const badge = document.createElement('span');
-      badge.className = 'slc-badge';
-      badge.textContent = 'Projected future';
-      titleEl.appendChild(badge);
-    }
-
-    $('stageSummary').textContent = st.summary;
-    $('stageKey').textContent = 'Key idea: ' + st.keyIdea;
-    $('pathwaySummary').textContent = track.pathwaySummary;
-    $('result').textContent = track.label + ' | Stage ' + (currentStageIdx + 1) + ' of ' + track.stages.length + ': ' + st.label;
-
-    drawStage(info);
-    renderPathway(track);
+    rebuildTicks(M.getTrack(currentMass));
+    renderFrame();
   }
 
   $('massSelect').addEventListener('change', e => {
-    stopPlayback();
-    currentMass = parseFloat(e.target.value);
-    currentStageIdx = 0;
-    render();
-  });
-
-  $('prevStage').addEventListener('click', () => {
-    stopPlayback();
-    if (currentStageIdx > 0) {
-      currentStageIdx--;
-      render();
-    }
-  });
-
-  $('nextStage').addEventListener('click', () => {
-    stopPlayback();
-    const track = M.getTrack(currentMass);
-    if (currentStageIdx < track.stages.length - 1) {
-      currentStageIdx++;
-      render();
-    }
+    setMass(parseFloat(e.target.value));
+    if (!reducedMotion) startPlayback();
   });
 
   $('playPause').addEventListener('click', () => {
-    if (timerId !== null) stopPlayback();
+    if (playing) stopPlayback();
     else startPlayback();
   });
 
-  $('resetBtn').addEventListener('click', () => {
+  $('restartBtn').addEventListener('click', () => {
     stopPlayback();
-    currentMass = 1;
-    currentStageIdx = 0;
-    render();
+    progress = 0;
+    lastRenderedActiveIdx = -1;
+    renderFrame();
+    if (!reducedMotion) startPlayback();
   });
 
-  render();
+  // Pointer scrubbing on timeline bar
+  const scrubber = $('scrubber');
+  let dragging = false;
+  function scrubFromClientX(clientX) {
+    const rect = scrubber.getBoundingClientRect();
+    const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    const maxP = M.getTrack(currentMass).stages.length - 1;
+    progress = ratio * maxP;
+    renderFrame();
+  }
+  scrubber.addEventListener('pointerdown', e => {
+    stopPlayback();
+    dragging = true;
+    scrubber.setPointerCapture(e.pointerId);
+    scrubFromClientX(e.clientX);
+  });
+  scrubber.addEventListener('pointermove', e => {
+    if (dragging) scrubFromClientX(e.clientX);
+  });
+  scrubber.addEventListener('pointerup', () => { dragging = false; });
+  scrubber.addEventListener('pointercancel', () => { dragging = false; });
+
+  scrubber.addEventListener('keydown', e => {
+    const maxP = M.getTrack(currentMass).stages.length - 1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      stopPlayback();
+      progress = clamp(progress + 0.25, 0, maxP);
+      renderFrame();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      stopPlayback();
+      progress = clamp(progress - 0.25, 0, maxP);
+      renderFrame();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      stopPlayback();
+      progress = 0;
+      renderFrame();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      stopPlayback();
+      progress = maxP;
+      renderFrame();
+    }
+  });
+
+  if (reducedMotion) {
+    $('playPause').disabled = true;
+    $('playPause').title = 'Animation playback disabled under reduced-motion preference';
+  }
+
+  // Initial setup
+  setMass(1);
 })();
 </script>
 <script src="lab-common.js" defer></script>
