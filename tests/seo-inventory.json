@@ -299,6 +299,13 @@
       "wave-explorer.html"
     ]
   },
+  "stellar-life-cycle.html": {
+    "descriptionSha256": "8056eea2bde2f1e2b53b71b720e6726d1da415e545a61cbaaff43c7e860cb1c4",
+    "related": [
+      "line-spectra.html",
+      "stellar-radius.html"
+    ]
+  },
   "stellar-radius.html": {
     "descriptionSha256": "e9733ce89cf279c9988ac504a2947ed4afb7d69e2454cc8c01f380b9cfff5b3c",
     "related": [

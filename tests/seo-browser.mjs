@@ -58,8 +58,8 @@ try {
    assert.deepEqual([data.titles[0][1],data.descriptions[0][1]],expected,path);
   } finally {await page.close();}
  }
- assert.equal(titles.size,49);assert.equal(descriptions.size,49);
- console.log('SEO-3 browser: 49 raw and rendered Open Graph, Twitter and JSON-LD records; preview PNG decoded');
- console.log('SEO-2 browser: 49 unique titles and descriptions match source');
- console.log('SEO-5 browser: canonical navigation and alphabetical catalogue verified on all 49 pages');
+ assert.equal(titles.size,50);assert.equal(descriptions.size,50);
+ console.log('SEO-3 browser: 50 raw and rendered Open Graph, Twitter and JSON-LD records; preview PNG decoded');
+ console.log('SEO-2 browser: 50 unique titles and descriptions match source');
+ console.log('SEO-5 browser: canonical navigation and alphabetical catalogue verified on all 50 pages');
 } finally {await browser.close();}

@@ -107,7 +107,15 @@ await lab('transformers',async()=>{
  await set({np:400,ns:100,vp:12});
  assert.equal(await page.locator('#transformer-scene').getAttribute('data-vs-rms'),'3.0000');
 });
-check(coverage.size===48,'Scientific test coverage includes all 48 laboratories');
+await lab('stellar-life-cycle',async()=>{
+ assert.match(await page.locator('#stageTitle').textContent(),/Interstellar cloud/);
+ await page.locator('#pathway button[data-stage-index="3"]').click();
+ assert.match(await page.locator('#stageTitle').textContent(),/Red giant/);
+ await page.locator('#massSelect').selectOption('25');
+ await page.locator('#pathway button[data-stage-index="5"]').click();
+ assert.match(await page.locator('#stageTitle').textContent(),/Black hole/);
+});
+check(coverage.size===49,'Scientific test coverage includes all 49 laboratories');
 // Boundary and seeded random stress are separate from the formula references above.
 let seed=0x0c1a55;
 function random(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/0x100000000}
