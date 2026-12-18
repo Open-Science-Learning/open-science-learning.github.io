@@ -51,5 +51,5 @@ await page.locator('#reset').click();assert.match(await page.locator('#result').
 }
 }await page.close();
 }}finally{await browser.close()}
-assert.equal(evidence.length,48);
+assert.equal(evidence.length,49);
 await writeFile(dir+'/evidence.json',JSON.stringify({revision:process.env.GITHUB_SHA||null,engine,scientific:'passed',visualGeometry:'passed',semanticVisualReview:'pending',evidence},null,2));

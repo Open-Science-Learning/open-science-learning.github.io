@@ -26,7 +26,7 @@ try{
  assert.ok(await footerFeedback.isVisible(),'Footer feedback link must be visible on mobile');
  await page.setViewportSize({width:1280,height:900});
  const paths=await page.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
- assert.equal(paths.length,48);assert.equal(new Set(paths).size,48);
+ assert.equal(paths.length,49);assert.equal(new Set(paths).size,49);
  const catalogueOrder=await page.locator('.domain').evaluateAll(ds=>ds.map(d=>({name:d.querySelector('.domain-name').textContent.trim(),titles:[...d.querySelectorAll('.tile h3')].map(t=>t.textContent.trim())})));
  const alphabetical=xs=>[...xs].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
  assert.equal(catalogueOrder.length,9);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
