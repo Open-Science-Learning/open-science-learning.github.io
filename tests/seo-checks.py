@@ -15,7 +15,7 @@ class Page(HTMLParser):
         self.canonicals, self.directives = [], []
         self.anchors, self.ids = [], set()
         self.link_text = None
-        self.titles, self.descriptions = [], []
+        self.titles, self.descriptions, self.viewports = [], [], []
         self.in_head, self.in_title = False, False
         self.head_closed = False
         self.raw_head_tag = None
@@ -37,6 +37,8 @@ class Page(HTMLParser):
             self.in_title = True
         if tag == "meta" and a.get("name", "").lower() == "description":
             self.descriptions.append([self.in_head, a.get("content", "")])
+        if tag == "meta" and a.get("name", "").lower() == "viewport":
+            self.viewports.append([self.in_head, a.get("content", "")])
         if a.get("id"):
             self.ids.add(a["id"])
         if tag == "a" and "href" in a:
@@ -84,6 +86,18 @@ def metadata(page, path):
         values.append(value)
     assert values[0].endswith(" | Open Science Learning"), (path, values[0])
     return values
+
+def validate_viewport(page, path):
+    assert len(page.viewports) == 1 and page.viewports[0][0], f"{path}: missing head viewport metadata"
+    content = page.viewports[0][1].lower()
+    tokens = [t.strip() for t in content.split(",") if t.strip()]
+    assert "width=device-width" in tokens, f"{path}: viewport must set width=device-width ({content})"
+    assert not re.search(r"\buser-scalable\s*=\s*(no|0)\b", content), (
+        f"{path}: viewport disables pinch-to-zoom ({content})"
+    )
+    assert not re.search(r"\bmaximum-scale\s*=\s*1(\.0+)?\b", content), (
+        f"{path}: viewport caps maximum-scale at 1 ({content})"
+    )
 
 def validate_navigation(pages):
     graph = {path: set() for path in pages}
@@ -176,7 +190,11 @@ def run_fixtures():
         expect_failure(lambda: ownership_proof(path), "Missing Google ownership")
         path.write_bytes(b"invalid ownership bytes")
         expect_failure(lambda: ownership_proof(path), "Wrong Google ownership")
-    print("SEO-6: 13 negative fixtures rejected for their expected diagnostics")
+    validate_viewport(Page('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body></body></html>'), "valid viewport")
+    expect_failure(lambda: validate_viewport(Page("<html><head></head><body></body></html>"), "missing viewport"), "missing head viewport")
+    expect_failure(lambda: validate_viewport(Page('<html><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">'), "no zoom"), "disables pinch-to-zoom")
+    expect_failure(lambda: validate_viewport(Page('<html><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">'), "max scale"), "caps maximum-scale")
+    print("SEO-6: 16 negative fixtures rejected for their expected diagnostics")
 
 
 def load_http(path, expected_type):
@@ -225,6 +243,7 @@ def main():
         assert load_http(suffix, {"text/html"}) == source, f"Local HTML bytes differ: {path}"
         page = Page(source.decode("utf-8"))
         title, description = metadata(page, path)
+        validate_viewport(page, path)
         for value, seen in ((title, titles), (description, descriptions)):
             key = " ".join(value.casefold().split())
             assert key not in seen, f"Duplicate title or description: {path}"
