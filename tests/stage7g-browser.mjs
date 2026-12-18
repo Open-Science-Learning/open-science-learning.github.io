@@ -48,8 +48,9 @@ try {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('cloudflareinsights') && !m.text().includes('Failed to load resource')) errors.push(m.text()); });
 
+  await page.route('**/*', r => r.request().url().startsWith(url) ? r.continue() : r.abort());
   await page.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
 
   // Pinch-to-zoom viewport preserved
