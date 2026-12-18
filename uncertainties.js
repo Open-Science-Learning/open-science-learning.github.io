@@ -194,8 +194,8 @@
     if (periods.length >= 2) {
       const minX = xFor(minP);
       const maxX = xFor(maxP);
-      const bandLeft = xFor(Math.max(minVal, meanP - halfRange));
-      const bandRight = xFor(Math.min(maxVal, meanP + halfRange));
+      const bandLeft = Math.max(left, minX);
+      const bandRight = Math.min(right, maxX);
 
       svg += `<rect x="${bandLeft.toFixed(1)}" y="${axisY - 24}" width="${Math.max(2, bandRight - bandLeft).toFixed(1)}" height="24" fill="#f9ece0" opacity="0.9"/>`;
       svg += line(minX.toFixed(1), axisY - 28, minX.toFixed(1), axisY + 2, '#a35617', 1.4, 'stroke-dasharray="3 2"');

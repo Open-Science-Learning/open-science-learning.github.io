@@ -48,12 +48,16 @@ assert.throws(() => m.xrayHalfValueLayer(0), { name: 'RangeError' });
 const c3000 = m.planckianRgb(3000);
 const c5800 = m.planckianRgb(5800);
 const c10000 = m.planckianRgb(10000);
+const c7800 = m.planckianRgb(7800);
 const c15000 = m.planckianRgb(15000);
+const c30000 = m.planckianRgb(30000);
 assert.ok(c3000.r === 255 && c3000.r > c3000.g && c3000.g > c3000.b, '3000 K is warm orange-red');
 assert.ok(c5800.r >= 250 && c5800.g >= 235 && c5800.b >= 215, '5800 K is near-white solar');
 assert.ok(!(c5800.g > c5800.r && c5800.g > c5800.b), '5800 K is never green');
+assert.ok(c7800.b === 255 && !(c7800.g > c7800.r && c7800.g > c7800.b), '7800 K is white-blue-white, never green');
 assert.ok(c10000.b === 255 && c10000.b > c10000.r, '10000 K is blue-white');
 assert.ok(c15000.b === 255 && c15000.r < c10000.r, '15000 K is bluer than 10000 K');
+assert.ok(c30000.b === 255 && c30000.r < c15000.r, '30000 K is hotter blue than 15000 K');
 
 // Limb darkening monotonically decreases from centre (r=0) to limb (r=1)
 const stops = m.limbDarkeningStops(5778, 0.6);
@@ -78,8 +82,36 @@ assert.match(uncJs, /leastCount:\s*0\.02/);
 assert.match(uncJs, /leastCount:\s*0\.001/);
 assert.match(uncJs, /leastCount:\s*0\.05/);
 
-// 7. Zero visible em dashes across all modified Stage 8B files (excluding og/twitter image:alt)
-for (const file of ['stage8b-models.js', 'xray.html', 'photoelectric.html', 'stellar-radius.html', 'uncertainties.html', 'uncertainties.js']) {
+// 7. Remaining Stage 8B source integrity checks
+const petJs = fs.readFileSync('pet-scanning.js', 'utf8');
+assert.match(petJs, /const RING_R = 165;/);
+assert.match(petJs, /const DET_R = 165;/);
+assert.match(petJs, /function clampToBodyEllipse/);
+assert.doesNotMatch(petJs, /hotspot2|scatterToggle|twoHotspot/i);
+
+const lsHtml = fs.readFileSync('line-spectra.html', 'utf8');
+const hlHtml = fs.readFileSync('hubble-law.html', 'utf8');
+assert.match(lsHtml, /13\.598287/);
+assert.match(hlHtml, /656\.47/);
+near(1239.841984 / (13.598287 * (1 / 4 - 1 / 9)), 656.47, 0.01, 'H-alpha vacuum harmonisation');
+
+assert.match(uncJs, /const bandLeft = Math\.max\(left, minX\);/);
+assert.doesNotMatch(uncHtml, /vernier and micrometer/);
+
+assert.match(peHtml, /id="cathodePol"/);
+assert.match(peHtml, /id="collectorPol"/);
+assert.match(peHtml, /function signature\(type\)\{return type==='iv'\?\[n\('f'\),n\('i'\),n\('w'\)\]/);
+
+const srHtml = fs.readFileSync('stellar-radius.html', 'utf8');
+assert.match(srHtml, /visBand/);
+assert.match(srHtml, /Visible \(380–750 nm\)/);
+
+const xrHtml = fs.readFileSync('xray.html', 'utf8');
+assert.match(xrHtml, /slabDepth/);
+assert.match(xrHtml, /beamDepth/);
+
+// 8. Zero visible em dashes across all modified Stage 8B files (excluding og/twitter image:alt)
+for (const file of ['stage8b-models.js', 'xray.html', 'photoelectric.html', 'stellar-radius.html', 'uncertainties.html', 'uncertainties.js', 'pet-scanning.js', 'pet-scanning.html', 'line-spectra.html', 'hubble-law.html']) {
   const clean = fs.readFileSync(file, 'utf8').replace(/<meta[^>]*image:alt[^>]*>/g, '');
   assert.equal(clean.includes('\u2014'), false, `Visible em dash found in ${file}`);
 }

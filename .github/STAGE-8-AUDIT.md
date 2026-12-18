@@ -27,8 +27,8 @@
 |---|---|---|---|
 | `stage7c-models.js` Kelvin range (`250–800 K`) | Stage 8A (`thermal-transfer.html`) | Stage 12A shared constants consolidation | Implemented on `stage-8a/scientific-integrity` |
 | `first-law.html` `"Work done on gas"` UI | Stage 8A | `tests/science-browser.mjs`, `tests/stage4e-audit.mjs` | Updated in lockstep on `stage-8a/scientific-integrity` |
-| `xray.html` Bremsstrahlung + characteristic lines | Stage 8B | Stage 10A manual scaling menus | Pending Stage 8B |
-| `uncertainties.html` 10× finer stopwatches | Stage 8B | `tests/stage7b-models.mjs` / `tests/stage7b-browser.mjs` | Pending Stage 8B |
+| `xray.html` Bremsstrahlung + characteristic lines | Stage 8B | Stage 10A manual scaling menus | Implemented on `stage-8a/scientific-integrity` |
+| `uncertainties.html` 10× finer stopwatches | Stage 8B | `tests/stage7b-models.mjs` / `tests/stage7b-browser.mjs` | Implemented on `stage-8a/scientific-integrity` |
 | Stage 9 SEO metadata & `<lastmod>` rules | Stage 9 | All 50 canonical URLs | Blocked on Stage 8 closure |
 | `stage7f1-models.js` retirement | Stage 12A | Requires full consumer migration & numerical parity | Deferred to Stage 12A |
 
@@ -81,10 +81,25 @@
 - **Pedagogical effectiveness:** Stellar comparison disks now accurately reflect blackbody chromaticity and spherical limb darkening against a dark sky window while preserving the shared linear radius scale and zoom controls.
 - **Technical reliability:** Preserved `circle[clip-path="url(#starWindow)"]`, Sun reference circle `(415, 145)`, and all `tests/stage4h-audit.mjs` / `tests/science-browser.mjs` selectors.
 
-### 5.4 `uncertainties.html` & `uncertainties.js` (`v=7`) (Uncertainties and Errors)
-- **Scientific correctness:** Reduced each stopwatch's least count by 10× (`0.02 s` analogue, `0.001 s` fine digital, `0.05 s` coarse digital) without applying a resolution floor, minimising artificial `0%` rounding-tie spread while keeping uncertainty propagation deferred as authorised.
-- **Pedagogical effectiveness:** Explicitly distinguished (1) instrument resolution, (2) measurement uncertainty, (3) repeatability and experimental spread, and (4) uncertainty in calculated $g$, emphasising that a 10× finer display step does not automatically make manual timing 10× more accurate.
-- **Technical reliability:** Matched analogue dial display precision to 2 decimal places (`0.02 s`), bumped cache-buster to `uncertainties.js?v=7`, and preserved all `tests/stage7b-models.mjs` and `tests/stage7b-browser.mjs` assertions.
+### 5.4 `uncertainties.html` & `uncertainties.js` (`v=8`) (Uncertainties and Errors)
+- **Scientific correctness:** Reduced each stopwatch's least count by 10× (`0.02 s` analogue, `0.001 s` fine digital, `0.05 s` coarse digital) without applying a resolution floor, minimising artificial `0%` rounding-tie spread while keeping uncertainty propagation deferred as authorised. Aligned `#spread-line` shaded band directly to `[min, max]`.
+- **Pedagogical effectiveness:** Explicitly distinguished (1) instrument resolution, (2) measurement uncertainty, (3) repeatability and experimental spread, and (4) uncertainty in calculated $g$, emphasising that a 10× finer display step does not automatically make manual timing 10× more accurate. Replaced stale ruler/vernier `<meta description>` with accurate pendulum-timing metadata.
+- **Technical reliability:** Matched analogue dial display precision to 2 decimal places (`0.02 s`), bumped cache-buster to `uncertainties.js?v=8`, updated `tests/seo-inventory.json` in lockstep, and preserved all `tests/stage7b-models.mjs` and `tests/stage7b-browser.mjs` assertions.
+
+### 5.5 `pet-scanning.js` (`v=3`) & `pet-scanning.html` (PET Scanning Physics)
+- **Scientific correctness:** Clamped draggable and slider tracer hotspot coordinates inside the patient body ellipse (`rx = 115 px`, `ry = 99 px` with `10 px` margin) and aligned `RING_R = DET_R = 165` so all 48 detectors sit concentrically on the ring without exposing two-hotspot or scatter toggles.
+- **Pedagogical effectiveness:** Prevents unphysical tracer placement outside the patient cross-section while keeping single-hotspot coincidence timing clear and focused.
+- **Technical reliability:** Preserved `DET_R = 165` geometry contract (`Math.hypot === 165`) for `tests/stage4g-audit.mjs` and bumped `pet-scanning.js?v=3`.
+
+### 5.6 `line-spectra.html` & `hubble-law.html` (H-alpha Wavelength Harmonisation)
+- **Scientific correctness:** Harmonised both labs on the reduced-mass hydrogen Rydberg constant ($E_H = 13.598287\ \mathrm{eV}$), yielding the consistent vacuum H-alpha wavelength `656.47 nm` across both the Balmer spectrum and cosmological redshift calculation.
+- **Pedagogical effectiveness:** Students comparing the H-alpha line in `line-spectra.html` and `hubble-law.html` now see matching vacuum rest wavelengths rather than conflicting infinite-mass (`656.11 nm`) and air (`656.28 nm`) values.
+- **Technical reliability:** Updated `tests/science-browser.mjs` and `tests/stage4g-audit.mjs` Balmer assertions in lockstep; preserved all existing Hubble redshift and measurement checks.
+
+### 5.7 Additional Stage 8B Refinements (`photoelectric.html`, `stellar-radius.html`, `xray.html`)
+- **`photoelectric.html`:** Preserved recorded `iv` and `flux` datasets when clicking **Single photon**, aligned dashed diagonal incidence rays to the curved cathode target range (`y ∈ [100, 170]`), and added live cathode/collector polarity indicators.
+- **`stellar-radius.html`:** Added translucent `380–750 nm` visible-band shading behind the Planck spectral curve and extended `tests/stage8b-models.mjs` with `7800 K` and `30000 K` Planckian RGB checks.
+- **`xray.html`:** Replaced flat slab fill with continuous exponential depth shading (`#slabDepth`) and beam attenuation gradient (`#beamDepth`) through the absorber thickness.
 
 ## 6. Combined Stage 8 Verification Status
 - **Local verification (8A + 8B):** All 12 Node model test suites (`stage8a-models.mjs`, `stage8b-models.mjs`, + 10 baseline suites), `tests/seo-checks.py`, JS syntax checks, and zero visible em-dash checks passed locally.
