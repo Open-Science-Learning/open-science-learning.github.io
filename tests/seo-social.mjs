@@ -56,8 +56,9 @@ export async function verifySocial(page,path,source=null){
  assert.ok(Array.isArray(items)&&items.length>=(url===root?3:4),path+': incomplete JSON-LD @graph');
  const org=items.find(x=>x['@type']==='Organization');
  const site=items.find(x=>x['@type']==='WebSite');
- assert.ok(org&&org['@id']===root+'#organization',path+': missing Organization');
- assert.ok(site&&site['@id']===root+'#website',path+': missing WebSite');
+ const allowedKeys=(obj,keys)=>obj&&Object.keys(obj).every(k=>keys.has(k));
+ assert.ok(org&&org['@id']===root+'#organization'&&allowedKeys(org,new Set(['@type','@id','name','url'])),path+': invalid JSON-LD entities or claims');
+ assert.ok(site&&site['@id']===root+'#website'&&allowedKeys(site,new Set(['@type','@id','name','url','publisher','inLanguage'])),path+': invalid JSON-LD entities or claims');
  if(url===root){
   const col=items.find(x=>x['@type']==='CollectionPage');
   assert.ok(col&&col.mainEntity?.['@type']==='ItemList'&&col.mainEntity.numberOfItems===49,path+': invalid CollectionPage ItemList');
