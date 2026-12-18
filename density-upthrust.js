@@ -32,13 +32,18 @@
       line(24, surface, 284, surface, '#356fa8', 2, 'stroke-dasharray="5 4"') +
       label(292, 92, 'Fluid surface') + label(154, floor + 20, 'Immersed block', 'middle');
 
-    // Immersion depth is measured from the fluid surface to the bottom of the block.
+    // Submerged depth bracket spans strictly from submergedTop to bottom (guarded when d = 0).
     const dimensionX = left - 13;
-    const dimensionStart = state.support > 0 ? top : surface;
-    tank += line(dimensionX, dimensionStart, dimensionX, bottom, '#245b60', 1.6) +
-      line(dimensionX - 5, dimensionStart, dimensionX + 5, dimensionStart, '#245b60', 1.6) +
-      line(dimensionX - 5, bottom, dimensionX + 5, bottom, '#245b60', 1.6) +
-      label(154, floor + (compact ? 40 : 45), `Immersion depth d = ${fmt(state.depth, 3)} m`, 'middle');
+    const dimensionStart = submergedTop;
+    if (submergedHeight > 0.5) {
+      tank += `<g data-submerged-bracket="true">` +
+        line(dimensionX, dimensionStart, dimensionX, bottom, '#245b60', 1.6) +
+        line(dimensionX - 5, dimensionStart, dimensionX + 5, dimensionStart, '#245b60', 1.6) +
+        line(dimensionX - 5, bottom, dimensionX + 5, bottom, '#245b60', 1.6) +
+        label(dimensionX - 7, (dimensionStart + bottom) / 2 + 4, 'd', 'end') +
+        '</g>';
+    }
+    tank += label(154, floor + (compact ? 40 : 45), `Immersion depth d = ${fmt(state.depth, 3)} m`, 'middle');
 
     // The force scale is anchored to the object's invariant weight. Upthrust is
     // allowed to grow independently; the SVG viewBox expands rather than shrinking
@@ -75,7 +80,25 @@
     const maximum = fluid * 9.81 * area * height;
     const x = 57 + 335 * state.fraction;
     const y = 143 - 112 * state.fraction;
+    const showWeight = !$('show-weight-line') || $('show-weight-line').checked;
+    let weightCue = '';
+    if (showWeight && maximum > 0) {
+      const ratio = state.weight / maximum;
+      if (ratio <= 1.0001) {
+        const yW = 143 - 112 * Math.min(1, ratio);
+        weightCue = `<g data-weight-line="true">` +
+          line(57, yW, 392, yW, '#a35617', 2, 'stroke-dasharray="6 4"') +
+          label(388, Math.max(26, yW - 6), `Weight W = ${fmt(state.weight, 2)} N`, 'end') +
+          '</g>';
+      } else {
+        weightCue = `<g data-weight-line="overflow">` +
+          `<rect x="132" y="8" width="260" height="20" rx="4" fill="#fff3e0" stroke="#b56b25" stroke-width="1"/>` +
+          label(262, 22, `Weight W = ${fmt(state.weight, 2)} N > max upthrust`, 'middle') +
+          '</g>';
+      }
+    }
     $('buoyancy-plot').innerHTML = line(57, 31, 57, 143) + line(57, 143, 392, 143) +
+      weightCue +
       line(57, 143, 392, 31, '#147d78', 3) + marker(x, y) +
       label(14, 18, 'Upthrust (N)') + label(51, 35, fmt(maximum, 2), 'end') +
       label(49, 147, '0', 'end') + label(392, 160, fmt(height, 3), 'end') +
@@ -90,7 +113,7 @@
       ])
     ]);
   }
-  for (const id of ['area', 'height', 'object-density', 'fluid-density', 'depth', 'buoyancy-mode']) $(id).oninput = render;
+  for (const id of ['area', 'height', 'object-density', 'fluid-density', 'depth', 'buoyancy-mode', 'show-weight-line']) { if ($(id)) { $(id).oninput = render; $(id).onchange = render; } }
   drag($('tank'), ({ x, y }) => {
     if (x < 24 || x > 284) return;
     $('buoyancy-mode').value = 'held';

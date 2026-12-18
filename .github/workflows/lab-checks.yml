@@ -99,6 +99,19 @@ jobs:
           name: stage10a-screenshots-chromium
           path: stage10a-screenshots/
           if-no-files-found: ignore
+      - name: Verify Stage 10B Mechanics, Waves and Optics visual cues
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage10b-models.mjs
+          node tests/stage10b-visual.mjs
+      - name: Upload Stage 10B screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage10b-screenshots-chromium
+          path: stage10b-screenshots/
+          if-no-files-found: ignore
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4

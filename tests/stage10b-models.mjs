@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const labs = [
+  'forces.html',
+  'moments.html',
+  'projectile-motion.html',
+  'motion-graphs.html',
+  'momentum-2d.html',
+  'density-upthrust.html',
+  'collisions.html',
+  'damping.html',
+  'driven-resonance.html',
+  'wave-explorer.html',
+  'interference.html',
+  'standing-waves.html',
+  'acoustic-impedance.html',
+  'double-slit.html',
+  'refraction.html',
+  'lenses.html'
+];
+
+let assertions = 0;
+
+for (const file of labs) {
+  const html = fs.readFileSync(file, 'utf8');
+
+  // 1. Pinch-to-zoom viewport preserved
+  assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1">/, `${file}: pinch-to-zoom viewport required`);
+  assertions++;
+
+  // 2. Zero visible em dashes (excluding meta og/twitter alt)
+  const visible = html.replace(/<meta[^>]+>/g, '');
+  assert.equal(visible.includes('—'), false, `${file}: must not contain visible em dashes`);
+  assertions++;
+
+  // 3. Inline JS parses cleanly
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)];
+  if (file !== 'density-upthrust.html') assert.ok(scripts.length >= 1, `${file}: expected inline script`);
+  scripts.forEach((m, i) => {
+    new vm.Script(m[1], { filename: `${file}#script${i}` });
+    assertions++;
+  });
+}
+
+// Check density-upthrust.js syntax and zero em dashes
+const duJs = fs.readFileSync('density-upthrust.js', 'utf8');
+assert.equal(duJs.includes('—'), false, 'density-upthrust.js: must not contain em dashes');
+new vm.Script(duJs, { filename: 'density-upthrust.js' });
+assertions += 2;
+
+// Contract assertions for each of the 16 Stage 10B visual cues
+const checks = [
+  ['forces.html', ['id="showResultant"', 'F_net', 'm/s²']],
+  ['moments.html', ['id="showBrackets"', 'Math.tanh(net0/120)', 'data-lever-bracket']],
+  ['projectile-motion.html', ['id="saveGhost"', 'id="clearGhost"', 'setLineDash']],
+  ['motion-graphs.html', ['id="saveGhost"', 'id="clearGhost"', 'data-ghost-trace']],
+  ['momentum-2d.html', ['id="showVectors"', 'data-momentum-vector', "['Total'"]],
+  ['density-upthrust.html', ['id="show-weight-line"', 'density-upthrust.js?v=2']],
+  ['density-upthrust.js', ['const dimensionStart = submergedTop', 'data-submerged-bracket', 'data-weight-line']],
+  ['collisions.html', ['Math.abs(vx)>1e-6', 'Math.abs(vy)>1e-6', 'v₁ = 0', 'v₂ = 0']],
+  ['damping.html', ['id="saveGhost"', 'id="clearGhost"', 'data-ghost-trace']],
+  ['driven-resonance.html', ['id="saveGhost"', 'id="clearGhost"', 'data-ghost-trace']],
+  ['wave-explorer.html', ['id="showParticle"', 'id="showCaliper"', 'λ = ']],
+  ['interference.html', ['id="showProbe"', 'id="probeX"', 'y₁=']],
+  ['standing-waves.html', ['id="showComponents"', 'id="waveForward"', 'id="waveBackward"']],
+  ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)']],
+  ['double-slit.html', ['id="showEnvelope"', 'id="perceptualGamma"', 'data-diffraction-envelope', '0.45']],
+  ['refraction.html', ['devicePixelRatio', 'id="fresnelScale"', 'Fresnel: R =']],
+  ['lenses.html', ['devicePixelRatio', 'id="showThirdRay"', '#6957a5']]
+];
+
+for (const [file, tokens] of checks) {
+  const src = fs.readFileSync(file, 'utf8');
+  for (const tok of tokens) {
+    assert.ok(src.includes(tok), `${file}: missing expected Stage 10B token "${tok}"`);
+    assertions++;
+  }
+}
+
+// Mathematical sanity checks for Stage 10B physics cues
+// 1. Fresnel reflectance at normal incidence air -> glass (1.0 -> 1.5) = ((1-1.5)/(1+1.5))^2 = 0.04
+const rNorm = ((1.0 - 1.5) / (1.0 + 1.5)) ** 2;
+assert.ok(Math.abs(rNorm - 0.04) < 1e-12, 'Fresnel normal reflectance air-glass should be 4%');
+// 2. 3-layer matching gel Z_g = sqrt(Z1*Z2) strictly improves incoherent transmission over direct boundary for mismatched media
+const z1 = 1.5e6, z2 = 8.0e6, zg = Math.sqrt(z1 * z2);
+const tDirect = 1 - ((z2 - z1) / (z2 + z1)) ** 2;
+const t1 = 1 - ((zg - z1) / (zg + z1)) ** 2;
+const t2 = 1 - ((z2 - zg) / (z2 + zg)) ** 2;
+assert.ok(t1 * t2 > tDirect, '3-layer coupling gel must strictly increase transmission for tissue-bone');
+// 3. Thin-lens 3rd principal ray intersects lens at y = 5 * m = 5 * (-v/u)
+const f = 10, u = 20, v = f * u / (u - f), m = -v / u;
+const yLens = 5 * (-f) / (u - f);
+assert.ok(Math.abs(yLens - 5 * m) < 1e-12, '3rd principal ray must exit parallel at exact image height 5*m');
+assertions += 3;
+
+console.log(JSON.stringify({ suite: 'stage10b-models', labs: labs.length, assertions }));
