@@ -6,7 +6,7 @@
   const DEFAULT_LENGTH = 1.00;
   const RELEASE_ANGLE_DEG = 8;
   const GRAPH_X_MAX = 2.2;
-  const GRAPH_Y_MAX = 9.0;
+  const DEFAULT_GRAPH_Y_MAX = 10;
   const ZOOM_LEVELS = [1, 2, 4, 8];
 
   const INSTRUMENTS = {
@@ -51,6 +51,7 @@
     nextTrialId: 1,
     graphPoints: [], // { id, length, period, periodBound, simulated }
     nextGraphId: 1,
+    graphYMax: DEFAULT_GRAPH_Y_MAX,
     graphZoomIndex: 0,
     graphCenterX: null,
     graphCenterY: null,
@@ -610,19 +611,20 @@
   }
 
   function graphViewport(points) {
+    const yMaxLimit = state.graphYMax || DEFAULT_GRAPH_Y_MAX;
     const zoom = ZOOM_LEVELS[state.graphZoomIndex] || 1;
     const xSpan = GRAPH_X_MAX / zoom;
-    const ySpan = GRAPH_Y_MAX / zoom;
+    const ySpan = yMaxLimit / zoom;
     if (zoom === 1) {
       state.graphCenterX = null;
       state.graphCenterY = null;
-      return { xMin: 0, xMax: GRAPH_X_MAX, yMin: 0, yMax: GRAPH_Y_MAX, zoom };
+      return { xMin: 0, xMax: GRAPH_X_MAX, yMin: 0, yMax: yMaxLimit, zoom };
     }
     let cx = state.graphCenterX;
     let cy = state.graphCenterY;
     if (cx === null || cy === null) {
       cx = GRAPH_X_MAX / 2;
-      cy = GRAPH_Y_MAX / 2;
+      cy = yMaxLimit / 2;
       if (points.length > 0) {
         const xs = points.map(p => p.length);
         const ys = points.map(p => p.t2);
@@ -631,7 +633,7 @@
       }
     }
     const xMin = Math.max(0, Math.min(GRAPH_X_MAX - xSpan, cx - xSpan / 2));
-    const yMin = Math.max(0, Math.min(GRAPH_Y_MAX - ySpan, cy - ySpan / 2));
+    const yMin = Math.max(0, Math.min(yMaxLimit - ySpan, cy - ySpan / 2));
     state.graphCenterX = xMin + xSpan / 2;
     state.graphCenterY = yMin + ySpan / 2;
     return { xMin, xMax: xMin + xSpan, yMin, yMax: yMin + ySpan, zoom };
@@ -766,7 +768,20 @@
       plotContent += marker(px.toFixed(1), py.toFixed(1), '#173b40');
     }
 
+    const outOfRange = fit.points.filter(p =>
+      (p.t2 + p.dt2) > vp.yMax || (p.t2 - p.dt2) < vp.yMin || p.length > vp.xMax || p.length < vp.xMin
+    );
     svg += `<g clip-path="url(#graph-plot-clip)">${plotContent}</g>`;
+    if (outOfRange.length > 0) {
+      const oobMsg = `${outOfRange.length} point${outOfRange.length === 1 ? '' : 's'} / error bar${outOfRange.length === 1 ? '' : 's'} outside 0–${fmt(vp.yMax, 0)} s² view`;
+      svg += `<g data-out-of-range="true"><rect x="${right - 318}" y="${top + 6}" width="312" height="24" rx="4" fill="#fff4e5" stroke="#b56b25" stroke-width="1.5"/>` +
+        `<text x="${right - 162}" y="${top + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#865117">${oobMsg}</text></g>`;
+      text('graph-status', `${statusMsg} ${oobMsg}; choose a larger T² axis scale or reset zoom.`);
+    }
+    const cap = $('graph-caption');
+    if (cap) {
+      cap.innerHTML = `Manual-scale plot (0–${fmt(GRAPH_X_MAX, 1)} m, 0–${fmt(state.graphYMax, 0)} s²) so the axes stay steady. Choose a <em>T</em>² scale or zoom in to inspect any error bar closely.`;
+    }
     $('pendulum-graph').innerHTML = svg;
 
     if (fit.status === 'insufficient') {
@@ -858,6 +873,19 @@
     renderTrialsAndAnalysis();
   });
 
+  const yScaleSelect = $('graph-y-scale');
+  if (yScaleSelect) {
+    const syncYScale = () => {
+      const next = Number(yScaleSelect.value);
+      if (Number.isFinite(next) && next > 0) {
+        state.graphYMax = next;
+        state.graphCenterY = null;
+        renderGraph();
+      }
+    };
+    yScaleSelect.addEventListener('change', syncYScale);
+    yScaleSelect.addEventListener('input', syncYScale);
+  }
   $('graph-add-current').addEventListener('click', addCurrentToGraph);
   $('graph-load-demo').addEventListener('click', loadDemoGraph);
   $('graph-clear').addEventListener('click', () => {
