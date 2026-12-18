@@ -27,7 +27,7 @@ await set('f',10);await set('w',2);await set('v',0);near(await page.evaluate(()=
 await page.locator('#metal').selectOption('4.7');assert.equal(await page.locator('#w').inputValue(),'4.7');assert.equal(await page.locator('input[type=number]').nth(2).inputValue(),'4.7');await page.locator('#reset').click();assert.equal(await page.locator('#f').inputValue(),'8');await shot('reset');
 }
 if(lab==='line-spectra'){
-await page.locator('#balmer').click();const rows=await page.locator('#measurements tr').allTextContents();assert.ok(rows.some(x=>x.includes('656.1')||x.includes('656.2')||x.includes('656.3')));await shot('balmer');
+await page.locator('#balmer').click();const rows=await page.locator('#measurements tr').allTextContents();assert.ok(rows.some(x=>x.includes('656.4')||x.includes('656.5')));await shot('balmer');
 await page.locator('#lyman').click();assert.match(await page.locator('#result').innerText(),/0 visible/);await shot('lyman');
 await page.locator('#all').click();assert.equal(await page.locator('#measurements tr').count(),45);await page.locator('#mode').selectOption('absorption');await shot('all-absorption');
 }

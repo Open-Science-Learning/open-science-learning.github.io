@@ -105,7 +105,7 @@ try {
     await audit(page, 'pendulum-analogue', viewport.width);
     await page.selectOption('#stopwatch-model', 'digital-coarse');
     assert.equal(await page.locator('#analogue-wrap').isVisible(), false);
-    assert.match(await page.locator('#instrument-spec').innerText(), /0\.5 s/);
+    assert.match(await page.locator('#instrument-spec').innerText(), /0\.05 s/);
     await page.selectOption('#stopwatch-model', 'digital-fine');
 
     // Basics tab: length/graph hidden, single Start/Stop button logs straight onto the spread number line

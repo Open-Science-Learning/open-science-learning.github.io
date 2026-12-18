@@ -10,13 +10,17 @@
   const bpCtx = bpCanvas.getContext('2d');
   const { el, line, text, dot } = window.OSCSvg.create(NS, () => svg);
 
-  // Geometry constants (preserves detector radius 165 and 48 detectors)
+  // Geometry constants (preserves detector radius 165 and 48 detectors; RING_R aligned with DET_R)
   const CX = 215;
   const CY = 205;
-  const RING_R = 155;
+  const RING_R = 165;
   const DET_R = 165;
   const DETECTOR_COUNT = 48;
   const MM_TO_PX = 1.4;
+  const BODY_RX_PX = 115;
+  const BODY_RY_PX = 99;
+  const BODY_RX_MM = (BODY_RX_PX - 10) / MM_TO_PX;
+  const BODY_RY_MM = (BODY_RY_PX - 10) / MM_TO_PX;
   const FOV_RADIUS_MM = 110;
   const FOV_RADIUS_PX = FOV_RADIUS_MM * MM_TO_PX;
   const GRID_SIZE = 64;
@@ -42,11 +46,19 @@
   const offscreenCtx = offscreenCanvas.getContext('2d');
   const offscreenImage = offscreenCtx.createImageData(GRID_SIZE, GRID_SIZE);
 
+  function clampToBodyEllipse(xMm, yMm) {
+    let x = clamp(xMm, -60, 60);
+    let y = clamp(yMm, -60, 60);
+    const norm = Math.hypot(x / BODY_RX_MM, y / BODY_RY_MM);
+    if (norm > 1) {
+      x /= norm;
+      y /= norm;
+    }
+    return { xMm: Math.round(x), yMm: Math.round(y) };
+  }
+
   function getPos() {
-    return {
-      xMm: clamp(n('x'), -60, 60),
-      yMm: clamp(n('y'), -60, 60),
-    };
+    return clampToBodyEllipse(n('x'), n('y'));
   }
 
   function clearData() {
@@ -330,6 +342,9 @@
 
   for (const id of ['x', 'y']) {
     $(id).addEventListener('input', () => {
+      const clamped = clampToBodyEllipse(n('x'), n('y'));
+      if (Number($('x').value) !== clamped.xMm) $('x').value = String(clamped.xMm);
+      if (Number($('y').value) !== clamped.yMm) $('y').value = String(clamped.yMm);
       clearData();
       update();
     });
@@ -346,11 +361,12 @@
   }
   svg.onpointerdown = e => {
     const pt = pointerToSvg(e);
-    if (Math.hypot(pt.x - CX, pt.y - CY) < 125) {
+    if (Math.hypot((pt.x - CX) / BODY_RX_PX, (pt.y - CY) / BODY_RY_PX) <= 1.08) {
       dragging = true;
       svg.setPointerCapture(e.pointerId);
-      $('x').value = String(Math.round(clamp((pt.x - CX) / MM_TO_PX, -60, 60)));
-      $('y').value = String(Math.round(clamp((CY - pt.y) / MM_TO_PX, -60, 60)));
+      const clamped = clampToBodyEllipse((pt.x - CX) / MM_TO_PX, (CY - pt.y) / MM_TO_PX);
+      $('x').value = String(clamped.xMm);
+      $('y').value = String(clamped.yMm);
       clearData();
       update();
     }
@@ -358,8 +374,9 @@
   svg.onpointermove = e => {
     if (!dragging) return;
     const pt = pointerToSvg(e);
-    $('x').value = String(Math.round(clamp((pt.x - CX) / MM_TO_PX, -60, 60)));
-    $('y').value = String(Math.round(clamp((CY - pt.y) / MM_TO_PX, -60, 60)));
+    const clamped = clampToBodyEllipse((pt.x - CX) / MM_TO_PX, (CY - pt.y) / MM_TO_PX);
+    $('x').value = String(clamped.xMm);
+    $('y').value = String(clamped.yMm);
     clearData();
     update();
   };

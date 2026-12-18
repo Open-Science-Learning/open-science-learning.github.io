@@ -10,17 +10,27 @@ window.addEventListener('DOMContentLoaded', () => {
     return Math.max(3, Math.min(12, Math.round(2.5 + (turns / 1000) * 9.5)));
   }
 
-  function drawCoils(xLeft, xRight, yTop, yBot, count, colour) {
+  function drawCoils(xLeft, xRight, yTop, yBot, count, colour, leadSide) {
     const out = [];
     const span = yBot - yTop;
     const step = span / count;
+    const fromRight = leadSide === 'right';
+    const xStart = fromRight ? xRight : xLeft;
+    const xEnd = fromRight ? xLeft : xRight;
+    const c1x = fromRight ? xRight + 9 : xLeft - 9;
+    const c2x = fromRight ? xLeft - 9 : xRight + 9;
     for (let i = 0; i < count; i++) {
       const y0 = yTop + i * step;
       const yMid = y0 + step * 0.5;
       out.push(
-        `<path d="M ${xLeft.toFixed(1)} ${y0.toFixed(1)} C ${(xLeft - 9).toFixed(1)} ${(y0 + step * 0.15).toFixed(1)}, ${(xRight + 9).toFixed(1)} ${(y0 + step * 0.35).toFixed(1)}, ${xRight.toFixed(1)} ${yMid.toFixed(1)}" fill="none" stroke="${colour}" stroke-width="3.6" stroke-linecap="round"/>`
+        `<path d="M ${xStart.toFixed(1)} ${y0.toFixed(1)} C ${c1x.toFixed(1)} ${(y0 + step * 0.15).toFixed(1)}, ${c2x.toFixed(1)} ${(y0 + step * 0.35).toFixed(1)}, ${xEnd.toFixed(1)} ${yMid.toFixed(1)}" fill="none" stroke="${colour}" stroke-width="3.6" stroke-linecap="round"/>`
       );
     }
+    // Bottom return half-turn connecting the final winding cleanly to the bottom lead at (xStart, yBot)
+    const yLastMid = yBot - step * 0.5;
+    out.push(
+      `<path d="M ${xEnd.toFixed(1)} ${yLastMid.toFixed(1)} C ${c2x.toFixed(1)} ${(yLastMid + step * 0.35).toFixed(1)}, ${c1x.toFixed(1)} ${(yBot - step * 0.08).toFixed(1)}, ${xStart.toFixed(1)} ${yBot.toFixed(1)}" fill="none" stroke="${colour}" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.72"/>`
+    );
     return out.join('');
   }
 
@@ -40,8 +50,8 @@ window.addEventListener('DOMContentLoaded', () => {
       '<path d="M 210 56 H 490 V 256 H 210 Z M 262 108 V 204 H 438 V 108 Z" fill="url(#tr-core)" fill-rule="evenodd" stroke="#4f6670" stroke-width="2.2" stroke-linejoin="round"/>',
       label(350, 158, 'Soft iron core', 'middle'),
       // Primary coil (left limb) and secondary coil (right limb)
-      drawCoils(204, 268, 96, 218, pTurns, '#147d78'),
-      drawCoils(432, 496, 96, 218, sTurns, '#c97118'),
+      drawCoils(204, 268, 96, 214, pTurns, '#147d78', 'left'),
+      drawCoils(432, 496, 96, 214, sTurns, '#c97118', 'right'),
       // Primary leads & input display
       '<polyline points="204,96 150,96 150,118" fill="none" stroke="#147d78" stroke-width="2.6"/>',
       '<polyline points="204,214 150,214 150,194" fill="none" stroke="#147d78" stroke-width="2.6"/>',

@@ -29,7 +29,7 @@
 <p>Watch how particles and waves transfer thermal energy by conduction, convection and radiation.</p>
 <div class="s7-tabs" role="tablist" aria-label="Heat transfer mode"><button type="button" role="tab" id="tab-conduction" data-tab="conduction" aria-controls="panel-conduction">Conduction</button><button type="button" role="tab" id="tab-convection" data-tab="convection" aria-controls="panel-convection">Convection</button><button type="button" role="tab" id="tab-radiation" data-tab="radiation" aria-controls="panel-radiation">Radiation</button></div>
 <section role="tabpanel" id="panel-conduction" aria-labelledby="tab-conduction"><p>In solids, vibrating atoms pass energy to their neighbours. In metal conductors, fast-moving free electrons also carry energy rapidly through the lattice and enable electrical conduction.</p></section>
-<section role="tabpanel" id="panel-convection" aria-labelledby="tab-convection" hidden><p>In liquids and gases, heated particles move faster and spread slightly apart, making warm fluid less dense so it rises while cooler, denser fluid sinks to replace it.</p></section>
+<section role="tabpanel" id="panel-convection" aria-labelledby="tab-convection" hidden><p>In liquids and gases, heated particles move faster and spread slightly apart, making warm fluid less dense so it rises while cooler, denser fluid sinks to replace it. This view uses a simplified buoyancy particle model rather than a full fluid-flow solver.</p></section>
 <section role="tabpanel" id="panel-radiation" aria-labelledby="tab-radiation" hidden><p>Thermal radiation travels as infrared electromagnetic waves across empty space without needing any particles between the emitter and absorber.</p></section>
 
 <div class="s7-hero-visual">
@@ -125,6 +125,7 @@
 <p>Convection happens in fluids (liquids and gases) because their particles are free to move past one another rather than being locked in a lattice.</p>
 <p>When a fluid is heated from below, particles near the heat source gain kinetic energy, move faster and push slightly further apart. Because the same mass of fluid now occupies a slightly larger volume, the warmed region becomes less dense than the cooler fluid above it and rises as a buoyant plume. Cooler, denser fluid moves in from the sides and sinks to replace it, setting up a continuous convection current that circulates energy through the whole fluid.</p>
 <p>If the fluid is heated from the top instead, the warm, less dense fluid is already at the top. It stays there in a stable layer, so no bulk convection current forms and the cooler fluid below warms only very slowly.</p>
+<p>The animation uses a simplified buoyancy model driven by temperature differences between the heater and fluid rather than a full computational fluid-dynamics simulation.</p>
 </template>
 
 <template id="explain-radiation">
@@ -139,7 +140,8 @@
 </main><footer></footer>
 <script src="lab-utils.js"></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="thermal-transfer.js?v=2" defer></script>
+<script src="stage7c-models.js?v=2" defer></script>
+<script src="thermal-transfer.js?v=3" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>
