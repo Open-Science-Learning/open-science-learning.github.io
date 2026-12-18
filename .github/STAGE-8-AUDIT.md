@@ -63,3 +63,30 @@
 - **Pre-merge local verification:** PASSED — all 11 Node model suites (`tests/stage8a-models.mjs` + 10 baseline suites), `tests/seo-checks.py` (50 canonical URLs + pinch-to-zoom viewport checks), JS syntax checks, and zero visible em-dash checks passed locally.
 - **Pre-merge 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** Pending Draft PR CI run.
 - **Post-deployment production verification:** Blocked until explicit user merge authorisation.
+
+## 5. Stage 8B Three-Dimension Audit Ledger (`stage-8a/scientific-integrity`, Draft PR #47)
+
+### 5.1 `xray.html` & `stage8b-models.js` (X-Ray Attenuation & Emission Spectrum)
+- **Scientific correctness:** Added CODATA 2022 Duane–Hunt cutoff $\lambda_{\min} = hc/(eV)$ (`1239.841984 keV·pm / kV`), Kramers Bremsstrahlung continuum (identically zero at and below $\lambda_{\min}$), atomic characteristic $K_\alpha$ and $K_\beta$ lines for Tungsten (W, $E_K = 69.525\ \mathrm{keV}$), Molybdenum (Mo, $E_K = 20.000\ \mathrm{keV}$), and Copper (Cu, $E_K = 8.979\ \mathrm{keV}$) appearing strictly when $eV > E_K$, material presets (soft tissue, aluminium, bone, lead), and Half-Value Layer $\text{HVL} = \ln(2)/\mu$.
+- **Pedagogical effectiveness:** Students can now connect accelerating voltage, target anode identity, characteristic atomic transitions, and material-dependent attenuation/HVL on a single page with manual wavelength scaling (`100 pm` / `200 pm`, zero autoscaling).
+- **Technical reliability:** Preserved `#mu`, `#d`, `#labScene`, and `#result` transmission prefix so all existing `tests/science-browser.mjs`, `tests/stage4g-audit.mjs`, and `tests/browser-checks.mjs` checks remain intact; added `tests/stage8b-models.mjs`.
+
+### 5.2 `photoelectric.html` (Photoelectric Effect)
+- **Scientific correctness:** Replaced the continuous wave-squiggle photon path with discrete, localised photon quantum markers (`E = hf`) and differentiated above-threshold emission flashes from below-threshold absorption rings.
+- **Pedagogical effectiveness:** Reinforces the 1-to-1 all-or-nothing energy transfer of individual photons without implying continuous wave-packet energy accumulation; added explicit photon legend entry.
+- **Technical reliability:** Preserved all physics functions (`energy`, `current`), deterministic `photons[0].t` timing, playback defaults (`0.5×`), and reduced-motion handling.
+
+### 5.3 `stellar-radius.html` & `stage8b-models.js` (Stellar Radius & Blackbody Radiation)
+- **Scientific correctness:** Replaced the linear HSL colour mapping (which falsely turned intermediate stars green) with a validated Planckian blackbody RGB approximation (orange-red at 3000 K → warm solar white at 5778 K → blue-white at 10000 K → blue at 15000 K) and physically plausible radial limb darkening ($I(\mu)/I(1) = 1 - 0.6(1 - \mu)$).
+- **Pedagogical effectiveness:** Stellar comparison disks now accurately reflect blackbody chromaticity and spherical limb darkening against a dark sky window while preserving the shared linear radius scale and zoom controls.
+- **Technical reliability:** Preserved `circle[clip-path="url(#starWindow)"]`, Sun reference circle `(415, 145)`, and all `tests/stage4h-audit.mjs` / `tests/science-browser.mjs` selectors.
+
+### 5.4 `uncertainties.html` & `uncertainties.js` (`v=7`) (Uncertainties and Errors)
+- **Scientific correctness:** Reduced each stopwatch's least count by 10× (`0.02 s` analogue, `0.001 s` fine digital, `0.05 s` coarse digital) without applying a resolution floor, minimising artificial `0%` rounding-tie spread while keeping uncertainty propagation deferred as authorised.
+- **Pedagogical effectiveness:** Explicitly distinguished (1) instrument resolution, (2) measurement uncertainty, (3) repeatability and experimental spread, and (4) uncertainty in calculated $g$, emphasising that a 10× finer display step does not automatically make manual timing 10× more accurate.
+- **Technical reliability:** Matched analogue dial display precision to 2 decimal places (`0.02 s`), bumped cache-buster to `uncertainties.js?v=7`, and preserved all `tests/stage7b-models.mjs` and `tests/stage7b-browser.mjs` assertions.
+
+## 6. Combined Stage 8 Verification Status
+- **Local verification (8A + 8B):** All 12 Node model test suites (`stage8a-models.mjs`, `stage8b-models.mjs`, + 10 baseline suites), `tests/seo-checks.py`, JS syntax checks, and zero visible em-dash checks passed locally.
+- **Combined 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** Triggered on Draft PR #47 after Stage 8B push.
+- **Post-deployment production verification:** Blocked until explicit user merge authorisation.

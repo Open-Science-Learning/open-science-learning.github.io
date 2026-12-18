@@ -62,10 +62,10 @@
           <details class="s7-concept-box">
             <summary>Resolution, precision, accuracy &amp; reaction time</summary>
             <ul>
-              <li><strong>Resolution:</strong> the smallest step the display shows (e.g. 0.01 s, 0.2 s, or 0.5 s).</li>
-              <li><strong>Precision:</strong> how closely repeated readings agree with each other.</li>
-              <li><strong>Accuracy:</strong> how close your measured value is to the true physical value.</li>
-              <li><strong>Reaction time:</strong> human start/stop delay (~0.1–0.2 s). More decimal places increase resolution, not accuracy, when reaction time dominates.</li>
+              <li><strong>Instrument resolution:</strong> the smallest step the stopwatch displays (0.001 s, 0.02 s, or 0.05 s). A 10× finer display step reduces rounding quantization, not human start/stop error.</li>
+              <li><strong>Measurement uncertainty:</strong> the overall uncertainty in each timing, combining instrument resolution with human reaction delay (~0.1–0.2 s).</li>
+              <li><strong>Repeatability &amp; experimental spread:</strong> how closely repeated timings agree, summarised here by the half-range Δ<em>T</em> = (<em>T</em><sub>max</sub> − <em>T</em><sub>min</sub>) / 2.</li>
+              <li><strong>Uncertainty in calculated <em>g</em>:</strong> how length uncertainty Δ<em>L</em> and timing spread Δ<em>T</em> propagate into the final estimate of <em>g</em>.</li>
             </ul>
           </details>
         </div>
@@ -96,9 +96,9 @@
 
         <label for="stopwatch-model">Stopwatch type</label>
         <select id="stopwatch-model">
-          <option value="analogue">Analogue stopwatch (0.2 s)</option>
-          <option value="digital-fine" selected>Digital stopwatch (fine, 0.01 s)</option>
-          <option value="digital-coarse">Digital stopwatch (coarse, 0.5 s)</option>
+          <option value="analogue">Analogue stopwatch (0.02 s)</option>
+          <option value="digital-fine" selected>Digital stopwatch (fine, 0.001 s)</option>
+          <option value="digital-coarse">Digital stopwatch (coarse, 0.05 s)</option>
         </select>
         <p id="instrument-note" class="s7-note"></p>
 
@@ -246,7 +246,7 @@
 <script src="lab-utils.js"></script>
 <script src="stage7b-models.js" defer></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="uncertainties.js?v=6" defer></script>
+<script src="uncertainties.js?v=7" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>

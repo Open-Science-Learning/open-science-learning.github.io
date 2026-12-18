@@ -82,8 +82,10 @@ jobs:
         run: |
           node tests/stage7g-models.mjs
           node tests/stage7g-browser.mjs
-      - name: Verify Stage 8A scientific integrity checks
-        run: node tests/stage8a-models.mjs
+      - name: Verify Stage 8 scientific integrity checks (8A + 8B)
+        run: |
+          node tests/stage8a-models.mjs
+          node tests/stage8b-models.mjs
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4

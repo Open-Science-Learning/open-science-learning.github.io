@@ -13,23 +13,23 @@
     analogue: {
       name: 'Analogue stopwatch',
       display: 'analogue',
-      leastCount: 0.2,
-      decimals: 1,
-      note: 'Mechanical dial with 0.2 s scale divisions. Useful for seeing how scale resolution and manual reaction time both affect readings.'
+      leastCount: 0.02,
+      decimals: 2,
+      note: 'Fine 0.02 s dial resolution. Reduces rounding ties so genuine trial-to-trial spread from human reaction time remains visible.'
     },
     'digital-fine': {
       name: 'Digital stopwatch (fine)',
       display: 'digital',
-      leastCount: 0.01,
-      decimals: 2,
-      note: '0.01 s display resolution. Extra decimal places do not make manual timing automatically more accurate when human reaction time (~0.1–0.2 s) is much larger.'
+      leastCount: 0.001,
+      decimals: 3,
+      note: '0.001 s display resolution. Finer increments do not make manual timing 10× more accurate when human reaction time (~0.1–0.2 s) dominates.'
     },
     'digital-coarse': {
       name: 'Digital stopwatch (coarse)',
       display: 'digital',
-      leastCount: 0.5,
-      decimals: 1,
-      note: 'Coarse 0.5 s rounding step. Display resolution itself becomes a major contributor to spread alongside reaction time.'
+      leastCount: 0.05,
+      decimals: 2,
+      note: 'Coarser 0.05 s rounding step. Display resolution contributes noticeably to rounding alongside human reaction time.'
     }
   };
 
@@ -253,7 +253,7 @@
     const handY = cy + (r - 12) * Math.sin(secAngle);
     svg += line(cx, cy, handX.toFixed(1), handY.toFixed(1), '#a35617', 2.2);
     svg += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="#173b40"/>`;
-    svg += `<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="11" fill="#173b40">${fmt(displayedSeconds, 1)} s</text>`;
+    svg += `<text x="${cx}" y="${cy + 22}" text-anchor="middle" font-size="11" fill="#173b40">${fmt(displayedSeconds, 2)} s</text>`;
     $('stopwatch-analogue').innerHTML = svg;
   }
 
