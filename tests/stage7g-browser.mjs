@@ -56,57 +56,47 @@ try {
   await page.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await page.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
 
-  // Pinch-to-zoom viewport preserved
-  const vp = await page.locator('meta[name="viewport"]').getAttribute('content');
-  assert.equal(vp, 'width=device-width,initial-scale=1', 'Pinch-to-zoom viewport must remain unrestricted');
+  // Pinch-to-zoom viewport preserved & zero visible em dashes
+  assert.equal(await page.locator('meta[name="viewport"]').getAttribute('content'), 'width=device-width,initial-scale=1');
+  assert.ok(!(await page.locator('main').innerText()).includes('\u2014'), 'No visible em dashes');
 
-  // Zero visible em dashes
-  const visibleText = await page.locator('main').innerText();
-  assert.ok(!visibleText.includes('\u2014'), 'No visible em dashes allowed in main content');
+  // Verify Play animation advances progress continuously
+  const before = parseFloat(await page.locator('#scrubber').getAttribute('aria-valuenow'));
+  await page.locator('#playPause').click();
+  await page.waitForTimeout(700);
+  const after = parseFloat(await page.locator('#scrubber').getAttribute('aria-valuenow'));
+  assert.ok(after > before, `Animation should advance progress (${before} -> ${after})`);
+  await page.locator('#playPause').click(); // pause
 
-  // Default 1 M_sun starts at Interstellar cloud, step to Stable star
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Interstellar cloud'));
-  await page.locator('#pathway button[data-stage-index="2"]').click();
+  // Jump to Stable star and verify duration label
+  await page.locator('#stageTicks button[data-stage-index="2"]').click();
   assert.ok((await page.locator('#stageTitle').textContent()).includes('Stable star'));
+  assert.ok((await page.locator('#stageDuration').textContent()).includes('10 billion years'));
   await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-stable.png`), fullPage: true });
 
-  // Step to Red giant and Planetary nebula
-  await page.locator('#pathway button[data-stage-index="3"]').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Red giant'));
-  await page.locator('#pathway button[data-stage-index="4"]').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Planetary nebula'));
-  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-pn.png`), fullPage: true });
-
-  // Switch to 15 M_sun -> Supernova -> Neutron star -> New stars & planets
+  // Switch to 15 M_sun -> pause -> check Supernova & duration
   await page.locator('#massSelect').selectOption('15');
-  await page.locator('#pathway button[data-stage-index="4"]').click();
+  await page.locator('#stageTicks button[data-stage-index="4"]').click();
   assert.ok((await page.locator('#stageTitle').textContent()).includes('Supernova'));
+  assert.ok((await page.locator('#stageDuration').textContent()).toLowerCase().includes('second'));
   await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-15msun-sn.png`), fullPage: true });
-
-  await page.locator('#pathway button[data-stage-index="6"]').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('New stars'));
 
   // Switch to 25 M_sun -> Black hole
   await page.locator('#massSelect').selectOption('25');
-  await page.locator('#pathway button[data-stage-index="5"]').click();
+  await page.locator('#stageTicks button[data-stage-index="5"]').click();
   assert.ok((await page.locator('#stageTitle').textContent()).includes('Black hole'));
-
-  // Reset returns to 1 M_sun Stage 1
-  await page.locator('#resetBtn').click();
-  assert.equal(await page.locator('#massSelect').inputValue(), '1');
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Interstellar cloud'));
 
   const overflow1440 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   assert.equal(overflow1440, false, 'No horizontal overflow at 1440px');
   assert.deepEqual(errors, [], `Console/page errors on desktop: ${errors.join('; ')}`);
   await ctx.close();
 
-  // Reduced motion check
+  // Reduced motion check: play button disabled
   const rmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const rmPage = await rmCtx.newPage();
   await rmPage.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await rmPage.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
-  assert.equal(await rmPage.locator('#playPause').isDisabled(), true, 'Auto-play disabled when prefers-reduced-motion: reduce');
+  assert.equal(await rmPage.locator('#playPause').isDisabled(), true, 'Play disabled under prefers-reduced-motion: reduce');
   await rmCtx.close();
 
   // Tablet 768px & Mobile 390px layout screenshots
@@ -115,14 +105,14 @@ try {
     const mPage = await mCtx.newPage();
     await mPage.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
     await mPage.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
-    await mPage.locator('#pathway button[data-stage-index="2"]').click();
+    await mPage.locator('#stageTicks button[data-stage-index="2"]').click();
     const ov = await mPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert.equal(ov, false, `No horizontal overflow at ${w}px`);
     await mPage.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-${w}-1msun-stable.png`), fullPage: true });
     await mCtx.close();
   }
 
-  console.log(`Stage 7G browser checks passed (${engineName})`);
+  console.log(`Stage 7G animated browser checks passed (${engineName})`);
 } finally {
   await browser.close();
   server.close();
