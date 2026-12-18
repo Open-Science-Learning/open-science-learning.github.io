@@ -166,7 +166,8 @@ try {
   });
   assert.equal(swPaths.fwd.length, 321, 'standing-waves: forward wave path has 321 samples');
   assert.equal(swPaths.bwd.length, 321, 'standing-waves: backward wave path has 321 samples');
-  for (const idx of [0, 64, 128, 192, 256, 320]) {
+  assert.equal(swPaths.str.length, 321, 'standing-waves: string path has 321 samples');
+  for (let idx = 0; idx < 321; idx++) {
     const yStr = 155 - swPaths.str[idx];
     const ySum = (155 - swPaths.fwd[idx]) + (155 - swPaths.bwd[idx]);
     assert.ok(Math.abs(ySum - yStr) < 0.05, `standing-waves: fwd + bwd must match string at sample ${idx} (diff=${Math.abs(ySum - yStr).toFixed(4)} px)`);

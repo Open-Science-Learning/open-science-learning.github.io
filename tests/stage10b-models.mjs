@@ -109,10 +109,10 @@ for (const leftFree of [false, true]) {
     for (const freq of [1.0, 2.0, 2.35]) {
       const samples = modelCtx.window.OSCModels.standingSamples(2, 4, 2 * Math.PI * freq, leftFree, rightFree);
       assert.equal(samples.length, 321);
-      for (const idx of [0, 80, 160, 240, 320]) {
+      for (let idx = 0; idx < samples.length; idx++) {
         const s = samples[idx];
-        assert.ok(Math.abs((s.fwdRe + s.bwdRe) - s.re) < 1e-12, 'standingSamples fwdRe + bwdRe must equal re');
-        assert.ok(Math.abs((s.fwdIm + s.bwdIm) - s.im) < 1e-12, 'standingSamples fwdIm + bwdIm must equal im');
+        assert.ok(Math.abs((s.fwdRe + s.bwdRe) - s.re) < 1e-12, `standingSamples[${idx}] fwdRe + bwdRe must equal re`);
+        assert.ok(Math.abs((s.fwdIm + s.bwdIm) - s.im) < 1e-12, `standingSamples[${idx}] fwdIm + bwdIm must equal im`);
       }
       const end = samples[320];
       if (rightFree) {
