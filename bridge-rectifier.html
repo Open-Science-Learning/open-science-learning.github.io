@@ -48,16 +48,16 @@ if($('showPath')&&$('showPath').checked){
   if(pos){
     path('M55 310V155H140L320 45H620V130M620 180V265H320L500 155V310H303','#147d78',4.5).setAttribute('data-active-path','pos');
     arrow(55,255,55,205,'#147d78');arrow(440,45,500,45,'#147d78');arrow(500,205,500,255,'#147d78');
-    el('rect',{x:55,y:342,width:335,height:22,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.2});
-    el('text',{x:222,y:357,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:'#173b40'},'Active loop: AC A -> D1 -> Load -> D4 -> AC B');
+    el('rect',{x:12,y:6,width:302,height:22,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.2});
+    el('text',{x:163,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#173b40'},'Active loop: AC A -> D1 -> Load -> D4 -> AC B');
   }else if(neg){
     path('M303 310H500V155L320 45H620V130M620 180V265H320L140 155H55V310H257','#147d78',4.5).setAttribute('data-active-path','neg');
     arrow(500,255,500,205,'#147d78');arrow(440,45,500,45,'#147d78');arrow(55,205,55,255,'#147d78');
-    el('rect',{x:55,y:342,width:335,height:22,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.2});
-    el('text',{x:222,y:357,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:'#173b40'},'Active loop: AC B -> D2 -> Load -> D3 -> AC A');
+    el('rect',{x:12,y:6,width:302,height:22,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.2});
+    el('text',{x:163,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#173b40'},'Active loop: AC B -> D2 -> Load -> D3 -> AC A');
   }else{
-    el('rect',{x:55,y:342,width:280,height:22,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'dead'});
-    el('text',{x:195,y:357,'text-anchor':'middle','font-size':11.5,'font-weight':600,fill:'#9a4b12'},'Dead zone (|v| <= 1.4 V): all diodes off');
+    el('rect',{x:12,y:6,width:270,height:22,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'dead'});
+    el('text',{x:147,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#9a4b12'},'Dead zone (|v| <= 1.4 V): all diodes off');
   }
   const yGraph=val=>390+155*(20-val)/40;
   const yPos=yGraph(1.4),yNeg=yGraph(-1.4),px=85+590*n('p')/1440;
