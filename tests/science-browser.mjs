@@ -107,6 +107,15 @@ await lab('transformers',async()=>{
  await set({np:400,ns:100,vp:12});
  assert.equal(await page.locator('#transformer-scene').getAttribute('data-vs-rms'),'3.0000');
 });
+await lab('stellar-life-cycle',async()=>{
+ assert.match(await page.locator('#outRad').textContent(),/1\.00/);
+ await page.locator('button[data-mass="1"]').click();
+ await page.locator('#hrSvg g[data-stage-index="3"] circle.slc-hit').click();
+ assert.match(await page.locator('#stageTitle').textContent(),/Red giant/);
+ await page.locator('button[data-mass="25"]').click();
+ await page.locator('#hrSvg g[data-stage-index="4"] circle.slc-hit').click();
+ assert.match(await page.locator('#stageTitle').textContent(),/Black hole/);
+});
 check(coverage.size===49,'Scientific test coverage includes all 49 laboratories');
 // Boundary and seeded random stress are separate from the formula references above.
 let seed=0x0c1a55;
