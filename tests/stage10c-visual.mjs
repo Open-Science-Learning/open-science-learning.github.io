@@ -102,12 +102,12 @@ async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
 
   // Verify screen-reader semantics for newly revealed SVG graphic panels
   if (svgId) {
-    const svgMeta = await page.locator(`#${svgId}`).evaluate(el => ({
+    const svgLoc = page.locator(`#${svgId}`);
+    assert.equal(await svgLoc.isVisible(), true, `${labKey}: #${svgId} must be visible when #${cueId} is checked`);
+    const svgMeta = await svgLoc.evaluate(el => ({
       role: el.getAttribute('role'),
-      ariaLabel: (el.getAttribute('aria-label') || '').trim(),
-      hidden: el.hidden
+      ariaLabel: (el.getAttribute('aria-label') || '').trim()
     }));
-    assert.equal(svgMeta.hidden, false, `${labKey}: #${svgId} must be visible when #${cueId} is checked`);
     assert.equal(svgMeta.role, 'img', `${labKey}: #${svgId} must expose role="img"`);
     assert.ok(svgMeta.ariaLabel.length > 0, `${labKey}: #${svgId} must expose a non-empty aria-label`);
   }
