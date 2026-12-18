@@ -68,7 +68,7 @@
 
 ### 5.1 `xray.html` & `stage8b-models.js` (X-Ray Attenuation & Emission Spectrum)
 - **Scientific correctness:** Added CODATA 2022 Duane–Hunt cutoff $\lambda_{\min} = hc/(eV)$ (`1239.841984 keV·pm / kV`), Kramers Bremsstrahlung continuum (identically zero at and below $\lambda_{\min}$), atomic characteristic $K_\alpha$ and $K_\beta$ lines for Tungsten (W, $E_K = 69.525\ \mathrm{keV}$), Molybdenum (Mo, $E_K = 20.000\ \mathrm{keV}$), and Copper (Cu, $E_K = 8.979\ \mathrm{keV}$) appearing strictly when $eV > E_K$, material presets (soft tissue, aluminium, bone, lead), and Half-Value Layer $\text{HVL} = \ln(2)/\mu$.
-- **Pedagogical effectiveness:** Students can now connect accelerating voltage, target anode identity, characteristic atomic transitions, and material-dependent attenuation/HVL on a single page with manual wavelength scaling (`100 pm` / `200 pm`, zero autoscaling).
+- **Pedagogical effectiveness:** Students can now connect accelerating voltage, target anode identity, characteristic atomic transitions, and material-dependent attenuation/HVL on a single page with manual wavelength scaling (`100 pm` / `200 pm`, zero autoscaling). **Modelling limitations explicitly documented in-lab:** the displayed emission spectrum is a relative pedagogical model rather than a calibrated prediction of absolute X-ray tube output; characteristic peak amplitudes use a simplified overvoltage relationship and Gaussian display broadening so students do not interpret plotted peak heights as measured emission intensities.
 - **Technical reliability:** Preserved `#mu`, `#d`, `#labScene`, and `#result` transmission prefix so all existing `tests/science-browser.mjs`, `tests/stage4g-audit.mjs`, and `tests/browser-checks.mjs` checks remain intact; added `tests/stage8b-models.mjs`.
 
 ### 5.2 `photoelectric.html` (Photoelectric Effect)
@@ -103,5 +103,8 @@
 
 ## 6. Combined Stage 8 Verification Status
 - **Local verification (8A + 8B):** All 12 Node model test suites (`stage8a-models.mjs`, `stage8b-models.mjs`, + 10 baseline suites), `tests/seo-checks.py`, JS syntax checks, and zero visible em-dash checks passed locally.
-- **Combined 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** PASSED on Draft PR #47 (`browser (chromium)`, `browser (firefox)`, `browser (webkit)` all green on run `50222531017`; visual screenshot inspection verified `uncertainties`, `transformers`, `xray`, `photoelectric`, `pet-scanning`, and `stellar-radius`, with one label overlap on `stellar-radius.html` fixed immediately afterward).
+- **Combined 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** PASSED on PR #47 across all three engines:
+  - Full Stage 8A + 8B code & visual fix commit `778adde8bc0919c7e0f3e75e77a037d7c2a8aa1a`: [Run #50224100710 (attempt 2)](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50224100710) — `browser (chromium)` success, `browser (firefox)` success, `browser (webkit)` success.
+  - Visual screenshot inspection verified desktop (1440 px) and mobile (390 px) renders for `uncertainties`, `transformers`, `xray`, `photoelectric`, `pet-scanning`, and `stellar-radius`, including re-verification of the `stellar-radius.html` visible-band label fix (`778adde`).
+  - Follow-up documentation-only reconciliation commit records the X-ray spectrum pedagogical modelling limitations in `xray.html` and reconciles this audit ledger prior to marking PR #47 ready for review.
 - **Post-deployment production verification:** Blocked until explicit user merge authorisation.
