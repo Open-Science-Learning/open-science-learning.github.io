@@ -160,9 +160,17 @@ try {
   await page.goto(BASE + 'standing-waves.html', { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('#showComponents').isChecked(), false);
   await page.locator('#showComponents').check();
-  const fwdD = await page.locator('#waveForward').getAttribute('d');
-  const bwdD = await page.locator('#waveBackward').getAttribute('d');
-  assert.ok(fwdD && fwdD.startsWith('M') && bwdD && bwdD.startsWith('M'), 'standing-waves: counter-propagating paths drawn');
+  const swPaths = await page.evaluate(() => {
+    const parseY = sel => document.querySelector(sel).getAttribute('d').split(/[ML]/).filter(Boolean).map(pt => Number(pt.trim().split(/\s+/)[1]));
+    return { str: parseY('#string'), fwd: parseY('#waveForward'), bwd: parseY('#waveBackward') };
+  });
+  assert.equal(swPaths.fwd.length, 321, 'standing-waves: forward wave path has 321 samples');
+  assert.equal(swPaths.bwd.length, 321, 'standing-waves: backward wave path has 321 samples');
+  for (const idx of [0, 64, 128, 192, 256, 320]) {
+    const yStr = 155 - swPaths.str[idx];
+    const ySum = (155 - swPaths.fwd[idx]) + (155 - swPaths.bwd[idx]);
+    assert.ok(Math.abs(ySum - yStr) < 0.05, `standing-waves: fwd + bwd must match string at sample ${idx} (diff=${Math.abs(ySum - yStr).toFixed(4)} px)`);
+  }
   await snap('standing-waves', 1440);
 
   // 13. acoustic-impedance.html — animated pulse-echo + 3-layer gel option

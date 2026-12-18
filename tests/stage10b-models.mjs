@@ -63,8 +63,8 @@ const checks = [
   ['damping.html', ['id="saveGhost"', 'id="clearGhost"', 'data-ghost-trace']],
   ['driven-resonance.html', ['id="saveGhost"', 'id="clearGhost"', 'data-ghost-trace']],
   ['wave-explorer.html', ['id="showParticle"', 'id="showCaliper"', 'λ = ']],
-  ['interference.html', ['id="showProbe"', 'id="probeX"', 'y₁=']],
-  ['standing-waves.html', ['id="showComponents"', 'id="waveForward"', 'id="waveBackward"']],
+  ['interference.html', ['id="showProbe"', 'id="probeX"', 'y₁=', 'Math.abs(v)<1e-9?0:v']],
+  ['standing-waves.html', ['id="showComponents"', 'id="waveForward"', 'id="waveBackward"', 's.fwdRe*a-s.fwdIm*b', 's.bwdRe*a-s.bwdIm*b']],
   ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)', '1-c1.R*c2.R', 'primary pass only', 'data-graph-marker', "'base-'+key", "'gel-'+key"]],
   ['double-slit.html', ['id="showEnvelope"', 'id="perceptualGamma"', 'data-diffraction-envelope', '0.45']],
   ['refraction.html', ['devicePixelRatio', 'id="fresnelScale"', 'Fresnel: R =']],
@@ -101,4 +101,27 @@ const yLens = 5 * (-f) / (u - f);
 assert.ok(Math.abs(yLens - 5 * m) < 1e-12, '3rd principal ray must exit parallel at exact image height 5*m');
 assertions += 6;
 
+// 4. Standing-wave exact counter-propagating decomposition: fwd + bwd === string at every x and phase
+const modelCtx = { window: {} };
+vm.runInNewContext(fs.readFileSync('lab-models.js', 'utf8'), modelCtx);
+for (const leftFree of [false, true]) {
+  for (const rightFree of [false, true]) {
+    for (const freq of [1.0, 2.0, 2.35]) {
+      const samples = modelCtx.window.OSCModels.standingSamples(2, 4, 2 * Math.PI * freq, leftFree, rightFree);
+      assert.equal(samples.length, 321);
+      for (const idx of [0, 80, 160, 240, 320]) {
+        const s = samples[idx];
+        assert.ok(Math.abs((s.fwdRe + s.bwdRe) - s.re) < 1e-12, 'standingSamples fwdRe + bwdRe must equal re');
+        assert.ok(Math.abs((s.fwdIm + s.bwdIm) - s.im) < 1e-12, 'standingSamples fwdIm + bwdIm must equal im');
+      }
+      const end = samples[320];
+      if (rightFree) {
+        assert.ok(Math.abs(end.fwdRe - end.bwdRe) < 1e-12 && Math.abs(end.fwdIm - end.bwdIm) < 1e-12, 'free right end reflects without inversion');
+      } else {
+        assert.ok(Math.abs(end.fwdRe + end.bwdRe) < 1e-12 && Math.abs(end.fwdIm + end.bwdIm) < 1e-12, 'fixed right end reflects with inversion');
+      }
+      assertions += 2;
+    }
+  }
+}
 console.log(JSON.stringify({ suite: 'stage10b-models', labs: labs.length, assertions }));
