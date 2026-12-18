@@ -61,7 +61,7 @@ try{
    assert.equal(await visibleTiles(),introCount);
    await level.selectOption('');
    assert.deepEqual(await openGroups(),initialOpen);
-   assert.equal(await visibleTiles(),48);
+   assert.equal(await visibleTiles(),49);
    assert.equal(await status.textContent(),'49 matching tools');
    await search.fill('wave');
    await level.selectOption('intro');
