@@ -103,5 +103,5 @@
 
 ## 6. Combined Stage 8 Verification Status
 - **Local verification (8A + 8B):** All 12 Node model test suites (`stage8a-models.mjs`, `stage8b-models.mjs`, + 10 baseline suites), `tests/seo-checks.py`, JS syntax checks, and zero visible em-dash checks passed locally.
-- **Combined 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** Triggered on Draft PR #47 after Stage 8B push.
+- **Combined 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** PASSED on Draft PR #47 (`browser (chromium)`, `browser (firefox)`, `browser (webkit)` all green on run `50222531017`; visual screenshot inspection verified `uncertainties`, `transformers`, `xray`, `photoelectric`, `pet-scanning`, and `stellar-radius`, with one label overlap on `stellar-radius.html` fixed immediately afterward).
 - **Post-deployment production verification:** Blocked until explicit user merge authorisation.
