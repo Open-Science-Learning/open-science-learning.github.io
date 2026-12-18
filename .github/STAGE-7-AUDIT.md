@@ -58,3 +58,34 @@ Batch release requires candidate CI, visual and benchmark review, integration an
 - Independently checked all ten archive digests for each of the candidate and merge runs. Recomputed load and animation medians, frame percentiles, paired outlier statistics and endpoint stability differences from raw data. Summaries agreed. Post-merge runs [49043722330](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49043722330) and [49043722339](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49043722339) used the same Stage 7A baseline. Across 43 existing labs the median load change was +0.25% desktop and +0.76% mobile. Median two-frame readiness changed by −0.22% and −0.54% respectively. Median transfer size rose 0.76% on each. These are run-specific observations.
 - New labs were measured separately with 18 load and 18 stability samples. No net DOM node growth occurred in those stability samples. Chromium reported no net listener growth. Other engines did not report listener counts. The motor recorded 91 callbacks in each of six active windows and zero in all six paused windows. Active frame p95 was 16.70–16.75 ms.
 - [Production report](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/49043722356) passed on the first attempt. This certification covers the deployed revision and does not establish external indexing or classroom outcomes.
+
+
+## Stage 7H — Catalogue-Wide Certification, Navigation & SEO Reconciliation (2026-12-18 NZDT)
+
+### Baseline & Reconciled Catalogue Inventory
+- **Baseline `main` commit:** `01f32ce0413d46f3e926bed4d41356fbef10d855` (post-Stage 7G animated upgrade PR #44).
+- **Canonical inventory:** **49 interactive physics laboratories** plus homepage (`index.html`), totalling **50 canonical URLs** across `sitemap.xml`, `tests/seo-inventory.json`, `index.html`, and `lab-common.js` (excluding the standalone Google Search Console ownership verification file `google44c4d5874b301c4a.html`).
+- **Stage 7 additions (6 new canonical pages):** `uncertainties.html`, `density-upthrust.html`, `motors-generators.html` (7B / 7B.1), `thermal-transfer.html`, `transformers.html` (7C), and `stellar-life-cycle.html` (7G).
+- **Stage 7 in-place upgrades (4 canonical pages):** `potentiometer.html` (7D: Potentiometer, Metre Bridge & Wheatstone Bridge), `first-law.html` (First Law video & work-done-on-gas sign-convention clarity), `pet-scanning.html` (7E: draggable tracer, 511 keV arrival-time difference & composite heatmap), and `circuit-builder.html` (7F.1 current-flow visualisation & 7F.2 five DC components + inline value editor).
+- **Reconciliation fixes applied in Stage 7H:**
+  1. **Pinch-to-zoom accessibility sweep across all 50 pages:** Removed `maximum-scale=1,user-scalable=no` from `motors-generators.html`, `thermal-transfer.html`, and `transformers.html` so all 50 canonical HTML pages use `<meta name="viewport" content="width=device-width,initial-scale=1">`.
+  2. **Homepage & repository count alignment:** Updated `index.html` (`meta description`, `og:description`, `twitter:description`, and JSON-LD `description`) and `tests/seo-inventory.json` (`index.html` SHA-256) from 48 to 49 interactive physics simulations, and updated `README.md` from 46 to 49 interactive science laboratories.
+  3. **Zero visible em dashes:** Verified zero visible em dashes (`—`) in `<main>` across all 10 Stage 7 new and modified laboratories while preserving the required `og:image:alt` / `twitter:image:alt` metadata string.
+
+### SEO-8 Keyword Mapping Extensions (Stage 7 Pages)
+| Canonical page | Target primary query cluster | Secondary / syllabus alignment | Status |
+|---|---|---|---|
+| `uncertainties.html` | physics uncertainties and errors simulation | pendulum period uncertainty, analogue vs digital stopwatch resolution, random vs systematic error | Reconciled (7B.1) |
+| `density-upthrust.html` | density and upthrust buoyancy simulation | Archimedes principle, floating vs sinking equilibrium, displaced fluid volume | Reconciled (7B.1) |
+| `motors-generators.html` | electric motor and generator simulation | DC split-ring commutator, AC slip rings, magnetic torque and flux linkage | Reconciled (7B.1 / 7H viewport fix) |
+| `thermal-transfer.html` | conduction convection radiation simulation | thermal transfer modes, Fourier conduction, net thermal radiation | Reconciled (7C / 7H viewport fix) |
+| `transformers.html` | ideal transformer turns ratio simulation | step-up and step-down transformers, AC vs DC steady state | Reconciled (7C / 7H viewport fix) |
+| `potentiometer.html` | potentiometer metre bridge wheatstone bridge lab | null-balance EMF measurement, unknown resistance bridge balance | Extended in place (7D) |
+| `pet-scanning.html` | PET scan coincidence gamma simulation | positron annihilation 511 keV photons, line of response, backprojection heatmap | Extended in place (7E) |
+| `circuit-builder.html` | interactive DC circuit builder simulation | conventional vs electron flow, filament lamp, LED, buzzer, fuse, switch | Extended in place (7F.1 / 7F.2) |
+| `stellar-life-cycle.html` | life cycle of a star interactive animation | protostar, stable star, red giant, red supergiant, planetary nebula, supernova, white dwarf, neutron star, black hole | Reconciled (7G) |
+
+### Scientific, Navigation & SEO Verification Evidence (Local Pre-CI)
+- **Model suites passed:** `tests/science-models.mjs` (1059 assertions + 57,584 standing-wave cases), `tests/stage7b-models.mjs` (117), `tests/stage7c-models.mjs` (46), `tests/stage7d-models.mjs` (23), `tests/stage7e-models.mjs` (4949), `tests/stage7f1-models.mjs` (48), `tests/stage7f2-models.mjs` (55), and `tests/stage7g-models.mjs` (56).
+- **SEO & navigation suites passed:** `tests/seo-checks.py` (50 canonical pages, 49 unique lab titles/descriptions, 199 crawlable edges, 49 labs at depth 1, 0 broken links/orphans, 13 negative fixtures rejected), `tests/seo-social.mjs`, and `tests/seo-navigation.mjs`.
+- **Scope qualification:** This Stage 7H certification covers repository source, cross-browser regression, and live production serving after merge. It makes no claim of external search-engine indexing, ranking changes, or classroom learning efficacy.
