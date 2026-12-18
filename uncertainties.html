@@ -161,9 +161,19 @@
       <div class="s7-visual">
         <figure>
           <svg id="pendulum-graph" viewBox="0 0 760 400" width="760" height="400" tabindex="0" role="img" aria-label="Fixed-scale graph of period squared T squared against pendulum length L with error bars, best-fit line and steepest or shallowest lines"></svg>
-          <figcaption>Fixed-scale plot (0–2.2 m, 0–9.0 s²) so the axes stay steady. Zoom in, then drag the graph or use the arrows to inspect any error bar closely.</figcaption>
+          <figcaption id="graph-caption">Manual-scale plot (0–2.2 m, 0–10 s²) so the axes stay steady. Choose a <em>T</em>² scale or zoom in to inspect any error bar closely.</figcaption>
         </figure>
-        <div class="s7-actions s7-zoom-bar" role="group" aria-label="Graph zoom and pan controls">
+        <div class="s7-actions s7-zoom-bar" role="group" aria-label="Graph scale, zoom and pan controls">
+          <label for="graph-y-scale" style="margin:0;font-weight:600;font-size:.9rem"><em>T</em>² axis scale</label>
+          <select id="graph-y-scale" aria-label="T squared y-axis scale">
+            <option value="2">0 to 2 s²</option>
+            <option value="5">0 to 5 s²</option>
+            <option value="10" selected>0 to 10 s²</option>
+            <option value="25">0 to 25 s²</option>
+            <option value="50">0 to 50 s²</option>
+            <option value="150">0 to 150 s²</option>
+            <option value="400">0 to 400 s²</option>
+          </select>
           <button type="button" id="graph-zoom-in" class="s7-secondary">Zoom in (+)</button>
           <button type="button" id="graph-zoom-out" class="s7-secondary" disabled>Zoom out (−)</button>
           <span class="s7-pan-group" role="group" aria-label="Pan zoomed graph">
@@ -247,7 +257,7 @@
 <script src="lab-utils.js"></script>
 <script src="stage7b-models.js" defer></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="uncertainties.js?v=8" defer></script>
+<script src="uncertainties.js?v=9" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>

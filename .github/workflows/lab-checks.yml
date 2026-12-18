@@ -86,6 +86,19 @@ jobs:
         run: |
           node tests/stage8a-models.mjs
           node tests/stage8b-models.mjs
+      - name: Verify Stage 10A manual dropdown scaling (zero autoscaling)
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage10a-models.mjs
+          node tests/stage10a-scaling.mjs
+      - name: Upload Stage 10A screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage10a-screenshots-chromium
+          path: stage10a-screenshots/
+          if-no-files-found: ignore
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4
