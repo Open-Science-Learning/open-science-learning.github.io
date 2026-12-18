@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const inventory = JSON.parse(await readFile(new URL('./seo-inventory.json', import.meta.url), 'utf8'));
 export const contentPaths = Object.keys(inventory);
-assert.equal(contentPaths.length, 49, "Unexpected SEO content inventory count");
+assert.equal(contentPaths.length, 50, "Unexpected SEO content inventory count");
 assert.ok(contentPaths.includes("index.html"), "Missing homepage from SEO content inventory");
 const canonicalPaths = new Set(contentPaths.map(path => path === 'index.html' ? '/' : '/' + path));
 

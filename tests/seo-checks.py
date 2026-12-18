@@ -250,9 +250,9 @@ def main():
                 f"(missing {sorted(expected_related-actual_related)}, extra {sorted(actual_related-expected_related)})"
             )
     links = sum(map(len, graph.values()))
-    print("SEO-1: 49 canonical, indexable HTTP pages; sitemap and robots validated")
+    print("SEO-1: 50 canonical, indexable HTTP pages; sitemap and robots validated")
     print("SEO-2: 49 unique source/HTTP titles and descriptions; audited descriptions match")
-    print(f"SEO-5: {links} crawlable page edges, 48 labs at depth one, zero broken links or orphans")
+    print(f"SEO-5: {links} crawlable page edges, 49 labs at depth one, zero broken links or orphans")
 
 
 if __name__ == "__main__":

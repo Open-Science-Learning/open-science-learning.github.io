@@ -43,12 +43,12 @@ try{
    await page.setViewportSize({width,height:900});
    const panel=await page.locator('.catalogue-controls').boundingBox(),results=await page.locator('#domains').boundingBox();
    assert.ok(width>=1100?results.x>=panel.x+panel.width:results.y>=panel.y+panel.height,'Responsive catalogue placement');
-   assert.equal(await status.textContent(),'48 matching tools');
+   assert.equal(await status.textContent(),'49 matching tools');
    await page.screenshot({path:'stage5a-screenshots/default-'+width+'.png',fullPage:true,animations:'disabled'});
    await level.selectOption('intro');
    await page.screenshot({path:'stage5a-screenshots/level-'+width+'.png',fullPage:true,animations:'disabled'});
    const introCount=await visibleTiles();
-   assert.ok(introCount>0&&introCount<48);
+   assert.ok(introCount>0&&introCount<49);
    assert.equal(await status.textContent(),introCount+' matching tools');
    await search.fill('wave');
    assert.equal(await visibleTiles(),1);
@@ -62,7 +62,7 @@ try{
    await level.selectOption('');
    assert.deepEqual(await openGroups(),initialOpen);
    assert.equal(await visibleTiles(),48);
-   assert.equal(await status.textContent(),'48 matching tools');
+   assert.equal(await status.textContent(),'49 matching tools');
    await search.fill('wave');
    await level.selectOption('intro');
    await level.selectOption('');

@@ -82,8 +82,8 @@ try {
     tiles.map(tile => new URL(tile.href).pathname.split('/').pop().replace(/\.html$/, ''))
   );
   await catalogue.close();
-  assert.equal(laboratories.length, 48);
-  assert.equal(new Set(laboratories).size, 48);
+  assert.equal(laboratories.length, 49);
+  assert.equal(new Set(laboratories).size, 49);
   for (const lab of laboratories) {
     for (const viewport of viewports) await checkExplanation(lab, viewport);
   }

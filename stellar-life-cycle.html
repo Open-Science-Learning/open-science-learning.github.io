@@ -1,0 +1,531 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stellar Life Cycle &amp; H-R Diagram Simulation | Open Science Learning</title>
+<meta name="description" content="Explore representative stellar evolutionary tracks across 0.5 to 25 solar masses on an interactive Hertzsprung-Russell diagram with derived radii and remnant stages."><link rel="canonical" href="https://open-science-learning.github.io/stellar-life-cycle.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Open Science Learning">
+<meta property="og:title" content="Stellar Life Cycle &amp; H-R Diagram Simulation | Open Science Learning">
+<meta property="og:description" content="Explore representative stellar evolutionary tracks across 0.5 to 25 solar masses on an interactive Hertzsprung-Russell diagram with derived radii and remnant stages.">
+<meta property="og:url" content="https://open-science-learning.github.io/stellar-life-cycle.html">
+<meta property="og:image" content="https://open-science-learning.github.io/social-preview.png">
+<meta property="og:image:secure_url" content="https://open-science-learning.github.io/social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open Science Learning interactive physics labs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stellar Life Cycle &amp; H-R Diagram Simulation | Open Science Learning">
+<meta name="twitter:description" content="Explore representative stellar evolutionary tracks across 0.5 to 25 solar masses on an interactive Hertzsprung-Russell diagram with derived radii and remnant stages.">
+<meta name="twitter:image" content="https://open-science-learning.github.io/social-preview.png">
+<meta name="twitter:image:alt" content="Open Science Learning interactive physics labs">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/stellar-life-cycle.html#resource","url":"https://open-science-learning.github.io/stellar-life-cycle.html","name":"Stellar Life Cycle & H-R Diagram Simulation","description":"Explore representative stellar evolutionary tracks across 0.5 to 25 solar masses on an interactive Hertzsprung-Russell diagram with derived radii and remnant stages.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true}]}</script>
+<link rel="stylesheet" href="lab-base.css"><style>
+.tool-page{max-width:1440px}
+.slc-note{font-size:13px;color:#335158;background:#e8f2ee;border-left:4px solid #147d78;padding:8px 12px;border-radius:6px;margin:8px 0 12px}
+.slc-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start;margin:12px 0}
+.slc-panel{min-width:0;background:#eef5f4;padding:12px;border-radius:10px;border:1px solid #d5e1df}
+.lab-heading{font-size:13px;letter-spacing:.04em;font-weight:700;margin:0 0 8px;color:#173b40}
+.slc-panel svg{display:block;width:100%;height:auto;margin:0;border-radius:8px}
+.slc-mass-group{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.slc-btn{background:#fff;color:#173b40;border:1px solid #8ea8a3;border-radius:7px;padding:7px 11px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.slc-btn:hover{background:#e1efec}
+.slc-btn:focus-visible{outline:3px solid #147d78;outline-offset:2px}
+.slc-btn.active,.slc-btn[aria-pressed="true"]{background:#147d78;color:#fff;border-color:#147d78}
+.slc-btn:disabled{opacity:.45;cursor:not-allowed}
+.slc-timeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.slc-slider-wrap{margin:8px 0 4px}
+.slc-slider-wrap label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px;color:#173b40}
+.slc-slider-wrap input[type="range"]{width:100%;touch-action:manipulation}
+.slc-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.slc-metric{background:#fff;border:1px solid #d5e1df;border-radius:8px;padding:8px 10px;min-width:0}
+.slc-metric span{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#456269}
+.slc-metric strong{display:block;font-size:15px;color:#173b40;margin-top:2px;overflow-wrap:anywhere}
+.slc-stage-box{background:#fff;border:1px solid #d5e1df;border-radius:8px;padding:10px 12px;margin-top:10px}
+.slc-stage-box h2{font-size:17px;margin:0 0 4px;color:#173b40}
+.slc-stage-box p{margin:4px 0;font-size:14px;line-height:1.45;color:#244348}
+.slc-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.slc-badge-future{background:#f6e5cc;color:#76470c}
+.slc-badge-discrete{background:#dce8f9;color:#244d80}
+.slc-hr-hint{font-size:13px;color:#456269;margin:6px 0 0}
+.slc-node{cursor:pointer}
+.slc-node:focus-visible{outline:3px solid #d95f0e;outline-offset:2px}
+@media(max-width:920px){
+  .slc-workspace{grid-template-columns:1fr}
+  .tool-page{padding:12px}
+}
+@media(max-width:520px){
+  .slc-metrics{grid-template-columns:1fr}
+  .slc-btn{font-size:13px;padding:7px 9px}
+}
+</style>
+<header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header>
+<main class="tool-page">
+  <a class="back" href="./#tools">← All interactive tools</a>
+  <section class="tool">
+    <div class="eyebrow">Astrophysics</div>
+    <h1>Stellar life cycle</h1>
+    <p>Step through representative evolutionary tracks for stars from 0.5 to 25 solar masses and compare their changing surface temperature, luminosity, radius, and final remnant on a Hertzsprung-Russell diagram.</p>
+    <p class="slc-note"><strong>Model note:</strong> Tracks show <strong>schematic solar-metallicity representative stages</strong> anchored to published textbook order-of-magnitude values, not continuous high-precision isochrone interpolations. Dotted markers indicate discrete mass-ejection or supernova transitions with no continuous path assumed across them.</p>
+
+    <div class="slc-workspace">
+      <div class="slc-panel">
+        <p class="lab-heading">STAR VIEW &amp; CONTROLS</p>
+        <svg id="starSvg" viewBox="0 0 560 250" role="img" aria-label="Star preview compared with the Sun on an illustrative logarithmic radius scale"></svg>
+
+        <div class="slc-mass-group" role="group" aria-label="Initial stellar mass">
+          <span style="width:100%;font-size:13px;font-weight:700;color:#173b40">Initial stellar mass</span>
+          <button type="button" class="slc-btn" data-mass="0.5" aria-pressed="false">0.5 M&#9737;</button>
+          <button type="button" class="slc-btn active" data-mass="1" aria-pressed="true">1 M&#9737;</button>
+          <button type="button" class="slc-btn" data-mass="5" aria-pressed="false">5 M&#9737;</button>
+          <button type="button" class="slc-btn" data-mass="15" aria-pressed="false">15 M&#9737;</button>
+          <button type="button" class="slc-btn" data-mass="25" aria-pressed="false">25 M&#9737;</button>
+        </div>
+
+        <div class="slc-slider-wrap">
+          <label for="stageSlider"><span>Evolutionary stage</span><output id="stageCounter" for="stageSlider">2 / 8</output></label>
+          <input id="stageSlider" type="range" min="0" max="7" step="1" value="1">
+        </div>
+
+        <div class="slc-timeline" role="group" aria-label="Timeline controls">
+          <button type="button" class="slc-btn" id="prevStage">Previous</button>
+          <button type="button" class="slc-btn" id="playPause" aria-pressed="false">Play timeline</button>
+          <button type="button" class="slc-btn" id="nextStage">Next</button>
+          <button type="button" class="slc-btn" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="slc-stage-box" id="stageBox" aria-live="polite">
+          <h2 id="stageTitle">Main sequence (Sun today)</h2>
+          <p id="stageSummary"></p>
+          <p><strong>Energy source / state:</strong> <span id="stageCore"></span></p>
+          <p><strong>Approximate duration:</strong> <span id="stageDuration"></span></p>
+          <p id="stageQual" style="font-size:13px;color:#5a4a24"></p>
+        </div>
+
+        <div class="slc-metrics">
+          <div class="slc-metric"><span>Surface temperature</span><strong id="outTemp">5,772 K</strong></div>
+          <div class="slc-metric"><span>Luminosity</span><strong id="outLum">1.00 L&#9737;</strong></div>
+          <div class="slc-metric"><span>Derived radius (L = 4&#960;R&#178;&#963;T&#8308;)</span><strong id="outRad">1.00 R&#9737;</strong></div>
+          <div class="slc-metric"><span>Spectral class / type</span><strong id="outClass">G</strong></div>
+          <div class="slc-metric"><span>Peak wavelength (Wien)</span><strong id="outPeak">502 nm</strong></div>
+          <div class="slc-metric"><span>Main-sequence lifetime</span><strong id="outLife">~10 Gyr</strong></div>
+        </div>
+      </div>
+
+      <div class="slc-panel">
+        <p class="lab-heading">HERTZSPRUNG-RUSSELL (H-R) DIAGRAM</p>
+        <svg id="hrSvg" viewBox="0 0 640 470" role="img" aria-label="Interactive Hertzsprung-Russell diagram plotting luminosity against reversed surface temperature"></svg>
+        <p class="slc-hr-hint">Click any stage marker on the diagram to jump directly to it. Temperature increases toward the left (log scale). Diagonal dashed lines show constant radius (R/R&#9737;).</p>
+        <p id="provenanceNote" class="slc-hr-hint" style="margin-top:8px"></p>
+      </div>
+    </div>
+
+    <p class="result" id="result"></p>
+    <p class="challenge">Challenge: Compare the main-sequence stage of 1 M&#9737; and 15 M&#9737; stars. How do surface temperature, luminosity, derived radius, and lifetime change together? Then step 1 M&#9737; onto the red giant branch and explain why a cooler star can still be hundreds of times more luminous than the Sun.</p>
+
+    <details class="science-explanation">
+      <summary>Explain the science</summary>
+      <div class="science-explanation-body">
+        <p>We can track how a star changes over its lifetime by plotting its luminosity against its surface temperature on a Hertzsprung-Russell (H-R) diagram. By convention, the horizontal temperature axis is reversed so hot blue stars appear on the left and cool red stars appear on the right.</p>
+        <p>Assuming a spherical blackbody radiator, we derive the stellar radius directly from the Stefan-Boltzmann law:</p>
+        <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mn>4</mn><mi>&#960;</mi><msup><mi>R</mi><mn>2</mn></msup><mi>&#963;</mi><msup><mi>T</mi><mn>4</mn></msup></mrow></math></p>
+        <p>Relative to the nominal solar reference (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mo>&#9737;</mo></msub><mo>=</mo><mn>5772</mn><mtext>&nbsp;K</mtext></mrow></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mo>&#9737;</mo></msub><mo>=</mo><mn>3.828</mn><mo>&#215;</mo><msup><mn>10</mn><mn>26</mn></msup><mtext>&nbsp;W</mtext></mrow></math>), we get:</p>
+        <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mi>R</mi><msub><mi>R</mi><mo>&#9737;</mo></msub></mfrac><mo>=</mo><msqrt><mfrac><mi>L</mi><msub><mi>L</mi><mo>&#9737;</mo></msub></mfrac></msqrt><msup><mrow><mo>(</mo><mfrac><msub><mi>T</mi><mo>&#9737;</mo></msub><mi>T</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></math></p>
+        <p>That explains why a red giant can be cooler than the Sun yet hundreds of times brighter: its radius grows enormously, creating a far larger emitting surface area. Wien’s displacement law (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>&#955;</mi><mi>max</mi></msub><mo>=</mo><mi>b</mi><mo>/</mo><mi>T</mi></mrow></math>) links the cooler surface temperature to a longer peak wavelength.</p>
+        <p><strong>Mass and lifetime:</strong> More massive stars have much higher core temperatures and pressures, so fusion runs far faster. Even though they start with more fuel, their main-sequence lifetimes shrink dramatically (roughly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>~</mo><mn>10</mn><mtext>&nbsp;Gyr</mtext></mrow></math> for 1 M&#9737; versus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>~</mo><mn>7</mn><mtext>&nbsp;Myr</mtext></mrow></math> for 25 M&#9737;). Conversely, a 0.5 M&#9737; red dwarf burns slowly for tens of billions of years, longer than the current 13.8 Gyr age of the Universe.</p>
+        <p><strong>Assumptions and limits:</strong> The tracks shown here are schematic representative points for solar-metallicity stars. They do not interpolate smoothly across explosive or mass-ejection phases such as planetary nebulae or core-collapse supernovae, and compact remnant positions (especially black holes) are placed illustratively. Real massive-star remnants depend strongly on stellar winds, metallicity, rotation, and binary interactions, so there is no single sharp mass cutoff between neutron stars and black holes. Disk colours and the logarithmic star preview scale are illustrative aids.</p>
+      </div>
+    </details>
+  </section>
+
+  <nav class="related-labs" aria-labelledby="related-labs-heading">
+    <strong id="related-labs-heading">Related laboratories</strong>
+    <ul role="list">
+      <li><a href="stellar-radius.html">Stellar radius: Wien and Stefan–Boltzmann laws</a></li>
+      <li><a href="line-spectra.html">Atomic emission and absorption spectra</a></li>
+    </ul>
+  </nav>
+</main>
+<footer></footer>
+<script src="lab-utils.js"></script>
+<script src="site-footer.js" defer></script>
+<script src="site-analytics.js" defer></script>
+<script src="lab-format.js"></script>
+<script src="stage7g-models.js?v=1"></script>
+<script>
+(() => {
+  'use strict';
+  const M = window.OSCStage7G;
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let currentMass = 1;
+  let currentStageIdx = 1; // Sun today on main sequence
+  let timerId = null;
+
+  function svgEl(tag, attrs, text) {
+    const node = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        node.setAttribute(k, String(v));
+      }
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function fmtTemp(T) {
+    return Math.round(T).toLocaleString('en-US') + ' K';
+  }
+
+  function fmtLum(L) {
+    if (L >= 1000) return L.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' L\u2609';
+    if (L >= 10) return L.toFixed(1) + ' L\u2609';
+    if (L >= 0.1) return L.toFixed(2) + ' L\u2609';
+    if (L >= 0.001) return L.toFixed(4) + ' L\u2609';
+    return L.toExponential(1) + ' L\u2609';
+  }
+
+  function fmtRad(r) {
+    if (r >= 100) return r.toFixed(0) + ' R\u2609';
+    if (r >= 10) return r.toFixed(1) + ' R\u2609';
+    if (r >= 0.1) return r.toFixed(2) + ' R\u2609';
+    if (r >= 0.001) return r.toFixed(4) + ' R\u2609';
+    return r.toExponential(2) + ' R\u2609';
+  }
+
+  function stopPlayback() {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+    const btn = $('playPause');
+    btn.textContent = 'Play timeline';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.classList.remove('active');
+  }
+
+  function startPlayback() {
+    if (reducedMotion) return;
+    const track = M.getTrack(currentMass);
+    if (currentStageIdx >= track.stages.length - 1) {
+      currentStageIdx = 0;
+      render();
+    }
+    const btn = $('playPause');
+    btn.textContent = 'Pause timeline';
+    btn.setAttribute('aria-pressed', 'true');
+    btn.classList.add('active');
+    timerId = window.setInterval(() => {
+      const tr = M.getTrack(currentMass);
+      if (currentStageIdx < tr.stages.length - 1) {
+        currentStageIdx++;
+        render();
+      } else {
+        stopPlayback();
+      }
+    }, 1800);
+  }
+
+  function drawStarPreview(d) {
+    const svg = $('starSvg');
+    svg.replaceChildren();
+    // Deep-space background
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 560, height: 250, fill: '#0f1c24' }));
+    // Subtle background stars (deterministic)
+    for (let i = 0; i < 36; i++) {
+      const sx = (i * 97 + 23) % 560;
+      const sy = (i * 61 + 17) % 210;
+      const sr = (i % 3 === 0) ? 1.4 : 0.9;
+      svg.appendChild(svgEl('circle', { cx: sx, cy: sy, r: sr, fill: '#d6e6ee', opacity: 0.4 + (i % 5) * 0.1 }));
+    }
+
+    const cx = 195;
+    const cy = 115;
+    const r = d.diagramRadiusPx;
+    const kind = d.stage.kind;
+
+    // Glow defs
+    const defs = svgEl('defs');
+    const grad = svgEl('radialGradient', { id: 'starGlow', cx: '50%', cy: '50%', r: '50%' });
+    grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': d.color, 'stop-opacity': '0.95' }));
+    grad.appendChild(svgEl('stop', { offset: '60%', 'stop-color': d.color, 'stop-opacity': '0.45' }));
+    grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': d.color, 'stop-opacity': '0' }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    if (kind === 'nebula') {
+      svg.appendChild(svgEl('circle', { cx, cy, r: 74, fill: 'none', stroke: '#4fd1c5', 'stroke-width': 12, opacity: 0.45 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 58, fill: 'none', stroke: '#f6ad55', 'stroke-width': 6, opacity: 0.45 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 10, fill: '#e0f7ff' }));
+    } else if (kind === 'supernova') {
+      svg.appendChild(svgEl('circle', { cx, cy, r: 86, fill: 'url(#starGlow)' }));
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const x1 = cx + Math.cos(ang) * 18;
+        const y1 = cy + Math.sin(ang) * 18;
+        const x2 = cx + Math.cos(ang) * (a % 2 === 0 ? 84 : 62);
+        const y2 = cy + Math.sin(ang) * (a % 2 === 0 ? 84 : 62);
+        svg.appendChild(svgEl('line', { x1, y1, x2, y2, stroke: '#ffe8a3', 'stroke-width': a % 2 === 0 ? 3 : 2, opacity: 0.85 }));
+      }
+      svg.appendChild(svgEl('circle', { cx, cy, r: 22, fill: '#fff8de' }));
+    } else if (kind === 'black-hole') {
+      svg.appendChild(svgEl('ellipse', { cx, cy, rx: 46, ry: 12, fill: 'none', stroke: '#f59e0b', 'stroke-width': 4, opacity: 0.85 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 16, fill: '#05080c', stroke: '#f5c77e', 'stroke-width': 2.5 }));
+      svg.appendChild(svgEl('text', { x: cx, y: cy + 56, 'text-anchor': 'middle', fill: '#cbd5e1', 'font-size': 12 }, 'Schematic (no thermal emission)'));
+    } else if (kind === 'neutron-star') {
+      svg.appendChild(svgEl('line', { x1: cx - 34, y1: cy - 42, x2: cx + 34, y2: cy + 42, stroke: '#7dd3fc', 'stroke-width': 3, opacity: 0.75 }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 18, fill: 'url(#starGlow)' }));
+      svg.appendChild(svgEl('circle', { cx, cy, r: 7, fill: '#e0f2fe', stroke: '#38bdf8', 'stroke-width': 2 }));
+    } else {
+      svg.appendChild(svgEl('circle', { cx, cy, r: Math.min(96, r * 1.48), fill: 'url(#starGlow)' }));
+      svg.appendChild(svgEl('circle', { cx, cy, r, fill: d.color }));
+    }
+
+    // Sun reference disk (same illustrative log-radius scale)
+    const sunX = 435;
+    const sunR = M.illustrativeDiagramRadius(1.0, 78);
+    svg.appendChild(svgEl('circle', { cx: sunX, cy, r: sunR, fill: '#ffe59c', stroke: '#f5c451', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl('text', { x: cx, y: 214, 'text-anchor': 'middle', fill: '#e2eef3', 'font-size': 13, 'font-weight': 700 }, d.track.label + ' at this stage'));
+    svg.appendChild(svgEl('text', { x: sunX, y: 214, 'text-anchor': 'middle', fill: '#e2eef3', 'font-size': 13, 'font-weight': 700 }, 'Sun reference (1 R\u2609)'));
+    svg.appendChild(svgEl('text', { x: 280, y: 238, 'text-anchor': 'middle', fill: '#9db8c4', 'font-size': 12 }, 'Illustrative log-radius scale (compact remnants magnified; supergiants compressed to fit)'));
+  }
+
+  function drawHRDiagram(d) {
+    const svg = $('hrSvg');
+    svg.replaceChildren();
+
+    const pad = { l: 74, r: 28, t: 34, b: 64 };
+    const W = 640 - pad.l - pad.r;
+    const H = 470 - pad.t - pad.b;
+    const xOf = nx => pad.l + nx * W;
+    const yOf = ny => pad.t + ny * H;
+
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 640, height: 470, fill: '#fbfdfd' }));
+    svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: W, height: H, fill: '#f0f6f5', stroke: '#b8ccca', 'stroke-width': 1 }));
+
+    // Subtle shaded regions (schematic guide labels)
+    // Main sequence band
+    svg.appendChild(svgEl('line', { x1: xOf(0.08), y1: yOf(0.05), x2: xOf(0.92), y2: yOf(0.86), stroke: '#147d78', 'stroke-width': 28, 'stroke-linecap': 'round', opacity: 0.10 }));
+    svg.appendChild(svgEl('text', { x: xOf(0.55), y: yOf(0.55), fill: '#2c5f5d', 'font-size': 12, 'font-weight': 700, opacity: 0.72, transform: 'rotate(33 ' + xOf(0.55) + ' ' + yOf(0.55) + ')' }, 'Main sequence'));
+    svg.appendChild(svgEl('text', { x: xOf(0.80), y: yOf(0.14), fill: '#8a5520', 'font-size': 12, 'font-weight': 700, opacity: 0.8 }, 'Giants & supergiants'));
+    svg.appendChild(svgEl('text', { x: xOf(0.28), y: yOf(0.84), fill: '#355f80', 'font-size': 12, 'font-weight': 700, opacity: 0.8 }, 'White dwarfs'));
+
+    // Horizontal log L grid
+    for (let logL = M.HR_BOUNDS.LOG_L_MIN; logL <= M.HR_BOUNDS.LOG_L_MAX; logL++) {
+      const ny = (M.HR_BOUNDS.LOG_L_MAX - logL) / (M.HR_BOUNDS.LOG_L_MAX - M.HR_BOUNDS.LOG_L_MIN);
+      const y = yOf(ny);
+      svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: pad.l + W, y2: y, stroke: '#d5e1df', 'stroke-width': 1 }));
+      const label = logL === 0 ? '1' : '10^' + logL;
+      svg.appendChild(svgEl('text', { x: pad.l - 10, y: y + 4, 'text-anchor': 'end', fill: '#335158', 'font-size': 12 }, label));
+    }
+
+    // Vertical temperature ticks (reversed log scale)
+    const tTicks = [40000, 20000, 10000, 6000, 4000, 2500];
+    for (const T of tTicks) {
+      const nx = M.hrNormalized(T, 1).x;
+      const x = xOf(nx);
+      svg.appendChild(svgEl('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + H, stroke: '#d5e1df', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('text', { x, y: pad.t + H + 20, 'text-anchor': 'middle', fill: '#335158', 'font-size': 12 }, T.toLocaleString('en-US')));
+    }
+
+    // Spectral class header ticks
+    const specTicks = [
+      { T: 36000, c: 'O' }, { T: 17000, c: 'B' }, { T: 8800, c: 'A' },
+      { T: 6700, c: 'F' }, { T: 5600, c: 'G' }, { T: 4400, c: 'K' }, { T: 3000, c: 'M' }
+    ];
+    for (const s of specTicks) {
+      const x = xOf(M.hrNormalized(s.T, 1).x);
+      svg.appendChild(svgEl('text', { x, y: pad.t - 10, 'text-anchor': 'middle', fill: '#244d52', 'font-size': 12, 'font-weight': 700 }, s.c));
+    }
+
+    // Constant-radius diagonal lines (0.01, 1, 10, 100 R_sun)
+    for (const rad of [0.01, 1, 10, 100]) {
+      const pts = M.constantRadiusPoints(rad, 28);
+      if (pts.length >= 2) {
+        const dPath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + xOf(p.hr.x).toFixed(1) + ',' + yOf(p.hr.y).toFixed(1)).join(' ');
+        svg.appendChild(svgEl('path', { d: dPath, fill: 'none', stroke: '#8aa4a0', 'stroke-width': 1.1, 'stroke-dasharray': '4 4', opacity: 0.7 }));
+        const lblPt = pts[Math.floor(pts.length * 0.65)];
+        svg.appendChild(svgEl('text', { x: xOf(lblPt.hr.x) - 4, y: yOf(lblPt.hr.y) - 4, fill: '#506d6a', 'font-size': 10, 'text-anchor': 'end' }, rad + ' R\u2609'));
+      }
+    }
+
+    // Axis titles
+    svg.appendChild(svgEl('text', { x: pad.l + W / 2, y: 452, 'text-anchor': 'middle', fill: '#173b40', 'font-size': 14, 'font-weight': 700 }, 'Surface temperature T (K, reversed log scale)'));
+    svg.appendChild(svgEl('text', { x: 20, y: pad.t + H / 2, 'text-anchor': 'middle', fill: '#173b40', 'font-size': 14, 'font-weight': 700, transform: 'rotate(-90 20 ' + (pad.t + H / 2) + ')' }, 'Luminosity (L / L\u2609, log scale)'));
+
+    // Track segments: solid for smooth evolutionary steps, dotted for discrete transitions
+    const stages = d.track.stages;
+    for (let i = 1; i < stages.length; i++) {
+      const p0 = M.hrNormalized(stages[i - 1].T, stages[i - 1].L);
+      const p1 = M.hrNormalized(stages[i].T, stages[i].L);
+      const discrete = stages[i].discreteTransitionFromPrev;
+      svg.appendChild(svgEl('line', {
+        x1: xOf(p0.x), y1: yOf(p0.y),
+        x2: xOf(p1.x), y2: yOf(p1.y),
+        stroke: discrete ? '#7b8fa1' : '#147d78',
+        'stroke-width': discrete ? 1.8 : 2.8,
+        'stroke-dasharray': discrete ? '3 6' : 'none',
+        opacity: discrete ? 0.8 : 0.95
+      }));
+    }
+
+    // Stage nodes (clickable & keyboard focusable)
+    stages.forEach((st, idx) => {
+      const pt = M.hrNormalized(st.T, st.L);
+      const nx = xOf(pt.x);
+      const ny = yOf(pt.y);
+      const isCurrent = idx === currentStageIdx;
+      const g = svgEl('g', {
+        class: 'slc-node',
+        tabindex: '0',
+        role: 'button',
+        'aria-label': 'Jump to stage ' + (idx + 1) + ': ' + st.label,
+        'data-stage-index': String(idx)
+      });
+      if (isCurrent) {
+        g.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 14, fill: 'none', stroke: '#d95f0e', 'stroke-width': 3 }));
+      }
+      g.appendChild(svgEl('circle', {
+        cx: nx, cy: ny,
+        r: isCurrent ? 8 : 6,
+        fill: M.temperatureToColor(st.T, st.kind),
+        stroke: isCurrent ? '#173b40' : '#244d52',
+        'stroke-width': isCurrent ? 2.4 : 1.5
+      }));
+      g.appendChild(svgEl('text', {
+        x: nx, y: ny - (isCurrent ? 18 : 11),
+        'text-anchor': 'middle',
+        fill: isCurrent ? '#173b40' : '#335158',
+        'font-size': isCurrent ? 11.5 : 10,
+        'font-weight': isCurrent ? 700 : 600
+      }, String(idx + 1)));
+      g.addEventListener('click', () => {
+        stopPlayback();
+        currentStageIdx = idx;
+        render();
+      });
+      g.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          stopPlayback();
+          currentStageIdx = idx;
+          render();
+        }
+      });
+      svg.appendChild(g);
+    });
+  }
+
+  function render() {
+    const track = M.getTrack(currentMass);
+    if (currentStageIdx >= track.stages.length) currentStageIdx = track.stages.length - 1;
+    const d = M.getStageDetails(currentMass, currentStageIdx);
+    const st = d.stage;
+
+    // Mass button active states
+    document.querySelectorAll('[data-mass]').forEach(btn => {
+      const active = Math.abs(parseFloat(btn.dataset.mass) - currentMass) < 1e-6;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    // Slider & buttons
+    const slider = $('stageSlider');
+    slider.max = String(track.stages.length - 1);
+    slider.value = String(currentStageIdx);
+    $('stageCounter').textContent = (currentStageIdx + 1) + ' / ' + track.stages.length;
+    $('prevStage').disabled = currentStageIdx <= 0;
+    $('nextStage').disabled = currentStageIdx >= track.stages.length - 1;
+    if (reducedMotion) {
+      $('playPause').disabled = true;
+      $('playPause').title = 'Auto-play disabled under reduced-motion preference';
+    }
+
+    // Stage description
+    const titleEl = $('stageTitle');
+    titleEl.replaceChildren();
+    titleEl.append(document.createTextNode((currentStageIdx + 1) + '. ' + st.label));
+    if (st.projectedFuture) {
+      const b = document.createElement('span');
+      b.className = 'slc-badge slc-badge-future';
+      b.textContent = 'Projected future';
+      titleEl.appendChild(b);
+    }
+    if (st.discreteTransitionFromPrev) {
+      const b = document.createElement('span');
+      b.className = 'slc-badge slc-badge-discrete';
+      b.textContent = 'Discrete step';
+      titleEl.appendChild(b);
+    }
+    $('stageSummary').textContent = st.summary;
+    $('stageCore').textContent = st.coreProcess;
+    $('stageDuration').textContent = st.durationText;
+    $('stageQual').textContent = st.remnantQualification || '';
+
+    // Readouts
+    $('outTemp').textContent = fmtTemp(st.T);
+    $('outLum').textContent = fmtLum(st.L);
+    $('outRad').textContent = fmtRad(d.radiusSolar);
+    $('outClass').textContent = d.spectralClass;
+    $('outPeak').textContent = Math.round(d.peakWavelengthNm) + ' nm';
+    $('outLife').textContent = track.msLifetimeText;
+    $('provenanceNote').textContent = 'Provenance: ' + track.provenanceNote;
+
+    $('result').textContent =
+      track.label + ' (' + track.category + ') | Stage ' + (currentStageIdx + 1) + '/' + track.stages.length +
+      ': ' + st.label + ' | T = ' + fmtTemp(st.T) + ' | L = ' + fmtLum(st.L) + ' | R = ' + fmtRad(d.radiusSolar);
+
+    drawStarPreview(d);
+    drawHRDiagram(d);
+  }
+
+  document.querySelectorAll('[data-mass]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopPlayback();
+      currentMass = parseFloat(btn.dataset.mass);
+      const track = M.getTrack(currentMass);
+      const msIdx = track.stages.findIndex(s => s.id === 'main-sequence');
+      currentStageIdx = msIdx >= 0 ? msIdx : 0;
+      render();
+    });
+  });
+
+  $('stageSlider').addEventListener('input', e => {
+    stopPlayback();
+    currentStageIdx = parseInt(e.target.value, 10) || 0;
+    render();
+  });
+
+  $('prevStage').addEventListener('click', () => {
+    stopPlayback();
+    if (currentStageIdx > 0) {
+      currentStageIdx--;
+      render();
+    }
+  });
+
+  $('nextStage').addEventListener('click', () => {
+    stopPlayback();
+    const track = M.getTrack(currentMass);
+    if (currentStageIdx < track.stages.length - 1) {
+      currentStageIdx++;
+      render();
+    }
+  });
+
+  $('playPause').addEventListener('click', () => {
+    if (timerId !== null) stopPlayback();
+    else startPlayback();
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    stopPlayback();
+    currentMass = 1;
+    currentStageIdx = 1;
+    render();
+  });
+
+  render();
+})();
+</script>
+<script src="lab-common.js" defer></script>
+</html>
