@@ -48,9 +48,12 @@ try {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('cloudflareinsights') && !m.text().includes('Failed to load resource')) errors.push(m.text()); });
-
-  await page.route('**/*', r => r.request().url().startsWith(url) ? r.continue() : r.abort());
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('cloudflareinsights') && !m.text().includes('Failed to load resource')) {
+      errors.push(m.text());
+    }
+  });
+  await page.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await page.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
 
   // Pinch-to-zoom viewport preserved
@@ -61,44 +64,47 @@ try {
   const visibleText = await page.locator('main').innerText();
   assert.ok(!visibleText.includes('\u2014'), 'No visible em dashes allowed in main content');
 
-  // Default 1 M_sun main sequence
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Main sequence'), 'Starts on 1 M_sun main sequence');
-  assert.ok((await page.locator('#outRad').textContent()).includes('1.00'), 'Sun derived radius is 1.00 R_sun');
-  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-ms.png`), fullPage: true });
+  // Default 1 M_sun starts at Interstellar cloud, step to Stable star
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Interstellar cloud'));
+  await page.locator('#pathway button[data-stage-index="2"]').click();
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Stable star'));
+  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-stable.png`), fullPage: true });
 
-  // Step forward to red giant via H-R node click (stage index 3)
-  await page.locator('#hrSvg g[data-stage-index="3"] circle.slc-hit').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Red giant'), 'Clicking H-R node jumps to Red Giant');
-  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-rgb.png`), fullPage: true });
+  // Step to Red giant and Planetary nebula
+  await page.locator('#pathway button[data-stage-index="3"]').click();
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Red giant'));
+  await page.locator('#pathway button[data-stage-index="4"]').click();
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Planetary nebula'));
+  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-pn.png`), fullPage: true });
 
-  // Switch to 0.5 M_sun and verify projected-future badge
-  await page.locator('button[data-mass="0.5"]').click();
-  await page.locator('#hrSvg g[data-stage-index="3"] circle.slc-hit').click();
-  const title05 = await page.locator('#stageTitle').textContent();
-  assert.ok(title05.includes('Projected future'), '0.5 M_sun late remnant shows Projected future badge');
+  // Switch to 15 M_sun -> Supernova -> Neutron star -> New stars & planets
+  await page.locator('#massSelect').selectOption('15');
+  await page.locator('#pathway button[data-stage-index="4"]').click();
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Supernova'));
+  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-15msun-sn.png`), fullPage: true });
 
-  // Switch to 25 M_sun supernova / black hole
-  await page.locator('button[data-mass="25"]').click();
-  await page.locator('#hrSvg g[data-stage-index="4"] circle.slc-hit').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Black hole'), '25 M_sun reaches Black hole stage');
-  assert.ok((await page.locator('#stageQual').textContent()).toLowerCase().includes('no deterministic'), '25 M_sun qualifies no deterministic mass cutoff');
-  await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-25msun-bh.png`), fullPage: true });
+  await page.locator('#pathway button[data-stage-index="6"]').click();
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('New stars'));
 
-  // Next / Prev / Reset controls
-  await page.locator('#prevStage').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Supernova') || (await page.locator('#stageTitle').textContent()).includes('supernova'));
+  // Switch to 25 M_sun -> Black hole
+  await page.locator('#massSelect').selectOption('25');
+  await page.locator('#pathway button[data-stage-index="5"]').click();
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Black hole'));
+
+  // Reset returns to 1 M_sun Stage 1
   await page.locator('#resetBtn').click();
-  assert.ok((await page.locator('#stageTitle').textContent()).includes('Sun today'), 'Reset returns to 1 M_sun Sun today');
+  assert.equal(await page.locator('#massSelect').inputValue(), '1');
+  assert.ok((await page.locator('#stageTitle').textContent()).includes('Interstellar cloud'));
 
-  // No horizontal overflow
   const overflow1440 = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   assert.equal(overflow1440, false, 'No horizontal overflow at 1440px');
   assert.deepEqual(errors, [], `Console/page errors on desktop: ${errors.join('; ')}`);
   await ctx.close();
 
-  // Reduced motion check: play button disabled
+  // Reduced motion check
   const rmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const rmPage = await rmCtx.newPage();
+  await rmPage.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await rmPage.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
   assert.equal(await rmPage.locator('#playPause').isDisabled(), true, 'Auto-play disabled when prefers-reduced-motion: reduce');
   await rmCtx.close();
@@ -107,10 +113,12 @@ try {
   for (const [w, h] of [[768, 1024], [390, 844]]) {
     const mCtx = await browser.newContext({ viewport: { width: w, height: h } });
     const mPage = await mCtx.newPage();
+    await mPage.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
     await mPage.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
+    await mPage.locator('#pathway button[data-stage-index="2"]').click();
     const ov = await mPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     assert.equal(ov, false, `No horizontal overflow at ${w}px`);
-    await mPage.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-${w}-1msun-ms.png`), fullPage: true });
+    await mPage.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-${w}-1msun-stable.png`), fullPage: true });
     await mCtx.close();
   }
 
