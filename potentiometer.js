@@ -139,9 +139,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if ($('showNullCue') && $('showNullCue').checked) {
       const vWire = v * x / 100;
       line(70, 115, p, 115, '#147d78', 7);
-      el('rect', { x: 16, y: 184, width: 280, height: 82, rx: 8, fill: '#ffffff', stroke: '#b5c9c5', 'stroke-width': 1.5 });
-      el('text', { x: 28, y: 205, 'font-size': 12.5, 'font-weight': 700, fill: '#173b40' }, 'Potential comparison');
-      el('text', { x: 28, y: 225, 'font-size': 12, fill: '#147d78', 'data-null-cue': 'potentiometer' }, 'V_wire(x) = ' + fmt(vWire) + ' V vs E = ' + fmt(e) + ' V');
+      el('rect', { x: 84, y: 184, width: 248, height: 82, rx: 8, fill: '#ffffff', stroke: '#b5c9c5', 'stroke-width': 1.5 });
+      el('text', { x: 96, y: 205, 'font-size': 12.5, 'font-weight': 700, fill: '#173b40' }, 'Potential comparison');
+      el('text', { x: 96, y: 225, 'font-size': 12, fill: '#147d78', 'data-null-cue': 'potentiometer' }, 'V_wire(x) = ' + fmt(vWire) + ' V vs E = ' + fmt(e) + ' V');
       const hint = e > v
         ? 'No null on wire (E > Supply V)'
         : Math.abs(d) < 0.006
@@ -149,7 +149,7 @@ window.addEventListener('DOMContentLoaded', () => {
           : d < 0
             ? 'V_wire < E: slide jockey right ->'
             : 'V_wire > E: slide jockey left <-';
-      el('text', { x: 28, y: 247, 'font-size': 12, 'font-weight': 600, fill: Math.abs(d) < 0.006 ? '#147d78' : '#9a4b12', 'data-null-hint': hint }, hint);
+      el('text', { x: 96, y: 247, 'font-size': 12, 'font-weight': 600, fill: Math.abs(d) < 0.006 ? '#147d78' : '#9a4b12', 'data-null-hint': hint }, hint);
     }
     const offWire = e > v ? ' (EMF exceeds supply; no null on wire)' : '';
     result('Wire drop: ' + fmt(v * x / 100) + ' V · Galvanometer: ' + fmt(I) + ' µA · ' + (Math.abs(d) < 0.006 ? 'Near null' : 'Adjust contact') + offWire);

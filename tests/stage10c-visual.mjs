@@ -36,7 +36,7 @@ async function snap(name, width = 1440) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
   assert.equal(overflow, false, `${name} (${width}px) must not overflow horizontally`);
   if (BROWSER_NAME === 'chromium') {
-    await page.screenshot({ path: path.join(OUT_DIR, `${name}-${width}.png`), fullPage: false });
+    await page.screenshot({ path: path.join(OUT_DIR, `${name}-${width}.png`), fullPage: true });
   }
 }
 
@@ -259,8 +259,10 @@ try {
   // 13. gas-laws.html
   await page.goto(BASE + 'gas-laws.html', { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('#showPvCurve').isChecked(), false);
+  assert.equal(await page.locator('#pvGraph').count(), 0);
   await page.locator('#showPvCurve').check();
-  assert.equal(await page.locator('#pvGraph').isHidden(), false);
+  assert.equal(await page.locator('#pvGraph').count(), 1);
+  assert.equal(await page.locator('#pvGraph').isVisible(), true);
   await setRange('temp', 250);
   await setRange('volume', 5);
   await page.click('#pinGasState');
@@ -287,8 +289,10 @@ try {
   assert.equal(await page.locator('#showEnergyCompare').isChecked(), false);
   await page.click('#balmer');
   assert.equal(await page.locator('#measurements tr').count(), 8);
+  assert.equal(await page.locator('#energyBar').count(), 0);
   await page.locator('#showEnergyCompare').check();
-  assert.equal(await page.locator('#energyBar').isHidden(), false);
+  assert.equal(await page.locator('#energyBar').count(), 1);
+  assert.equal(await page.locator('#energyBar').isVisible(), true);
   assert.equal(await page.locator('[data-energy-ev]').count(), 8, 'line-spectra: 8 Balmer lines on photon energy axis');
   await snap('line-spectra', 1440);
   await snap('line-spectra', 390);
