@@ -52,9 +52,9 @@ if(showP){
     text(pv,360,96,'No m >= 1 principal maximum exists when d < λ (d = '+fmt(d*1000)+' nm < λ = '+l+' nm).',13.5,'middle');
     text(pv,360,122,'Only the central m = 0 straight-through beam appears on the screen.',13,'middle');
   }else{
-    const o1=pos[0],th=o1.theta,sx=130,yTop=58,yBot=136,sep=yBot-yTop;
-    const ux=Math.cos(th),uy=-Math.sin(th),rayLen=210;
-    line(pv,sx,38,sx,162,'#456269',4);
+    const o1=pos[0],th=o1.theta,sx=130,yTop=94,yBot=154,sep=yBot-yTop;
+    const ux=Math.cos(th),uy=-Math.sin(th),rayLen=Math.min(185,uy<-1e-3?Math.max(45,(yTop-34)/(-uy)):185);
+    line(pv,sx,68,sx,172,'#456269',4);
     el(pv,'circle',{cx:sx,cy:yTop,r:4.5,fill:c,stroke:'#245b60','stroke-width':1});
     el(pv,'circle',{cx:sx,cy:yBot,r:4.5,fill:c,stroke:'#245b60','stroke-width':1});
     line(pv,sx-22,yTop,sx-22,yBot,'#245b60',1.5);

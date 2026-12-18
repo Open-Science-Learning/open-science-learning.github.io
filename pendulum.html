@@ -57,7 +57,7 @@ if($('showVectors')&&$('showVectors').checked){
   if(Math.abs(sinA)>1e-4&&ftPx>2){
     const dir=-Math.sign(sinA),tx=dir*cosA,ty=-dir*sinA;
     const fx=x+tx*ftPx,fy=y+ty*ftPx;
-    drawArr(x,y,fx,fy,'#b56b25','mg sin θ',fx+(dir>0?8:-62),fy-6);
+    drawArr(x,y,fx,fy,'#b56b25','mg sin θ',fx+(dir>0?10:-64),y+26);
   }
   // Energy share bars (exact harmonic small-angle U/E = cos^2(phase), K/E = sin^2(phase))
   const peFrac=Math.cos(phase)**2,keFrac=Math.sin(phase)**2;
