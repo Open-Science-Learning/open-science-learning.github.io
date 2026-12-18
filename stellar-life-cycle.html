@@ -36,7 +36,7 @@
 .slc-slider-wrap input[type="range"]{width:100%;touch-action:manipulation}
 .slc-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .slc-metric{background:#fff;border:1px solid #d5e1df;border-radius:8px;padding:8px 10px;min-width:0}
-.slc-metric span{display:block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#456269}
+.slc-metric span{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:#456269}
 .slc-metric strong{display:block;font-size:15px;color:#173b40;margin-top:2px;overflow-wrap:anywhere}
 .slc-stage-box{background:#fff;border:1px solid #d5e1df;border-radius:8px;padding:10px 12px;margin-top:10px}
 .slc-stage-box h2{font-size:17px;margin:0 0 4px;color:#173b40}
@@ -300,13 +300,13 @@
     const yOf = ny => pad.t + ny * H;
 
     svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 640, height: 470, fill: '#fbfdfd' }));
-    svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: W, height: H, fill: '#f0f6f5', stroke: '#b8ccca', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: W, height: H, fill: '#f0f6f5', stroke: '#b8ccca', 'stroke-width': 1, 'pointer-events': 'none' }));
 
     // Subtle shaded regions (schematic guide labels)
     // Main sequence band
     svg.appendChild(svgEl('line', { x1: xOf(0.08), y1: yOf(0.05), x2: xOf(0.92), y2: yOf(0.86), stroke: '#147d78', 'stroke-width': 28, 'stroke-linecap': 'round', opacity: 0.10 }));
     svg.appendChild(svgEl('text', { x: xOf(0.55), y: yOf(0.55), fill: '#2c5f5d', 'font-size': 12, 'font-weight': 700, opacity: 0.72, transform: 'rotate(33 ' + xOf(0.55) + ' ' + yOf(0.55) + ')' }, 'Main sequence'));
-    svg.appendChild(svgEl('text', { x: xOf(0.80), y: yOf(0.14), fill: '#8a5520', 'font-size': 12, 'font-weight': 700, opacity: 0.8 }, 'Giants & supergiants'));
+    svg.appendChild(svgEl('text', { x: xOf(0.96), y: yOf(0.11), 'text-anchor': 'end', fill: '#8a5520', 'font-size': 12, 'font-weight': 700, opacity: 0.85 }, 'Giants & supergiants'));
     svg.appendChild(svgEl('text', { x: xOf(0.28), y: yOf(0.84), fill: '#355f80', 'font-size': 12, 'font-weight': 700, opacity: 0.8 }, 'White dwarfs'));
 
     // Horizontal log L grid
@@ -381,8 +381,9 @@
         'aria-label': 'Jump to stage ' + (idx + 1) + ': ' + st.label,
         'data-stage-index': String(idx)
       });
+      g.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 14, fill: 'rgba(0,0,0,0.001)', class: 'slc-hit' }));
       if (isCurrent) {
-        g.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 14, fill: 'none', stroke: '#d95f0e', 'stroke-width': 3 }));
+        g.appendChild(svgEl('circle', { cx: nx, cy: ny, r: 14, fill: 'none', stroke: '#d95f0e', 'stroke-width': 3, 'pointer-events': 'none' }));
       }
       g.appendChild(svgEl('circle', {
         cx: nx, cy: ny,
@@ -392,6 +393,7 @@
         'stroke-width': isCurrent ? 2.4 : 1.5
       }));
       g.appendChild(svgEl('text', {
+        'pointer-events': 'none',
         x: nx, y: ny - (isCurrent ? 18 : 11),
         'text-anchor': 'middle',
         fill: isCurrent ? '#173b40' : '#335158',

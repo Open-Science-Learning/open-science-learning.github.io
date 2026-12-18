@@ -66,19 +66,19 @@ try {
   await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-ms.png`), fullPage: true });
 
   // Step forward to red giant via H-R node click (stage index 3)
-  await page.locator('#hrSvg g[data-stage-index="3"]').click();
+  await page.locator('#hrSvg g[data-stage-index="3"] circle.slc-hit').click();
   assert.ok((await page.locator('#stageTitle').textContent()).includes('Red giant'), 'Clicking H-R node jumps to Red Giant');
   await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-1msun-rgb.png`), fullPage: true });
 
   // Switch to 0.5 M_sun and verify projected-future badge
   await page.locator('button[data-mass="0.5"]').click();
-  await page.locator('#hrSvg g[data-stage-index="3"]').click();
+  await page.locator('#hrSvg g[data-stage-index="3"] circle.slc-hit').click();
   const title05 = await page.locator('#stageTitle').textContent();
   assert.ok(title05.includes('Projected future'), '0.5 M_sun late remnant shows Projected future badge');
 
   // Switch to 25 M_sun supernova / black hole
   await page.locator('button[data-mass="25"]').click();
-  await page.locator('#hrSvg g[data-stage-index="4"]').click();
+  await page.locator('#hrSvg g[data-stage-index="4"] circle.slc-hit').click();
   assert.ok((await page.locator('#stageTitle').textContent()).includes('Black hole'), '25 M_sun reaches Black hole stage');
   assert.ok((await page.locator('#stageQual').textContent()).toLowerCase().includes('no deterministic'), '25 M_sun qualifies no deterministic mass cutoff');
   await page.screenshot({ path: path.join(outDir, `stellar7g-${engineName}-1440-25msun-bh.png`), fullPage: true });
