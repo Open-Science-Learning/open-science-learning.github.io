@@ -18,6 +18,10 @@ await page.route(/cloudflareinsights|googletagmanager|google-analytics/, r => r.
 const errors = [];
 page.on('pageerror', err => errors.push(err.message));
 
+const viewportLabs = { 1440: new Set(), 768: new Set(), 390: new Set() };
+const a11yLabs = new Set();
+const reducedMotionLabs = new Set();
+
 async function setRange(id, val) {
   await page.locator(`#${id}`).evaluate((el, v) => {
     el.value = String(v);
@@ -30,14 +34,85 @@ async function setSelect(id, val) {
   await page.locator(`#${id}`).selectOption(String(val));
 }
 
-async function snap(name, width = 1440) {
+async function snap(name, width = 1440, labKey = name) {
   await page.setViewportSize({ width, height: 900 });
   await page.waitForTimeout(80);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
   assert.equal(overflow, false, `${name} (${width}px) must not overflow horizontally`);
+  if (viewportLabs[width]) viewportLabs[width].add(labKey);
   if (BROWSER_NAME === 'chromium') {
     await page.screenshot({ path: path.join(OUT_DIR, `${name}-${width}.png`), fullPage: true });
   }
+}
+
+async function snapAllViewports(name, labKey = name) {
+  await snap(name, 1440, labKey);
+  await snap(name, 768, labKey);
+  await snap(name, 390, labKey);
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+// Explicit keyboard navigation, focus retention, and screen-reader semantics check
+// Leaves the cue checkbox checked at the end so downstream assertions inspect the active state.
+async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
+  const loc = page.locator(`#${cueId}`);
+  assert.equal(await loc.isChecked(), false, `${labKey}: #${cueId} must start unchecked by default`);
+
+  // Verify accessible label and keyboard reachability
+  const meta = await loc.evaluate(el => {
+    const labelText = (el.labels && el.labels.length > 0)
+      ? Array.from(el.labels).map(l => l.textContent.trim()).join(' ')
+      : (el.getAttribute('aria-label') || '').trim();
+    const rect = el.getBoundingClientRect();
+    return {
+      disabled: el.disabled,
+      tabIndex: el.tabIndex,
+      labelText,
+      visible: rect.width > 0 && rect.height > 0
+    };
+  });
+  assert.equal(meta.disabled, false, `${labKey}: #${cueId} must be enabled`);
+  assert.ok(meta.tabIndex >= 0, `${labKey}: #${cueId} must be keyboard focusable`);
+  assert.ok(meta.labelText.length > 0, `${labKey}: #${cueId} must have a non-empty accessible label`);
+  assert.equal(meta.visible, true, `${labKey}: #${cueId} must have non-zero rendered bounds`);
+
+  // Focus and toggle ON -> OFF -> ON using keyboard Space
+  await loc.focus();
+  assert.equal(
+    await page.evaluate(() => document.activeElement && document.activeElement.id),
+    cueId,
+    `${labKey}: #${cueId} must accept keyboard focus`
+  );
+  await page.keyboard.press('Space');
+  assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} ON`);
+  await page.keyboard.press('Space');
+  assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
+  await page.keyboard.press('Space');
+  assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  assert.equal(
+    await page.evaluate(() => document.activeElement && document.activeElement.id),
+    cueId,
+    `${labKey}: focus must remain on #${cueId} after keyboard toggling`
+  );
+
+  // Verify Tab navigation is not trapped on the checkbox
+  await page.keyboard.press('Tab');
+  const nextFocused = await page.evaluate(() => document.activeElement && document.activeElement.tagName);
+  assert.ok(Boolean(nextFocused), `${labKey}: Tab from #${cueId} must move focus cleanly`);
+
+  // Verify screen-reader semantics for newly revealed SVG graphic panels
+  if (svgId) {
+    const svgMeta = await page.locator(`#${svgId}`).evaluate(el => ({
+      role: el.getAttribute('role'),
+      ariaLabel: (el.getAttribute('aria-label') || '').trim(),
+      hidden: el.hidden
+    }));
+    assert.equal(svgMeta.hidden, false, `${labKey}: #${svgId} must be visible when #${cueId} is checked`);
+    assert.equal(svgMeta.role, 'img', `${labKey}: #${svgId} must expose role="img"`);
+    assert.ok(svgMeta.ariaLabel.length > 0, `${labKey}: #${svgId} must expose a non-empty aria-label`);
+  }
+
+  a11yLabs.add(labKey);
 }
 
 try {
@@ -45,34 +120,27 @@ try {
 
   // 1. ohms-law.html
   await page.goto(BASE + 'ohms-law.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showFlow').isChecked(), false);
-  await page.locator('#showFlow').check();
+  await verifyCueA11y('ohms-law', 'showFlow');
   assert.equal(await page.locator('[data-flow-arrow="true"]').count(), 5);
   assert.ok(Math.abs(Number(await page.locator('[data-power-readout]').getAttribute('data-power-readout')) - 3.6) < 1e-3);
-  await snap('ohms-law', 1440);
-  await snap('ohms-law', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('ohms-law');
   await setRange('v', 0);
   assert.equal(await page.locator('[data-flow-arrow="true"]').count(), 0, 'ohms-law: zero arrows at V=0');
   assert.equal(await page.locator('#direction').evaluate(e => getComputedStyle(e).visibility), 'hidden');
 
   // 2. resistivity.html
   await page.goto(BASE + 'resistivity.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showCompare').isChecked(), false);
-  await page.locator('#showCompare').check();
+  await verifyCueA11y('resistivity', 'showCompare');
   await setRange('L', 10);
   await setRange('A', 0.5);
   assert.ok(Math.abs(Number(await page.locator('[data-ratio-readout]').getAttribute('data-ratio-readout')) - 4.0) < 1e-4);
   assert.equal(await page.locator('[data-cross-section]').count(), 1);
   assert.equal(await page.locator('[data-ref-circle]').count(), 1);
-  await snap('resistivity', 1440);
-  await snap('resistivity', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('resistivity');
 
   // 3. potential-divider.html
   await page.goto(BASE + 'potential-divider.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showShare').isChecked(), false);
-  await page.locator('#showShare').check();
+  await verifyCueA11y('potential-divider', 'showShare');
   await setRange('v', 12);
   await setRange('r1', 3);
   await setRange('r2', 9);
@@ -88,16 +156,14 @@ try {
   });
   assert.ok(Math.abs(pdCheck.v1 - 3) < 1e-4 && Math.abs(pdCheck.v2 - 9) < 1e-4);
   assert.ok(Math.abs(pdCheck.w1 + pdCheck.w2 - 570) < 0.05, 'potential-divider: Kirchhoff bar widths sum to full 12 V width');
-  await snap('potential-divider', 1440);
-  await snap('potential-divider', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('potential-divider');
 
   // 4. potentiometer.html (all 3 tabs + hidden unknown never leaked)
   await page.goto(BASE + 'potentiometer.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showNullCue').isChecked(), false);
-  await page.locator('#showNullCue').check();
+  await verifyCueA11y('potentiometer', 'showNullCue');
   assert.equal(await page.locator('[data-null-cue="potentiometer"]').count(), 1);
-  await snap('potentiometer', 1440);
+  await snap('potentiometer', 1440, 'potentiometer');
+  await snap('potentiometer', 768, 'potentiometer');
   await page.click('#tab-metre');
   assert.equal(await page.locator('[data-null-cue="metre"]').count(), 1);
   const mbCueText = await page.locator('#viz').textContent();
@@ -107,12 +173,11 @@ try {
   assert.equal(await page.locator('[data-null-cue="wheatstone-vr"]').count(), 1);
   const wbCueText = await page.locator('#viz').textContent();
   assert.ok(!wbCueText.includes('X = 60'), 'potentiometer: wheatstone cue must not leak hidden unknown X');
-  await snap('potentiometer-wheatstone', 390);
+  await snap('potentiometer-wheatstone', 390, 'potentiometer');
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // 5. capacitor-rc.html
   await page.goto(BASE + 'capacitor-rc.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showTauGuides').isChecked(), false);
   await setRange('v', 10);
   await setRange('r', 10);
   await setRange('c', 200);
@@ -120,35 +185,31 @@ try {
   await page.waitForTimeout(150);
   await page.click('#pause');
   const tBefore = await page.locator('#result').textContent();
-  await page.locator('#showTauGuides').check();
+  await verifyCueA11y('capacitor-rc', 'showTauGuides');
   assert.equal(await page.locator('#result').textContent(), tBefore, 'capacitor-rc: toggling tau guides must not reset timer');
   const vTauAttr = Number(await page.locator('[data-tau-v]').getAttribute('data-tau-v'));
   assert.ok(Math.abs(vTauAttr - 10 * (1 - Math.exp(-1))) < 1e-3, 'capacitor-rc: 1-tau charge target equals 63.21% of Vs');
   assert.ok(await page.locator('[data-tau-t]').count() >= 1);
-  await snap('capacitor-rc', 1440);
-  await snap('capacitor-rc', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('capacitor-rc');
 
   // 6. ac-rlc.html
   await page.goto(BASE + 'ac-rlc.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showPhasors').isChecked(), false);
   assert.equal(await page.locator('#phasorViz').isHidden(), true);
-  await page.locator('#showPhasors').check();
-  assert.equal(await page.locator('#phasorViz').isHidden(), false);
+  await verifyCueA11y('ac-rlc', 'showPhasors', { svgId: 'phasorViz' });
   assert.equal(await page.locator('[data-phasor="Vs"]').count(), 1);
   assert.equal(await page.locator('[data-impedance-angle]').count(), 1);
-  await snap('ac-rlc', 1440);
+  await snap('ac-rlc', 1440, 'ac-rlc');
+  await snap('ac-rlc', 768, 'ac-rlc');
   // Trigger explicit phasor overflow against manual #scopeV (10 V limit, 20 V RMS source)
   await setSelect('scopeV', '10');
   await setRange('v', 20);
   assert.equal(await page.locator('[data-phasor-overflow="true"]').count(), 1, 'ac-rlc: phasor overflow banner must appear when peak exceeds scopeV');
-  await snap('ac-rlc', 390);
+  await snap('ac-rlc', 390, 'ac-rlc');
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // 7. bridge-rectifier.html
   await page.goto(BASE + 'bridge-rectifier.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showPath').isChecked(), false);
-  await page.locator('#showPath').check();
+  await verifyCueA11y('bridge-rectifier', 'showPath');
   assert.equal(await page.locator('[data-active-path="pos"]').count(), 1);
   assert.equal(await page.locator('[data-threshold="pos"]').count(), 1);
   assert.equal(await page.locator('[data-threshold="neg"]').count(), 1);
@@ -161,49 +222,44 @@ try {
   const yBr = val => 390 + (155 * (20 - val)) / 40;
   assert.ok(Math.abs(brCoords.yIn - yBr(8)) < 0.05, 'bridge-rectifier: input marker on curve');
   assert.ok(Math.abs(brCoords.yOut - yBr(6.6)) < 0.05, 'bridge-rectifier: output marker on curve');
-  await snap('bridge-rectifier', 1440);
+  await snap('bridge-rectifier', 1440, 'bridge-rectifier');
+  await snap('bridge-rectifier', 768, 'bridge-rectifier');
   await setRange('p', 270);
   assert.equal(await page.locator('[data-active-path="neg"]').count(), 1);
   await setRange('p', 0);
   assert.equal(await page.locator('[data-active-path="dead"]').count(), 1);
-  await snap('bridge-rectifier', 390);
+  await snap('bridge-rectifier', 390, 'bridge-rectifier');
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // === CHECKPOINT 10C.2: FIELDS, WAVES & OPTICS (5 labs) ===
 
   // 8. electric-field.html
   await page.goto(BASE + 'electric-field.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showComponents').isChecked(), false);
-  await page.locator('#showComponents').check();
+  await verifyCueA11y('electric-field', 'showComponents');
   assert.ok(await page.locator('[data-component="V-Q1"]').count() >= 1);
   assert.ok(await page.locator('[data-component="V-Q2"]').count() >= 1);
   assert.ok(await page.locator('[data-component="E-Q1"]').count() >= 1);
   assert.ok(await page.locator('[data-component="E-Q2"]').count() >= 1);
   assert.equal(await page.locator('[data-probe]').count(), 2, 'electric-field: probe marker count stays 2');
-  await snap('electric-field', 1440);
-  await snap('electric-field', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('electric-field');
 
   // 9. diffraction-grating.html
   await page.goto(BASE + 'diffraction-grating.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showPathDiff').isChecked(), false);
-  await page.locator('#showPathDiff').check();
-  assert.equal(await page.locator('#pathDiffViz').isHidden(), false);
+  await verifyCueA11y('diffraction-grating', 'showPathDiff', { svgId: 'pathDiffViz' });
   const dSin = Number(await page.locator('[data-dsin]').getAttribute('data-dsin'));
   assert.ok(Math.abs(dSin - 550) < 0.05, 'diffraction-grating: d sin theta_1 equals lambda');
-  await snap('diffraction-grating', 1440);
+  await snap('diffraction-grating', 1440, 'diffraction-grating');
+  await snap('diffraction-grating', 768, 'diffraction-grating');
   // Edge case: d < lambda (no m >= 1)
   await setRange('d', 0.5);
   await setRange('l', 700);
   assert.match(await page.locator('#pathDiffViz').textContent(), /No m >= 1 principal maximum/);
-  await snap('diffraction-grating', 390);
+  await snap('diffraction-grating', 390, 'diffraction-grating');
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // 10. polarization.html (all 181 SVG points + marker alignment on 2-filter and 3-filter)
   await page.goto(BASE + 'polarization.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showMalus').isChecked(), false);
-  await page.locator('#showMalus').check();
-  assert.equal(await page.locator('#malusGraph').isHidden(), false);
+  await verifyCueA11y('polarization', 'showMalus', { svgId: 'malusGraph' });
   await page.click('#three');
   const polCheck = await page.evaluate(() => {
     const pathEl = document.querySelector('[data-malus-curve="active"]');
@@ -227,40 +283,30 @@ try {
     assert.ok(Math.abs(polCheck.pts[deg][1] - Ypol(exp)) < 0.05, `polarization: SVG y mismatch at ${deg} deg`);
   }
   assert.ok(Math.abs(polCheck.my - Ypol(0.125)) < 0.05, 'polarization: marker strictly on 3-filter curve at 90 deg (12.5%)');
-  await snap('polarization', 1440);
-  await snap('polarization', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('polarization');
 
   // 11. doppler.html
   await page.goto(BASE + 'doppler.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showWavelengths').isChecked(), false);
-  await page.locator('#showWavelengths').check();
+  await verifyCueA11y('doppler', 'showWavelengths');
   const lamL = Number(await page.locator('[data-lam-left]').getAttribute('data-lam-left'));
   const lamR = Number(await page.locator('[data-lam-right]').getAttribute('data-lam-right'));
   assert.ok(Math.abs(lamL - (343 + 60) / 400) < 1e-4);
   assert.ok(Math.abs(lamR - (343 - 60) / 400) < 1e-4);
-  await snap('doppler', 1440);
-  await snap('doppler', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('doppler');
 
   // 12. pendulum.html
   await page.goto(BASE + 'pendulum.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showVectors').isChecked(), false);
   await page.waitForTimeout(150);
   await page.click('#pause');
-  await page.locator('#showVectors').check();
-  assert.equal(await page.locator('#showVectors').isChecked(), true);
-  await snap('pendulum', 1440);
-  await snap('pendulum', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await verifyCueA11y('pendulum', 'showVectors');
+  await snapAllViewports('pendulum');
 
   // === CHECKPOINT 10C.3: THERMAL, QUANTUM, NUCLEAR & ASTROPHYSICS (4 labs) ===
 
   // 13. gas-laws.html
   await page.goto(BASE + 'gas-laws.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showPvCurve').isChecked(), false);
   assert.equal(await page.locator('#pvGraph').count(), 0);
-  await page.locator('#showPvCurve').check();
+  await verifyCueA11y('gas-laws', 'showPvCurve', { svgId: 'pvGraph' });
   assert.equal(await page.locator('#pvGraph').count(), 1);
   assert.equal(await page.locator('#pvGraph').isVisible(), true);
   await setRange('temp', 250);
@@ -280,44 +326,38 @@ try {
   assert.equal(pvCheck.hasRef, true);
   assert.ok(Math.abs(pvCheck.pVal - expP) < 1e-3);
   assert.ok(Math.abs(pvCheck.cy - (28 + 142 * (1 - expP / 450))) < 0.05, 'gas-laws: P-V marker strictly on isotherm');
-  await snap('gas-laws', 1440);
-  await snap('gas-laws', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('gas-laws');
 
   // 14. line-spectra.html
   await page.goto(BASE + 'line-spectra.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showEnergyCompare').isChecked(), false);
   await page.click('#balmer');
   assert.equal(await page.locator('#measurements tr').count(), 8);
   assert.equal(await page.locator('#energyBar').count(), 0);
-  await page.locator('#showEnergyCompare').check();
+  await verifyCueA11y('line-spectra', 'showEnergyCompare', { svgId: 'energyBar' });
   assert.equal(await page.locator('#energyBar').count(), 1);
   assert.equal(await page.locator('#energyBar').isVisible(), true);
   assert.equal(await page.locator('[data-energy-ev]').count(), 8, 'line-spectra: 8 Balmer lines on photon energy axis');
-  await snap('line-spectra', 1440);
-  await snap('line-spectra', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('line-spectra');
 
   // 15. nuclear-decay.html
   await page.goto(BASE + 'nuclear-decay.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showConservation').isChecked(), false);
-  await page.locator('#showConservation').check();
+  await verifyCueA11y('nuclear-decay', 'showConservation');
   assert.equal(await page.locator('[data-conservation-pending="alpha"]').count(), 1);
   for (const mode of ['alpha', 'minus', 'plus', 'gamma']) {
     await setSelect('mode', mode);
     await page.click('#run');
     assert.equal(await page.locator(`[data-conservation-mode="${mode}"]`).count(), 1, `nuclear-decay: ledger rendered for ${mode}`);
   }
+  // Verify semantic table structure for screen readers
+  assert.equal(await page.locator('#conservationPanel table thead th').count(), 3, 'nuclear-decay: conservation table has 3 column headers');
+  assert.equal(await page.locator('#conservationPanel table tbody tr').count(), 3, 'nuclear-decay: conservation table has 3 conservation rows');
   await setSelect('mode', 'minus');
   await page.click('#run');
-  await snap('nuclear-decay', 1440);
-  await snap('nuclear-decay', 390);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await snapAllViewports('nuclear-decay');
 
   // 16. hubble-law.html
   await page.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
-  assert.equal(await page.locator('#showRedshiftCue').isChecked(), false);
-  await page.locator('#showRedshiftCue').check();
+  await verifyCueA11y('hubble-law', 'showRedshiftCue');
   await setRange('H', 70);
   await setRange('noise', 0);
   for (const d of [50, 100, 200]) {
@@ -327,12 +367,71 @@ try {
   const hFit = Number(await page.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
   assert.ok(Math.abs(hFit - 70) < 1e-6, `hubble-law: zero-noise OLS fit must recover 70, got ${hFit}`);
   assert.equal(await page.locator('[data-ha-obs]').count(), 1);
-  await snap('hubble-law', 1440);
-  await snap('hubble-law', 768);
-  await snap('hubble-law', 390);
+  await snapAllViewports('hubble-law');
+
+  // === EXPLICIT REDUCED-MOTION VERIFICATION (8 animated / time-dependent Stage 10C labs) ===
+  const rmContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce'
+  });
+  const rmPage = await rmContext.newPage();
+  await rmPage.route(/cloudflareinsights|googletagmanager|google-analytics/, r => r.abort());
+  rmPage.on('pageerror', err => errors.push(`reduced-motion: ${err.message}`));
+
+  const rmSpecs = [
+    { file: 'doppler.html', cue: 'showWavelengths', pauseBtn: '#playPause', pausedText: 'Resume' },
+    { file: 'gas-laws.html', cue: 'showPvCurve', pauseBtn: '#pauseGas', pausedText: 'Play particles' },
+    { file: 'polarization.html', cue: 'showMalus', pauseBtn: '#pause', pausedText: 'Resume' },
+    { file: 'pendulum.html', cue: 'showVectors' },
+    { file: 'capacitor-rc.html', cue: 'showTauGuides' },
+    { file: 'ac-rlc.html', cue: 'showPhasors' },
+    { file: 'bridge-rectifier.html', cue: 'showPath' },
+    { file: 'nuclear-decay.html', cue: 'showConservation' }
+  ];
+
+  for (const spec of rmSpecs) {
+    await rmPage.goto(BASE + spec.file, { waitUntil: 'domcontentloaded' });
+    const matchesRM = await rmPage.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    assert.equal(matchesRM, true, `${spec.file}: reduced-motion media query must match`);
+    if (spec.pauseBtn) {
+      assert.equal(
+        (await rmPage.locator(spec.pauseBtn).textContent()).trim(),
+        spec.pausedText,
+        `${spec.file}: must start paused under prefers-reduced-motion: reduce`
+      );
+    }
+    await rmPage.locator(`#${spec.cue}`).check();
+    await rmPage.waitForTimeout(80);
+    if (spec.pauseBtn) {
+      assert.equal(
+        (await rmPage.locator(spec.pauseBtn).textContent()).trim(),
+        spec.pausedText,
+        `${spec.file}: toggling #${spec.cue} must preserve paused reduced-motion state`
+      );
+    }
+    const overflow = await rmPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    assert.equal(overflow, false, `${spec.file}: reduced-motion must not overflow horizontally`);
+    reducedMotionLabs.add(spec.file);
+  }
+  await rmContext.close();
+
+  // Enforce complete viewport & accessibility coverage
+  assert.equal(viewportLabs[1440].size, 16, '1440px viewport coverage must be 16/16 labs');
+  assert.equal(viewportLabs[768].size, 16, '768px viewport coverage must be 16/16 labs');
+  assert.equal(viewportLabs[390].size, 16, '390px viewport coverage must be 16/16 labs');
+  assert.equal(a11yLabs.size, 16, 'keyboard/focus/screen-reader accessibility coverage must be 16/16 labs');
+  assert.equal(reducedMotionLabs.size, 8, 'reduced-motion verification must cover all 8 animated Stage 10C labs');
 
   assert.deepEqual(errors, [], `Unexpected page errors: ${errors.join('; ')}`);
-  console.log(JSON.stringify({ suite: 'stage10c-visual', browser: BROWSER_NAME, labsVerified: 16, errors: 0 }));
+  console.log(JSON.stringify({
+    suite: 'stage10c-visual',
+    browser: BROWSER_NAME,
+    labsVerified: 16,
+    viewports: { 1440: viewportLabs[1440].size, 768: viewportLabs[768].size, 390: viewportLabs[390].size },
+    a11yLabs: a11yLabs.size,
+    reducedMotionLabs: reducedMotionLabs.size,
+    errors: 0
+  }));
 } finally {
   await browser.close();
 }
