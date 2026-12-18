@@ -14,6 +14,7 @@ assert.ok(browserType, `Unknown PW_BROWSER: ${BROWSER_NAME}`);
 
 const browser = await browserType.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.route(/cloudflareinsights|googletagmanager|google-analytics/, r => r.abort());
 const errors = [];
 page.on('pageerror', err => errors.push(err.message));
 
@@ -86,7 +87,7 @@ try {
   // Hot light gas -> RMS speed exceeds 2000 m/s
   await setRange('t', 1000);
   await setRange('m', 2);
-  assert.match(await page.locator('#result').innerText(), /outside 2000 m\/s range/i);
+  assert.match(await page.locator('#result').innerText(), /outside selected axis range/i);
   assert.equal(await page.locator('#densityScale').inputValue(), '0.005', 'Density scale must persist across T/M changes');
   await setSelect('speedRange', '4000');
   assert.equal(await page.locator('[data-out-of-range="true"]').count(), 0);
