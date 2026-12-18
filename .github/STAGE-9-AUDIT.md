@@ -76,5 +76,10 @@
 | `xray.html` | Nuclear physics | X-Ray Attenuation Simulation \| Open Science Learning (52) | 134 / `7e35ac3f8dbf` | 2 | 0 | `2026-12-18` |
 
 ## 4. Stage 9 Implementation & Verification Log
-- Pending implementation batches (9A–9D).
-- Merge gate: Do not merge or deploy until final consolidated 3-engine CI (Chromium, Firefox, WebKit), SEO checks, responsive checks, and actual screenshot inspection are complete and explicitly authorised.
+- **Batch 9A (Legacy visible copy):** Removed all visible em dashes (`—`) from 8 legacy HTML files (`diffraction-grating.html`, `doppler.html`, `double-slit.html`, `electric-field.html`, `momentum-2d.html`, `motion-graphs.html`, `resistivity.html`, `standing-waves.html`), preserving `og:image:alt` and `twitter:image:alt` verbatim per `tests/seo-social.mjs`.
+- **Batch 9B (Favicons, web manifest & 9 domain OG images):** Added `favicon.svg`, `favicon.png` (32×32), `apple-touch-icon.png` (180×180), `site.webmanifest`, and 9 domain-specific `1200×630` PNG OG previews under `og/` (`general`, `mechanics`, `waves`, `optics`, `electricity`, `thermodynamics`, `quantum`, `nuclear`, `astrophysics`), each under `300 KB`.
+- **Batch 9C (Metadata, titles & Schema.org JSON-LD):** Tightened all 14 titles exceeding 65 characters (now **0 / 50** titles `> 65 chars`, targeting the 52–60 char pixel-width guidance); linked favicon/manifest and domain OG images on all 50 canonical pages; enhanced JSON-LD `@graph` with `BreadcrumbList`, `educationalLevel`, `teaches`, accurate free-resource `offers` (`price: "0"`, `priceCurrency: "USD"`) on all 49 labs, and `ItemList` (49 items) on `index.html`.
+- **Batch 9D (Honest `<lastmod>` & validation):** Populated `sitemap.xml` with ISO `<lastmod>` dates grounded in the archived per-file baseline commit history (`2026-12-18` applied to pages genuinely modified in Stage 9). Updated `tests/seo-social.mjs` to validate all 9 domain OG images, SVG favicon, web manifest, and enhanced JSON-LD strictly across all 50 pages.
+- **Focused local checks:** `tests/seo-checks.py` (50 canonical URLs, 199 crawlable edges, pinch-to-zoom intact), `tests/stage8a-models.mjs`, `tests/stage8b-models.mjs`, HTTP 200 checks on all 13 new brand/OG assets, and zero visible em dashes across all 50 pages **passed**.
+- **Consolidated 3-engine CI & screenshot inspection:** Pending Draft PR #49 run across Chromium, Firefox, and WebKit.
+- **Merge gate:** Do not merge or deploy until final evidence is reconciled and explicitly authorised by the user.
