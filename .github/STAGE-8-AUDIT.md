@@ -60,9 +60,9 @@
 - **Technical reliability:** `9.8` remains a valid step value (`step="0.01"`), preserving all existing `tests/science-browser.mjs` and `tests/stage4b-audit.mjs` checks.
 
 ## 4. Stage 8A Verification Status
-- **Pre-merge local verification:** PASSED — all 11 Node model suites (`tests/stage8a-models.mjs` + 10 baseline suites), `tests/seo-checks.py` (50 canonical URLs + pinch-to-zoom viewport checks), JS syntax checks, and zero visible em-dash checks passed locally.
-- **Pre-merge 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** Pending Draft PR CI run.
-- **Post-deployment production verification:** Blocked until explicit user merge authorisation.
+- **Pre-merge local verification:** PASSED — all 12 Node model suites (`tests/stage8a-models.mjs`, `tests/stage8b-models.mjs`, + 10 baseline suites), `tests/seo-checks.py` (50 canonical URLs + pinch-to-zoom viewport checks), JS syntax checks, and zero visible em-dash checks passed locally.
+- **Pre-merge 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** PASSED as part of the combined Stage 8 (8A + 8B) verification recorded in Section 6 (all three browser engines green on [Run #50224100710](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50224100710) and [Run #50227868899](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50227868899); desktop 1440 px and mobile 390 px screenshots inspected).
+- **Post-deployment production verification:** Blocked until explicit user merge and deployment authorisation.
 
 ## 5. Stage 8B Three-Dimension Audit Ledger (`stage-8a/scientific-integrity`, Draft PR #47)
 
@@ -106,5 +106,6 @@
 - **Combined 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** PASSED on PR #47 across all three engines:
   - Full Stage 8A + 8B code & visual fix commit `778adde8bc0919c7e0f3e75e77a037d7c2a8aa1a`: [Run #50224100710 (attempt 2)](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50224100710) — `browser (chromium)` success, `browser (firefox)` success, `browser (webkit)` success.
   - Visual screenshot inspection verified desktop (1440 px) and mobile (390 px) renders for `uncertainties`, `transformers`, `xray`, `photoelectric`, `pet-scanning`, and `stellar-radius`, including re-verification of the `stellar-radius.html` visible-band label fix (`778adde`).
-  - Follow-up documentation-only reconciliation commit records the X-ray spectrum pedagogical modelling limitations in `xray.html` and reconciles this audit ledger prior to marking PR #47 ready for review.
+  - X-ray spectrum pedagogical modelling limitations commit `637f195f38d634d83c1d1d746601a052d0b00972`: [Run #50227868899](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50227868899) — `browser (chromium)` success, `browser (firefox)` success, `browser (webkit)` success.
+  - Final audit-ledger reconciliation aligns Section 4 and Section 6 ahead of merge and deployment authorisation on PR #47 (Ready for review).
 - **Post-deployment production verification:** Blocked until explicit user merge authorisation.
