@@ -174,6 +174,26 @@ try {
   const acRes = await page.locator('#result').textContent();
   assert.match(acRes, /27\.07%/, 'acoustic-impedance: 3-layer incoherent R should be 27.07% for default tissue-bone');
   assert.match(acRes, /72\.93%/, 'acoustic-impedance: 3-layer incoherent T should be 72.93% for default tissue-bone');
+  // Verify two-medium markers stay strictly on base curves and separate gel markers sit on gel curves
+  const markerCoords = await page.evaluate(() => {
+    const readCy = sel => Number(document.querySelector(sel)?.getAttribute('cy'));
+    return {
+      baseR: readCy('[data-graph-marker="base-R"]'),
+      baseT: readCy('[data-graph-marker="base-T"]'),
+      gelR: readCy('[data-graph-marker="gel-R"]'),
+      gelT: readCy('[data-graph-marker="gel-T"]'),
+      gelCurves: document.querySelectorAll('[data-graph-curve^="gel-"]').length
+    };
+  });
+  const z1d = 1.5e6, z2d = 8e6, rBase = ((z2d - z1d) / (z2d + z1d)) ** 2, tBase = 1 - rBase;
+  const zg = Math.sqrt(z1d * z2d), r1g = ((zg - z1d) / (zg + z1d)) ** 2, r2g = ((z2d - zg) / (z2d + zg)) ** 2;
+  const tGel = ((1 - r1g) * (1 - r2g)) / (1 - r1g * r2g), rGel = 1 - tGel;
+  const yOf = val => 225 - 190 * val;
+  assert.equal(markerCoords.gelCurves, 2, 'acoustic-impedance: separate dashed gel curves must be rendered when gel is enabled');
+  assert.ok(Math.abs(markerCoords.baseR - yOf(rBase)) < 0.5, 'base-R marker must remain on two-medium R curve');
+  assert.ok(Math.abs(markerCoords.baseT - yOf(tBase)) < 0.5, 'base-T marker must remain on two-medium T curve');
+  assert.ok(Math.abs(markerCoords.gelR - yOf(rGel)) < 0.5, 'gel-R marker must sit on gel R curve');
+  assert.ok(Math.abs(markerCoords.gelT - yOf(tGel)) < 0.5, 'gel-T marker must sit on gel T curve');
   await page.click('#sendPulse');
   await page.waitForTimeout(120);
   assert.ok(await page.locator('[data-pulse-packet="true"]').count() >= 1, 'acoustic-impedance: pulse packet animates');

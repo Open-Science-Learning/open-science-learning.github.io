@@ -65,7 +65,7 @@ const checks = [
   ['wave-explorer.html', ['id="showParticle"', 'id="showCaliper"', 'λ = ']],
   ['interference.html', ['id="showProbe"', 'id="probeX"', 'y₁=']],
   ['standing-waves.html', ['id="showComponents"', 'id="waveForward"', 'id="waveBackward"']],
-  ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)', '1-c1.R*c2.R', 'primary pass only']],
+  ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)', '1-c1.R*c2.R', 'primary pass only', 'data-graph-marker', "'base-'+key", "'gel-'+key"]],
   ['double-slit.html', ['id="showEnvelope"', 'id="perceptualGamma"', 'data-diffraction-envelope', '0.45']],
   ['refraction.html', ['devicePixelRatio', 'id="fresnelScale"', 'Fresnel: R =']],
   ['lenses.html', ['devicePixelRatio', 'id="showThirdRay"', '#6957a5']]
