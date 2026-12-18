@@ -31,7 +31,7 @@ export async function verifySocial(page,path,source=null){
  const ogImageFound=data.meta.filter(n=>n.key==='og:image');
  assert.equal(ogImageFound.length,1,path+': expected one og:image');
  const image=ogImageFound[0].value;
- assert.ok(validOgImages.has(image),path+': unexpected og:image '+image);
+ assert.ok(validOgImages.has(image),path+': invalid og:image '+image);
 
  const alt='Open Science Learning — interactive physics labs';
  const tags={'og:type':'website','og:site_name':'Open Science Learning','og:title':data.title,'og:description':data.description,'og:url':url,'og:image':image,'og:image:secure_url':image,'og:image:type':'image/png','og:image:width':'1200','og:image:height':'630','og:image:alt':alt,'twitter:card':'summary_large_image','twitter:title':data.title,'twitter:description':data.description,'twitter:image':image,'twitter:image:alt':alt};
