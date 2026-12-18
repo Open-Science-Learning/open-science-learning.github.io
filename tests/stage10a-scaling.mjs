@@ -157,18 +157,35 @@ try {
   assert.equal(await page.locator('#graph-y-scale').inputValue(), '10');
   await page.locator('#graph-load-demo').click();
   assert.equal(await page.locator('#pendulum-graph [data-out-of-range="true"]').count(), 0);
-  // Extreme large period: edit first point period to 12.0 s -> T^2 = 144 s^2 > 10 s^2
+  // Vertical-only clipping: extreme large period 12.0 s -> T^2 = 144 s^2 > 10 s^2
   const firstPeriod = page.locator('#graph-points-body input[data-key="period"]').first();
   await firstPeriod.fill('12.000');
   await firstPeriod.dispatchEvent('change');
   assert.equal(await page.locator('#pendulum-graph [data-out-of-range="true"]').count(), 1);
-  assert.match(await page.locator('#graph-status').innerText(), /outside 0–10 s² view/i);
+  const vertStatus = await page.locator('#graph-status').innerText();
+  assert.match(vertStatus, /outside 0–10 s² scale/i);
+  assert.match(vertStatus, /Choose a larger T² axis scale/i);
+  assert.doesNotMatch(vertStatus, /horizontal/i);
   // Switch to 150 s^2 scale -> clears out-of-range
   await setSelect('graph-y-scale', '150');
   assert.equal(await page.locator('#pendulum-graph [data-out-of-range="true"]').count(), 0);
-  // Extreme small period: 0.4 s -> T^2 = 0.16 s^2 visible on 2 s^2 scale
+  // Horizontal-only clipping: reload demo (L = 0.40..1.60 m, T^2 = 1.57..6.54 s^2), set Y scale 25 s^2 and zoom 2x (xSpan = 1.1 m, ySpan = 12.5 s^2)
+  await page.locator('#graph-load-demo').click();
+  await setSelect('graph-y-scale', '25');
+  await page.locator('#graph-zoom-in').click();
+  assert.equal(await page.locator('#pendulum-graph [data-out-of-range="true"]').count(), 1);
+  const horizStatus = await page.locator('#graph-status').innerText();
+  assert.match(horizStatus, /horizontal view/i);
+  assert.match(horizStatus, /Adjust horizontal zoom\/pan or reset view/i);
+  assert.doesNotMatch(horizStatus, /larger T² axis scale/i);
+  // Combined horizontal + vertical clipping: switch Y scale to 2 s^2 while zoomed 2x
   await setSelect('graph-y-scale', '2');
-  assert.equal(await page.locator('#pendulum-graph [data-out-of-range="true"]').count(), 1, 'Demo points up to 6.4 s^2 must flag on 2 s^2 scale');
+  const bothStatus = await page.locator('#graph-status').innerText();
+  assert.match(bothStatus, /Outside L .* & T²/i);
+  assert.match(bothStatus, /larger T² axis scale.*horizontal zoom\/pan/i);
+  // Reset zoom and verify scale persists across clear
+  await page.locator('#graph-zoom-reset').click();
+  assert.equal(await page.locator('#pendulum-graph [data-out-of-range="true"]').count(), 1, 'Demo points up to 6.5 s^2 must flag on 2 s^2 scale');
   await page.locator('#graph-clear').click();
   assert.equal(await page.locator('#graph-y-scale').inputValue(), '2', 'Clearing graph must preserve selected T^2 scale');
   await setSelect('graph-y-scale', '10');

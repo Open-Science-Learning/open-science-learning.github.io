@@ -51,6 +51,7 @@ assert.match(uncHtml, /0 to 10 s²/, 'uncertainties T^2 scale must show physical
 assert.match(uncHtml, /uncertainties\.js\?v=9/, 'uncertainties.html must load versioned uncertainties.js?v=9');
 assert.match(uncJs, /state\.graphYMax/, 'uncertainties.js must use state.graphYMax');
 assert.match(uncJs, /data-out-of-range="true"/, 'uncertainties.js must render visual out-of-range indicator');
+assert.match(uncJs, /Adjust horizontal zoom\/pan or reset view/, 'uncertainties.js must distinguish horizontal-only clipping from vertical scale clipping');
 
 // 7. Zero visible em dashes across all 6 modified HTML files
 for (const file of ['radioactive-decay.html', 'rms-speed.html', 'energy.html', 'induction.html', 'internal-resistance.html', 'uncertainties.html']) {

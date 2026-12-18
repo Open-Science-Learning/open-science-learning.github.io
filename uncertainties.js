@@ -768,15 +768,33 @@
       plotContent += marker(px.toFixed(1), py.toFixed(1), '#173b40');
     }
 
-    const outOfRange = fit.points.filter(p =>
-      (p.t2 + p.dt2) > vp.yMax || (p.t2 - p.dt2) < vp.yMin || p.length > vp.xMax || p.length < vp.xMin
-    );
+    const yOut = fit.points.filter(p => (p.t2 + p.dt2) > vp.yMax || (p.t2 - p.dt2) < vp.yMin);
+    const xOut = fit.points.filter(p => p.length > vp.xMax || p.length < vp.xMin);
+    const yExceedsScale = fit.points.some(p => (p.t2 + p.dt2) > state.graphYMax);
     svg += `<g clip-path="url(#graph-plot-clip)">${plotContent}</g>`;
-    if (outOfRange.length > 0) {
-      const oobMsg = `${outOfRange.length} point${outOfRange.length === 1 ? '' : 's'} / error bar${outOfRange.length === 1 ? '' : 's'} outside 0–${fmt(vp.yMax, 0)} s² view`;
-      svg += `<g data-out-of-range="true"><rect x="${right - 318}" y="${top + 6}" width="312" height="24" rx="4" fill="#fff4e5" stroke="#b56b25" stroke-width="1.5"/>` +
-        `<text x="${right - 162}" y="${top + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#865117">${oobMsg}</text></g>`;
-      text('graph-status', `${statusMsg} ${oobMsg}; choose a larger T² axis scale or reset zoom.`);
+    if (yOut.length > 0 || xOut.length > 0) {
+      let badgeText = '';
+      let advice = '';
+      if (yOut.length > 0 && xOut.length > 0) {
+        badgeText = `Outside L (${fmt(vp.xMin, 2)}–${fmt(vp.xMax, 2)} m) & T² (${fmt(vp.yMin, 1)}–${fmt(vp.yMax, 1)} s²) view`;
+        advice = yExceedsScale
+          ? 'Choose a larger T² axis scale and adjust horizontal zoom/pan (or reset view).'
+          : 'Adjust horizontal and vertical zoom/pan or reset view.';
+      } else if (yOut.length > 0) {
+        const yRangeStr = vp.zoom === 1 ? `0–${fmt(state.graphYMax, 0)} s² scale` : `${fmt(vp.yMin, 1)}–${fmt(vp.yMax, 1)} s² view`;
+        badgeText = `${yOut.length} point${yOut.length === 1 ? '' : 's'} / error bar${yOut.length === 1 ? '' : 's'} outside ${yRangeStr}`;
+        advice = yExceedsScale
+          ? 'Choose a larger T² axis scale.'
+          : 'Adjust vertical zoom/pan or reset view.';
+      } else {
+        badgeText = `${xOut.length} point${xOut.length === 1 ? '' : 's'} outside ${fmt(vp.xMin, 2)}–${fmt(vp.xMax, 2)} m horizontal view`;
+        advice = 'Adjust horizontal zoom/pan or reset view.';
+      }
+      const boxW = Math.min(right - left - 12, Math.max(312, badgeText.length * 6.8 + 20));
+      const boxX = right - boxW - 6;
+      svg += `<g data-out-of-range="true"><rect x="${boxX.toFixed(1)}" y="${top + 6}" width="${boxW.toFixed(1)}" height="24" rx="4" fill="#fff4e5" stroke="#b56b25" stroke-width="1.5"/>` +
+        `<text x="${(boxX + boxW / 2).toFixed(1)}" y="${top + 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#865117">${badgeText}</text></g>`;
+      text('graph-status', `${statusMsg} ${badgeText}. ${advice}`);
     }
     const cap = $('graph-caption');
     if (cap) {
