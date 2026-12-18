@@ -112,6 +112,19 @@ jobs:
           name: stage10b-screenshots-chromium
           path: stage10b-screenshots/
           if-no-files-found: ignore
+      - name: Stage 10C visual cue checks
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage10c-models.mjs
+          node tests/stage10c-visual.mjs
+      - name: Upload Stage 10C screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage10c-screenshots-chromium
+          path: stage10c-screenshots/
+          if-no-files-found: ignore
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4
