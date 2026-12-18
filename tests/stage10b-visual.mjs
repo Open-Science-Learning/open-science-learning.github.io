@@ -95,7 +95,7 @@ try {
   await page.goto(BASE + 'momentum-2d.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#showVectors');
   assert.ok(await page.locator('[data-momentum-vector]').count() >= 2, 'momentum-2d: momentum vectors visible');
-  const tableText = await page.locator('#components').textContent();
+  const tableText = await page.locator('#components tfoot').textContent();
   assert.match(tableText, /Total/, 'momentum-2d: Total row present');
   await snap('momentum-2d', 1440);
   await page.locator('#showVectors').uncheck();
