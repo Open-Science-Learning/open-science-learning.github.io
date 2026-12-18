@@ -62,7 +62,7 @@
 ## 4. Stage 8A Verification Status
 - **Pre-merge local verification:** PASSED — all 12 Node model suites (`tests/stage8a-models.mjs`, `tests/stage8b-models.mjs`, + 10 baseline suites), `tests/seo-checks.py` (50 canonical URLs + pinch-to-zoom viewport checks), JS syntax checks, and zero visible em-dash checks passed locally.
 - **Pre-merge 3-engine CI (Chromium, Firefox, WebKit) & screenshot inspection:** PASSED as part of the combined Stage 8 (8A + 8B) verification recorded in Section 6 (all three browser engines green on [Run #50224100710](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50224100710) and [Run #50227868899](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50227868899); desktop 1440 px and mobile 390 px screenshots inspected).
-- **Post-deployment production verification:** Blocked until explicit user merge and deployment authorisation.
+- **Post-deployment production verification:** PASSED on `main` (`8e1328286eed4140b3d2b83e7a7ff31abd442407`) — see Section 6.
 
 ## 5. Stage 8B Three-Dimension Audit Ledger (`stage-8a/scientific-integrity`, Draft PR #47)
 
@@ -108,4 +108,10 @@
   - Visual screenshot inspection verified desktop (1440 px) and mobile (390 px) renders for `uncertainties`, `transformers`, `xray`, `photoelectric`, `pet-scanning`, and `stellar-radius`, including re-verification of the `stellar-radius.html` visible-band label fix (`778adde`).
   - X-ray spectrum pedagogical modelling limitations commit `637f195f38d634d83c1d1d746601a052d0b00972`: [Run #50227868899](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50227868899) — `browser (chromium)` success, `browser (firefox)` success, `browser (webkit)` success.
   - Final audit-ledger reconciliation aligns Section 4 and Section 6 ahead of merge and deployment authorisation on PR #47 (Ready for review).
-- **Post-deployment production verification:** Blocked until explicit user merge authorisation.
+- **Pre-merge final reconciliation (`52caab8be922c978db8f6db083a95111a5bfb8f8`):** PASSED on both `pull_request` [Run #50232072042](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50232072042) and `push` [Run #50232066248](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50232066248) across Chromium, Firefox, and WebKit.
+- **Post-deployment production verification (`main` merge commit `8e1328286eed4140b3d2b83e7a7ff31abd442407`, PR #47):** PASSED.
+  - GitHub Pages deployment (`pages-build-deployment`): [Run #50233898438](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50233898438) — **success**.
+  - `Production verification` workflow: [Run #50233899821](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50233899821) — **success**.
+  - `Laboratory regression checks` on `main`: [Run #50233899801](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50233899801) — **success**.
+  - Direct live checks against `https://open-science-learning.github.io/`: 50/50 canonical URLs HTTP `200` with pinch-to-zoom viewport intact; all 12 modified HTML pages and 6 versioned JS assets verified live with zero visible em dashes.
+- **Formal closure:** Stage 8 is formally closed (2026-12-18 NZDT). Branch `stage-8a/scientific-integrity` retired.
