@@ -168,7 +168,12 @@ try {
   // 13. acoustic-impedance.html — animated pulse-echo + 3-layer gel option
   await page.goto(BASE + 'acoustic-impedance.html', { waitUntil: 'domcontentloaded' });
   await page.locator('#gelLayer').check();
-  assert.match(await page.locator('#viz').textContent(), /Coupling gel/);
+  const acViz = await page.locator('#viz').textContent();
+  assert.match(acViz, /Coupling gel/);
+  assert.match(acViz, /primary pass only/);
+  const acRes = await page.locator('#result').textContent();
+  assert.match(acRes, /27\.07%/, 'acoustic-impedance: 3-layer incoherent R should be 27.07% for default tissue-bone');
+  assert.match(acRes, /72\.93%/, 'acoustic-impedance: 3-layer incoherent T should be 72.93% for default tissue-bone');
   await page.click('#sendPulse');
   await page.waitForTimeout(120);
   assert.ok(await page.locator('[data-pulse-packet="true"]').count() >= 1, 'acoustic-impedance: pulse packet animates');

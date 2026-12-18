@@ -65,7 +65,7 @@ const checks = [
   ['wave-explorer.html', ['id="showParticle"', 'id="showCaliper"', 'λ = ']],
   ['interference.html', ['id="showProbe"', 'id="probeX"', 'y₁=']],
   ['standing-waves.html', ['id="showComponents"', 'id="waveForward"', 'id="waveBackward"']],
-  ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)']],
+  ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)', '1-c1.R*c2.R', 'primary pass only']],
   ['double-slit.html', ['id="showEnvelope"', 'id="perceptualGamma"', 'data-diffraction-envelope', '0.45']],
   ['refraction.html', ['devicePixelRatio', 'id="fresnelScale"', 'Fresnel: R =']],
   ['lenses.html', ['devicePixelRatio', 'id="showThirdRay"', '#6957a5']]
@@ -83,16 +83,22 @@ for (const [file, tokens] of checks) {
 // 1. Fresnel reflectance at normal incidence air -> glass (1.0 -> 1.5) = ((1-1.5)/(1+1.5))^2 = 0.04
 const rNorm = ((1.0 - 1.5) / (1.0 + 1.5)) ** 2;
 assert.ok(Math.abs(rNorm - 0.04) < 1e-12, 'Fresnel normal reflectance air-glass should be 4%');
-// 2. 3-layer matching gel Z_g = sqrt(Z1*Z2) strictly improves incoherent transmission over direct boundary for mismatched media
+// 2. 3-layer matching gel Z_g = sqrt(Z1*Z2): full incoherent multiple-reflection model & energy conservation
 const z1 = 1.5e6, z2 = 8.0e6, zg = Math.sqrt(z1 * z2);
-const tDirect = 1 - ((z2 - z1) / (z2 + z1)) ** 2;
-const t1 = 1 - ((zg - z1) / (zg + z1)) ** 2;
-const t2 = 1 - ((z2 - zg) / (z2 + zg)) ** 2;
-assert.ok(t1 * t2 > tDirect, '3-layer coupling gel must strictly increase transmission for tissue-bone');
+const rDirect = ((z2 - z1) / (z2 + z1)) ** 2;
+const tDirect = 1 - rDirect;
+const r1 = ((zg - z1) / (zg + z1)) ** 2, t1 = 1 - r1;
+const r2 = ((z2 - zg) / (z2 + zg)) ** 2, t2 = 1 - r2;
+const tIncoh = (t1 * t2) / (1 - r1 * r2);
+const rIncoh = (r1 + r2 - 2 * r1 * r2) / (1 - r1 * r2);
+assert.ok(Math.abs((rIncoh + tIncoh) - 1) < 1e-12, '3-layer incoherent model must conserve energy (R + T = 1)');
+assert.ok(Math.abs(rIncoh - (1 - tIncoh)) < 1e-12, '3-layer reflectance must equal 1 - T_total');
+assert.ok(tIncoh > t1 * t2 && t1 * t2 > tDirect, 'Full incoherent multiple-reflection T must exceed single-pass product and direct T');
+assert.ok(Math.abs(tIncoh - 0.72928455) < 1e-4, `Expected tissue-bone matching-gel T ≈ 0.72928455, got ${tIncoh}`);
 // 3. Thin-lens 3rd principal ray intersects lens at y = 5 * m = 5 * (-v/u)
 const f = 10, u = 20, v = f * u / (u - f), m = -v / u;
 const yLens = 5 * (-f) / (u - f);
 assert.ok(Math.abs(yLens - 5 * m) < 1e-12, '3rd principal ray must exit parallel at exact image height 5*m');
-assertions += 3;
+assertions += 6;
 
 console.log(JSON.stringify({ suite: 'stage10b-models', labs: labs.length, assertions }));
