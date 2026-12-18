@@ -1,7 +1,7 @@
 name: Laboratory regression checks
 on:
   push:
-    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards, stage-7b/scientific-laboratory-expansion, stage-7b1/intuitive-laboratory-redesign, stage-7b1/uncertainties-pendulum-investigation, stage-7b1/visual-certification]
+    branches: [main, qa/stage-3-performance, qa/stage-4-scientific-visual, stage-5-pedagogical-audit, qa/search-discoverability, qa/seo-2-post-stage5, qa/seo-3-social-metadata, qa/seo-5-contextual-navigation, qa/seo-6-regression-safeguards, stage-7b/scientific-laboratory-expansion, stage-7b1/intuitive-laboratory-redesign, stage-7b1/uncertainties-pendulum-investigation, stage-7b1/visual-certification, stage-8a/scientific-integrity]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -82,6 +82,8 @@ jobs:
         run: |
           node tests/stage7g-models.mjs
           node tests/stage7g-browser.mjs
+      - name: Verify Stage 8A scientific integrity checks
+        run: node tests/stage8a-models.mjs
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4

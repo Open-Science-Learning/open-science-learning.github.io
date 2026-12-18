@@ -22,8 +22,8 @@
     requireFiniteRange('Thermal conductivity k', k, 0.1, 400);
     requireFiniteRange('Cross-sectional area A', area, 0.001, 0.1);
     requireFiniteRange('Slab thickness L', length, 0.005, 0.2);
-    requireFiniteRange('Left boundary temperature T_left', tHot, 273, 500);
-    requireFiniteRange('Right boundary temperature T_right', tCold, 273, 500);
+    requireFiniteRange('Left boundary temperature T_left', tHot, 250, 800);
+    requireFiniteRange('Right boundary temperature T_right', tCold, 250, 800);
 
     const deltaT = tHot - tCold;
     const heatRate = (k * area * deltaT) / length;
@@ -49,8 +49,8 @@
   function convection(h, area, tSurface, tFluid, heatCapacity, time = 0, heaterPosition = 'bottom') {
     requireFiniteRange('Convection coefficient h', h, 1, 100);
     requireFiniteRange('Surface area A', area, 0.001, 1);
-    requireFiniteRange('Surface temperature T_s', tSurface, 273, 500);
-    requireFiniteRange('Initial fluid temperature T_f', tFluid, 273, 500);
+    requireFiniteRange('Surface temperature T_s', tSurface, 250, 800);
+    requireFiniteRange('Initial fluid temperature T_f', tFluid, 250, 800);
     requireFiniteRange('Fluid heat capacity C', heatCapacity, 100, 5000);
     if (!(Number.isFinite(time) && time >= 0)) {
       throw new RangeError('Time must be finite and non-negative.');
