@@ -1036,7 +1036,7 @@ try {
   assert.ok(endCW.bind && endCW.bind.x2 < endCW.bind.x1, 'End-on B_ind (-x) must point toward -x');
 
   /* Reversing motion at x = +0.5, v = -1 (lenzDir = +1) => reverses back to CCW */
-  await indPage.evaluate(() => { frozen = true; active = false; move(0.5, 3500, -1); draw(); });
+  await indPage.evaluate(() => { frozen = true; active = false; x = 0.6; move(0.5, 3500, -1); draw(); });
   const endRev = await readIndVectors();
   assert.ok(endRev.arrows.every(a => a.cross2d < 0), 'End-on (+x -> -x) at x=+0.5, v=-1 must reverse back to CCW');
 

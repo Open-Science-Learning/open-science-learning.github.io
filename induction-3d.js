@@ -28,9 +28,9 @@ const MAGNET_GEOMETRY=Object.freeze({
 });
 
 const PRESETS=Object.freeze({
-  iso:Object.freeze({yaw:-0.44,pitch:0.26,distance:8.6,focal:760,label:'3/4 view'}),
-  side:Object.freeze({yaw:0,pitch:0.06,distance:8.6,focal:760,label:'Side view (+z to -z)'}),
-  end:Object.freeze({yaw:Math.PI/2-0.15,pitch:0.07,distance:8.4,focal:760,label:'End-on (+x to -x)'})
+  iso:Object.freeze({yaw:-0.44,pitch:0.26,distance:9.1,focal:740,label:'3/4 view'}),
+  side:Object.freeze({yaw:0,pitch:0.06,distance:9.1,focal:740,label:'Side view (+z to -z)'}),
+  end:Object.freeze({yaw:Math.PI/2-0.15,pitch:0.07,distance:8.9,focal:740,label:'End-on (+x to -x)'})
 });
 
 function el(parent,tag,attrs,text){
@@ -131,7 +131,7 @@ function render(svg,state){
     distance:state.distance||PRESETS.iso.distance,
     focal:state.focal||PRESETS.iso.focal,
     cx:360,
-    cy:172,
+    cy:180,
     target:[0,-0.08,0]
   });
 
@@ -340,7 +340,7 @@ function render(svg,state){
   /* Pole labels on front-facing magnet surface */
   const nLabelPos=D3.project([mx-mHL*0.5,0,mHW+0.02],cam);
   const sLabelPos=D3.project([mx+mHL*0.5,0,mHW+0.02],cam);
-  if(cam.w[2]>0.12){
+  if(cam.w[2]>0.30){
     items.push({
       depth:nLabelPos.depth-0.02,
       draw(parent){
@@ -392,7 +392,7 @@ function render(svg,state){
 
     /* Axial induced Lenz field arrow B_ind along +x (lenzDir=+1) or -x (lenzDir=-1) */
     const bLen=0.55+0.42*Math.min(1,Math.abs(val.emf)/0.5);
-    const bY=R+0.26;
+    const bY=R+0.22;
     const bStart=D3.project([-val.lenzDir*bLen*0.45,bY,0],cam);
     const bEnd=D3.project([val.lenzDir*bLen*0.65,bY,0],cam);
     items.push({
@@ -430,7 +430,7 @@ function render(svg,state){
 
   /* Top-left HUD: single-turn flux, flux linkage N*Phi, and dPhi/dt */
   const hudL=el(svg,'g',{'data-ind-hud-flux':'true'});
-  el(hudL,'rect',{x:10,y:10,width:316,height:54,rx:7,fill:'rgba(255,255,255,0.92)',stroke:'#c5dad6','stroke-width':1.2});
+  el(hudL,'rect',{x:10,y:10,width:300,height:52,rx:7,fill:'rgba(255,255,255,0.92)',stroke:'#c5dad6','stroke-width':1.2});
   el(hudL,'text',{x:20,y:28,'font-size':12,'font-weight':700,fill:'#173b40'},
     `\u03a6 (1 turn): ${(val.flux*1000).toFixed(3)} mWb | N\u03a6: ${(val.totalFlux*1000).toFixed(1)} mWb`);
   el(hudL,'text',{x:20,y:48,'font-size':12,fill:'#245b60'},
@@ -438,11 +438,11 @@ function render(svg,state){
 
   /* Top-right HUD: induced EMF & active view orientation */
   const hudR=el(svg,'g',{'data-ind-hud-emf':'true'});
-  el(hudR,'rect',{x:474,y:10,width:236,height:54,rx:7,fill:'rgba(255,255,255,0.92)',stroke:'#c5dad6','stroke-width':1.2});
-  el(hudR,'text',{x:592,y:29,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#173b40','data-ind-emf-readout':'true'},
+  el(hudR,'rect',{x:484,y:10,width:226,height:52,rx:7,fill:'rgba(255,255,255,0.92)',stroke:'#c5dad6','stroke-width':1.2});
+  el(hudR,'text',{x:597,y:28,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#173b40','data-ind-emf-readout':'true'},
     `EMF: ${val.emf.toFixed(3)} V`);
   const viewLabel=(PRESETS[viewKey]&&PRESETS[viewKey].label)||'Custom orbit';
-  el(hudR,'text',{x:592,y:48,'text-anchor':'middle','font-size':11.5,fill:'#335358','data-ind-view-label':'true'},
+  el(hudR,'text',{x:597,y:47,'text-anchor':'middle','font-size':11.5,fill:'#335358','data-ind-view-label':'true'},
     viewLabel);
 
   /* Bottom status & legend bar */
@@ -469,7 +469,7 @@ function screenDeltaToMagnetX(dxScreen,state){
     distance:state.distance||PRESETS.iso.distance,
     focal:state.focal||PRESETS.iso.focal,
     cx:360,
-    cy:172,
+    cy:180,
     target:[0,-0.08,0]
   });
   const p0=D3.project([0,0,0],cam);
