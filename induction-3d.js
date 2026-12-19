@@ -277,38 +277,38 @@ function render(svg,state){
     }
   });
 
-  /* 3. Depth-split 3D helical coil inside FIXED COIL_GEOMETRY envelope */
+  /* 3. Depth-split 3D solenoid windings spanning FIXED COIL_GEOMETRY envelope [-Lh, +Lh] */
   const nVis=visibleTurnCount(state.turns);
   const segsPerTurn=16;
-  const totalSegs=nVis*segsPerTurn;
   let coilMinX=Infinity,coilMaxX=-Infinity,coilMinY=Infinity,coilMaxY=-Infinity;
 
-  for(let k=0;k<totalSegs;k++){
-    const u0=k/totalSegs,u1=(k+1)/totalSegs;
-    const x0=-Lh+u0*(2*Lh),x1=-Lh+u1*(2*Lh);
-    const phi0=u0*nVis*2*Math.PI,phi1=u1*nVis*2*Math.PI;
-    const p0=D3.project([x0,R*Math.cos(phi0),R*Math.sin(phi0)],cam);
-    const p1=D3.project([x1,R*Math.cos(phi1),R*Math.sin(phi1)],cam);
-    coilMinX=Math.min(coilMinX,p0.x,p1.x);
-    coilMaxX=Math.max(coilMaxX,p0.x,p1.x);
-    coilMinY=Math.min(coilMinY,p0.y,p1.y);
-    coilMaxY=Math.max(coilMaxY,p0.y,p1.y);
-    const midDepth=(p0.depth+p1.depth)/2;
-    const halfTag=midDepth>coilCentreProj.depth?'back':'front';
-    const strokeCol=halfTag==='back'?'#96561c':'#c47429';
-    const strokeW=halfTag==='back'?2.8:3.6;
-    items.push({
-      depth:midDepth,
-      draw(parent){
-        el(parent,'line',{
-          x1:p0.x.toFixed(2),y1:p0.y.toFixed(2),
-          x2:p1.x.toFixed(2),y2:p1.y.toFixed(2),
-          stroke:strokeCol,'stroke-width':strokeW,'stroke-linecap':'round',
-          'data-ind-coil-seg':'true',
-          'data-ind-coil-half':halfTag
-        });
-      }
-    });
+  for(let t=0;t<nVis;t++){
+    const xt=-Lh+(nVis>1?(t/(nVis-1))*(2*Lh):0);
+    for(let k=0;k<segsPerTurn;k++){
+      const phi0=(k/segsPerTurn)*2*Math.PI,phi1=((k+1)/segsPerTurn)*2*Math.PI;
+      const p0=D3.project([xt,R*Math.cos(phi0),R*Math.sin(phi0)],cam);
+      const p1=D3.project([xt,R*Math.cos(phi1),R*Math.sin(phi1)],cam);
+      coilMinX=Math.min(coilMinX,p0.x,p1.x);
+      coilMaxX=Math.max(coilMaxX,p0.x,p1.x);
+      coilMinY=Math.min(coilMinY,p0.y,p1.y);
+      coilMaxY=Math.max(coilMaxY,p0.y,p1.y);
+      const midDepth=(p0.depth+p1.depth)/2;
+      const halfTag=midDepth>coilCentreProj.depth?'back':'front';
+      const strokeCol=halfTag==='back'?'#96561c':'#c47429';
+      const strokeW=halfTag==='back'?2.8:3.6;
+      items.push({
+        depth:midDepth,
+        draw(parent){
+          el(parent,'line',{
+            x1:p0.x.toFixed(2),y1:p0.y.toFixed(2),
+            x2:p1.x.toFixed(2),y2:p1.y.toFixed(2),
+            stroke:strokeCol,'stroke-width':strokeW,'stroke-linecap':'round',
+            'data-ind-coil-seg':'true',
+            'data-ind-coil-half':halfTag
+          });
+        }
+      });
+    }
   }
 
   /* 4. 3D Bar Magnet (N left [-mHL, 0], S right [0, +mHL]), split into N-half and S-half faces */
