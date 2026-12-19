@@ -642,6 +642,256 @@ try {
   checks++;
   await mfRmCtx.close();
 
+
+  /* === Stage 11.3: hubble-law.html (3D expanding galaxy distribution & observer-frame invariance) === */
+  const hlViewports = new Set();
+  const hlCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const hlPage = await hlCtx.newPage();
+  const hlErrors = [];
+  hlPage.on('pageerror', e => hlErrors.push(`pageerror: ${e.message}`));
+  hlPage.on('console', m => { if (m.type() === 'error') hlErrors.push(`console.error: ${m.text()}`); });
+  await hlPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+
+  await hlPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
+  await hlPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+  assert.equal(await hlPage.locator('meta[name="viewport"]').getAttribute('content'), 'width=device-width,initial-scale=1', 'hubble-law pinch-to-zoom intact');
+  checks++;
+
+  const readHubbleSvg = () => hlPage.evaluate(() => {
+    const root = document.querySelector('#viz3d [data-hl-mode]');
+    const galaxies = {};
+    for (const g of document.querySelectorAll('#viz3d [data-hl-galaxy]')) {
+      const id = g.getAttribute('data-hl-galaxy');
+      const circles = [...g.querySelectorAll('circle')];
+      const dot = circles[circles.length - 1];
+      galaxies[id] = {
+        cx: Number(dot.getAttribute('cx')),
+        cy: Number(dot.getAttribute('cy')),
+        r: Number(dot.getAttribute('r'))
+      };
+    }
+    const vels = {};
+    for (const v of document.querySelectorAll('#viz3d [data-hl-vel-galaxy]')) {
+      const id = v.getAttribute('data-hl-vel-galaxy');
+      const lines = [...v.querySelectorAll('line')];
+      const arrowLine = lines[lines.length - 1];
+      vels[id] = {
+        x1: Number(arrowLine.getAttribute('x1')),
+        y1: Number(arrowLine.getAttribute('y1')),
+        x2: Number(arrowLine.getAttribute('x2')),
+        y2: Number(arrowLine.getAttribute('y2')),
+        speed: Number(v.getAttribute('data-hl-vel-speed')),
+        observer: v.getAttribute('data-hl-vel-observer')
+      };
+    }
+    const tEl = document.querySelector('#viz3d [data-hl-target]');
+    const tCircle = tEl?.querySelector('circle');
+    return {
+      mode: root?.getAttribute('data-hl-mode'),
+      observer: root?.getAttribute('data-hl-observer'),
+      recoveredH: Number(root?.getAttribute('data-hl-recovered-h')),
+      yaw: Number(root?.getAttribute('data-cam-yaw')),
+      pitch: Number(root?.getAttribute('data-cam-pitch')),
+      galaxies,
+      vels,
+      target: tCircle ? { cx: Number(tCircle.getAttribute('cx')), cy: Number(tCircle.getAttribute('cy')), d: tEl.getAttribute('data-hl-target-d') } : null,
+      result: document.getElementById('result').textContent
+    };
+  });
+
+  const hlA = await readHubbleSvg();
+  assert.equal(hlA.mode, '3d', 'hubble-law default view must be 3D');
+  assert.equal(hlA.observer, 'A', 'Default reference observer must be A');
+  assert.ok(Math.abs(hlA.recoveredH - 70) < 1e-6, `Frame A must recover H0=70, got ${hlA.recoveredH}`);
+  assert.equal(Object.keys(hlA.galaxies).length, 24, 'All 24 fixed 3D galaxies must render');
+  assert.equal(Object.keys(hlA.vels).length, 23, '23 non-observer galaxies must have velocity arrows');
+  assert.equal(hlA.vels.A, undefined, 'Active observer A must have zero velocity arrow');
+  assert.ok(hlA.vels.B && hlA.vels.B.speed > 0, 'Observer B must have a nonzero velocity arrow in Frame A');
+  /* Uniform background dot radius (no unsupported distance-shrinking cue) */
+  for (const [id, g] of Object.entries(hlA.galaxies)) {
+    if (id !== 'A' && id !== 'B') assert.equal(g.r, 4.2, `Background galaxy ${id} must use uniform dot radius 4.2`);
+  }
+  checks += 8;
+
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-3d-default-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Switch to Observer B: fixed galaxy coordinates, identical H0, target & result invariant, radial re-centering on B */
+  await hlPage.locator('#obsB').click();
+  const hlB = await readHubbleSvg();
+  assert.equal(hlB.observer, 'B', 'Observer switch must activate Observer B');
+  assert.ok(Math.abs(hlB.recoveredH - 70) < 1e-6, `Frame B must recover identical H0=70, got ${hlB.recoveredH}`);
+  assert.equal(hlB.result, hlA.result, 'Switching Observer A -> B must not change #result');
+  assert.deepEqual(hlB.target, hlA.target, 'Switching Observer A -> B must not move separated measurement target');
+  assert.equal(hlB.vels.B, undefined, 'Active observer B must have zero velocity arrow');
+  assert.ok(hlB.vels.A && hlB.vels.A.speed > 0, 'Galaxy A must recede from Observer B in Frame B');
+  for (const id of Object.keys(hlA.galaxies)) {
+    assert.ok(Math.abs(hlB.galaxies[id].cx - hlA.galaxies[id].cx) < 0.05 && Math.abs(hlB.galaxies[id].cy - hlA.galaxies[id].cy) < 0.05,
+      `Galaxy ${id} must NOT move when switching observers`);
+  }
+  /* Verify SVG velocity arrows in Frame B point radially outward from Observer B in screen space */
+  const obsBPos = hlB.galaxies.B;
+  let alignedCount = 0;
+  for (const [id, v] of Object.entries(hlB.vels)) {
+    const rx = v.x1 - obsBPos.cx, ry = v.y1 - obsBPos.cy;
+    const vx = v.x2 - v.x1, vy = v.y2 - v.y1;
+    const rLen = Math.hypot(rx, ry), vLen = Math.hypot(vx, vy);
+    if (rLen > 12 && vLen > 5) {
+      const cos = (rx * vx + ry * vy) / (rLen * vLen);
+      assert.ok(cos > 0.96, `Velocity arrow for ${id} in Frame B must point radially away from B (cos=${cos.toFixed(4)})`);
+      alignedCount++;
+    }
+  }
+  assert.ok(alignedCount >= 18, `Expected >= 18 screen-resolved radial velocity arrows in Frame B, got ${alignedCount}`);
+  checks += 10;
+
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-3d-obsB-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Observer round trip A -> B -> A must restore identical SVG geometry */
+  await hlPage.locator('#obsA').click();
+  const hlA2 = await readHubbleSvg();
+  assert.deepEqual(hlA2.vels, hlA.vels, 'Observer round trip A -> B -> A must restore identical velocity-arrow SVG geometry');
+  assert.deepEqual(hlA2.galaxies, hlA.galaxies, 'Observer round trip A -> B -> A must preserve identical galaxy geometry');
+  checks += 2;
+
+  /* H0 scaling (50 vs 90 km/s/Mpc) + target d=10 & d=300 bounds */
+  await hlPage.locator('#H').evaluate(el => { el.value = '50'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const hlH50 = await readHubbleSvg();
+  await hlPage.locator('#H').evaluate(el => { el.value = '90'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await hlPage.locator('#d').evaluate(el => { el.value = '300'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const hlH90 = await readHubbleSvg();
+  const len50 = Math.hypot(hlH50.vels.B.x2 - hlH50.vels.B.x1, hlH50.vels.B.y2 - hlH50.vels.B.y1);
+  const len90 = Math.hypot(hlH90.vels.B.x2 - hlH90.vels.B.x1, hlH90.vels.B.y2 - hlH90.vels.B.y1);
+  assert.ok(Math.abs(len90 / len50 - 90 / 50) < 0.04, `Velocity arrow length must scale by 90/50=1.8x, got ${(len90 / len50).toFixed(3)}`);
+  assert.ok(hlH90.target.cx > 20 && hlH90.target.cx < 700 && hlH90.target.cy > 20 && hlH90.target.cy < 350, 'Target at d=300 Mpc must stay inside 3D frame');
+  checks += 2;
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-3d-h90-d300-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Measurements + #showRedshiftCue (single DOM instance, OLS fit, invariance across Observer B & 3D <-> 2D switch) */
+  await hlPage.locator('#H').evaluate(el => { el.value = '70'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await hlPage.locator('#noise').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  for (const d of [50, 100, 200]) {
+    await hlPage.locator('#d').evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, d);
+    await hlPage.locator('#measure').click();
+  }
+  await hlPage.locator('#showRedshiftCue').check();
+  assert.equal(await hlPage.locator('[data-ha-obs]').count(), 1, 'H-alpha spectrum strip must not be duplicated in 3D mode');
+  assert.equal(await hlPage.locator('[data-hubble-fit]').count(), 1, 'OLS fit line must not be duplicated');
+  const fit3d = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
+  assert.ok(Math.abs(fit3d - 70) < 1e-6, `3D mode OLS fit must recover 70, got ${fit3d}`);
+  const measuredResult = await hlPage.locator('#result').textContent();
+  assert.match(measuredResult, /Recorded galaxies: 3/);
+  checks += 4;
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-3d-cue-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Switching Observer B must preserve recorded measurements & OLS fit */
+  await hlPage.locator('#obsB').click();
+  assert.equal(await hlPage.locator('#result').textContent(), measuredResult, 'Switching to Observer B must preserve recorded measurements');
+  await hlPage.locator('#obsA').click();
+
+  /* 2D schematic fallback: visually equivalent, single H-alpha strip, preserved measurements */
+  await hlPage.locator('#view2d').click();
+  assert.equal(await hlPage.locator('#view2d').getAttribute('aria-pressed'), 'true');
+  assert.equal(await hlPage.locator('#viz3d').isVisible(), false, '3D SVG must hide in 2D mode');
+  assert.equal(await hlPage.locator('#viz').isVisible(), true, 'Original 2D #viz must be visible in 2D mode');
+  assert.equal(await hlPage.locator('[data-ha-obs]').count(), 1, 'H-alpha spectrum strip must not be duplicated in 2D mode');
+  assert.equal(await hlPage.locator('#result').textContent(), measuredResult, 'Switching to 2D must preserve measurements and #result');
+  checks += 6;
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-fallback-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  await hlPage.locator('#view3d').click();
+  assert.equal(await hlPage.locator('#result').textContent(), measuredResult, 'Switching back to 3D must preserve measurements and #result');
+  checks++;
+
+  /* Camera presets + pointer drag + keyboard orbit invariance + falsifiable Tab focus exit */
+  await hlPage.locator('#camFront').click();
+  assert.ok(Math.abs(Number(await hlPage.locator('#viz3d [data-hl-mode]').getAttribute('data-cam-yaw'))) < 1e-3);
+  await hlPage.locator('#camTop').click();
+  assert.ok(Number(await hlPage.locator('#viz3d [data-hl-mode]').getAttribute('data-cam-pitch')) > 1.1);
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-3d-top-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await hlPage.locator('#camReset').click();
+  assert.equal(await hlPage.locator('#result').textContent(), measuredResult, 'Camera presets must not alter scientific values');
+
+  const hlBox = await hlPage.locator('#viz3d').boundingBox();
+  await hlPage.mouse.move(hlBox.x + hlBox.width * 0.5, hlBox.y + hlBox.height * 0.5);
+  await hlPage.mouse.down();
+  await hlPage.mouse.move(hlBox.x + hlBox.width * 0.5 + 65, hlBox.y + hlBox.height * 0.5 + 25, { steps: 5 });
+  await hlPage.mouse.up();
+  assert.ok(Number(await hlPage.locator('#viz3d [data-hl-mode]').getAttribute('data-cam-yaw')) > -0.56 + 0.1, 'Pointer drag must orbit 3D Hubble camera');
+  assert.equal(await hlPage.locator('#result').textContent(), measuredResult, 'Pointer orbit must not alter scientific values');
+
+  await hlPage.locator('#camReset').click();
+  await hlPage.locator('#viz3d').focus();
+  await hlPage.keyboard.press('ArrowRight');
+  await hlPage.keyboard.press('ArrowUp');
+  assert.ok(Number(await hlPage.locator('#viz3d [data-hl-mode]').getAttribute('data-cam-yaw')) > -0.56 + 0.1);
+  await hlPage.keyboard.press('Home');
+  assert.ok(Math.abs(Number(await hlPage.locator('#viz3d [data-hl-mode]').getAttribute('data-cam-yaw')) - (-0.56)) < 1e-3);
+  await hlPage.keyboard.press('Tab');
+  const hlTab1 = await hlPage.evaluate(() => ({ id: document.activeElement?.id, tag: document.activeElement?.tagName }));
+  assert.ok(hlTab1.tag && hlTab1.id !== 'viz3d', 'Tab must move focus out of #viz3d');
+  await hlPage.locator('#view3d').focus();
+  await hlPage.keyboard.press('Tab');
+  const hlTab2 = await hlPage.evaluate(() => ({ id: document.activeElement?.id, tag: document.activeElement?.tagName }));
+  assert.ok(hlTab2.tag && hlTab2.id !== 'view3d', 'Tab must move focus out of #view3d');
+  checks += 9;
+
+  /* 3/3 viewport coverage (1440, 768, 390) + non-default 390 px Observer B capture */
+  await hlPage.locator('#showRedshiftCue').uncheck();
+  for (const vp of VIEWPORTS) {
+    await hlPage.setViewportSize({ width: vp.width, height: vp.height });
+    const lay = await hlPage.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      vizWidth: document.getElementById('viz3d').getBoundingClientRect().width
+    }));
+    assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `hubble-law overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
+    assert.ok(lay.vizWidth > 260, `hubble-law #viz3d too narrow at ${vp.width}px`);
+    hlViewports.add(vp.width);
+    checks += 2;
+    if (SAVE_SHOTS && vp.width !== 1440) {
+      await hlPage.screenshot({ path: `stage11-screenshots/hubble-law-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
+    }
+  }
+  await hlPage.setViewportSize({ width: 390, height: 844 });
+  await hlPage.locator('#obsB').click();
+  await hlPage.locator('#showRedshiftCue').check();
+  assert.equal(await hlPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'No overflow in 390px Observer B + cue state');
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-3d-obsB-390.png', fullPage: true, animations: 'disabled' });
+  }
+  assert.equal(hlViewports.size, 3, 'All 3 viewports (1440, 768, 390) must be verified for hubble-law');
+  assert.deepEqual(hlErrors, [], `hubble-law runtime errors: ${hlErrors.join('; ')}`);
+  checks += 3;
+  await hlCtx.close();
+
+  /* Strictly 0 rAF calls on hubble-law.html under reduced-motion */
+  const hlRmCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await hlRmCtx.addInitScript(() => {
+    window.__rafCount = 0;
+    const orig = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = cb => { window.__rafCount++; return orig(cb); };
+  });
+  const hlRmPage = await hlRmCtx.newPage();
+  await hlRmPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await hlRmPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
+  await hlRmPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+  await hlRmPage.waitForTimeout(300);
+  assert.equal(await hlRmPage.evaluate(() => window.__rafCount), 0, 'hubble-law.html must issue 0 rAF calls when idle');
+  checks++;
+  await hlRmCtx.close();
+
   console.log(`PASS stage11-visual (${BROWSER_NAME}): ${checks} assertions passed across ${verifiedViewports.size}/3 viewports.`);
 } finally {
   await browser.close();

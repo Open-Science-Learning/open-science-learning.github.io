@@ -213,4 +213,125 @@ for (const id of ['view3d', 'view2d', 'camIso', 'camFront', 'camTop', 'camReset'
   checks++;
 }
 
+
+/* === Stage 11.3: hubble-law.html & hubble-law-3d.js === */
+loadScript('hubble-law-3d.js', ctx);
+const H3D = ctx.OSCHubble3D;
+assert.ok(H3D && typeof H3D.observerFrame === 'function', 'OSCHubble3D must export observerFrame');
+checks++;
+
+/* 8. Deterministic galaxy distribution across fresh reloads */
+const ctx2 = vm.createContext({ window: {}, globalThis: {} });
+ctx2.window = ctx2;
+ctx2.globalThis = ctx2;
+loadScript('lab-models.js', ctx2);
+loadScript('lab-3d.js', ctx2);
+loadScript('hubble-law-3d.js', ctx2);
+assert.equal(
+  JSON.stringify(H3D.GALAXIES.map(g => [g.id, Array.from(g.pos)])),
+  JSON.stringify(ctx2.OSCHubble3D.GALAXIES.map(g => [g.id, Array.from(g.pos)])),
+  'Galaxy distribution must be strictly deterministic across reloads'
+);
+assert.ok(H3D.GALAXIES.length >= 20, '3D galaxy population must contain at least 20 galaxies');
+checks += 2;
+
+/* 9. Observer-frame invariance, zero-distance limit, radial alignment, and round trip */
+for (const H of [50, 60, 70, 80, 90]) {
+  const frameA = H3D.observerFrame(H, 'A');
+  const frameB = H3D.observerFrame(H, 'B');
+  const frameA2 = H3D.observerFrame(H, 'A');
+
+  /* Observer equivalence: identical H0 recovered through the origin */
+  near(frameA.recoveredH, H, 1e-10, `Observer A must recover H0=${H}`);
+  near(frameB.recoveredH, H, 1e-10, `Observer B must recover H0=${H}`);
+  near(frameA.recoveredH, frameB.recoveredH, 1e-12, `Observer A and B must recover identical H0=${H}`);
+
+  /* Relative velocity of B seen from A */
+  const bInA = frameA.entries.find(e => e.id === 'B');
+  const aInB = frameB.entries.find(e => e.id === 'A');
+  assert.ok(bInA && aInB);
+  for (let k = 0; k < 3; k++) {
+    near(aInB.vel[k], -bInA.vel[k], 1e-10, `Reciprocity v_AB = -v_BA component ${k} at H=${H}`);
+  }
+
+  for (let idx = 0; idx < frameA.entries.length; idx++) {
+    const eA = frameA.entries[idx];
+    const eB = frameB.entries[idx];
+    const eA2 = frameA2.entries[idx];
+
+    /* Galaxy coordinates MUST NOT move when switching observers */
+    assert.deepEqual(Array.from(eA.pos), Array.from(eB.pos), `Galaxy ${eA.id} position must remain fixed when switching observers`);
+    /* Observer round trip A -> B -> A */
+    assert.deepEqual(Array.from(eA.vel), Array.from(eA2.vel), `Round trip A->B->A must restore identical velocity for ${eA.id}`);
+
+    /* Galilean/Hubble transformation: v_{iB} = v_{iA} - v_{BA} = H * (r_i - r_B) */
+    for (let k = 0; k < 3; k++) {
+      near(eB.vel[k], eA.vel[k] - bInA.vel[k], 1e-10, `v_iB = v_iA - v_BA for ${eA.id}[${k}] at H=${H}`);
+      near(eB.vel[k], H * (eB.pos[k] - frameB.observerPos[k]), 1e-10, `v_iB = H*(r_i - r_B) for ${eA.id}[${k}] at H=${H}`);
+    }
+
+    /* Zero-distance limit & radial alignment tolerance (hat_v . hat_dr > 1 - 1e-10) */
+    for (const [tag, entry] of [['A', eA], ['B', eB]]) {
+      if (entry.isObserver) {
+        near(entry.dist, 0, 1e-12, `Zero-distance limit dist=0 for observer ${tag}`);
+        near(entry.speed, 0, 1e-12, `Zero-distance limit speed=0 for observer ${tag}`);
+        near(entry.z, 0, 1e-12, `Zero-distance limit z=0 for observer ${tag}`);
+        assert.deepEqual(Array.from(entry.vel), [0, 0, 0], `Zero-distance limit vel=[0,0,0] for observer ${tag}`);
+        checks++;
+      } else {
+        const vNorm = Math.hypot(...entry.vel);
+        const drNorm = Math.hypot(...entry.dr);
+        assert.ok(vNorm > 0 && drNorm > 0);
+        const align = (entry.vel[0] * entry.dr[0] + entry.vel[1] * entry.dr[1] + entry.vel[2] * entry.dr[2]) / (vNorm * drNorm);
+        assert.ok(align > 1 - 1e-10, `Radial alignment failed for ${entry.id} in frame ${tag}: ${align}`);
+        checks += 2;
+      }
+    }
+  }
+}
+
+/* 10. Shared Hubble measurement model: zero peculiar velocity, negative peculiar velocity, redshift & OLS */
+for (const H of [50, 70, 90]) {
+  for (const d of [10, 100, 200, 300]) {
+    const mv0 = M.hubbleValues(H, d, 0);
+    near(mv0.v, H * d, 1e-12, `Ideal Hubble speed v=H*d at H=${H}, d=${d}`);
+    near(mv0.vMeasured, H * d, 1e-12, `Zero peculiar velocity must equal H*d at H=${H}, d=${d}`);
+    near(mv0.z, (H * d) / 299792.458, 1e-12, `Low-z approximation z=v/c at H=${H}, d=${d}`);
+    near(mv0.lambda, 656.47 * (1 + mv0.z), 1e-12, `H-alpha wavelength parity at H=${H}, d=${d}`);
+
+    const mvNeg = M.hubbleValues(H, d, -250);
+    near(mvNeg.vMeasured, H * d - 250, 1e-12, `Negative peculiar velocity at H=${H}, d=${d}`);
+    assert.ok(mvNeg.vMeasured < mv0.v, `Negative peculiar velocity must fall below ideal Hubble flow at H=${H}, d=${d}`);
+    checks++;
+  }
+}
+near(M.hubbleOlsSlope([[50, 3500], [100, 7000], [200, 14000]]), 70, 1e-12, 'Shared OLS slope exact recovery');
+near(
+  M.hubbleOlsSlope([[50, 3300], [100, 7250], [200, 13800]]),
+  (50 * 3300 + 100 * 7250 + 200 * 13800) / (50 ** 2 + 100 ** 2 + 200 ** 2),
+  1e-12,
+  'Shared OLS slope noisy analytical match'
+);
+
+/* 11. Static hygiene for Stage 11.3 hubble-law.html & hubble-law-3d.js */
+const hlHtml = readFileSync('hubble-law.html', 'utf8');
+const hlJs = readFileSync('hubble-law-3d.js', 'utf8');
+assert.ok(
+  hlHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
+  'hubble-law.html must preserve pinch-to-zoom viewport meta'
+);
+const strippedHlHtml = hlHtml
+  .replace(/<meta property="og:image:alt"[^>]*>/g, '')
+  .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
+assert.ok(!strippedHlHtml.includes('—'), 'hubble-law.html must have zero visible em dashes');
+assert.ok(!hlJs.includes('—'), 'hubble-law-3d.js must have zero em dashes');
+assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(hlJs), 'Stage 11.3 must not require WebGL');
+assert.ok(!/requestAnimationFrame/.test(hlHtml + hlJs), 'Stage 11.3 must be strictly event-driven with zero rAF loop');
+checks += 5;
+
+for (const id of ['view3d', 'view2d', 'camIso', 'camFront', 'camTop', 'camReset', 'obsA', 'obsB', 'showVelField', 'viz3d', 'viz', 'H', 'd', 'noise', 'measure', 'reset', 'showRedshiftCue', 'result']) {
+  assert.ok(hlHtml.includes(`id="${id}"`), `hubble-law.html must contain id="${id}"`);
+  checks++;
+}
+
 console.log(`PASS stage11-models: ${checks} assertions passed.`);
