@@ -136,6 +136,21 @@ window.addEventListener('DOMContentLoaded', () => {
     text(495, 275, 'galvanometer');
     text(495, 295, '±1200 µA');
 
+    if ($('showNullCue') && $('showNullCue').checked) {
+      const vWire = v * x / 100;
+      line(70, 115, p, 115, '#147d78', 7);
+      el('rect', { x: 84, y: 184, width: 248, height: 82, rx: 8, fill: '#ffffff', stroke: '#b5c9c5', 'stroke-width': 1.5 });
+      el('text', { x: 96, y: 205, 'font-size': 12.5, 'font-weight': 700, fill: '#173b40' }, 'Potential comparison');
+      el('text', { x: 96, y: 225, 'font-size': 12, fill: '#147d78', 'data-null-cue': 'potentiometer' }, 'V_wire(x) = ' + fmt(vWire) + ' V vs E = ' + fmt(e) + ' V');
+      const hint = e > v
+        ? 'No null on wire (E > Supply V)'
+        : Math.abs(d) < 0.006
+          ? 'Balanced: V_wire = E (I = 0 µA)'
+          : d < 0
+            ? 'V_wire < E: slide jockey right ->'
+            : 'V_wire > E: slide jockey left <-';
+      el('text', { x: 96, y: 247, 'font-size': 12, 'font-weight': 600, fill: Math.abs(d) < 0.006 ? '#147d78' : '#9a4b12', 'data-null-hint': hint }, hint);
+    }
     const offWire = e > v ? ' (EMF exceeds supply; no null on wire)' : '';
     result('Wire drop: ' + fmt(v * x / 100) + ' V · Galvanometer: ' + fmt(I) + ' µA · ' + (Math.abs(d) < 0.006 ? 'Near null' : 'Adjust contact') + offWire);
     s.dataset.tab = 'potentiometer';
@@ -205,6 +220,19 @@ window.addEventListener('DOMContentLoaded', () => {
     text(445, 350, 'galvanometer');
     text(445, 370, '±1200 µA');
 
+    if ($('showNullCue') && $('showNullCue').checked) {
+      line(70, 200, p, 200, '#147d78', 7);
+      el('rect', { x: 18, y: 274, width: 256, height: 86, rx: 8, fill: '#ffffff', stroke: '#b5c9c5', 'stroke-width': 1.5 });
+      el('text', { x: 30, y: 294, 'font-size': 12.5, 'font-weight': 700, fill: '#173b40' }, 'Wire segments & potential');
+      el('text', { x: 30, y: 313, 'font-size': 11.5, fill: '#147d78', 'data-null-cue': 'metre' }, 'l₁ = ' + xCm.toFixed(1) + ' cm · l₂ = ' + (100 - xCm).toFixed(1) + ' cm');
+      el('text', { x: 30, y: 331, 'font-size': 11.5, fill: '#355259' }, 'V_wire = ' + fmt(st.vWire) + ' V vs V_top = ' + fmt(st.vTop) + ' V');
+      const hint = st.nearNull
+        ? 'Balanced: V_wire = V_top'
+        : st.diffV < 0
+          ? 'V_wire < V_top: slide jockey right ->'
+          : 'V_wire > V_top: slide jockey left <-';
+      el('text', { x: 30, y: 350, 'font-size': 11.5, 'font-weight': 600, fill: st.nearNull ? '#147d78' : '#9a4b12', 'data-null-hint': hint }, hint);
+    }
     const ratioTxt = st.inferredX !== null ? (' · R·x/(100−x) = ' + fmt(st.inferredX) + ' Ω') : ' · Endpoint (move off 0 or 100 cm)';
     const revealTxt = (mbRevealed || $('mb-preset').value === 'custom') ? (' · True X = ' + xUnknown + ' Ω') : '';
     result('Position: ' + xCm.toFixed(1) + ' cm · Galvanometer: ' + fmt(st.currentMicroA) + ' µA · ' + (st.nearNull ? 'Near null' : 'Adjust jockey') + ratioTxt + revealTxt);
@@ -267,6 +295,18 @@ window.addEventListener('DOMContentLoaded', () => {
 
     drawGalvanometer(360, 255, st.currentMicroA);
 
+    if ($('showNullCue') && $('showNullCue').checked) {
+      el('rect', { x: 96, y: 170, width: 88, height: 24, rx: 5, fill: '#ffffff', stroke: '#147d78', 'stroke-width': 1.4 });
+      el('text', { x: 140, y: 186, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#147d78', 'data-null-cue': 'wheatstone-vl' }, 'V_L ' + fmt(st.vLeft) + ' V');
+      el('rect', { x: 536, y: 170, width: 88, height: 24, rx: 5, fill: '#ffffff', stroke: '#b56b25', 'stroke-width': 1.4 });
+      el('text', { x: 580, y: 186, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700, fill: '#9a4b12', 'data-null-cue': 'wheatstone-vr' }, 'V_R ' + fmt(st.vRight) + ' V');
+      const dirHint = st.nearNull
+        ? 'Balanced: V_L = V_R (0 µA)'
+        : st.diffV > 0
+          ? 'V_L > V_R: current flows L -> R'
+          : 'V_R > V_L: current flows R -> L';
+      el('text', { x: 360, y: 40, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: st.nearNull ? '#147d78' : '#9a4b12', 'data-null-hint': dirHint }, dirHint);
+    }
     const calcX = fmt((r2 * r3) / r1);
     const revealTxt = (wbRevealed || $('wb-preset').value === 'custom') ? (' · True X = ' + xUnknown + ' Ω') : '';
     result('V_L = ' + fmt(st.vLeft) + ' V · V_R = ' + fmt(st.vRight) + ' V · Galvanometer: ' + fmt(st.currentMicroA) + ' µA · ' + (st.nearNull ? 'Near null (R2·R3/R1 = ' + calcX + ' Ω)' : 'Adjust R3') + revealTxt);
