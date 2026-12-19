@@ -95,10 +95,16 @@ async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
     `${labKey}: focus must remain on #${cueId} after keyboard toggling`
   );
 
-  // Verify Tab navigation is not trapped on the checkbox
+  // Verify Tab navigation actually moves focus beyond the checkbox (not trapped)
   await page.keyboard.press('Tab');
-  const nextFocused = await page.evaluate(() => document.activeElement && document.activeElement.tagName);
-  assert.ok(Boolean(nextFocused), `${labKey}: Tab from #${cueId} must move focus cleanly`);
+  const focusAfterTab = await page.evaluate(id => ({
+    id: document.activeElement?.id || '',
+    tagName: document.activeElement?.tagName || '',
+    stillOnCue: document.activeElement === document.getElementById(id)
+  }), cueId);
+  assert.ok(Boolean(focusAfterTab.tagName), `${labKey}: Tab must leave the cue checkbox`);
+  assert.equal(focusAfterTab.stillOnCue, false, `${labKey}: Tab must move focus off #${cueId}`);
+  assert.notEqual(focusAfterTab.id, cueId, `${labKey}: Tab must move focus beyond #${cueId}`);
 
   // Verify screen-reader semantics for newly revealed SVG graphic panels
   if (svgId) {
