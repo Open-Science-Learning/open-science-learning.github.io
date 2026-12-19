@@ -897,7 +897,233 @@ try {
   checks++;
   await hlRmCtx.close();
 
-  console.log(`PASS stage11-visual (${BROWSER_NAME}): ${checks} assertions passed across ${verifiedViewports.size}/3 viewports.`);
+  
+  /* === Stage 11.4: induction.html === */
+  const indCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const indPage = await indCtx.newPage();
+  const indErrors = [];
+  indPage.on('pageerror', err => indErrors.push(err.message));
+  indPage.on('console', msg => { if (msg.type() === 'error') indErrors.push(msg.text()); });
+  await indPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: '' }));
+  await indPage.goto(BASE + 'induction.html', { waitUntil: 'load' });
+  await indPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+
+  /* Default 3D view + stationary zero-EMF state (x = -1, v = 0) */
+  assert.equal(await indPage.locator('#view3d').getAttribute('aria-pressed'), 'true', 'induction must default to 3D view');
+  assert.equal(await indPage.locator('#viz3d').isVisible(), true, '#viz3d must be visible by default');
+  assert.equal(await indPage.locator('#apparatus').isVisible(), false, '2D #apparatus must be hidden in 3D mode');
+  assert.equal(await indPage.locator('#viz3d [data-ind-current]').count(), 0, 'Stationary magnet must omit all induced-current arrows');
+  assert.equal(await indPage.locator('#viz3d [data-ind-bind]').count(), 0, 'Stationary magnet must omit Lenz B_ind arrow');
+  assert.equal(await indPage.locator('#viz3d [data-ind-status]').getAttribute('data-ind-zero-cause'), 'stationary');
+  assert.equal(await indPage.evaluate(() => document.getElementById('magnet').getAttribute('transform')), 'translate(240 0)', 'Legacy #magnet transform must stay synchronised in 3D view');
+  checks += 7;
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-3d-stationary-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Helper to read SVG arrow vectors and End-on circulation signs */
+  const readIndVectors = () => indPage.evaluate(() => {
+    const scene = document.querySelector('#viz3d [data-ind-scene]');
+    const cx = Number(scene.getAttribute('data-ind-coil-cx'));
+    const cy = Number(scene.getAttribute('data-ind-coil-cy'));
+    const arrows = Array.from(document.querySelectorAll('#viz3d [data-ind-current]')).map(el => {
+      const x1 = Number(el.getAttribute('data-x1')), y1 = Number(el.getAttribute('data-y1'));
+      const x2 = Number(el.getAttribute('data-x2')), y2 = Number(el.getAttribute('data-y2'));
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+      const mx = (x1 + x2) / 2 - cx, my = (y1 + y2) / 2 - cy;
+      return {
+        side: el.getAttribute('data-ind-current-side'),
+        lenzDir: Number(el.getAttribute('data-ind-lenz-dir')),
+        ux: dx / L, uy: dy / L,
+        cross2d: mx * dy - my * dx
+      };
+    });
+    const bEl = document.querySelector('#viz3d [data-ind-bind]');
+    let bind = null;
+    if (bEl) {
+      const x1 = Number(bEl.getAttribute('data-x1')), y1 = Number(bEl.getAttribute('data-y1'));
+      const x2 = Number(bEl.getAttribute('data-x2')), y2 = Number(bEl.getAttribute('data-y2'));
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+      bind = { x1, y1, x2, y2, ux: dx / L, uy: dy / L, lenzDir: Number(bEl.getAttribute('data-ind-lenz-dir')) };
+    }
+    return {
+      cx, cy,
+      visibleTurns: Number(scene.getAttribute('data-ind-visible-turns')),
+      minX: Number(scene.getAttribute('data-ind-coil-min-x')),
+      maxX: Number(scene.getAttribute('data-ind-coil-max-x')),
+      minY: Number(scene.getAttribute('data-ind-coil-min-y')),
+      maxY: Number(scene.getAttribute('data-ind-coil-max-y')),
+      zeroCause: document.querySelector('#viz3d [data-ind-status]').getAttribute('data-ind-zero-cause'),
+      arrows,
+      bind
+    };
+  });
+  const indDot = (a, b) => a.ux * b.ux + a.uy * b.uy;
+
+  /* 1. Approaching peak (x = -0.5, v = +1): emf < 0, lenzDir = +1 (+x) */
+  await indPage.evaluate(() => { frozen = true; active = false; move(-0.5, 1000, 1); sample(1000, emf, true); draw(); });
+  const appVec = await readIndVectors();
+  assert.equal(appVec.arrows.length, 4, 'Approaching peak must render 4 induced-current arrows');
+  assert.ok(appVec.bind && appVec.bind.lenzDir === 1, 'Approaching peak (x=-0.5, v=+1) must show B_ind along +x');
+  assert.equal(await indPage.evaluate(() => document.getElementById('magnet').getAttribute('transform')), 'translate(300 0)');
+  checks += 3;
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-3d-approaching-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 2. Flux peak (x = 0, v = +1): exact zero EMF, 0 current/B_ind elements, depth-split coil occlusion verified */
+  await indPage.evaluate(() => { frozen = true; active = false; move(0, 1500, 1); sample(1500, emf, true); draw(); });
+  const peakVec = await readIndVectors();
+  assert.equal(peakVec.arrows.length, 0, 'Flux peak (x=0) must omit all induced-current arrows');
+  assert.equal(peakVec.bind, null, 'Flux peak (x=0) must omit Lenz B_ind arrow');
+  assert.equal(peakVec.zeroCause, 'flux-peak', 'Flux peak must report flux-peak zero cause');
+  const depthOrder = await indPage.evaluate(() => {
+    const nodes = Array.from(document.querySelectorAll('#viz3d [data-ind-scene] > *'));
+    const backIdx = [], magIdx = [], frontIdx = [];
+    nodes.forEach((n, i) => {
+      if (n.getAttribute('data-ind-coil-half') === 'back') backIdx.push(i);
+      if (n.getAttribute('data-ind-magnet') === 'true') magIdx.push(i);
+      if (n.getAttribute('data-ind-coil-half') === 'front') frontIdx.push(i);
+    });
+    return {
+      minBack: Math.min(...backIdx), maxBack: Math.max(...backIdx),
+      minMag: Math.min(...magIdx), maxMag: Math.max(...magIdx),
+      minFront: Math.min(...frontIdx), maxFront: Math.max(...frontIdx)
+    };
+  });
+  assert.ok(depthOrder.minBack < depthOrder.minMag && depthOrder.maxFront > depthOrder.maxMag, 'Depth-split coil must draw back windings behind magnet and front windings in front at x=0');
+  checks += 4;
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-3d-flux-peak-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 3. Exiting peak (x = +0.5, v = +1): emf > 0, lenzDir = -1 (-x), all arrows reverse */
+  await indPage.evaluate(() => { frozen = true; active = false; move(0.5, 2000, 1); sample(2000, emf, true); draw(); });
+  const exitVec = await readIndVectors();
+  assert.equal(exitVec.arrows.length, 4);
+  assert.ok(exitVec.bind && exitVec.bind.lenzDir === -1, 'Exiting peak (x=+0.5, v=+1) must show B_ind along -x');
+  assert.ok(indDot(appVec.bind, exitVec.bind) < -0.95, 'B_ind arrow must reverse in SVG coordinates between x=-0.5 and x=+0.5');
+  for (const side of ['front', 'back']) {
+    const a1 = appVec.arrows.find(a => a.side === side);
+    const a2 = exitVec.arrows.find(a => a.side === side);
+    assert.ok(indDot(a1, a2) < -0.95, `Induced current arrow (${side}) must reverse between x=-0.5 and x=+0.5`);
+  }
+  checks += 5;
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-3d-exiting-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 4. End-on View (+x -> -x) coordinate-derived circulation & reversal checks */
+  await indPage.locator('#camEnd').click();
+  assert.equal(await indPage.locator('#camEnd').getAttribute('aria-pressed'), 'true');
+  assert.match((await indPage.locator('#viz3d [data-ind-view-label]').textContent()) || '', /End-on \(\+x to -x\)/);
+
+  /* At x = -0.5, v = +1 (lenzDir = +1, B_ind toward viewer +x) => CCW (cross2d < 0) */
+  await indPage.evaluate(() => { frozen = true; active = false; move(-0.5, 2500, 1); draw(); });
+  const endCCW = await readIndVectors();
+  assert.equal(endCCW.arrows.length, 4);
+  assert.ok(endCCW.arrows.every(a => a.cross2d < 0), 'End-on (+x -> -x) at x=-0.5, v=+1 must show CCW circulation (cross2d < 0)');
+  assert.ok(endCCW.bind && endCCW.bind.x2 > endCCW.bind.x1, 'End-on B_ind (+x) must point toward +x');
+  checks += 4;
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-3d-endon-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* At x = +0.5, v = +1 (lenzDir = -1, B_ind away -x) => CW (cross2d > 0) */
+  await indPage.evaluate(() => { frozen = true; active = false; move(0.5, 3000, 1); draw(); });
+  const endCW = await readIndVectors();
+  assert.ok(endCW.arrows.every(a => a.cross2d > 0), 'End-on (+x -> -x) at x=+0.5, v=+1 must show CW circulation (cross2d > 0)');
+  assert.ok(endCW.bind && endCW.bind.x2 < endCW.bind.x1, 'End-on B_ind (-x) must point toward -x');
+
+  /* Reversing motion at x = +0.5, v = -1 (lenzDir = +1) => reverses back to CCW */
+  await indPage.evaluate(() => { frozen = true; active = false; move(0.5, 3500, -1); draw(); });
+  const endRev = await readIndVectors();
+  assert.ok(endRev.arrows.every(a => a.cross2d < 0), 'End-on (+x -> -x) at x=+0.5, v=-1 must reverse back to CCW');
+
+  /* Zero-current state in End-on View contains 0 current and 0 B_ind SVG elements */
+  await indPage.evaluate(() => { stop(4000); });
+  assert.equal(await indPage.locator('#viz3d [data-ind-current]').count(), 0, 'End-on zero-current state must omit current arrows');
+  assert.equal(await indPage.locator('#viz3d [data-ind-bind]').count(), 0, 'End-on zero-current state must omit B_ind arrow');
+  checks += 5;
+
+  /* 5. Physical vs. visual scaling: changing #turns changes visible winding density WITHOUT changing coil physical envelope */
+  await indPage.locator('#camIso').click();
+  await indPage.locator('#turns').evaluate(el => { el.value = '50'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const coil50 = await readIndVectors();
+  await indPage.locator('#turns').evaluate(el => { el.value = '500'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const coil500 = await readIndVectors();
+  assert.ok(coil500.visibleTurns > coil50.visibleTurns, 'Visible winding count must increase from N=50 to N=500');
+  assert.ok(Math.abs(coil500.minX - coil50.minX) < 3 && Math.abs(coil500.maxX - coil50.maxX) < 3, 'Coil axial span must remain fixed when N changes');
+  assert.ok(Math.abs(coil500.minY - coil50.minY) < 3 && Math.abs(coil500.maxY - coil50.maxY) < 3, 'Coil radial envelope must remain fixed when N changes');
+  await indPage.locator('#turns').evaluate(el => { el.value = '200'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  checks += 3;
+
+  /* 6. Overlay toggle, 3D <-> 2D switch, keyboard orbit & falsifiable Tab focus exit */
+  await indPage.evaluate(() => { frozen = true; active = false; move(-0.5, 4500, 1); draw(); });
+  const beforeSwitch = await indPage.locator('#result').textContent();
+  await indPage.locator('#showLenz').uncheck();
+  assert.equal(await indPage.locator('#viz3d [data-ind-current]').count(), 0, 'Unchecking #showLenz must hide current arrows');
+  assert.equal(await indPage.locator('#viz3d [data-ind-bind]').count(), 0, 'Unchecking #showLenz must hide B_ind arrow');
+  assert.equal(await indPage.locator('#result').textContent(), beforeSwitch, '#showLenz toggle must not alter physical state');
+  await indPage.locator('#showLenz').check();
+
+  await indPage.locator('#view2d').click();
+  assert.equal(await indPage.locator('#apparatus').isVisible(), true, '2D fallback #apparatus must become visible');
+  assert.equal(await indPage.locator('#viz3d').isVisible(), false, '#viz3d must hide in 2D mode');
+  assert.equal(await indPage.locator('#result').textContent(), beforeSwitch, 'Switching to 2D must preserve state');
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-2d-fallback-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await indPage.locator('#view3d').click();
+  assert.equal(await indPage.locator('#result').textContent(), beforeSwitch, 'Switching back to 3D must preserve state');
+
+  await indPage.locator('#viz3d').focus();
+  await indPage.keyboard.press('Shift+ArrowRight');
+  assert.equal(await indPage.locator('#result').textContent(), beforeSwitch, 'Keyboard orbit must not alter physical state');
+  await indPage.keyboard.press('Home');
+  assert.equal(await indPage.locator('#camIso').getAttribute('aria-pressed'), 'true', 'Home key must reset to 3/4 view');
+  await indPage.keyboard.press('Tab');
+  assert.notEqual(await indPage.evaluate(() => document.activeElement?.id), 'viz3d', 'Tab must cleanly exit focus from #viz3d');
+  checks += 10;
+
+  /* Zero idle 3D redraws while frozen/stationary */
+  await indPage.evaluate(() => { frozen = true; active = false; stop(5000); });
+  const rBefore = await indPage.evaluate(() => render3dCount);
+  await indPage.waitForTimeout(300);
+  const rAfter = await indPage.evaluate(() => render3dCount);
+  assert.equal(rAfter, rBefore, 'Idle/frozen induction scene must execute 0 3D redraws');
+  checks++;
+
+  /* Responsive checks across 1440 / 768 / 390 px + mobile active Lenz capture */
+  const indViewports = new Set();
+  await indPage.locator('#reset').click();
+  for (const vp of [{ width: 1440, height: 900, tag: '1440' }, { width: 768, height: 1024, tag: '768' }, { width: 390, height: 844, tag: '390' }]) {
+    await indPage.setViewportSize({ width: vp.width, height: vp.height });
+    const lay = await indPage.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      vizWidth: document.getElementById('viz3d').getBoundingClientRect().width
+    }));
+    assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `induction overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
+    assert.ok(lay.vizWidth > 260, `induction #viz3d too narrow at ${vp.width}px`);
+    indViewports.add(vp.width);
+    checks += 2;
+    if (SAVE_SHOTS && vp.width !== 1440) {
+      await indPage.screenshot({ path: `stage11-screenshots/induction-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
+    }
+  }
+  await indPage.setViewportSize({ width: 390, height: 844 });
+  await indPage.evaluate(() => { frozen = true; active = false; move(-0.5, 5500, 1); sample(5500, emf, true); draw(); });
+  assert.equal(await indPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'No overflow in 390px active Lenz state');
+  if (SAVE_SHOTS) {
+    await indPage.screenshot({ path: 'stage11-screenshots/induction-3d-approaching-390.png', fullPage: true, animations: 'disabled' });
+  }
+  assert.equal(indViewports.size, 3, 'All 3 viewports (1440, 768, 390) must be verified for induction');
+  assert.deepEqual(indErrors, [], `induction runtime errors: ${indErrors.join('; ')}`);
+  checks += 3;
+  await indCtx.close();
+
+console.log(`PASS stage11-visual (${BROWSER_NAME}): ${checks} assertions passed across ${verifiedViewports.size}/3 viewports.`);
 } finally {
   await browser.close();
 }

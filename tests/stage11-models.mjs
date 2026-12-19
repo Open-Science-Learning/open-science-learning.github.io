@@ -334,4 +334,135 @@ for (const id of ['view3d', 'view2d', 'camIso', 'camFront', 'camTop', 'camReset'
   checks++;
 }
 
+
+/* === Stage 11.4: induction.html & induction-3d.js === */
+loadScript('induction-3d.js', ctx);
+const I3D = ctx.OSCInduction3D;
+assert.ok(typeof M.inductionValues === 'function', 'OSCModels must export inductionValues');
+assert.ok(I3D && typeof I3D.coilTangent === 'function', 'OSCInduction3D must export coilTangent');
+checks += 2;
+
+/* 12. Independent analytical + central-difference validation of Faraday's & Lenz's law */
+function indepFlux(s, p) {
+  return s * 1e-3 * Math.exp(-(p * p) / 0.5);
+}
+for (const turns of [50, 200, 500]) {
+  for (const s of [0.1, 1, 2]) {
+    for (const p of [-2, -1.5, -1, -0.5, -0.1, 0, 0.1, 0.5, 1, 1.5, 2]) {
+      for (const v of [-2, -0.5, -0.1, 0, 0.1, 0.5, 2]) {
+        const res = M.inductionValues(turns, s, p, v);
+        const phiExact = indepFlux(s, p);
+        const dPhiExact = (v === 0 || p === 0) ? 0 : -(p * v / 0.25) * phiExact;
+        const emfExact = -turns * dPhiExact;
+        const legacy = M.inducedVoltage(turns, s, p, v);
+
+        near(res.flux, phiExact, 1e-15, `Single-turn flux at s=${s}, p=${p}`);
+        near(res.totalFlux, turns * phiExact, 1e-12, `Flux linkage N*Phi at N=${turns}, s=${s}, p=${p}`);
+        near(res.dFluxDt, dPhiExact, 1e-14, `dPhi/dt at s=${s}, p=${p}, v=${v}`);
+        near(res.emf, emfExact, 1e-12, `EMF = -N*dPhi/dt at N=${turns}, s=${s}, p=${p}, v=${v}`);
+        near(res.emf, legacy, 1e-12, `Parity with legacy inducedVoltage at N=${turns}, s=${s}, p=${p}, v=${v}`);
+
+        /* Independent central-difference derivative check */
+        const h = 1e-6;
+        const numDPhiDx = (indepFlux(s, p + h) - indepFlux(s, p - h)) / (2 * h);
+        near(res.dFluxDt, numDPhiDx * v, 1e-9, `Central-difference dPhi/dt at s=${s}, p=${p}, v=${v}`);
+
+        /* Exact physical zero conditions and four-quadrant Lenz direction */
+        if (v === 0) {
+          assert.equal(res.emf, 0);
+          assert.equal(res.dFluxDt, 0);
+          assert.equal(res.lenzDir, 0);
+          assert.equal(res.zeroCause, 'stationary');
+        } else if (p === 0) {
+          assert.equal(res.emf, 0);
+          assert.equal(res.dFluxDt, 0);
+          assert.equal(res.lenzDir, 0);
+          assert.equal(res.zeroCause, 'flux-peak');
+        } else {
+          assert.equal(res.zeroCause, null, `Non-zero state must not be clamped at N=${turns}, s=${s}, p=${p}, v=${v}`);
+          assert.ok(res.emf !== 0, `Legitimate small EMF must not be clamped to 0 at N=${turns}, s=${s}, p=${p}, v=${v}`);
+          const expectedLenz = (p * v < 0) ? 1 : -1;
+          assert.equal(res.lenzDir, expectedLenz, `Lenz four-quadrant sign at p=${p}, v=${v}`);
+        }
+        checks += 7;
+      }
+    }
+  }
+}
+
+/* Edge non-clamping, antisymmetry, linearity, and peak at x = +/- sigma = +/- 0.5 m */
+const edgeSmall = M.inductionValues(50, 0.1, 2, 0.1);
+assert.ok(Math.abs(edgeSmall.emf) > 1e-7 && edgeSmall.lenzDir === -1 && edgeSmall.zeroCause === null, 'Edge small EMF must remain non-zero');
+near(M.inductionValues(200, 1, -0.5, 1).emf, -M.inductionValues(200, 1, 0.5, 1).emf, 1e-12, 'Spatial antisymmetry E(-x,v) = -E(x,v)');
+near(M.inductionValues(400, 1, 0.5, 1).emf, 2 * M.inductionValues(200, 1, 0.5, 1).emf, 1e-12, 'Linearity in turns N');
+near(M.inductionValues(200, 2, 0.5, 1).emf, 2 * M.inductionValues(200, 1, 0.5, 1).emf, 1e-12, 'Linearity in magnet strength s');
+near(M.inductionValues(200, 1, 0.5, -2).emf, -2 * M.inductionValues(200, 1, 0.5, 1).emf, 1e-12, 'Linearity in velocity v');
+const peakEmf = Math.abs(M.inductionValues(200, 1, 0.5, 1).emf);
+assert.ok(peakEmf > Math.abs(M.inductionValues(200, 1, 0.4, 1).emf), 'Peak magnitude at x = 0.5 > x = 0.4');
+assert.ok(peakEmf > Math.abs(M.inductionValues(200, 1, 0.6, 1).emf), 'Peak magnitude at x = 0.5 > x = 0.6');
+checks += 7;
+
+/* 13. Coordinate-derived right-hand grip rule & End-on View (+x -> -x) circulation proof */
+const D3 = ctx.OSC3D;
+const endCam = D3.createCamera({
+  yaw: I3D.PRESETS.end.yaw,
+  pitch: I3D.PRESETS.end.pitch,
+  distance: I3D.PRESETS.end.distance,
+  focal: I3D.PRESETS.end.focal,
+  cx: 360,
+  cy: 172,
+  target: [0, -0.08, 0]
+});
+const endCenter = D3.project([0, 0, 0], endCam);
+const coilR = I3D.COIL_GEOMETRY.radius;
+for (let deg = 0; deg < 360; deg += 10) {
+  const phi = deg * D3.DEG;
+  const rVec = [0, coilR * Math.cos(phi), coilR * Math.sin(phi)];
+  const tVec = I3D.coilTangent(phi);
+  const rxT = D3.cross(rVec, tVec);
+  near(rxT[0], coilR, 1e-12, `r x tHat must equal +R*xHat at phi=${deg} deg`);
+  near(rxT[1], 0, 1e-12, `r x tHat y=0 at phi=${deg} deg`);
+  near(rxT[2], 0, 1e-12, `r x tHat z=0 at phi=${deg} deg`);
+
+  /* Verify End-on (+x -> -x) projected screen circulation:
+     lenzDir = +1 (B_ind along +x, toward viewer) => CCW on SVG screen (cross < 0)
+     lenzDir = -1 (B_ind along -x, away from viewer) => CW on SVG screen (cross > 0) */
+  for (const lenzDir of [1, -1]) {
+    const dir = D3.scale(tVec, lenzDir);
+    const pA = D3.project(D3.add(rVec, D3.scale(dir, -0.15)), endCam);
+    const pB = D3.project(D3.add(rVec, D3.scale(dir, 0.15)), endCam);
+    const midX = (pA.x + pB.x) / 2 - endCenter.x;
+    const midY = (pA.y + pB.y) / 2 - endCenter.y;
+    const cross2d = midX * (pB.y - pA.y) - midY * (pB.x - pA.x);
+    if (lenzDir === 1) {
+      assert.ok(cross2d < 0, `End-on (+x -> -x) lenzDir=+1 must project CCW (cross<0) at phi=${deg}`);
+    } else {
+      assert.ok(cross2d > 0, `End-on (+x -> -x) lenzDir=-1 must project CW (cross>0) at phi=${deg}`);
+    }
+  }
+  checks += 5;
+}
+
+/* 14. Static hygiene for Stage 11.4 induction.html & induction-3d.js */
+const indHtml = readFileSync('induction.html', 'utf8');
+const indJs = readFileSync('induction-3d.js', 'utf8');
+assert.ok(
+  indHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
+  'induction.html must preserve pinch-to-zoom viewport meta'
+);
+const strippedIndHtml = indHtml
+  .replace(/<meta property="og:image:alt"[^>]*>/g, '')
+  .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
+assert.ok(!strippedIndHtml.includes('—'), 'induction.html must have zero visible em dashes');
+assert.ok(!indJs.includes('—'), 'induction-3d.js must have zero em dashes');
+assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(indJs), 'Stage 11.4 must not require WebGL');
+assert.ok(!/requestAnimationFrame/.test(indJs), 'induction-3d.js must not add a second animation loop');
+assert.ok(!/Math\.exp/.test(indJs), 'induction-3d.js must consume OSCModels.inductionValues() rather than duplicating Gaussian flux math');
+checks += 6;
+
+for (const id of ['view3d', 'view2d', 'camIso', 'camSide', 'camEnd', 'camReset', 'showLenz', 'viz3d', 'apparatus', 'magnet', 'graph', 'turns', 'strength', 'speed', 'pos', 'emfScale', 'slower', 'faster', 'run', 'freeze', 'restart', 'reset', 'clearGraph', 'result']) {
+  assert.ok(indHtml.includes(`id="${id}"`), `induction.html must contain id="${id}"`);
+  checks++;
+}
+
 console.log(`PASS stage11-models: ${checks} assertions passed.`);
