@@ -291,8 +291,8 @@ function render(svg,state){
   const labels=[];
 
   /* Optical bench rail */
-  const railA=D.project([-4.55,-1.35,0],cam);
-  const railB=D.project([4.35,-1.35,0],cam);
+  const railA=D.project([-4.15,-1.35,0],cam);
+  const railB=D.project([4.15,-1.35,0],cam);
   items.push({
     depth:(railA.depth+railB.depth)/2+0.2,
     draw(g){
@@ -354,12 +354,18 @@ function render(svg,state){
   }
   addPolarisedWave(items,cam,x3+0.06,3.88,q.out,b,phaseRad,'out');
 
+  /* Clip 3D scene above the bottom HUD band so extreme orbit angles never cross the legend */
+  const defs=createEl(svg,'defs',{});
+  const cp=createEl(defs,'clipPath',{id:'pol3dClip'});
+  createEl(cp,'rect',{x:5,y:5,width:890,height:360,rx:6});
+  const scene=createEl(root,'g',{'clip-path':'url(#pol3dClip)'});
+
   /* Painter's algorithm sort (farthest first) */
   const sorted=D.sortPainter(items);
-  for(const item of sorted)item.draw(root);
+  for(const item of sorted)item.draw(scene);
 
   /* Collision-free 3D labels on top */
-  drawLabels(root,labels);
+  drawLabels(scene,labels);
 
   /* Evenly spaced HUD legend and propagation arrow at bottom */
   const hud=createEl(root,'g',{class:'pol3d-hud'});

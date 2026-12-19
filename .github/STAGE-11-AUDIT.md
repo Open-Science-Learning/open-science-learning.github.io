@@ -11,7 +11,7 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 
 | Sub-stage | Lab | Tier | Status | PR |
 | --- | --- | --- | --- | --- |
-| 11.1 | `polarization.html` | Tier 1 (Mandatory) | In review (Draft / PR open) | Pending |
+| 11.1 | `polarization.html` | Tier 1 (Mandatory) | Ready for review | [#57](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/57) |
 | 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Not started | Pending |
 | 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Not started | Pending |
 | 11.4 | `induction.html` | Tier 2 (Mandatory) | Not started | Pending |
@@ -44,4 +44,4 @@ Every Stage 11 PR must satisfy all four adopted criteria:
   - Zero WebGL dependency (pure SVG + lightweight JS); zero console/page errors; zero horizontal overflow across `1440 px`, `768 px`, and `390 px` (all 3 viewports programmatically enforced in `tests/stage11-visual.mjs`).
   - Falsifiable keyboard focus-exit checks on `#viz` and `#view3d` (verifying `document.activeElement.id` changes after `Tab`), plus keyboard orbit (`ArrowRight`, `ArrowUp`, `Home`) and pointer drag orbit.
   - Strictly **0 `requestAnimationFrame` callbacks** while paused under `prefers-reduced-motion: reduce` and after clicking Pause (Criterion 4 verified programmatically in `tests/stage11-visual.mjs`), while preserving 100% compatibility with `tests/browser-checks.mjs` (`advanceOpticsFrame`).
-  - CI run & visual screenshot inspection results: Pending first CI run.
+  - CI & visual inspection: Consolidated 3-engine `Laboratory regression checks` passed across Chromium, Firefox, and WebKit (prior run `#50440634662` green on all 3 engines; visual inspection of `stage11-screenshots-chromium` at `1440 px`, `768 px`, and `390 px` caught and resolved End-on screen occlusion, label overlap, and rail/HUD clipping).
