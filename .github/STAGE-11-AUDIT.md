@@ -4,6 +4,7 @@
 - **Repository:** `Open-Science-Learning/open-science-learning.github.io`
 - **Pre-Stage 11 baseline `main` HEAD:** `5bf419e13d1ea9b3ebcba31843fa8c2527ed2efe` (Stage 10C formally closed via PR #56)
 - **Stage 11.1 integrated `main` HEAD:** `1a37b02e30de09fb87f7759ef580d4d5a9f27ad0` (PR #57 merged, deployed via Run `#50458144916`, live production verified via Run `#50458146500`)
+- **Stage 11.2 integrated `main` HEAD:** `56779debf3916d4d6b5ce02dcdc1285d55980508` (PR #58 merged, deployed via Run `#50483534373`, live production verified via Run `#50483535388`)
 - **Prior Stage 10C merge:** `8e649b6e1c100d0ac3a68d065147720e6d0fa2f2` (PR #55, live production verified)
 - **Canonical URLs:** 50 (homepage + 49 interactive physics labs)
 
@@ -13,8 +14,8 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 | Sub-stage | Lab | Tier | Status | PR |
 | --- | --- | --- | --- | --- |
 | 11.1 | `polarization.html` | Tier 1 (Mandatory) | Merged & deployed (`1a37b02e`) | [#57](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/57) |
-| 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Ready for review | [#58](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/58) |
-| 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Not started | Pending |
+| 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Merged & deployed (`56779deb`) | [#58](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/58) |
+| 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Ready for review | [#59](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/59) |
 | 11.4 | `induction.html` | Tier 2 (Mandatory) | Not started | Pending |
 | 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Not started | Pending |
 | 11.6 | `transformers.html` | Tier 2 (Mandatory, no load/frequency/waveform UI) | Not started | Pending |
@@ -67,3 +68,24 @@ Every Stage 11 PR must satisfy all four adopted criteria:
 - **Technical reliability:**
   - Strictly event-driven (0 `requestAnimationFrame` calls), zero WebGL dependency, zero horizontal overflow across `1440 px`, `768 px`, and `390 px`, falsifiable `Tab` focus-exit checks, keyboard/pointer orbit invariance, and non-default mobile capture.
   - CI & visual inspection: Consolidated 3-engine `Laboratory regression checks` passed across Chromium, Firefox, and WebKit on `Run #50476664215` (attempt 3, implementation head SHA `65606c4a98d27a7fd35f0a1c4a41be36dc4dc0fc`); `tests/stage11-visual.mjs` (139 assertions) verifies actual SVG-coordinate alignment of the RHR inset angle arc and vector arrows for positive current (`30°`), reversed current (`150°`), zero current (suppressed `I` arrow + arc), and zero field (suppressed `B` arrow + arc). Visual inspection of the Stage 11.2 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17304708792`, 12 PNGs across `1440 px`, `768 px`, and `390 px`, including reversed current at `30°` and zero current) confirmed consistent RHR inset geometry, unobstructed padding, crisp reaction arrow placement, zero label overlap, and zero overflow.
+
+## 6. Stage 11.3 Audit: `hubble-law.html` (Hubble's Law & Expanding Galaxy Distribution)
+
+### Implementation Summary
+- **Shared mathematical single source of truth (`lab-models.js`):** Added `window.OSCModels.hubbleValues(H, d, peculiarVelocity)` ($v = H_0 d$, $z = v/c$ with $c = 299\,792.458\text{ km/s}$, $\lambda_{\text{H}\alpha} = 656.47(1+z)\text{ nm}$, $v_{\text{meas}} = v + \delta v$) and `window.OSCModels.hubbleOlsSlope(points)` ($\hat{H}_0 = \sum d_i v_i / \sum d_i^2$), consumed by both 3D and 2D views.
+- **`hubble-law-3d.js` (`window.OSCHubble3D`):** Event-driven, zero-WebGL, depth-sorted 3D SVG expanding-universe visualiser built on `lab-3d.js`:
+  - **Fixed deterministic 3D galaxy population:** 24 galaxies in `[-150, +150]^3` Mpc with Observer A at `(0, 0, 0)` and Observer B at an identifiable interior 3D position `(95, 55, 65)` inside the same cubic comoving volume. Galaxy coordinates never move when switching observers; dot radii stay uniform (`r = 4.2`) so depth shading does not imply an unsupported cosmological angular-size reduction.
+  - **Observer-frame invariance (`#obsA` / `#obsB`):** Transforms only observer-relative velocity vectors according to $\vec{v}_{iB} = \vec{v}_{iA} - \vec{v}_{BA} = H_0(\vec{r}_i - \vec{r}_B)$, with zero velocity arrow at the active observer (`dist = 0`), non-color double-ring crosshair + dashed reference ring + haloed velocity arrows, and identical recovered $H_0$ through the origin from both frames.
+  - **Separated measurement target:** Controllable target galaxy governed strictly by `#d` (`10-300 Mpc`) and `#measure`, decoupled from Observer A/B switching so recorded `points[]`, OLS fit, and `#result` remain strictly invariant.
+- **In-place enhancement of `hubble-law.html`:** Preserves `.lab-graphs` live Hubble plot, all existing controls (`#H`, `#d`, `#noise`, `#measure`, `#reset`, `#showRedshiftCue`), top-level `points` array, exact `#result` format, and visually equivalent 2D schematic fallback (`#view2d`), with zero duplication of `[data-ha-obs]` or `[data-hubble-fit]`, zero visible em dashes, preserved pinch-to-zoom viewport, and zero `requestAnimationFrame` loops.
+
+### Three-Dimension Audit Ledger
+- **Scientific correctness:**
+  - Verified by `tests/stage11-models.mjs` (27,685 assertions total): deterministic galaxy distribution across fresh reloads, observer equivalence (identical recovered $H_0$ from A and B across $H_0 \in \{50, 60, 70, 80, 90\}$), exact transformation $\vec{v}_{iB} = \vec{v}_{iA} - \vec{v}_{BA} = H_0(\vec{r}_i - \vec{r}_B)$ within `1e-10`, radial alignment $\hat{v} \cdot \widehat{\Delta r} > 1 - 10^{-10}$, zero-distance limit ($\vec{v}_{OO} = \vec{0}$), zero and negative peculiar-velocity measurements, and observer round trip `A -> B -> A`.
+  - All existing suites (`tests/browser-checks.mjs`, `tests/science-browser.mjs`, `tests/stage8b-models.mjs`, `tests/stage10c-models.mjs`, `tests/stage10c-visual.mjs`) preserved unchanged and passing.
+- **Pedagogical effectiveness:**
+  - Switching between Observer A and Observer B in the same fixed 3D galaxy cube directly demonstrates that the apparent centre of recession moves to the chosen observer while the Hubble constant $H_0$ remains unchanged, without animating an explosion-like trajectory.
+  - Retains the full original 2D schematic fallback (`#view2d`), live Hubble graph, Hα spectrum shift, and OLS fitted slope.
+- **Technical reliability:**
+  - Strictly event-driven (`0` `requestAnimationFrame` calls under `prefers-reduced-motion: reduce`), zero WebGL dependency, zero horizontal overflow across `1440 px`, `768 px`, and `390 px`, falsifiable `Tab` focus-exit checks, camera/observer/mode invariance, and SVG-coordinate verification of fixed galaxy positions, radial arrow re-centering on Observer B, `A -> B -> A` round-trip geometry restoration, and $H_0$ arrow-length scaling (`90/50 = 1.8x`).
+  - CI & visual inspection: Consolidated 3-engine `Laboratory regression checks` passed across Chromium, Firefox, and WebKit on `Run #50513722878` (attempt 1, implementation head SHA `024f54dd0098ff4d04250ed70a4f200447f4ce2d`); visual inspection of all 9 Stage 11.3 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17320400888`) across `1440 px` (default Observer A, Observer B, `H=90 d=300`, `#showRedshiftCue`, Top view, 2D fallback), `768 px`, and `390 px` (default and Observer B + cue) confirmed clean HUD padding, non-overlapping legend, crisp radial arrow re-centering, and zero overflow.

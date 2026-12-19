@@ -27,5 +27,7 @@ function polarization(a,b,m,third,linear){const rad=a=>a*Math.PI/180,cos2=a=>Mat
 function rmsSpeed(T,M){return Math.sqrt(3*8.314*T/(M/1000))}
 function potentiometer(v,e,x){let d=v*x/100-e,I=d*100;return {d,I}}
 function adiabaticTemperature(T,V,next){return T*(V/next)**(2/3)}
-window.OSCModels=Object.freeze({resistance,acRlc:model,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders,rcTau,rcVoltage,electricValue,inducedVoltage,magneticValues,polarization,rmsSpeed,potentiometer,adiabaticTemperature});
+function hubbleValues(H,d,peculiarVelocity=0){const c=299792.458,haRest=656.47,v=H*d,z=v/c,lambda=haRest*(1+z),vMeasured=v+peculiarVelocity,zMeasured=vMeasured/c,lambdaMeasured=haRest*(1+zMeasured);return {H,d,v,z,lambda,peculiarVelocity,vMeasured,zMeasured,lambdaMeasured,c,haRest}}
+function hubbleOlsSlope(points){let sdv=0,sdd=0;for(const [di,vi] of points){sdv+=di*vi;sdd+=di*di}return sdd>0?sdv/sdd:0}
+window.OSCModels=Object.freeze({resistance,acRlc:model,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders,rcTau,rcVoltage,electricValue,inducedVoltage,magneticValues,polarization,rmsSpeed,potentiometer,adiabaticTemperature,hubbleValues,hubbleOlsSlope});
 })();
