@@ -334,34 +334,34 @@ function render(svg,state){
 
   /* 4. Top-left Frame-Invariance HUD badge */
   const hud=createEl(root,'g',{'data-hl-frame-hud':'true'});
-  createEl(hud,'rect',{x:14,y:14,width:228,height:54,rx:7,fill:'rgba(255,255,255,0.9)',stroke:'#b8cdc9','stroke-width':1.1});
+  createEl(hud,'rect',{x:14,y:14,width:258,height:54,rx:7,fill:'rgba(255,255,255,0.92)',stroke:'#b8cdc9','stroke-width':1.1});
   const frameTitle=frame.observerId==='A'?'Frame: Observer A (Home)':'Frame: Observer B (Shifted)';
   createEl(hud,'text',{x:24,y:34,'font-size':12,'font-weight':700,fill:'#173b40'},frameTitle);
   createEl(hud,'text',{x:24,y:53,'font-size':11,fill:'#245b60'},'Recovered Hubble slope: H₀ = '+fmtVal(frame.recoveredH)+' km/s/Mpc');
 
   /* Top-right Target readout card (matches #result single source of truth) */
   const tHud=createEl(root,'g',{'data-hl-target-hud':'true'});
-  createEl(tHud,'rect',{x:506,y:14,width:200,height:54,rx:7,fill:'rgba(255,255,255,0.9)',stroke:'#b8cdc9','stroke-width':1.1});
-  createEl(tHud,'text',{x:516,y:33,'font-size':11.5,'font-weight':700,fill:'#7c3b09'},'Target ('+d+' Mpc): '+fmtVal(v)+' km/s');
-  createEl(tHud,'text',{x:516,y:52,'font-size':11,fill:'#173b40'},'z = '+fmtVal(z)+' · Hα = '+fmtVal(lambda)+' nm');
+  createEl(tHud,'rect',{x:450,y:14,width:256,height:54,rx:7,fill:'rgba(255,255,255,0.92)',stroke:'#b8cdc9','stroke-width':1.1});
+  createEl(tHud,'text',{x:460,y:34,'font-size':11,'font-weight':700,fill:'#7c3b09'},'Target ('+d+' Mpc): '+fmtVal(v)+' km/s');
+  createEl(tHud,'text',{x:460,y:53,'font-size':11,fill:'#173b40'},'z = '+fmtVal(z)+' · Hα = '+fmtVal(lambda)+' nm');
 
-  /* 5. Bottom Legend Bar (non-color differentiation) */
+  /* 5. Bottom Legend Bar (non-color differentiation, spacious non-overlapping layout) */
   const legY=358;
   const leg=createEl(root,'g',{'data-hl-legend':'true'});
-  createEl(leg,'rect',{x:14,y:346,width:692,height:38,rx:6,fill:'rgba(255,255,255,0.82)',stroke:'#c8dad7','stroke-width':1});
+  createEl(leg,'rect',{x:14,y:346,width:692,height:38,rx:6,fill:'rgba(255,255,255,0.85)',stroke:'#c8dad7','stroke-width':1});
   /* Observer double-ring */
-  createEl(leg,'circle',{cx:32,cy:legY+7,r:6.5,fill:'rgba(20,125,120,0.16)',stroke:'#0f5c59','stroke-width':1.8});
-  createEl(leg,'circle',{cx:32,cy:legY+7,r:2.6,fill:'#0f5c59'});
-  createEl(leg,'text',{x:44,y:legY+11,'font-size':11,'font-weight':600,fill:'#173b40'},'Active observer');
+  createEl(leg,'circle',{cx:28,cy:legY+7,r:6,fill:'rgba(20,125,120,0.16)',stroke:'#0f5c59','stroke-width':1.8});
+  createEl(leg,'circle',{cx:28,cy:legY+7,r:2.5,fill:'#0f5c59'});
+  createEl(leg,'text',{x:40,y:legY+11,'font-size':10.5,'font-weight':600,fill:'#173b40'},'Active observer');
   /* Target diamond */
-  createEl(leg,'circle',{cx:154,cy:legY+7,r:6,fill:'rgba(209,138,39,0.22)',stroke:'#9a5510','stroke-width':1.6});
-  createEl(leg,'polygon',{points:`154,${legY+3} 158,${legY+7} 154,${legY+11} 150,${legY+7}`,fill:'#d18a27'});
-  createEl(leg,'text',{x:166,y:legY+11,'font-size':11,'font-weight':600,fill:'#7c3b09'},'Measurement target');
+  createEl(leg,'circle',{cx:146,cy:legY+7,r:5.8,fill:'rgba(209,138,39,0.22)',stroke:'#9a5510','stroke-width':1.6});
+  createEl(leg,'polygon',{points:`146,${legY+3} 150,${legY+7} 146,${legY+11} 142,${legY+7}`,fill:'#d18a27'});
+  createEl(leg,'text',{x:158,y:legY+11,'font-size':10.5,'font-weight':600,fill:'#7c3b09'},'Measurement target');
   /* Velocity arrow key */
-  drawArrow2D(leg,294,legY+7,322,legY+7,{color:'#147d78',width:2,head:6});
-  createEl(leg,'text',{x:329,y:legY+11,'font-size':11,'font-weight':600,fill:'#173b40'},'v = H₀·Δr (low -> high redshift)');
+  drawArrow2D(leg,286,legY+7,312,legY+7,{color:'#147d78',width:2,head:6});
+  createEl(leg,'text',{x:318,y:legY+11,'font-size':10.5,'font-weight':600,fill:'#173b40'},'v = H₀·Δr (redshift)');
   /* Frame invariance note */
-  createEl(leg,'text',{x:694,y:legY+11,'text-anchor':'end','font-size':10.5,fill:'#456269'},'Fixed 3D galaxies · same H₀ from A or B');
+  createEl(leg,'text',{x:696,y:legY+11,'text-anchor':'end','font-size':10.5,fill:'#456269'},'Fixed 3D galaxies · same H₀ from A or B');
 
   /* 6. Optional H-alpha spectrum shift strip (ONLY rendered here in 3D mode to avoid DOM duplication) */
   if(hasCue){
