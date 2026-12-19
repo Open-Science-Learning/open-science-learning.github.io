@@ -4,7 +4,7 @@ const NS='http://www.w3.org/2000/svg';
 
 const PRESETS=Object.freeze({
   iso:{yaw:-0.46,pitch:0.28},
-  end:{yaw:1.18,pitch:0.14},
+  end:{yaw:-1.06,pitch:0.22},
   top:{yaw:0.0,pitch:1.16}
 });
 
@@ -53,7 +53,7 @@ function addBox(items,cam,x0,x1,y0,y1,z0,z1,faces){
   }
 }
 
-function addFilter(items,cam,x,angDeg,label,id){
+function addFilter(items,labels,cam,x,angDeg,label,id){
   const D=window.OSC3D;
   const R=0.98,Rin=0.88,steps=32;
   const center=D.project([x,0,0],cam);
@@ -75,7 +75,16 @@ function addFilter(items,cam,x,angDeg,label,id){
   const postBot=D.project([x,-1.35,0],cam);
   const footL=D.project([x-0.18,-1.35,-0.28],cam);
   const footR=D.project([x+0.18,-1.35,0.28],cam);
-  const labelPt=D.project([x,1.32,0],cam);
+  const topAnchor=D.project([x,R+0.08,0],cam);
+  const labelPt=D.project([x,1.26,0],cam);
+  labels.push({
+    x:labelPt.x,
+    y:labelPt.y,
+    ax:topAnchor.x,
+    ay:topAnchor.y,
+    text:label+' · '+angDeg+'°',
+    depth:center.depth
+  });
 
   items.push({
     depth:center.depth,
@@ -108,15 +117,6 @@ function addFilter(items,cam,x,angDeg,label,id){
       const mainSlat=slats[2];
       createEl(fg,'circle',{cx:fmt(mainSlat.p1.x),cy:fmt(mainSlat.p1.y),r:2.8,fill:'#0f6d69'});
       createEl(fg,'circle',{cx:fmt(mainSlat.p2.x),cy:fmt(mainSlat.p2.y),r:2.8,fill:'#0f6d69'});
-      createEl(fg,'text',{
-        x:fmt(labelPt.x),
-        y:fmt(labelPt.y),
-        'text-anchor':'middle',
-        'font-size':13,
-        'font-weight':700,
-        fill:'#173b40',
-        class:'pol3d-label'
-      },label+' · '+angDeg+'°');
     }
   });
 }
@@ -230,6 +230,39 @@ function addUnpolarisedWave(items,cam,xStart,xEnd,phaseRad){
   });
 }
 
+function drawLabels(parent,labels){
+  const placed=[];
+  const ordered=labels.slice().sort((a,b)=>a.x-b.x);
+  for(const lb of ordered){
+    let y=Math.max(24,Math.min(350,lb.y));
+    const halfW=lb.text.length*4.3+10;
+    let moved=false;
+    for(let attempt=0;attempt<8;attempt++){
+      const conflict=placed.some(p=>Math.abs(p.x-lb.x)<(p.halfW+halfW)&&Math.abs(p.y-y)<18);
+      if(!conflict)break;
+      y-=19;
+      moved=true;
+    }
+    if(y<20)y=20;
+    placed.push({x:lb.x,y,halfW});
+    if(moved&&lb.ax!==undefined&&lb.ay!==undefined){
+      createEl(parent,'line',{
+        x1:fmt(lb.ax),y1:fmt(lb.ay),x2:fmt(lb.x),y2:fmt(y+4),
+        stroke:'#789b96','stroke-width':1,'stroke-dasharray':'2 2'
+      });
+    }
+    createEl(parent,'text',{
+      x:fmt(lb.x),
+      y:fmt(y),
+      'text-anchor':'middle',
+      'font-size':13,
+      'font-weight':700,
+      fill:'#173b40',
+      class:'pol3d-label'
+    },lb.text);
+  }
+}
+
 function render(svg,state){
   const D=window.OSC3D;
   const cam=D.createCamera({
@@ -238,7 +271,7 @@ function render(svg,state){
     distance:12.2,
     focal:920,
     cx:450,
-    cy:204,
+    cy:210,
     target:[0,-0.08,0]
   });
   const pct=x=>(100*x).toFixed(2).replace(/\.?0+$/,'')+'%';
@@ -255,6 +288,7 @@ function render(svg,state){
   });
 
   const items=[];
+  const labels=[];
 
   /* Optical bench rail */
   const railA=D.project([-4.55,-1.35,0],cam);
@@ -270,13 +304,9 @@ function render(svg,state){
   addBox(items,cam,-4.55,-3.92,-0.58,0.58,-0.52,0.52,{
     front:'#245b60',back:'#1b4549',right:'#f7d76b',left:'#1b4549',top:'#317278',bottom:'#153538'
   });
+  const srcTop=D.project([-4.22,0.62,0],cam);
   const srcLabel=D.project([-4.22,0.92,0],cam);
-  items.push({
-    depth:srcLabel.depth-0.05,
-    draw(g){
-      createEl(g,'text',{x:fmt(srcLabel.x),y:fmt(srcLabel.y),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#173b40',class:'pol3d-label'},'Light source');
-    }
-  });
+  labels.push({x:srcLabel.x,y:srcLabel.y,ax:srcTop.x,ay:srcTop.y,text:'Light source',depth:srcLabel.depth});
 
   /* Detector screen box and illuminated front face */
   const lum=Math.round(255*Math.pow(q.out,0.65));
@@ -286,8 +316,10 @@ function render(svg,state){
   });
   const scrVerts=[[3.94,-0.88,-0.82],[3.94,-0.88,0.82],[3.94,0.88,0.82],[3.94,0.88,-0.82]].map(p=>D.project(p,cam));
   const scrDepth=scrVerts.reduce((s,p)=>s+p.depth,0)/4-0.01;
-  const scrLabel=D.project([4.12,1.32,0],cam);
+  const scrTop=D.project([4.12,1.08,0],cam);
+  const scrLabel=D.project([4.12,1.28,0],cam);
   const scrPct=D.project([4.12,-1.56,0],cam);
+  labels.push({x:scrLabel.x,y:scrLabel.y,ax:scrTop.x,ay:scrTop.y,text:'Screen',depth:scrDepth});
   items.push({
     depth:scrDepth,
     draw(g){
@@ -298,16 +330,15 @@ function render(svg,state){
         'stroke-width':1.2,
         'data-pol-screen-lum':String(lum)
       });
-      createEl(g,'text',{x:fmt(scrLabel.x),y:fmt(scrLabel.y),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#173b40',class:'pol3d-label'},'Screen');
-      createEl(g,'text',{x:fmt(scrPct.x),y:fmt(scrPct.y),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#173b40',class:'pol3d-label'},pct(q.out));
+      createEl(g,'text',{x:fmt(scrPct.x),y:fmt(scrPct.y),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#173b40',class:'pol3d-pct'},pct(q.out));
     }
   });
 
   /* Polarising filters */
   const x1=-1.80,x2=0.0,x3=1.80;
-  addFilter(items,cam,x1,a,'Polariser 1','a');
-  if(third)addFilter(items,cam,x2,m,'Middle','m');
-  addFilter(items,cam,x3,b,'Analyser','b');
+  addFilter(items,labels,cam,x1,a,'Polariser 1','a');
+  if(third)addFilter(items,labels,cam,x2,m,'Middle','m');
+  addFilter(items,labels,cam,x3,b,'Analyser','b');
 
   /* Electromagnetic wave segments */
   if(linear){
@@ -326,6 +357,9 @@ function render(svg,state){
   /* Painter's algorithm sort (farthest first) */
   const sorted=D.sortPainter(items);
   for(const item of sorted)item.draw(root);
+
+  /* Collision-free 3D labels on top */
+  drawLabels(root,labels);
 
   /* Evenly spaced HUD legend and propagation arrow at bottom */
   const hud=createEl(root,'g',{class:'pol3d-hud'});

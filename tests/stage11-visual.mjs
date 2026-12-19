@@ -31,7 +31,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`console.error: ${m.text()}`); });
-  await page.route('https://static.cloudflareinsights.com/**', r => r.abort());
+  await page.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 
   await page.goto(BASE + 'polarization.html', { waitUntil: 'domcontentloaded' });
   await page.locator('.osc-nav').waitFor({ timeout: 5000 });
@@ -127,10 +127,24 @@ try {
       aCx: Number(fA.getAttribute('data-pol-cx'))
     };
   });
-  assert.ok(Math.abs(endState.yaw - 1.18) < 1e-3, 'End-on yaw must be 1.18');
-  assert.ok(endState.bDepth < endState.mDepth && endState.mDepth < endState.aDepth, 'End-on depth order must place Analyser closest, then Middle, then Polariser 1');
+  assert.ok(Math.abs(endState.yaw - (-1.06)) < 1e-3, 'End-on yaw must be -1.06');
+  assert.ok(endState.aDepth < endState.mDepth && endState.mDepth < endState.bDepth, 'End-on depth order must place Polariser 1 closest, then Middle, then Analyser');
   assert.notEqual(endState.aCx, initState.aCx, 'Projected filter position must change under camera orbit');
-  checks += 3;
+  const endOverlap = await page.evaluate(() => {
+    const rects = [...document.querySelectorAll('#viz .pol3d-label')].map(e => ({ text: e.textContent, r: e.getBoundingClientRect() }));
+    const pairs = [];
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        const a = rects[i].r, b = rects[j].r;
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox > 2 && oy > 2) pairs.push([rects[i].text, rects[j].text]);
+      }
+    }
+    return pairs;
+  });
+  assert.deepEqual(endOverlap, [], `3D labels must not overlap in End-on view: ${JSON.stringify(endOverlap)}`);
+  checks += 4;
 
   if (SAVE_SHOTS) {
     await page.screenshot({ path: 'stage11-screenshots/polarization-3d-endon-1440.png', fullPage: true, animations: 'disabled' });
@@ -257,7 +271,7 @@ try {
     };
   });
   const rmPage = await rmCtx.newPage();
-  await rmPage.route('https://static.cloudflareinsights.com/**', r => r.abort());
+  await rmPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await rmPage.goto(BASE + 'polarization.html', { waitUntil: 'domcontentloaded' });
   await rmPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   assert.equal((await rmPage.locator('#pause').innerText()).trim(), 'Resume', 'Reduced-motion must start paused');
