@@ -125,6 +125,19 @@ jobs:
           name: stage10c-screenshots-chromium
           path: stage10c-screenshots/
           if-no-files-found: ignore
+      - name: Stage 11 targeted 3D upgrades checks
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+        run: |
+          node tests/stage11-models.mjs
+          node tests/stage11-visual.mjs
+      - name: Upload Stage 11 screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage11-screenshots-chromium
+          path: stage11-screenshots/
+          if-no-files-found: ignore
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4
