@@ -13,7 +13,7 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 | Sub-stage | Lab | Tier | Status | PR |
 | --- | --- | --- | --- | --- |
 | 11.1 | `polarization.html` | Tier 1 (Mandatory) | Merged & deployed (`1a37b02e`) | [#57](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/57) |
-| 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | In review (Draft / PR open) | Pending |
+| 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Ready for review | [#58](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/58) |
 | 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Not started | Pending |
 | 11.4 | `induction.html` | Tier 2 (Mandatory) | Not started | Pending |
 | 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Not started | Pending |
@@ -66,4 +66,4 @@ Every Stage 11 PR must satisfy all four adopted criteria:
   - Full original 2D paired Front + draggable Top schematic remains one click away (`#view2d`) with full state/tare preservation.
 - **Technical reliability:**
   - Strictly event-driven (0 `requestAnimationFrame` calls), zero WebGL dependency, zero horizontal overflow across `1440 px`, `768 px`, and `390 px`, falsifiable `Tab` focus-exit checks, keyboard/pointer orbit invariance, and non-default mobile capture.
-  - CI run & visual screenshot inspection results: Pending first CI run.
+  - CI & visual inspection: Inspected all 10 Stage 11.2 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17300740121` from Run `#50464206521`, where Chromium and Firefox passed 100%): `1440 px` (default 3D, reversed current, parallel `0°`, antiparallel `180°`, electron motion at `30°`, Top view, 2D fallback), `768 px`, and `390 px` (default and non-default reversed-current + electron-motion state); visual review widened the actual-angle RHR box and moved the reaction arrow outside the S-pole face for unobstructed contrast before final 3-engine CI verification.

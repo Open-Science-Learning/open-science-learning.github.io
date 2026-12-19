@@ -133,17 +133,17 @@ function zeroForceReason(B,I,a){
    and F strictly perpendicular to that plane (+y or -y, omitted if F === 0). */
 function drawRhrIndicator(root,cam,B,I,a,F){
   const D=window.OSC3D;
-  const cx=96,cy=78,r=36;
+  const cx=106,cy=78,r=36;
   const ind=createEl(root,'g',{
     'data-mf-rhr-indicator':'true',
     'data-mf-rhr-angle':String(a)
   });
   createEl(ind,'rect',{
-    x:16,y:14,width:162,height:126,rx:8,
+    x:14,y:14,width:184,height:126,rx:8,
     fill:'rgba(255,255,255,0.9)',stroke:'#b8cdc9','stroke-width':1.2
   });
   createEl(ind,'text',{
-    x:97,y:30,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#173b40'
+    x:106,y:30,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#173b40'
   },'Vector orientation (θ = '+a+'°)');
 
   const projVec=v=>{
@@ -190,7 +190,7 @@ function drawRhrIndicator(root,cam,B,I,a,F){
   }
   createEl(ind,'circle',{cx,cy,r:2.4,fill:'#173b40'});
   createEl(ind,'text',{
-    x:97,y:132,'text-anchor':'middle','font-size':10,fill:'#456269'
+    x:106,y:132,'text-anchor':'middle','font-size':10,fill:'#456269'
   },F===0?'F = 0 (no perpendicular force)':'F ⊥ plane of I and B');
 }
 
@@ -431,8 +431,8 @@ function render(svg,state){
     });
 
     /* Equal and opposite reaction force on the magnet assembly */
-    const rOrig=D.project([2.22,-0.55,0.92],cam);
-    const rTip=D.project([2.22,-0.55-sg*fLen,0.92],cam);
+    const rOrig=D.project([2.96,-0.25,0.45],cam);
+    const rTip=D.project([2.96,-0.25-sg*fLen,0.45],cam);
     items.push({
       depth:rOrig.depth-0.06,
       draw(g){
@@ -445,7 +445,7 @@ function render(svg,state){
       }
     });
     labels.push({
-      x:rTip.x+42,y:rTip.y+(-sg>0?-12:16),ax:rTip.x,ay:rTip.y,
+      x:rTip.x+48,y:rTip.y+(-sg>0?-12:16),ax:rTip.x,ay:rTip.y,
       text:'Reaction ('+fmtVal(-F)+' N)',fill:'#7c3b09'
     });
   }
