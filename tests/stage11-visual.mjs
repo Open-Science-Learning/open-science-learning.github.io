@@ -429,16 +429,112 @@ try {
     await mfPage.screenshot({ path: 'stage11-screenshots/magnetic-force-3d-antiparallel-1440.png', fullPage: true, animations: 'disabled' });
   }
 
-  /* Zero current and zero field status checks */
+  /* RHR inset SVG-geometry verification: positive I, reversed I, zero I, zero B */
+  const readRhrGeometry = () => mfPage.evaluate(() => {
+    const ind = document.querySelector('#viz3d [data-mf-rhr-indicator]');
+    const orig = ind?.querySelector('[data-mf-rhr-origin]');
+    const cx = orig ? Number(orig.getAttribute('cx')) : NaN;
+    const cy = orig ? Number(orig.getAttribute('cy')) : NaN;
+    const vecTip = name => {
+      const g = ind?.querySelector(`[data-mf-rhr-vec="${name}"]`);
+      const line = g?.querySelector('line');
+      if (!line) return null;
+      const dx = Number(line.getAttribute('x2')) - cx;
+      const dy = Number(line.getAttribute('y2')) - cy;
+      const len = Math.hypot(dx, dy);
+      return len > 0 ? { x: dx / len, y: dy / len, len } : null;
+    };
+    const arcEl = ind?.querySelector('[data-mf-rhr-arc]');
+    let arcStart = null, arcEnd = null;
+    if (arcEl) {
+      const pts = (arcEl.getAttribute('points') || '').trim().split(/\s+/).map(s => {
+        const [x, y] = s.split(',').map(Number);
+        return { x, y };
+      }).filter(pt => Number.isFinite(pt.x) && Number.isFinite(pt.y));
+      if (pts.length >= 2) {
+        const s0 = { dx: pts[0].x - cx, dy: pts[0].y - cy };
+        const s1 = { dx: pts[pts.length - 1].x - cx, dy: pts[pts.length - 1].y - cy };
+        const l0 = Math.hypot(s0.dx, s0.dy), l1 = Math.hypot(s1.dx, s1.dy);
+        if (l0 > 0) arcStart = { x: s0.dx / l0, y: s0.dy / l0 };
+        if (l1 > 0) arcEnd = { x: s1.dx / l1, y: s1.dy / l1 };
+      }
+    }
+    return {
+      rhrAngle: ind?.getAttribute('data-mf-rhr-angle'),
+      bCount: ind ? ind.querySelectorAll('[data-mf-rhr-vec="B"]').length : 0,
+      iCount: ind ? ind.querySelectorAll('[data-mf-rhr-vec="I"]').length : 0,
+      fCount: ind ? ind.querySelectorAll('[data-mf-rhr-vec="F"]').length : 0,
+      arcCount: ind ? ind.querySelectorAll('[data-mf-rhr-arc]').length : 0,
+      zeroLabel: ind?.querySelector('[data-mf-rhr-zero-label]')?.textContent || '',
+      text: ind?.textContent || '',
+      bDir: vecTip('B'),
+      iDir: vecTip('I'),
+      fDir: vecTip('F'),
+      arcStart,
+      arcEnd
+    };
+  });
+  const dot2 = (u, v) => u.x * v.x + u.y * v.y;
+
+  /* 1. Positive current at 30 deg: arc starts on B and terminates on +I */
+  await mfPage.locator('#presetMax').click();
+  await mfPage.locator('#a').evaluate(el => { el.value = '30'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const rhrPos30 = await readRhrGeometry();
+  assert.equal(rhrPos30.rhrAngle, '30', 'RHR angle must be 30 deg for I > 0, a = 30');
+  assert.equal(rhrPos30.bCount, 1);
+  assert.equal(rhrPos30.iCount, 1);
+  assert.equal(rhrPos30.fCount, 1);
+  assert.equal(rhrPos30.arcCount, 1);
+  assert.ok(dot2(rhrPos30.arcStart, rhrPos30.bDir) > 0.99, 'RHR arc start must align with B arrow (I > 0)');
+  assert.ok(dot2(rhrPos30.arcEnd, rhrPos30.iDir) > 0.99, 'RHR arc end must align with I arrow (I > 0)');
+
+  /* 2. Reversed current at 30 deg: I and F reverse in SVG; arc terminates on REVERSED I (150 deg), NOT positive wire axis */
+  await mfPage.locator('#presetRev').click();
+  const rhrNeg30 = await readRhrGeometry();
+  assert.equal(rhrNeg30.rhrAngle, '150', 'RHR angle between B and reversed I at a = 30 must be 150 deg');
+  assert.equal(rhrNeg30.bCount, 1);
+  assert.equal(rhrNeg30.iCount, 1);
+  assert.equal(rhrNeg30.fCount, 1);
+  assert.equal(rhrNeg30.arcCount, 1);
+  assert.ok(dot2(rhrNeg30.iDir, rhrPos30.iDir) < -0.99, 'RHR I arrow must reverse in SVG coordinates');
+  assert.ok(dot2(rhrNeg30.fDir, rhrPos30.fDir) < -0.99, 'RHR F arrow must reverse in SVG coordinates');
+  assert.ok(dot2(rhrNeg30.arcStart, rhrNeg30.bDir) > 0.99, 'RHR arc start must align with B arrow (I < 0)');
+  assert.ok(dot2(rhrNeg30.arcEnd, rhrNeg30.iDir) > 0.99, 'RHR arc end must align with reversed I arrow (I < 0)');
+  assert.ok(dot2(rhrNeg30.arcEnd, rhrPos30.iDir) < -0.99, 'RHR arc end must NOT terminate on positive wire axis when I < 0');
+  checks += 17;
+  if (SAVE_SHOTS) {
+    await mfPage.screenshot({ path: 'stage11-screenshots/magnetic-force-3d-reversed-30-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 3. Zero current: omit main force arrows AND suppress RHR I arrow + angle arc with explicit zero label */
   await mfPage.locator('#presetMax').click();
   await mfPage.locator('#i').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   assert.equal(await mfPage.locator('#viz3d [data-mf-force]').count(), 0, 'Zero current must omit all force arrows');
   assert.match((await mfPage.locator('#viz3d [data-mf-zero-status]').getAttribute('data-mf-zero-status')) || '', /zero current/i);
+  const rhrZeroI = await readRhrGeometry();
+  assert.equal(rhrZeroI.bCount, 1, 'Zero current must retain B arrow in RHR inset');
+  assert.equal(rhrZeroI.iCount, 0, 'Zero current must suppress I arrow in RHR inset');
+  assert.equal(rhrZeroI.fCount, 0, 'Zero current must suppress F arrow in RHR inset');
+  assert.equal(rhrZeroI.arcCount, 0, 'Zero current must suppress angle arc in RHR inset');
+  assert.equal(rhrZeroI.rhrAngle, 'none');
+  assert.match(rhrZeroI.zeroLabel, /I = 0 A/);
+  if (SAVE_SHOTS) {
+    await mfPage.screenshot({ path: 'stage11-screenshots/magnetic-force-3d-zero-current-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 4. Zero field: omit main force arrows AND suppress RHR B arrow + angle arc with explicit zero label */
   await mfPage.locator('#i').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await mfPage.locator('#b').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   assert.equal(await mfPage.locator('#viz3d [data-mf-force]').count(), 0, 'Zero field must omit all force arrows');
   assert.match((await mfPage.locator('#viz3d [data-mf-zero-status]').getAttribute('data-mf-zero-status')) || '', /zero magnetic field/i);
-  checks += 4;
+  const rhrZeroB = await readRhrGeometry();
+  assert.equal(rhrZeroB.bCount, 0, 'Zero field must suppress B arrow in RHR inset');
+  assert.equal(rhrZeroB.iCount, 1, 'Zero field must retain I arrow in RHR inset');
+  assert.equal(rhrZeroB.fCount, 0, 'Zero field must suppress F arrow in RHR inset');
+  assert.equal(rhrZeroB.arcCount, 0, 'Zero field must suppress angle arc in RHR inset');
+  assert.equal(rhrZeroB.rhrAngle, 'none');
+  assert.match(rhrZeroB.zeroLabel, /B = 0 T/);
+  checks += 16;
 
   /* Reset, Tare, and state preservation across 3D <-> 2D switch */
   await mfPage.locator('#reset').click();

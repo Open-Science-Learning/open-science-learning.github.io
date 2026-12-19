@@ -129,69 +129,114 @@ function zeroForceReason(B,I,a){
 }
 
 /* Camera-responsive actual-angle Right-Hand-Rule orientation indicator.
-   Shows B along +x, I·L at the ACTUAL wire angle theta in the xz-plane,
-   and F strictly perpendicular to that plane (+y or -y, omitted if F === 0). */
+   Shows B along +x (when B > 0), conventional current I along sgn(I)*lHat
+   (when I !== 0), the actual angle arc between B and I (sweeping from B to I),
+   and F strictly normal to the xz-plane (+y or -y, omitted when F === 0).
+   Zero vectors (B === 0 or I === 0) suppress their arrow and angle arc and
+   display an explicit zero-magnitude label. */
 function drawRhrIndicator(root,cam,B,I,a,F){
   const D=window.OSC3D;
   const cx=106,cy=78,r=36;
+  const hasB=B>0;
+  const hasI=I!==0;
+  const effAngle=(hasB&&hasI)?(I<0?180-a:a):null;
   const ind=createEl(root,'g',{
     'data-mf-rhr-indicator':'true',
-    'data-mf-rhr-angle':String(a)
+    'data-mf-rhr-angle':effAngle===null?'none':String(effAngle),
+    'data-mf-rhr-wire-angle':String(a)
   });
   createEl(ind,'rect',{
     x:14,y:14,width:184,height:126,rx:8,
     fill:'rgba(255,255,255,0.9)',stroke:'#b8cdc9','stroke-width':1.2
   });
+
+  let headerText;
+  if(!hasB&&!hasI)headerText='Vector orientation (B = 0, I = 0)';
+  else if(!hasB)headerText='Vector orientation (B = 0 T)';
+  else if(!hasI)headerText='Vector orientation (I = 0 A)';
+  else headerText='Vector orientation (∠I,B = '+effAngle+'°)';
+
   createEl(ind,'text',{
-    x:106,y:30,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#173b40'
-  },'Vector orientation (θ = '+a+'°)');
+    x:106,y:30,'text-anchor':'middle','font-size':10.5,'font-weight':700,fill:'#173b40'
+  },headerText);
 
   const projVec=v=>{
     const xc=D.dot(v,cam.right),yc=D.dot(v,cam.up);
     return {x:cx+xc*r,y:cy-yc*r};
   };
 
-  /* Reference xz-plane ellipse outline */
   const q=a*D.DEG;
   const ux=Math.cos(q),uz=Math.sin(q);
-  const bTip=projVec([1,0,0]);
-  const iSign=I<0?-1:1;
-  const iTip=projVec([iSign*ux,0,iSign*uz]);
 
-  /* Angle arc in xz-plane from +x to wire direction */
-  if(a>0&&a<180){
+  /* Angle arc in xz-plane strictly between B (+x) and conventional current I */
+  if(hasB&&hasI&&effAngle>0&&effAngle<180){
+    const tEnd=I<0?(q-Math.PI):q;
     const arcPts=[];
-    for(let k=0;k<=16;k++){
-      const t=q*k/16;
+    for(let k=0;k<=18;k++){
+      const t=tEnd*k/18;
       const p=projVec([0.52*Math.cos(t),0,0.52*Math.sin(t)]);
       arcPts.push(`${fmt(p.x)},${fmt(p.y)}`);
     }
-    createEl(ind,'polyline',{points:arcPts.join(' '),fill:'none',stroke:'#9a4d10','stroke-width':1.5});
+    createEl(ind,'polyline',{
+      points:arcPts.join(' '),fill:'none',stroke:'#9a4d10','stroke-width':1.5,
+      'data-mf-rhr-arc':'true'
+    });
   }
 
-  /* B vector (+x) */
-  drawArrow2D(ind,cx,cy,bTip.x,bTip.y,{
-    color:B>0?'#3b6965':'#8aa3a0',width:2.2,head:7,dash:B>0?null:'3 3'
-  });
-  createEl(ind,'text',{x:fmt(bTip.x+(bTip.x>=cx?8:-8)),y:fmt(bTip.y+4),'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#173b40'},'B');
+  /* B vector (+x) - omitted when B === 0 (zero vector has no direction) */
+  if(hasB){
+    const bTip=projVec([1,0,0]);
+    const bg=createEl(ind,'g',{'data-mf-rhr-vec':'B'});
+    drawArrow2D(bg,cx,cy,bTip.x,bTip.y,{color:'#3b6965',width:2.2,head:7});
+    createEl(bg,'text',{
+      x:fmt(bTip.x+(bTip.x>=cx?8:-8)),y:fmt(bTip.y+4),
+      'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#173b40'
+    },'B');
+  }
 
-  /* I·L vector along actual angle theta */
-  drawArrow2D(ind,cx,cy,iTip.x,iTip.y,{
-    color:I!==0?'#9a5510':'#8aa3a0',width:2.4,head:7,dash:I!==0?null:'3 3'
-  });
-  createEl(ind,'text',{x:fmt(iTip.x+(iTip.x>=cx?9:-9)),y:fmt(iTip.y+(iTip.y>=cy?11:-6)),'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#7c4308'},'I');
+  /* Conventional current I vector - omitted when I === 0 (zero vector has no direction) */
+  if(hasI){
+    const iSign=I<0?-1:1;
+    const iTip=projVec([iSign*ux,0,iSign*uz]);
+    const ig=createEl(ind,'g',{'data-mf-rhr-vec':'I'});
+    drawArrow2D(ig,cx,cy,iTip.x,iTip.y,{color:'#9a5510',width:2.4,head:7});
+    createEl(ig,'text',{
+      x:fmt(iTip.x+(iTip.x>=cx?9:-9)),y:fmt(iTip.y+(iTip.y>=cy?11:-6)),
+      'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#7c4308'
+    },'I');
+  }
 
-  /* F vector strictly normal to xz-plane (omitted when F === 0) */
+  /* F vector strictly normal to xz-plane - omitted when F === 0 */
   if(F!==0){
     const fSign=Math.sign(F);
     const fTip=projVec([0,fSign,0]);
-    drawArrow2D(ind,cx,cy,fTip.x,fTip.y,{color:'#0f6d69',width:2.8,head:8});
-    createEl(ind,'text',{x:fmt(fTip.x+10),y:fmt(fTip.y+(fSign>0?-4:12)),'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#0f6d69'},'F');
+    const fg=createEl(ind,'g',{'data-mf-rhr-vec':'F'});
+    drawArrow2D(fg,cx,cy,fTip.x,fTip.y,{color:'#0f6d69',width:2.8,head:8});
+    createEl(fg,'text',{
+      x:fmt(fTip.x+10),y:fmt(fTip.y+(fSign>0?-4:12)),
+      'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#0f6d69'
+    },'F');
   }
-  createEl(ind,'circle',{cx,cy,r:2.4,fill:'#173b40'});
-  createEl(ind,'text',{
-    x:106,y:132,'text-anchor':'middle','font-size':10,fill:'#456269'
-  },F===0?'F = 0 (no perpendicular force)':'F ⊥ plane of I and B');
+
+  createEl(ind,'circle',{cx,cy,r:2.4,fill:'#173b40','data-mf-rhr-origin':'true'});
+
+  let footerText;
+  const footerAttr={x:106,y:132,'text-anchor':'middle','font-size':10,fill:'#456269'};
+  if(!hasB&&!hasI){
+    footerText='B = 0 T, I = 0 A (no vectors)';
+    footerAttr['data-mf-rhr-zero-label']='B,I';
+  }else if(!hasB){
+    footerText='B = 0 T (no field vector, F = 0)';
+    footerAttr['data-mf-rhr-zero-label']='B';
+  }else if(!hasI){
+    footerText='I = 0 A (no current vector, F = 0)';
+    footerAttr['data-mf-rhr-zero-label']='I';
+  }else if(F===0){
+    footerText='F = 0 (I and B collinear)';
+  }else{
+    footerText='F ⊥ plane of I and B';
+  }
+  createEl(ind,'text',footerAttr,footerText);
 }
 
 function render(svg,state){
