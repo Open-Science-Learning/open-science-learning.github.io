@@ -7,13 +7,13 @@ if(!browserTypes[browserName])throw new Error('PW_BROWSER must be chromium, fire
 const browser=await browserTypes[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
 const page=await browser.newPage({reducedMotion:'reduce'});
 // Isolate laboratory calculations from third-party telemetry in the local test environment.
-await page.route('https://static.cloudflareinsights.com/**',route=>route.abort());
+await page.route('https://static.cloudflareinsights.com/**',route=>route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:''}));
 let count=0, failures=[], coverage=new Set();
 const pageErrors=[];
 page.on('pageerror',e=>pageErrors.push(e.message));
 async function lab(name,fn){
  try{
- await page.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
+ await page.goto(base+name+'.html',{waitUntil:'load'});
  await page.locator('.osc-nav').waitFor();
  await fn();coverage.add(name);console.log('SCIENCE PASS',name);
  }catch(e){failures.push(name+': '+e.message);console.error('SCIENCE FAIL',name,e.message)}
@@ -120,7 +120,7 @@ check(coverage.size===49,'Scientific test coverage includes all 49 laboratories'
 let seed=0x0c1a55;
 function random(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/0x100000000}
 for(const name of [...coverage].sort()){
- await page.goto(base+name+'.html',{waitUntil:'domcontentloaded'});await page.locator('.osc-nav').waitFor();
+ await page.goto(base+name+'.html',{waitUntil:'load'});await page.locator('.osc-nav').waitFor();
  const controls=await page.locator('main input[type=range]').evaluateAll(es=>es.filter(e=>!e.disabled).map(e=>({id:e.id,min:Number(e.min),max:Number(e.max),step:Number(e.step)||1,value:Number(e.value)})));
  for(const c of controls){
    for(const value of [c.min,c.max,c.value]){
