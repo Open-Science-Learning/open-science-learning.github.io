@@ -675,11 +675,15 @@ try {
       const id = v.getAttribute('data-hl-vel-galaxy');
       const lines = [...v.querySelectorAll('line')];
       const arrowLine = lines[lines.length - 1];
-      vels[id] = {
+      vels[id] = arrowLine ? {
         x1: Number(arrowLine.getAttribute('x1')),
         y1: Number(arrowLine.getAttribute('y1')),
         x2: Number(arrowLine.getAttribute('x2')),
         y2: Number(arrowLine.getAttribute('y2')),
+        speed: Number(v.getAttribute('data-hl-vel-speed')),
+        observer: v.getAttribute('data-hl-vel-observer')
+      } : {
+        foreshortened: true,
         speed: Number(v.getAttribute('data-hl-vel-speed')),
         observer: v.getAttribute('data-hl-vel-observer')
       };
@@ -734,6 +738,7 @@ try {
   const obsBPos = hlB.galaxies.B;
   let alignedCount = 0;
   for (const [id, v] of Object.entries(hlB.vels)) {
+    if (v.foreshortened) continue;
     const rx = v.x1 - obsBPos.cx, ry = v.y1 - obsBPos.cy;
     const vx = v.x2 - v.x1, vy = v.y2 - v.y1;
     const rLen = Math.hypot(rx, ry), vLen = Math.hypot(vx, vy);
