@@ -134,7 +134,12 @@ window.addEventListener('DOMContentLoaded', () => {
     if (overlayBar) overlayBar.hidden = !is3d;
 
     svg.classList.toggle('tr-3d-active', is3d);
-    if (!is3d) svg.classList.remove('tr-3d-orbiting');
+    if (is3d) {
+      svg.setAttribute('tabindex', '0');
+    } else {
+      svg.classList.remove('tr-3d-orbiting');
+      svg.removeAttribute('tabindex');
+    }
 
     const presets = { camIso: 'iso', camFront: 'front', camTop: 'top' };
     for (const [id, key] of Object.entries(presets)) {
@@ -204,7 +209,9 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let orbitCtrl = null;
   function setPreset(key) {
+    if (orbitCtrl) orbitCtrl.cancel();
     if (!renderer3d || !renderer3d.PRESETS[key]) return;
     const p = renderer3d.PRESETS[key];
     camPreset = key;
@@ -229,7 +236,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if ($('view2d')) {
     $('view2d').addEventListener('click', () => {
       viewMode = '2d';
-      drag = null;
+      if (orbitCtrl) orbitCtrl.cancel();
       renderVisualOnly();
     });
   }
@@ -244,49 +251,27 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* Scoped pointer camera orbit on #transformer-scene in 3D mode */
+  /* Scoped pointer camera orbit on #transformer-scene in 3D mode (Stage 14A shared controller) */
   const svg = $('transformer-scene');
-  function endDrag(e) {
-    if (!drag) return;
-    if (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
-    const pid = drag.pointerId;
-    drag = null;
-    svg.classList.remove('tr-3d-orbiting');
-    if (pid !== undefined && typeof svg.releasePointerCapture === 'function') {
-      try { svg.releasePointerCapture(pid); } catch (_) { /* ignore */ }
-    }
+  let orbitBaseYaw = camYaw;
+  let orbitBasePitch = camPitch;
+  if (D && typeof D.attachOrbitController === 'function') {
+    orbitCtrl = D.attachOrbitController(svg, {
+      isEnabled: () => viewMode === '3d' && !!renderer3d,
+      orbitingClass: 'tr-3d-orbiting',
+      onOrbitStart: () => {
+        orbitBaseYaw = camYaw;
+        orbitBasePitch = camPitch;
+      },
+      onOrbitMove: (_dx, _dy, _e, st) => {
+        camYaw = orbitBaseYaw + st.totalDx * 0.0085;
+        const clampFn = D ? D.clamp : (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        camPitch = clampFn(orbitBasePitch + st.totalDy * 0.008, -1.25, Math.PI / 2);
+        camPreset = 'custom';
+        renderVisualOnly();
+      }
+    });
   }
-
-  svg.addEventListener('pointerdown', (e) => {
-    if (viewMode !== '3d' || !renderer3d) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    drag = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      baseYaw: camYaw,
-      basePitch: camPitch
-    };
-    svg.classList.add('tr-3d-orbiting');
-    if (typeof svg.setPointerCapture === 'function') {
-      try { svg.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
-    }
-  });
-
-  svg.addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.pointerId) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
-    camYaw = drag.baseYaw + dx * 0.0085;
-    const clampFn = D ? D.clamp : (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    camPitch = clampFn(drag.basePitch + dy * 0.008, -1.25, Math.PI / 2);
-    camPreset = 'custom';
-    renderVisualOnly();
-  });
-
-  svg.addEventListener('pointerup', endDrag);
-  svg.addEventListener('pointercancel', endDrag);
-  svg.addEventListener('lostpointercapture', endDrag);
 
   /* Keyboard orbit on #transformer-scene (Tab is never intercepted) */
   svg.addEventListener('keydown', (e) => {

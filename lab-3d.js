@@ -1,4 +1,4 @@
-/* Reusable zero-dependency right-handed 3D math, orbit camera, and EM wave helpers. */
+/* Reusable zero-dependency right-handed 3D math, orbit camera, EM wave, and opt-in orbit interaction helpers. */
 (()=>{
 const DEG=Math.PI/180;
 
@@ -71,6 +71,157 @@ function emFieldVectors(angleDeg,amplitude,phaseRad){
   };
 }
 
+/* Opt-in, configurable pointer/touch orbit controller (Stage 14A).
+   Preserves native pinch-to-zoom (via CSS touch-action: pinch-zoom on the active 3D surface),
+   enforces one active gesture owner per pointer sequence (shouldIntercept evaluated before capture),
+   tracks all active touches globally so a second finger inside or outside svgEl cancels orbit cleanly
+   without disturbing independent laboratory drag interactions, and cleans up on pointerup,
+   pointercancel, lostpointercapture, or explicit cancel(). */
+function attachOrbitController(svgEl,options={}){
+  if(!svgEl||typeof svgEl.addEventListener!=='function'){
+    return {cancel(){},isOrbiting(){return false},getActiveTouchCount(){return 0},destroy(){}};
+  }
+  const isEnabled=typeof options.isEnabled==='function'?options.isEnabled:()=>true;
+  const shouldIntercept=typeof options.shouldIntercept==='function'?options.shouldIntercept:()=>false;
+  const onOrbitStart=typeof options.onOrbitStart==='function'?options.onOrbitStart:null;
+  const onOrbitMove=typeof options.onOrbitMove==='function'?options.onOrbitMove:null;
+  const onOrbitEnd=typeof options.onOrbitEnd==='function'?options.onOrbitEnd:null;
+  const orbitingClass=typeof options.orbitingClass==='string'&&options.orbitingClass?options.orbitingClass:null;
+  const grabCursor=options.grabCursor!==undefined?options.grabCursor:'grab';
+  const grabbingCursor=options.grabbingCursor!==undefined?options.grabbingCursor:'grabbing';
+  const disabledCursor=options.disabledCursor!==undefined?options.disabledCursor:'default';
+  const globalTarget=options.globalTarget||(typeof window!=='undefined'&&typeof window.addEventListener==='function'?window:null);
+
+  const activeTouchIds=new Set();
+  let multiTouchBlocked=false;
+  let orbiting=false;
+  let activePointerId=null;
+  let startX=0,startY=0,lastX=0,lastY=0;
+
+  function endOrbit(reason){
+    if(!orbiting)return;
+    const pid=activePointerId;
+    orbiting=false;
+    activePointerId=null;
+    if(orbitingClass){
+      if(svgEl.classList)svgEl.classList.remove(orbitingClass);
+    }else if(svgEl.style&&grabCursor!==null){
+      svgEl.style.cursor=isEnabled()?grabCursor:disabledCursor;
+    }
+    if(pid!==null&&pid!==undefined&&typeof svgEl.releasePointerCapture==='function'){
+      try{svgEl.releasePointerCapture(pid)}catch(_){}
+    }
+    if(onOrbitEnd)onOrbitEnd(reason);
+  }
+
+  function onGlobalPointerDown(e){
+    if(!e||e.pointerType!=='touch')return;
+    activeTouchIds.add(e.pointerId);
+    if(activeTouchIds.size>1){
+      multiTouchBlocked=true;
+      endOrbit('multitouch');
+    }
+  }
+
+  function onGlobalPointerEnd(e){
+    if(!e||e.pointerType!=='touch')return;
+    activeTouchIds.delete(e.pointerId);
+    if(activeTouchIds.size===0){
+      multiTouchBlocked=false;
+    }
+  }
+
+  function onPointerDown(e){
+    if(!e)return;
+    if(e.pointerType==='touch'){
+      activeTouchIds.add(e.pointerId);
+      if(activeTouchIds.size>1){
+        multiTouchBlocked=true;
+        endOrbit('multitouch');
+        return;
+      }
+    }
+    if(multiTouchBlocked)return;
+    if(!isEnabled())return;
+    if(e.isPrimary===false&&(e.pointerType!=='touch'||e.isTrusted))return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(shouldIntercept(e))return;
+    if(orbiting)return;
+
+    orbiting=true;
+    activePointerId=e.pointerId;
+    startX=lastX=e.clientX;
+    startY=lastY=e.clientY;
+    if(orbitingClass){
+      if(svgEl.classList)svgEl.classList.add(orbitingClass);
+    }else if(svgEl.style&&grabbingCursor!==null){
+      svgEl.style.cursor=grabbingCursor;
+    }
+    if(typeof svgEl.setPointerCapture==='function'){
+      try{svgEl.setPointerCapture(e.pointerId)}catch(_){}
+    }
+    if(onOrbitStart)onOrbitStart(e);
+  }
+
+  function onPointerMove(e){
+    if(!orbiting||!e)return;
+    if(activeTouchIds.size>1||multiTouchBlocked){
+      endOrbit('multitouch');
+      return;
+    }
+    if(e.pointerId!==activePointerId)return;
+    const dx=e.clientX-lastX;
+    const dy=e.clientY-lastY;
+    lastX=e.clientX;
+    lastY=e.clientY;
+    const totalDx=e.clientX-startX;
+    const totalDy=e.clientY-startY;
+    if(onOrbitMove)onOrbitMove(dx,dy,e,{totalDx,totalDy,startX,startY});
+  }
+
+  function onPointerEnd(e){
+    if(e&&e.pointerType==='touch'){
+      activeTouchIds.delete(e.pointerId);
+      if(activeTouchIds.size===0)multiTouchBlocked=false;
+    }
+    if(!orbiting)return;
+    if(e&&e.pointerId!==undefined&&e.pointerId!==activePointerId)return;
+    endOrbit(e?e.type:'cancel');
+  }
+
+  if(globalTarget){
+    globalTarget.addEventListener('pointerdown',onGlobalPointerDown,true);
+    globalTarget.addEventListener('pointerup',onGlobalPointerEnd,true);
+    globalTarget.addEventListener('pointercancel',onGlobalPointerEnd,true);
+  }
+  svgEl.addEventListener('pointerdown',onPointerDown);
+  svgEl.addEventListener('pointermove',onPointerMove);
+  svgEl.addEventListener('pointerup',onPointerEnd);
+  svgEl.addEventListener('pointercancel',onPointerEnd);
+  svgEl.addEventListener('lostpointercapture',onPointerEnd);
+
+  return {
+    cancel(){endOrbit('cancel')},
+    isOrbiting(){return orbiting},
+    getActiveTouchCount(){return activeTouchIds.size},
+    destroy(){
+      endOrbit('destroy');
+      activeTouchIds.clear();
+      multiTouchBlocked=false;
+      if(globalTarget){
+        globalTarget.removeEventListener('pointerdown',onGlobalPointerDown,true);
+        globalTarget.removeEventListener('pointerup',onGlobalPointerEnd,true);
+        globalTarget.removeEventListener('pointercancel',onGlobalPointerEnd,true);
+      }
+      svgEl.removeEventListener('pointerdown',onPointerDown);
+      svgEl.removeEventListener('pointermove',onPointerMove);
+      svgEl.removeEventListener('pointerup',onPointerEnd);
+      svgEl.removeEventListener('pointercancel',onPointerEnd);
+      svgEl.removeEventListener('lostpointercapture',onPointerEnd);
+    }
+  };
+}
+
 const api=Object.freeze({
   DEG,
   add,
@@ -85,7 +236,8 @@ const api=Object.freeze({
   project,
   sortPainter,
   emFieldBasis,
-  emFieldVectors
+  emFieldVectors,
+  attachOrbitController
 });
 
 if(typeof window!=='undefined')window.OSC3D=api;

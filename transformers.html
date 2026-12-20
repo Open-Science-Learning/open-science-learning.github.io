@@ -35,7 +35,7 @@ html,body,button,input,select,label,a{touch-action:manipulation}
 .tr3d-overlay-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 8px;font-size:.86rem;color:#173b40}
 .tr3d-overlay-bar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .tr3d-hint{font-size:.82rem;color:#355259;margin-left:auto}
-#transformer-scene.tr-3d-active{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#transformer-scene{touch-action:auto}#transformer-scene.tr-3d-active{touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
 #transformer-scene.tr-3d-orbiting{cursor:grabbing}
 #transformer-scene:focus-visible{outline:3px solid #a35617;outline-offset:2px}
 .tr3d-mobile-hud{display:none;gap:8px;margin-top:8px}
@@ -118,9 +118,9 @@ html,body,button,input,select,label,a{touch-action:manipulation}
 <script src="lab-utils.js"></script>
 <script src="stage7c-models.js?v=1" defer></script>
 <script src="stage7b-ui.js" defer></script>
-<script src="lab-3d.js?v=1" defer></script>
+<script src="lab-3d.js?v=2" defer></script>
 <script src="transformers-3d.js?v=1" defer></script>
-<script src="transformers.js?v=4" defer></script>
+<script src="transformers.js?v=5" defer></script>
 <script src="lab-common.js" defer></script>
 <script src="site-footer.js" defer></script>
 <script src="site-analytics.js" defer></script>

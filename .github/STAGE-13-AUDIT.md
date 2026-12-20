@@ -40,7 +40,9 @@
 | `.github/QA.md` reconciled to 49 labs / 50 canonical URLs and new framework | `.github/QA.md` | `E1-SOURCE` |
 | Zero laboratory HTML, CSS, JavaScript, or test changes | `git diff --name-only main` (verified before PR) | `E1-SOURCE` |
 
-## 4. Review Disposition
-- **Status:** `In review` (documentation-only PR ready for independent review).
-- **Open findings / qualifications:** None. Separate CI-hygiene item (`tests/science-browser.mjs` intermittent WebKit/Firefox `NetworkError`) remains tracked outside Stage 13.
-- **Next stage gate:** Stage 14 may not begin until Stage 13 is reviewed, merged into `main`, and formally closed.
+## 4. Review Disposition & Formal Closure (2026-12-21 NZDT)
+- **Status:** `Formally closed` by explicit user authorisation.
+- **Integration:** PR [#66](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/66) squash-merged into `main` at `635b70539699e8823b1c6d0a2684da83bf06c319` (`stage-13/review-process-overhaul` deleted; 0 open PRs).
+- **Pre-merge verification:** `Laboratory regression checks` ([Run #50629208173](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50629208173)) passed 3/3 on attempt 1 (`browser (chromium)` `156223941509`, `browser (webkit)` `156223941794`, `browser (firefox)` `156223941844`).
+- **Post-merge verification on `main` (`635b7053`):** `pages build and deployment` ([Run #50630906439](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50630906439)) and `Production verification` ([Run #50630907439](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50630907439)) succeeded. Post-merge `Laboratory regression checks` ([Run #50630907415](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50630907415)) passed Chromium (`156229245611`) and Firefox (`156229245746`) and failed WebKit (`156229245416`); retained as a separate documented CI qualification, not a Stage 13 blocker.
+- **Next stage gate:** Stage 14A (Site-wide 3D Camera & Touch-Interaction Audit and opt-in shared controller implementation) authorised to proceed.

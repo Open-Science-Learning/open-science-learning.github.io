@@ -1915,7 +1915,7 @@ try {
     });
     assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `transformers.html overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
     assert.ok(lay.svgWidth > 260, `transformers.html #transformer-scene too narrow at ${vp.width}px`);
-    assert.equal(lay.svgTouch, 'none', `3D viewport must scope touch-action: none at ${vp.width}px`);
+    assert.equal(lay.svgTouch, 'pinch-zoom', `3D viewport must scope touch-action: pinch-zoom at ${vp.width}px`);
     assert.notEqual(lay.bodyTouch, 'none', `Page body must NOT disable scrolling/zooming at ${vp.width}px`);
     if (vp.width === 390) {
       assert.notEqual(lay.mobileHudDisplay, 'none', 'Stacked mobile HUD must be visible at 390px');
