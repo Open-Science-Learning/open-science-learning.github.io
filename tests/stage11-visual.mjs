@@ -1752,6 +1752,16 @@ try {
       if (ix > 1 && iy > 1) {
         overlaps.push({ hud: h.getAttribute('data-tr3d-hud'), ix, iy });
       }
+      const boxRect = h.querySelector('rect');
+      if (boxRect) {
+        const br = boxRect.getBoundingClientRect();
+        for (const t of h.querySelectorAll('text')) {
+          const tr = t.getBoundingClientRect();
+          if (tr.left < br.left - 2 || tr.right > br.right + 2) {
+            overlaps.push({ hud: h.getAttribute('data-tr3d-hud'), textClip: t.textContent, trLeft: tr.left, trRight: tr.right, brLeft: br.left, brRight: br.right });
+          }
+        }
+      }
     }
     const root = svg.querySelector('[data-tr3d-mode]');
     return {
@@ -1843,6 +1853,9 @@ try {
   assert.notEqual(trAfterTab, 'transformer-scene', 'Tab must move focus cleanly out of #transformer-scene');
   assert.equal(await trPage.locator('#transformer-scene').getAttribute('data-vs-rms'), '12.0000', 'Keyboard orbit must not alter model outputs');
   checks += 5;
+
+  /* Restore live status text before 2D fallback screenshot */
+  await trPage.locator('#reset-tr').click();
 
   /* 3D <-> 2D schematic fallback invariance */
   await trPage.locator('#view2d').click();

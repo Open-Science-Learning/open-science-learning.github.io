@@ -32,7 +32,17 @@ function fmt(value, digits) {
 
 function el(parent, tag, attrs, textContent) {
   const node = document.createElementNS(NS, tag);
-  for (const k in attrs) node.setAttribute(k, String(attrs[k]));
+  const styles = [];
+  for (const k in attrs) {
+    const val = String(attrs[k]);
+    node.setAttribute(k, val);
+    if (tag === 'text') {
+      if (k === 'font-size') styles.push(`font-size:${val}px`);
+      else if (k === 'font-weight') styles.push(`font-weight:${val}`);
+      else if (k === 'fill') styles.push(`fill:${val}`);
+    }
+  }
+  if (styles.length) node.setAttribute('style', styles.join(';'));
   if (textContent !== undefined) node.textContent = textContent;
   parent.appendChild(node);
   return node;
@@ -352,9 +362,9 @@ function renderFluxOverlay(parent, state, showFlux, cam) {
   const centerProj = D.project([0, 0, zPath], cam);
   if (cam.pitch <= 1.25) {
     el(g, 'rect', {
-      x: (centerProj.x - 42).toFixed(1),
+      x: (centerProj.x - 46).toFixed(1),
       y: (centerProj.y - 13).toFixed(1),
-      width: '84',
+      width: '92',
       height: '26',
       rx: '6',
       fill: '#ffffff',
@@ -455,7 +465,7 @@ function renderHudCards(parent, state, np, ns, vp, pTurns, sTurns) {
     stroke: '#c97118',
     'stroke-width': '1.8'
   });
-  el(rightG, 'text', { x: '606', y: '96', 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#8f4b09' },
+  el(rightG, 'text', { x: '606', y: '96', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#8f4b09' },
     isAc ? 'Output: Vs,rms (open-circuit)' : 'Output: Vs (open-circuit)');
   el(rightG, 'text', { x: '606', y: '126', 'text-anchor': 'middle', 'font-size': '22', 'font-weight': '700', fill: '#8f4b09' },
     `${isAc ? fmt(state.vsRms, 2) : '0.00'} V`);
