@@ -681,3 +681,52 @@ Following the formal closure of Stage 7 on `main` (`67914724b7b55da9a282c7c49864
   - `Laboratory regression checks` ([Run #50621361944](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50621361944)): completed, `success` on attempt 1 across Chromium, Firefox, and WebKit (`50,300` Stage 11 model assertions and `616` Stage 11 visual assertions active).
   - Separate historical baseline-comparison workflows `Stage 3 paired performance comparison` (`#50621361915`) and `Stage 3D paired stability comparison` (`#50621361901`) failed on `06715f3f` and are retained as documented non-blocking qualifications.
 - **Next stage gate (Revised Roadmap Sequence):** Stage 11 is formally closed. The project transitions to the revised roadmap sequence **Stage 13 (Review-process overhaul) -> Stage 14 (Site-wide interaction, usability, and visual improvements) -> Stage 15 (Individual laboratory improvements) -> Stage 12 (Deferred refactoring)**. Stage 13 (documentation and process work only) is authorised to begin once this closure record is merged into `main`.
+
+---
+
+## Revised Roadmap: Stages 13, 14, 15 and Deferred Stage 12 (opened 2026-12-21 NZDT)
+
+Following the formal closure of Stage 11 on `main` (`3d056fe40d0f43b7e2dd33ce03d7d66fc76afbaa`, PR [#65](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/65); runtime baseline `06715f3f1251bf2ead5951382653b70bcf07fe0d`), all subsequent work follows this exact, non-renumbered sequence:
+
+**`Stage 11 (Closed) -> Stage 13 -> Stage 14 -> Stage 15 -> Stage 12 (Deferred)`**
+
+Every stage requires its own evidence, independent review, audit-ledger update, and explicit user authorisation before merge, deployment, closure, or progression to the next stage. Zero-dependency vanilla HTML/CSS/JavaScript architecture is preserved throughout unless separately approved.
+
+### Stage 13: Review-Process Overhaul (In Progress, Documentation Only)
+- **Working branch:** `stage-13/review-process-overhaul` from verified `main` (`3d056fe40d0f43b7e2dd33ce03d7d66fc76afbaa`).
+- **Persistent ledger:** [`.github/STAGE-13-AUDIT.md`](STAGE-13-AUDIT.md).
+- **Deliverables:** [`.github/REVIEW-FRAMEWORK.md`](REVIEW-FRAMEWORK.md), [`.github/checklists/LAB-REVIEW-CHECKLIST.md`](checklists/LAB-REVIEW-CHECKLIST.md), [`.github/checklists/CONTROL-JUSTIFICATION-AUDIT.md`](checklists/CONTROL-JUSTIFICATION-AUDIT.md), [`.github/protocols/VISUAL-INSPECTION-PROTOCOL.md`](protocols/VISUAL-INSPECTION-PROTOCOL.md), [`.github/protocols/LEARNER-TASK-PROTOCOL.md`](protocols/LEARNER-TASK-PROTOCOL.md), reconciled [`.github/QA.md`](QA.md), and this roadmap update.
+- **Governance model:** Establishes three mandatory review dimensions (Scientific correctness, Pedagogical effectiveness, Technical & interaction reliability), six non-hierarchical verification dimensions (`E1-SOURCE` to `E6-PROD`), four separate screenshot lifecycle states (`generated`, `available`, `inspected`, `findings recorded`), the 9-field finding record schema, and Test-Contract Migration Notes whenever controls change or are removed.
+- **Exit gate:** Zero HTML/CSS/JS/test changes; independent framework review; user-authorised merge and formal Stage 13 closure before Stage 14 begins.
+
+### Stage 14: Site-Wide Interaction, Usability and Visual Improvements (Gated behind Stage 13 closure)
+Fixes shared interaction and presentation problems at their common source before individual Stage 15 laboratory work. Governed by `.github/REVIEW-FRAMEWORK.md`.
+- **Stage 14A (Dedicated Milestone: Site-Wide 3D Camera & Touch-Interaction Audit):**
+  - Audit all 7 3D labs (`polarization.html`, `magnetic-force.html`, `hubble-law.html`, `induction.html`, `electric-field.html`, `transformers.html`, `motors-generators.html`) for pointer/touch drag, scroll conflict, pinch-to-zoom, `pointercancel`/`lostpointercapture`, outside-viewport drag boundaries, and keyboard alternatives.
+  - Document each lab's existing interaction contract first. Any shared helper added to `lab-3d.js` must be **opt-in, explicitly configurable, and contract-preserving** (preserving existing public API, `[-1.25, 1.25]` pitch clamp, native pinch-to-zoom, outside-viewport scrolling, pointer cancellation, and keyboard alternatives).
+  - **Design gate:** Audit matrix and unified interaction policy reviewed and approved before shared implementation.
+- **Stage 14B (Dedicated Milestone: Site-Wide 3D Label & Annotation Collision Audit):**
+  - Inspect all 7 3D labs across representative camera orientations (particular focus on `magnetic-force.html` and `motors-generators.html`).
+  - Provide reusable collision-aware placement, leader-line, backing, contrast, and responsive-sizing primitives in `lab-3d.js` without forcing every laboratory into one rigid placement algorithm or hiding important scientific information.
+- **Stage 14C (Shared Responsive Layout, Card Stability & Cross-Engine Certification):**
+  - Audit control placement, graph-apparatus relationships, card sizing stability, mobile stacking, touch targets, keyboard navigation, and contrast.
+  - Verify across Chromium, Firefox, and WebKit at `1440 / 768 / 390 px`, inspect screenshots directly (`E4-VISUAL`), and record physical-device testing limitations (`E5-DEVICE`) honestly.
+
+### Stage 15: Individual Laboratory Improvements (Gated behind Stage 14 closure)
+Governed by Stage 13 checklists, learner tasks, visual inspection, and Test-Contract Migration Notes. Each batch is independently verified, reviewed, and authorised before starting the next.
+- **Batch 15A:** `bridge-rectifier.html` (full current path + arrows both half-cycles, stable bottom cards, remove load-resistance and frequency sliders, ideal `0 V` vs. real silicon `~0.7 V` per diode / `~1.4 V` bridge drop), `potential-divider.html` (uppercase `LDR`, remove redundant fixed/variable choice if identical, desktop side-by-side / mobile stacked temperature controls, display both `V_1` and `V_2` reinforcing `V_s = V_1 + V_2`), and `resistivity.html` (consistent significant-figure formatting preserving full internal precision).
+- **Batch 15B (Dedicated Multi-Gate Workstream: `hubble-law.html`):**
+  - Separate scientific & pedagogical design gate **before** coding, free to recommend a large dark 2D projected expanding-space view, 3D view, or combined approach (existing 3D camera is not a mandatory requirement).
+  - Remove peculiar-velocity control; place graph below a substantially larger dark/black viewing area; explicitly distinguish **comoving separation**, **proper distance**, **recession speed**, and **photon wavelength stretching**; disclose `v = H_0 d` as the nearby linear approximation with no special central observer and invariant local speed of light.
+  - Dedicated post-implementation scientific, pedagogical, and multi-viewport visual review before closure.
+- **Batch 15C:** `stellar-life-cycle.html` (`Typical duration` / `Duration` wording; click/tap animation surface to play/pause synced with explicit Play/Pause button and keyboard/ARIA state) and `stellar-radius.html` (dimensionless `R/R_sun` with Sun = 1; remove `diagram units/R_sun`; separate physical radius from visual display scaling).
+- **Batch 15D:** `ac-rlc.html` **only** (leave `capacitor-rc.html` unchanged): C-only, L-only, R-C, R-L, and R-L-C configurations; independent trace toggles for `V_s`, `V_R`, `V_L`, and `V_C`; signed instantaneous voltages, phase relationships, non-arithmetic RMS warning, and pure-C/pure-L idealisation disclosure.
+- **Batch 15E:** `motors-generators.html` (force-arrow and A/B label collision resolution across orientations + dedicated brush/ring and split-ring commutator contact inspection view).
+- **Batch 15F:** `induction.html` (apply and verify Stage 14 touch-interaction lifecycle on mobile/tablet without accidental page scroll) and `magnetic-force.html` (apply Stage 14 collision-aware label/leader-line/contrast primitives across representative angles).
+- **Batch 15G:** `diffraction-grating.html` (clear visual + graph distinction between narrow principal grating maxima from `d, lambda` and broader single-slit envelope from slit width) and `lenses.html` (direction arrows on all relevant rays, distinct styles/labels for real rays vs. virtual extensions, restrained colour-vision-accessible palette).
+- **Batch 15H:** `double-slit.html` (remove perceptual brightness toggle; rewrite "Explain the science" around `beta = lambda D / d`, path difference, constructive/destructive interference, and slit separation `d` vs. individual slit width).
+- **Batch 15I:** Cross-laboratory scientific, pedagogical, and technical certification across Stages 14 and 15, final audit-ledger reconciliation, and formal Stage 15 closure.
+
+### Stage 12: Deferred Architecture Refactoring (Gated behind Stage 15 closure)
+- Deliberately postponed until Stages 13, 14, and 15 are formally closed.
+- Upon entry, reassess the original 12A/12B/12C scope against the post-Stage 15 architecture and apply the Stage 13 review framework to every refactoring batch. Preserve scientific behaviour, existing contracts, accessibility, responsiveness, browser compatibility, performance, and test coverage.
