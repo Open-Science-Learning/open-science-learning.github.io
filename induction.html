@@ -112,6 +112,7 @@ function draw3d(){
   });
 }
 function applyPreset(key){
+  if(typeof indOrbit!=='undefined'&&indOrbit)indOrbit.cancel();
   const p=window.OSCInduction3D.PRESETS[key]||window.OSCInduction3D.PRESETS.iso;
   camPreset=key;camYaw=p.yaw;camPitch=p.pitch;camDistance=p.distance;camFocal=p.focal;
   syncViewButtons();draw3d();
@@ -187,7 +188,7 @@ viz3d.addEventListener('keydown',e=>{
 });
 
 $('view3d').onclick=()=>{if(!mode3d){mode3d=true;syncViewButtons();draw3d();}};
-$('view2d').onclick=()=>{if(mode3d){mode3d=false;syncViewButtons();}};
+$('view2d').onclick=()=>{if(mode3d){if(indOrbit)indOrbit.cancel();release3d();mode3d=false;syncViewButtons();}};
 $('camIso').onclick=()=>applyPreset('iso');
 $('camSide').onclick=()=>applyPreset('side');
 $('camEnd').onclick=()=>applyPreset('end');
