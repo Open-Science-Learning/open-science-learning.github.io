@@ -465,4 +465,185 @@ for (const id of ['view3d', 'view2d', 'camIso', 'camSide', 'camEnd', 'camReset',
   checks++;
 }
 
+
+/* ============================================================================
+   Stage 11.5: Electric Field & Potential 3D (electric-field.html / electric-field-3d.js)
+   ============================================================================ */
+loadScript('electric-field-3d.js', ctx);
+const EF3D = ctx.OSCElectricField3D;
+assert.ok(M.electricField3D, 'OSCModels.electricField3D must be exported');
+assert.ok(EF3D && EF3D.PRESETS && EF3D.buildCamera, 'OSCElectricField3D must be exported');
+checks += 2;
+
+const K_COUL = 8.9875517923e9;
+
+/* 15. Axial parity between electricField3D and preserved electricValue */
+const efConfigs = [
+  [[-0.75, 5], [0.75, -5]],
+  [[-0.75, 5], [0.75, 5]],
+  [[0, 1], [2, 0]],
+  [[-1.8, -7.5], [1.2, 4.0]],
+  [[0.5, 5], [0.5, -5]]
+];
+for (const cfg of efConfigs) {
+  const c3 = cfg.map(([x, q]) => [x, 0, 0, q]);
+  const merged1d = [];
+  for (const [x, q] of cfg) {
+    const hit = merged1d.find(m => m[0] === x);
+    if (hit) hit[1] += q; else merged1d.push([x, q]);
+  }
+  const active1d = merged1d.filter(m => m[1] !== 0);
+  for (let x = -3.6; x <= 3.6 + 1e-9; x += 0.3) {
+    const xr = Math.round(x * 100) / 100;
+    const r3 = M.electricField3D([xr, 0, 0], c3, K_COUL);
+    const v1 = M.electricValue(xr, active1d, false, K_COUL);
+    const e1 = M.electricValue(xr, active1d, true, K_COUL);
+    if (Number.isNaN(v1)) {
+      assert.equal(r3.singular, true, `Singular expected at x=${xr}`);
+      assert.ok(Number.isNaN(r3.V) && Number.isNaN(r3.E[0]) && Number.isNaN(r3.Emag));
+      checks += 2;
+    } else {
+      assert.equal(r3.singular, false, `Non-singular expected at x=${xr}`);
+      near(r3.V, v1, 1e-12 * Math.max(1, Math.abs(v1)), `Axial V parity at x=${xr}`);
+      near(r3.E[0], e1, 1e-12 * Math.max(1, Math.abs(e1)), `Axial Ex parity at x=${xr}`);
+      near(r3.E[1], 0, 1e-15, `Axial Ey=0 at x=${xr}`);
+      near(r3.E[2], 0, 1e-15, `Axial Ez=0 at x=${xr}`);
+      near(r3.Emag, Math.hypot(r3.E[0], r3.E[1], r3.E[2]), 1e-12 * Math.max(1, r3.Emag), `Emag consistency at x=${xr}`);
+      checks++;
+    }
+  }
+}
+
+/* 16. Central-difference gradient relation -grad(V) = E + step-size sensitivity */
+const gradCharges = [[-0.75, 0, 0, 5], [0.75, 0, 0, -3.5]];
+const gradPoints = [
+  [0.2, 0.4, 0.6],
+  [-1.5, -0.3, 1.1],
+  [1.8, 0.7, -0.9],
+  [0.0, 0.0, 1.25]
+];
+for (const pt of gradPoints) {
+  const exact = M.electricField3D(pt, gradCharges, K_COUL);
+  const errs = [];
+  for (const h of [1e-4, 1e-5, 1e-6]) {
+    const dVdx = (M.electricField3D([pt[0] + h, pt[1], pt[2]], gradCharges, K_COUL).V -
+                  M.electricField3D([pt[0] - h, pt[1], pt[2]], gradCharges, K_COUL).V) / (2 * h);
+    const dVdy = (M.electricField3D([pt[0], pt[1] + h, pt[2]], gradCharges, K_COUL).V -
+                  M.electricField3D([pt[0], pt[1] - h, pt[2]], gradCharges, K_COUL).V) / (2 * h);
+    const dVdz = (M.electricField3D([pt[0], pt[1], pt[2] + h], gradCharges, K_COUL).V -
+                  M.electricField3D([pt[0], pt[1], pt[2] - h], gradCharges, K_COUL).V) / (2 * h);
+    const err = Math.hypot(-dVdx - exact.E[0], -dVdy - exact.E[1], -dVdz - exact.E[2]);
+    errs.push(err);
+    near(-dVdx, exact.E[0], 1e-5 * Math.max(1, exact.Emag), `-dV/dx at h=${h}`);
+    near(-dVdy, exact.E[1], 1e-5 * Math.max(1, exact.Emag), `-dV/dy at h=${h}`);
+    near(-dVdz, exact.E[2], 1e-5 * Math.max(1, exact.Emag), `-dV/dz at h=${h}`);
+  }
+  /* O(h^2) convergence check from h=1e-4 to h=1e-5 */
+  assert.ok(errs[1] < errs[0] * 0.05, `Central-difference error must drop ~100x from h=1e-4 (${errs[0]}) to h=1e-5 (${errs[1]})`);
+  checks++;
+}
+
+/* 17. Coincident aggregation (2 & 3+ charges), no rounding, permutation invariance,
+       zero-charge probe, 1/r & 1/r^2 scaling, and central midpoint physics distinction */
+const cancel2 = M.electricField3D([0.5, 0, 0], [[0.5, 0, 0, 5], [0.5, 0, 0, -5]], K_COUL);
+assert.equal(cancel2.singular, false, 'Coincident opposite charges must not be singular');
+assert.equal(cancel2.zeroSource, true, 'Coincident opposite charges must have zeroSource=true');
+assert.equal(cancel2.V, 0);
+assert.equal(cancel2.Emag, 0);
+checks += 4;
+
+const cancel3 = M.electricField3D([0, 0, 0], [[0, 0, 0, 2], [0, 0, 0, 3], [0, 0, 0, -5]], K_COUL);
+assert.equal(cancel3.singular, false);
+assert.equal(cancel3.zeroSource, true);
+assert.equal(cancel3.V, 0);
+assert.equal(cancel3.Emag, 0);
+checks += 4;
+
+const merge3NonZero = M.electricField3D([1, 0, 0], [[0, 0, 0, 2], [0, 0, 0, 3], [0, 0, 0, -1]], K_COUL);
+const single4 = M.electricField3D([1, 0, 0], [[0, 0, 0, 4]], K_COUL);
+near(merge3NonZero.V, single4.V, 1e-12, '3 coincident charges summing to +4 nC must match single +4 nC V');
+near(merge3NonZero.E[0], single4.E[0], 1e-12, '3 coincident charges summing to +4 nC must match single +4 nC Ex');
+const merge3AtOrigin = M.electricField3D([0, 0, 0], [[0, 0, 0, 2], [0, 0, 0, 3], [0, 0, 0, -1]], K_COUL);
+assert.equal(merge3AtOrigin.singular, true, 'Nonzero net coincident charge at probe must be singular');
+checks++;
+
+/* Zero-valued charge at probe position must not cause singularity */
+const zeroAtProbe = M.electricField3D([1, 0, 0], [[0, 0, 0, 5], [1, 0, 0, 0]], K_COUL);
+assert.equal(zeroAtProbe.singular, false, 'Zero-valued charge at probe must not cause singularity');
+near(zeroAtProbe.V, K_COUL * 5e-9, 1e-12, 'Zero-valued charge must not change V');
+checks++;
+
+/* Exact coordinates (no 0.01 m rounding in electricField3D) */
+const unrounded = M.electricField3D([0.1234, 0, 0], [[0.1234, 0, 0, 5], [0.1235, 0, 0, -5]], K_COUL);
+assert.equal(unrounded.singular, true, 'Unrounded 0.1234 vs 0.1235 must remain distinct charges');
+checks++;
+
+/* Input permutation invariance */
+const permA = M.electricField3D([0.3, -0.4, 0.8], [[-1, 0, 0, 4], [0.5, 0.2, -0.3, -2.5], [1.4, -0.1, 0.5, 1.5]], K_COUL);
+const permB = M.electricField3D([0.3, -0.4, 0.8], [[1.4, -0.1, 0.5, 1.5], [-1, 0, 0, 4], [0.5, 0.2, -0.3, -2.5]], K_COUL);
+near(permA.V, permB.V, 1e-12 * Math.max(1, Math.abs(permA.V)), 'Permutation invariance V');
+near(permA.E[0], permB.E[0], 1e-12 * Math.max(1, permA.Emag), 'Permutation invariance Ex');
+near(permA.E[1], permB.E[1], 1e-12 * Math.max(1, permA.Emag), 'Permutation invariance Ey');
+near(permA.E[2], permB.E[2], 1e-12 * Math.max(1, permA.Emag), 'Permutation invariance Ez');
+
+/* 1/r potential and 1/r^2 field scaling */
+const s1 = M.electricField3D([1, 0, 0], [[0, 0, 0, 2]], K_COUL);
+const s2 = M.electricField3D([2, 0, 0], [[0, 0, 0, 2]], K_COUL);
+near(s2.V / s1.V, 0.5, 1e-12, 'Doubling distance halves potential');
+near(s2.Emag / s1.Emag, 0.25, 1e-12, 'Doubling distance quarters field magnitude');
+
+/* Central teaching distinction at midpoint (0, 0, 0) */
+const dipoleMid = M.electricField3D([0, 0, 0], [[-0.75, 0, 0, 5], [0.75, 0, 0, -5]], K_COUL);
+near(dipoleMid.V, 0, 1e-12, 'Equal & opposite charges midpoint V = 0');
+const expectedDipoleE = 2 * K_COUL * 5e-9 / (0.75 * 0.75);
+near(dipoleMid.E[0], expectedDipoleE, 1e-11, 'Equal & opposite charges midpoint Ex > 0');
+assert.ok(dipoleMid.Emag > 0, 'Equal & opposite charges midpoint |E| > 0');
+checks++;
+
+const likeMid = M.electricField3D([0, 0, 0], [[-0.75, 0, 0, 5], [0.75, 0, 0, 5]], K_COUL);
+const expectedLikeV = 2 * K_COUL * 5e-9 / 0.75;
+near(likeMid.V, expectedLikeV, 1e-11, 'Equal positive charges midpoint V > 0');
+near(likeMid.E[0], 0, 1e-12, 'Equal positive charges midpoint Ex = 0');
+near(likeMid.Emag, 0, 1e-12, 'Equal positive charges midpoint |E| = 0');
+
+/* 18. Dedicated Top View orthonormal camera basis (without altering lab-3d.js pitch clamp) */
+const topCam = EF3D.buildCamera({ preset: 'top' });
+near(topCam.pitch, Math.PI / 2, 1e-12, 'Top view must use exact pitch = pi/2');
+near(D.len(topCam.right), 1, 1e-12, 'Top view |right| = 1');
+near(D.len(topCam.up), 1, 1e-12, 'Top view |up| = 1');
+near(D.len(topCam.w), 1, 1e-12, 'Top view |w| = 1');
+near(D.dot(topCam.right, topCam.up), 0, 1e-12, 'Top view right.up = 0');
+near(D.dot(topCam.right, topCam.w), 0, 1e-12, 'Top view right.w = 0');
+near(D.dot(topCam.up, topCam.w), 0, 1e-12, 'Top view up.w = 0');
+const topRxU = D.cross(topCam.right, topCam.up);
+near(topRxU[0], topCam.w[0], 1e-12, 'Top view (right x up)_x = w_x');
+near(topRxU[1], topCam.w[1], 1e-12, 'Top view (right x up)_y = w_y');
+near(topRxU[2], topCam.w[2], 1e-12, 'Top view (right x up)_z = w_z');
+/* Verify shared lab-3d.js clamp remains unchanged */
+near(D.createCamera({ pitch: Math.PI / 2 }).pitch, 1.25, 1e-12, 'Shared lab-3d.js pitch clamp must remain 1.25');
+
+/* 19. Static hygiene for Stage 11.5 electric-field.html & electric-field-3d.js */
+const efHtml = readFileSync('electric-field.html', 'utf8');
+const efJs = readFileSync('electric-field-3d.js', 'utf8');
+assert.ok(
+  efHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
+  'electric-field.html must preserve pinch-to-zoom viewport meta'
+);
+const strippedEfHtml = efHtml
+  .replace(/<meta property="og:image:alt"[^>]*>/g, '')
+  .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
+assert.ok(!strippedEfHtml.includes('—'), 'electric-field.html must have zero visible em dashes');
+assert.ok(!efJs.includes('—'), 'electric-field-3d.js must have zero em dashes');
+assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(efJs), 'Stage 11.5 must not require WebGL');
+assert.ok(!/requestAnimationFrame/.test(efJs), 'electric-field-3d.js must be strictly event-driven (0 rAF)');
+assert.ok(!/requestAnimationFrame/.test(efHtml), 'electric-field.html must be strictly event-driven (0 rAF)');
+assert.ok(!/data-probe/.test(efJs), 'electric-field-3d.js must never emit data-probe (reserved for 1D graph contract)');
+assert.ok(efJs.includes('M.electricField3D'), 'electric-field-3d.js must consume OSCModels.electricField3D');
+checks += 8;
+
+for (const id of ['view3d', 'view2d', 'camIso', 'camTop', 'camSide', 'camReset', 'showSurface3d', 'showField3d', 'viz3d', 'ef3dStatus', 'fieldGraphs', 'q1', 'q2', 'a', 'b', 'separation', 'scale', 'manualRange', 'vmax', 'emax', 'reference', 'showComponents', 'p', 'result', 'calculation', 'calculationTitle', 'calculationTable', 'calculationNote']) {
+  assert.ok(efHtml.includes(`id="${id}"`), `electric-field.html must contain id="${id}"`);
+  checks++;
+}
+
 console.log(`PASS stage11-models: ${checks} assertions passed.`);

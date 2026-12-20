@@ -21,12 +21,24 @@
 <link rel="stylesheet" href="lab-base.css"><style>.tool-page{max-width:1480px}
 .tool .electric-workspace{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 .electric-workspace>div{min-width:0}
+.ef-view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}
+.ef-view-bar button{padding:6px 10px;font-size:.86rem;border-radius:7px;border:1px solid #9ab9b5;background:#f4faf9;color:#173b40;cursor:pointer}
+.ef-view-bar button[aria-pressed="true"]{background:#147d78;color:#fff;border-color:#147d78;font-weight:600}
+.ef-view-bar .ef-cam-group{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.ef-overlay-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:4px 0 6px;font-size:.88rem;color:#173b40}
+.ef-overlay-bar label{display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:500}
+.ef-cam-group[hidden],.ef-overlay-bar[hidden],#viz3dHint[hidden],#viz3d[hidden]{display:none}
+#viz3d{width:100%;display:block;background:#eef5f4;border-radius:10px;margin:4px 0 8px;cursor:grab;touch-action:pan-y}
+#viz3d:focus-visible{outline:3px solid #147d78;outline-offset:2px}
+.ef-hint{font-size:.82rem;color:#3d5b60;margin:0 0 10px}
+.ef-sr-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #fieldGraphs{display:block}
 #calculationTable{overflow-x:auto}
 #calculationTable:focus-visible{outline:2px solid #126664;outline-offset:2px}
 #calculationHint{margin:4px 0 8px;font-size:13px;color:#456269}
 @media(max-width:900px){
   .tool .electric-workspace{grid-template-columns:minmax(0,1fr)}
+  .ef-view-bar .ef-cam-group{margin-left:0}
 }
 @media(max-width:560px){
   #fieldGraphs .plot-title{font-size:29px}
@@ -37,7 +49,7 @@
   #calculation th{font-size:11px}
   #calculation td{overflow-wrap:normal}
   #calculation table{min-width:340px}
-}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Electric field and potential</h1><p>Explore signed field and potential along the axis of two point charges.</p><div class="osc-workspace electric-workspace"><div><p>Drag either charge marker on either plot to move the same charge on both. Markers show source positions on the zero-value horizontal axes, not field or potential values. Nearby markers separate vertically so both remain draggable. Tap or click inside either plot to move the probe.</p><svg id="fieldGraphs" viewBox="0 122 720 770" style="width:100%;background:#eef5f4;border-radius:10px;touch-action:none" role="img" aria-label="Calibrated electric potential and electric field graphs"></svg></div><div><label for="q1">Charge 1 <output id="q1o"></output></label><input id="q1" type="range" min="-10" max="10" step="0.5" value="5" data-unit="nC"><label for="q2">Charge 2 <output id="q2o"></output></label><input id="q2" type="range" min="-10" max="10" step="0.5" value="-5" data-unit="nC"><label for="a">Charge 1 position <output id="ao"></output></label><input id="a" type="range" min="-3.5" max="3.5" step="0.05" value="-0.75" data-unit="m"><label for="b">Charge 2 position <output id="bo"></output></label><input id="b" type="range" min="-3.5" max="3.5" step="0.05" value="0.75" data-unit="m"><p id="separation" style="margin:6px 0;color:#456269"></p><label for="scale">Vertical graph range</label><select id="scale" style="font:inherit;padding:6px"><option value="auto">Auto (show detail)</option><option value="wide">Wide (near-charge values)</option><option value="detail">Close-up (far-field detail)</option><option value="fixed" selected>Manual physical range</option></select><div id="manualRange" hidden style="margin:10px 0"><label for="vmax">Potential axis: ± V</label><input id="vmax" type="number" min="0.001" max="1000000000000" step="any" value="100" style="font:inherit;width:100%"><label for="emax">Field axis: ± N/C</label><input id="emax" type="number" min="0.001" max="1000000000000" step="any" value="200" style="font:inherit;width:100%"></div><p><button id="reference" type="button">Load reference: +1 nC at x = 0</button></p><div class="cue-row" style="margin:6px 0 8px"><label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px"><input type="checkbox" id="showComponents"> Show individual Q₁ and Q₂ curves</label></div><label for="p">Probe position <output id="po"></output></label><input id="p" type="range" min="-4" max="4" step="0.05" value="0" data-unit="m"><p class="result" id="result"></p><div id="calculation" style="padding:12px;border:1px solid #d5e1df;border-radius:8px;font-variant-numeric:tabular-nums"><strong id="calculationTitle"></strong><p id="calculationHint" hidden>Scroll horizontally to see all columns.</p><div id="calculationTable" role="region" aria-labelledby="calculationTitle"></div><p id="calculationNote" hidden>Coincident opposite charges cancel in the combined-source model.</p></div><p style="font-size:14px;color:#456269">The vertical axes show volts and newtons per coulomb, not normalised values. The axes are locked by default; change the manual range or choose adaptive scaling to inspect extreme values. The orange marker and horizontal guide locate the calculated value at the probe; the readout immediately below each plot gives its value. A reference configuration is provided for checking the calibration.</p></div></div><p class="challenge">Challenge: Set equal and opposite charges at −0.75 m and +0.75 m. Predict field and potential at the midpoint. Then change to equal positive charges and compare the midpoint values.</p><details class="science-explanation">
+}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Electric field and potential</h1><p>Explore signed field and potential along the axis of two point charges, comparing the 3D potential landscape and base-plane electric field with the calibrated 1D graphs.</p><div class="osc-workspace electric-workspace"><div><div class="ef-view-bar" role="toolbar" aria-label="3D view and camera controls"><button type="button" id="view3d" aria-pressed="true">3D + 1D graphs</button><button type="button" id="view2d" aria-pressed="false">2D graphs only</button><span class="ef-cam-group" id="camGroup"><button type="button" id="camIso" aria-pressed="true">3/4 view</button><button type="button" id="camTop" aria-pressed="false">Top view</button><button type="button" id="camSide" aria-pressed="false">Side view</button><button type="button" id="camReset">Reset view</button></span></div><div class="ef-overlay-bar" id="efOverlayBar"><label for="showSurface3d"><input id="showSurface3d" type="checkbox" checked> Show potential surface V(x, z)</label><label for="showField3d"><input id="showField3d" type="checkbox" checked> Show E-field vectors on base plane</label></div><svg id="viz3d" viewBox="0 0 720 390" tabindex="0" role="application" aria-label="3D electric potential surface and base-plane electric field"></svg><p class="ef-hint" id="viz3dHint">Drag Q₁ or Q₂ along the axis, drag the background to orbit, or focus the 3D view and use Left/Right arrows to move the probe (Shift+Arrows or A/D/W/S to orbit, Home to reset).</p><div id="ef3dStatus" class="ef-sr-status" aria-live="polite"></div><p>Drag either charge marker on either plot to move the same charge on both. Markers show source positions on the zero-value horizontal axes, not field or potential values. Nearby markers separate vertically so both remain draggable. Tap or click inside either plot to move the probe.</p><svg id="fieldGraphs" viewBox="0 122 720 770" style="width:100%;background:#eef5f4;border-radius:10px;touch-action:none" role="img" aria-label="Calibrated electric potential and electric field graphs"></svg></div><div><label for="q1">Charge 1 <output id="q1o"></output></label><input id="q1" type="range" min="-10" max="10" step="0.5" value="5" data-unit="nC"><label for="q2">Charge 2 <output id="q2o"></output></label><input id="q2" type="range" min="-10" max="10" step="0.5" value="-5" data-unit="nC"><label for="a">Charge 1 position <output id="ao"></output></label><input id="a" type="range" min="-3.5" max="3.5" step="0.05" value="-0.75" data-unit="m"><label for="b">Charge 2 position <output id="bo"></output></label><input id="b" type="range" min="-3.5" max="3.5" step="0.05" value="0.75" data-unit="m"><p id="separation" style="margin:6px 0;color:#456269"></p><label for="scale">Vertical graph range</label><select id="scale" style="font:inherit;padding:6px"><option value="auto">Auto (show detail)</option><option value="wide">Wide (near-charge values)</option><option value="detail">Close-up (far-field detail)</option><option value="fixed" selected>Manual physical range</option></select><div id="manualRange" hidden style="margin:10px 0"><label for="vmax">Potential axis: ± V</label><input id="vmax" type="number" min="0.001" max="1000000000000" step="any" value="100" style="font:inherit;width:100%"><label for="emax">Field axis: ± N/C</label><input id="emax" type="number" min="0.001" max="1000000000000" step="any" value="200" style="font:inherit;width:100%"></div><p><button id="reference" type="button">Load reference: +1 nC at x = 0</button></p><div class="cue-row" style="margin:6px 0 8px"><label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px"><input type="checkbox" id="showComponents"> Show individual Q₁ and Q₂ curves</label></div><label for="p">Probe position <output id="po"></output></label><input id="p" type="range" min="-4" max="4" step="0.05" value="0" data-unit="m"><p class="result" id="result"></p><div id="calculation" style="padding:12px;border:1px solid #d5e1df;border-radius:8px;font-variant-numeric:tabular-nums"><strong id="calculationTitle"></strong><p id="calculationHint" hidden>Scroll horizontally to see all columns.</p><div id="calculationTable" role="region" aria-labelledby="calculationTitle"></div><p id="calculationNote" hidden>Coincident opposite charges cancel in the combined-source model.</p></div><p style="font-size:14px;color:#456269">The vertical axes show volts and newtons per coulomb, not normalised values. The axes are locked by default; change the manual range or choose adaptive scaling to inspect extreme values. The orange marker and horizontal guide locate the calculated value at the probe; the readout immediately below each plot gives its value. A reference configuration is provided for checking the calibration.</p></div></div><p class="challenge">Challenge: Set equal and opposite charges at −0.75 m and +0.75 m. Predict field and potential at the midpoint. Then change to equal positive charges and compare the midpoint values.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
     <h2>Electric potential</h2>
@@ -55,6 +67,8 @@
     </math>
     <p>The field is measured in newtons per coulomb. It points away from a positive charge and towards a negative one. Doubling the distance halves the potential from that charge and reduces the field magnitude to a quarter.</p>
     <p>Electric field is a vector, so we add the fields with their directions. Both charges and the probe lie on the same axis in this lab. The graph shows <math><msub><mi>E</mi><mi>x</mi></msub></math>, which is positive for a field pointing right and negative for a field pointing left. At the midpoint between equal and opposite charges, both fields point towards the negative charge. That is why the field can be nonzero where the potential is zero. With two equal positive charges, the midpoint fields cancel and the potentials add.</p>
+    <h2>3D potential surface and base-plane field</h2>
+    <p>In the 3D view, the physical electric-field vectors <math><mover accent="true"><mi>E</mi><mo>→</mo></mover><mo>=</mo><mo>−</mo><mo>∇</mo><mi>V</mi></math> lie on the horizontal <var>xz</var> base plane, pointing away from positive charges and towards negative charges. Directly above that base plane, the 3D surface displays the scalar potential <math><mi>V</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo></math> as height above or below the <math><mi>V</mi><mo>=</mo><mn>0</mn></math> reference plane using the same physical range <math><mo>±</mo><msub><mi>V</mi><mi>lim</mi></msub></math> as the 1D potential graph. Near a nonzero point charge, values outside <math><mo>±</mo><msub><mi>V</mi><mi>lim</mi></msub></math> are excluded with dashed boundary rings rather than flattened into a plateau.</p>
     <p>As we move the probe along the axis, we can compare its readings with the curves for field and potential. The model combines charges at the same position and skips zero net charges. At the position of a nonzero point charge the model is undefined. A dashed vertical line marks that position, and the graph range determines how much of the steep rise or fall is visible.</p>
   </div>
 </details></section>
@@ -64,11 +78,19 @@
   <li><a href="capacitor-rc.html">RC Circuit: Capacitor Charging</a></li>
 </ul>
 </nav>
-</main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script src="lab-format.js"></script><script>
+</main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script src="lab-format.js"></script><script src="lab-3d.js"></script><script src="electric-field-3d.js"></script><script>
 
-const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('fieldGraphs'),K=8.9875517923e9;
+const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('fieldGraphs'),viz3d=$('viz3d'),K=8.9875517923e9;
 const left=86,right=687,width=right-left,X=x=>left+(x+4)/8*width,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=v=>scientificDisplay(v,6);
-let scene=s;function el(tag,a,t,parent=scene){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;parent.appendChild(e);return e}
+let scene=s;
+let mode3d=true,camPreset='iso',camYaw=window.OSCElectricField3D.PRESETS.iso.yaw,camPitch=window.OSCElectricField3D.PRESETS.iso.pitch,camDistance=window.OSCElectricField3D.PRESETS.iso.distance,camFocal=window.OSCElectricField3D.PRESETS.iso.focal;
+let drag3d=null,lastVLim=100,lastELim=200;
+
+function announce3d(msg){
+  const elStatus=$('ef3dStatus');
+  if(elStatus)elStatus.textContent=msg;
+}
+function el(tag,a,t,parent=scene){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;parent.appendChild(e);return e}
 function line(x,y,X,Y,color='#245b60',w=1.5,parent=scene,extra={}){return el('line',{x1:x,y1:y,x2:X,y2:Y,stroke:color,'stroke-width':w,...extra},undefined,parent)}
 function text(x,y,t,anchor='start',size=14,extra={}){return el('text',{x,y,fill:'#173b40','font-size':size,'text-anchor':anchor,...extra},t)}
 function charges(){let map=new Map();for(let [p,q] of [[n('a'),n('q1')],[n('b'),n('q2')]]){let key=Math.round(p*100)/100;map.set(key,(map.get(key)||0)+q)}return [...map].filter(([p,q])=>q!==0)}
@@ -119,9 +141,57 @@ line(X(p),top,X(p),top+height,'#b56b25',1.5,scene,{'stroke-dasharray':'3 3'});if
 });}
 // Dedicated readout lane below the plot avoids source markers, curves and titles.
 text(left,top+height+27,'Probe: '+(Number.isFinite(pv)?fmt(pv)+' '+(field?'N/C':'V')+(Math.abs(pv)>lim?' (outside range)':''):'undefined'),'start',14,{'font-weight':700,class:'probe-label',fill:'#92521d'});
+return lim;
 }
-function draw(){$('manualRange').hidden=$('scale').value!=='fixed';s.replaceChildren();scene=s;for(let e of document.querySelectorAll('input[type=range]'))$(e.id+'o').textContent=fmt(+e.value)+' '+e.dataset.unit;let c=charges(),p=n('p'),a=n('a'),b=n('b');$('separation').textContent='Charge separation: '+fmt(Math.abs(b-a))+' m';plot(164,245,c,false);
-plot(550,245,c,true);
+
+function syncViewButtons(){
+  $('view3d').setAttribute('aria-pressed',String(mode3d));
+  $('view2d').setAttribute('aria-pressed',String(!mode3d));
+  viz3d.hidden=!mode3d;
+  $('viz3dHint').hidden=!mode3d;
+  $('camGroup').hidden=!mode3d;
+  $('efOverlayBar').hidden=!mode3d;
+  for(const [id,key] of [['camIso','iso'],['camTop','top'],['camSide','side']]){
+    $(id).setAttribute('aria-pressed',String(camPreset===key));
+  }
+}
+
+function currentCamState(){
+  return {
+    preset:camPreset,
+    yaw:camYaw,
+    pitch:camPitch,
+    distance:camDistance,
+    focal:camFocal
+  };
+}
+
+function draw3d(){
+  if(!mode3d||!window.OSCElectricField3D)return;
+  window.OSCElectricField3D.render(viz3d,{
+    K,
+    a:n('a'),
+    b:n('b'),
+    q1:n('q1'),
+    q2:n('q2'),
+    p:n('p'),
+    vLim:lastVLim,
+    eLim:lastELim,
+    showSurface:$('showSurface3d').checked,
+    showField:$('showField3d').checked,
+    ...currentCamState()
+  });
+}
+
+function applyPreset(key){
+  const p=window.OSCElectricField3D.PRESETS[key]||window.OSCElectricField3D.PRESETS.iso;
+  camPreset=key;camYaw=p.yaw;camPitch=p.pitch;camDistance=p.distance;camFocal=p.focal;
+  syncViewButtons();draw3d();
+  announce3d('3D camera set to '+p.label+'.');
+}
+
+function draw(){$('manualRange').hidden=$('scale').value!=='fixed';s.replaceChildren();scene=s;for(let e of document.querySelectorAll('input[type=range]'))$(e.id+'o').textContent=fmt(+e.value)+' '+e.dataset.unit;let c=charges(),p=n('p'),a=n('a'),b=n('b');$('separation').textContent='Charge separation: '+fmt(Math.abs(b-a))+' m';lastVLim=plot(164,245,c,false);
+lastELim=plot(550,245,c,true);
 for(const axis of [286.5,672.5]){
   for(const [id,pos,q,label,side] of [['a',a,n('q1'),'Q₁',-1],['b',b,n('q2'),'Q₂',1]]){
     const color=q>0?'#9a4b12':q<0?'#126664':'#52716f';
@@ -142,6 +212,7 @@ let rows=document.createElement('table');rows.style.cssText='width:100%;border-c
 $('calculationNote').hidden=!(a===b&&n('q1')+n('q2')===0);
 syncCalculationOverflow();
 $('result').textContent=Number.isFinite(v)&&Number.isFinite(e)?'Potential: '+fmt(v)+' V · Electric field: '+fmt(e)+' N/C':'Probe at a nonzero point charge: field and potential undefined';
+draw3d();
 }
 function syncCalculationOverflow(){
   const table = $('calculationTable');
@@ -157,15 +228,15 @@ function syncCalculationOverflow(){
 }
 new ResizeObserver(syncCalculationOverflow).observe($('calculationTable'));
 let drag=null;
-function local(event){
-  const point=s.createSVGPoint();
+function local(svgEl,event){
+  const point=svgEl.createSVGPoint();
   point.x=event.clientX;
   point.y=event.clientY;
-  return point.matrixTransform(s.getScreenCTM().inverse());
+  return point.matrixTransform(svgEl.getScreenCTM().inverse());
 }
 function move(event){
   if(drag?.pointer!==event.pointerId)return;
-  const x=(local(event).x-left)/width*8-4;
+  const x=(local(s,event).x-left)/width*8-4;
   const input=$(drag.control);
   const previous=input.value;
   input.value=Math.round(clamp(x,+input.min,+input.max)*20)/20;
@@ -173,7 +244,7 @@ function move(event){
 }
 s.addEventListener('pointerdown',event=>{
   if(drag||event.button!==0)return;
-  const {x,y}=local(event);
+  const {x,y}=local(s,event);
   const marker=event.target.closest('[data-drag]');
   const inPlot=x>=left&&x<=right&&((y>=164&&y<=409)||(y>=550&&y<=795));
   if(!marker&&!inPlot)return;
@@ -188,5 +259,129 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
     if(drag?.pointer===event.pointerId)drag=null;
   });
 }
-document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',draw);e.addEventListener('change',draw)});$('reference').onclick=()=>{for(let [id,v] of Object.entries({q1:1,q2:0,a:0,b:2,p:1,vmax:20,emax:40,scale:'fixed'})){const control=$(id);control.value=v;if(control.type==='range')control.dispatchEvent(new Event('input',{bubbles:true}));}draw()};draw();
+
+/* 3D stage pointer interactions (charge dragging along x-axis + background orbit) */
+viz3d.addEventListener('pointerdown',event=>{
+  if(!mode3d||drag3d||event.button!==0)return;
+  const handle=event.target.closest('[data-ef3d-drag]');
+  if(handle){
+    const pt=local(viz3d,event);
+    const control=handle.getAttribute('data-ef3d-drag');
+    drag3d={
+      kind:'charge',
+      pointer:event.pointerId,
+      control,
+      startSvgX:pt.x,
+      startSvgY:pt.y,
+      startVal:n(control),
+      moved:false
+    };
+  }else{
+    drag3d={
+      kind:'orbit',
+      pointer:event.pointerId,
+      startX:event.clientX,
+      startY:event.clientY,
+      baseYaw:camYaw,
+      basePitch:camPreset==='top'?1.25:camPitch
+    };
+    viz3d.style.cursor='grabbing';
+  }
+  viz3d.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+viz3d.addEventListener('pointermove',event=>{
+  if(!drag3d||drag3d.pointer!==event.pointerId)return;
+  if(drag3d.kind==='charge'){
+    const pt=local(viz3d,event);
+    const dx=window.OSCElectricField3D.screenDeltaToWorldDX(pt.x-drag3d.startSvgX,pt.y-drag3d.startSvgY,currentCamState());
+    const input=$(drag3d.control);
+    const nextVal=Math.round(clamp(drag3d.startVal+dx,+input.min,+input.max)*20)/20;
+    if(Number(input.value)!==nextVal){
+      input.value=nextVal;
+      drag3d.moved=true;
+      draw();
+    }
+  }else{
+    const dx=event.clientX-drag3d.startX;
+    const dy=event.clientY-drag3d.startY;
+    camPreset='custom';
+    camYaw=drag3d.baseYaw-dx*0.008;
+    camPitch=clamp(drag3d.basePitch+dy*0.008,-1.25,1.25);
+    syncViewButtons();
+    draw3d();
+  }
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+  viz3d.addEventListener(type,event=>{
+    if(!drag3d||drag3d.pointer!==event.pointerId)return;
+    const finished=drag3d;
+    drag3d=null;
+    viz3d.style.cursor='grab';
+    if(finished.kind==='charge'&&finished.moved){
+      const lbl=finished.control==='a'?'Q1':'Q2';
+      announce3d(`Moved ${lbl} to x = ${fmt(n(finished.control))} m. Charge separation: ${fmt(Math.abs(n('b')-n('a')))} m.`);
+    }
+  });
+}
+
+/* Scoped keyboard navigation inside focused 3D viewport (never traps Tab) */
+viz3d.addEventListener('keydown',event=>{
+  if(!mode3d)return;
+  const key=event.key;
+  if(key==='ArrowLeft'||key==='ArrowRight'){
+    if(event.shiftKey){
+      camPreset='custom';
+      camYaw+=key==='ArrowLeft'?0.14:-0.14;
+      syncViewButtons();draw3d();
+    }else{
+      const pEl=$('p');
+      const next=Math.round(clamp(n('p')+(key==='ArrowLeft'?-0.05:0.05),+pEl.min,+pEl.max)*20)/20;
+      if(Number(pEl.value)!==next){
+        pEl.value=next;
+        draw();
+        announce3d(`Probe moved to x = ${fmt(next)} m.`);
+      }
+    }
+    event.preventDefault();
+  }else if((key==='ArrowUp'||key==='ArrowDown')&&event.shiftKey){
+    const baseP=camPreset==='top'?1.25:camPitch;
+    camPreset='custom';
+    camPitch=clamp(baseP+(key==='ArrowUp'?0.12:-0.12),-1.25,1.25);
+    syncViewButtons();draw3d();
+    event.preventDefault();
+  }else if(key==='a'||key==='A'||key==='d'||key==='D'){
+    camPreset='custom';
+    camYaw+=(key==='a'||key==='A')?0.14:-0.14;
+    syncViewButtons();draw3d();
+    event.preventDefault();
+  }else if(key==='w'||key==='W'||key==='s'||key==='S'){
+    const baseP=camPreset==='top'?1.25:camPitch;
+    camPreset='custom';
+    camPitch=clamp(baseP+((key==='w'||key==='W')?0.12:-0.12),-1.25,1.25);
+    syncViewButtons();draw3d();
+    event.preventDefault();
+  }else if(key==='Home'){
+    applyPreset('iso');
+    event.preventDefault();
+  }
+});
+
+$('view3d').onclick=()=>{mode3d=true;syncViewButtons();draw3d();announce3d('Switched to 3D and 1D graphs view.');};
+$('view2d').onclick=()=>{mode3d=false;syncViewButtons();announce3d('Switched to 2D graphs only view.');};
+$('camIso').onclick=()=>applyPreset('iso');
+$('camTop').onclick=()=>applyPreset('top');
+$('camSide').onclick=()=>applyPreset('side');
+$('camReset').onclick=()=>applyPreset('iso');
+$('showSurface3d').addEventListener('change',()=>{draw3d();announce3d('Potential surface '+($('showSurface3d').checked?'shown.':'hidden.'));});
+$('showField3d').addEventListener('change',()=>{draw3d();announce3d('Base-plane electric field vectors '+($('showField3d').checked?'shown.':'hidden.'));});
+
+document.querySelectorAll('input,select').forEach(e=>{
+  if(e.id==='showSurface3d'||e.id==='showField3d')return;
+  e.addEventListener('input',draw);
+  e.addEventListener('change',draw);
+});
+$('reference').onclick=()=>{for(let [id,v] of Object.entries({q1:1,q2:0,a:0,b:2,p:1,vmax:20,emax:40,scale:'fixed'})){const control=$(id);control.value=v;if(control.type==='range')control.dispatchEvent(new Event('input',{bubbles:true}));}draw();announce3d('Loaded reference configuration: +1 nC at x = 0 m.');};
+syncViewButtons();
+draw();
 </script><script src="lab-common.js" defer></script></html>

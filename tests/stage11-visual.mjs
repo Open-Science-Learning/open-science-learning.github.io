@@ -1170,6 +1170,336 @@ try {
   checks += 3;
   await indCtx.close();
 
+
+  /* ============================================================================
+     Stage 11.5: Electric Field & Potential 3D (electric-field.html)
+     ============================================================================ */
+  const efCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const efPage = await efCtx.newPage();
+  const efErrors = [];
+  efPage.on('pageerror', e => efErrors.push(`pageerror: ${e.message}`));
+  efPage.on('console', m => { if (m.type() === 'error') efErrors.push(`console.error: ${m.text()}`); });
+  await efPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await efPage.addInitScript(() => {
+    window.__efRafCount = 0;
+    const origRaf = window.requestAnimationFrame;
+    window.requestAnimationFrame = function(cb) {
+      window.__efRafCount++;
+      return origRaf.call(window, cb);
+    };
+  });
+
+  await efPage.goto(BASE + 'electric-field.html', { waitUntil: 'domcontentloaded' });
+  await efPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+
+  /* Default 3D + 1D graphs state & preserved 1D contracts */
+  const efInit = await efPage.evaluate(() => {
+    const root = document.querySelector('#viz3d [data-ef3d-mode]');
+    const probeE = document.querySelectorAll('#viz3d [data-ef3d-probe-e]');
+    const invalidCoords = [];
+    for (const el of document.querySelectorAll('#viz3d polygon, #viz3d polyline, #viz3d path, #viz3d line, #viz3d circle')) {
+      for (const attr of ['points', 'd', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r']) {
+        const val = el.getAttribute(attr);
+        if (val && (/NaN|Infinity/i.test(val))) invalidCoords.push(`${el.tagName}.${attr}=${val}`);
+      }
+    }
+    return {
+      mode: root?.getAttribute('data-ef3d-mode'),
+      preset: root?.getAttribute('data-ef3d-preset'),
+      quads: Number(root?.getAttribute('data-ef3d-surface-quads')),
+      arrows: Number(root?.getAttribute('data-ef3d-field-arrows')),
+      probeCount1d: document.querySelectorAll('[data-probe]').length,
+      probeECount3d: probeE.length,
+      probeEx3d: probeE.length ? Number(probeE[0].getAttribute('data-ef3d-ex')) : NaN,
+      result: document.getElementById('result').textContent,
+      invalidCoords
+    };
+  });
+  assert.equal(efInit.mode, '3d', 'electric-field default mode must be 3d');
+  assert.equal(efInit.preset, 'iso', 'electric-field default preset must be iso');
+  assert.ok(efInit.quads > 100, `Expected >100 potential surface quads, got ${efInit.quads}`);
+  assert.ok(efInit.arrows > 20, `Expected >20 base-plane E arrows, got ${efInit.arrows}`);
+  assert.equal(efInit.probeCount1d, 2, '1D graph [data-probe] contract must remain strictly 2');
+  assert.equal(efInit.probeECount3d, 1, 'Dipole midpoint must render 3D probe E arrow');
+  assert.ok(efInit.probeEx3d > 100, 'Dipole midpoint (+5/-5 at ±0.75m) must have positive Ex > 100 N/C');
+  assert.match(efInit.result, /Potential:\s*0\s*V/, 'Dipole midpoint potential must be 0 V');
+  assert.deepEqual(efInit.invalidCoords, [], `Invalid SVG coords in #viz3d: ${efInit.invalidCoords.join(', ')}`);
+  checks += 9;
+
+  if (SAVE_SHOTS) {
+    await efPage.screenshot({ path: 'stage11-screenshots/electric-field-3d-default-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Equal positive charges midpoint: V > 0, E = 0 -> probe E arrow strictly omitted */
+  await efPage.locator('#q2').fill('5');
+  await efPage.locator('#q2').dispatchEvent('input');
+  const efLikeMid = await efPage.evaluate(() => ({
+    probeECount: document.querySelectorAll('#viz3d [data-ef3d-probe-e]').length,
+    hudRight: document.querySelector('#viz3d [data-ef3d-hud-right]')?.textContent || '',
+    result: document.getElementById('result').textContent
+  }));
+  assert.equal(efLikeMid.probeECount, 0, 'Equal positive charges midpoint (E=0) must omit 3D probe E arrow');
+  assert.match(efLikeMid.hudRight, /E = 0 N\/C/, 'HUD must state E = 0 N/C at like-charge midpoint');
+  assert.match(efLikeMid.result, /Electric field:\s*0\s*N\/C/, 'Result must show 0 N/C at like-charge midpoint');
+  checks += 3;
+
+  if (SAVE_SHOTS) {
+    await efPage.screenshot({ path: 'stage11-screenshots/electric-field-3d-like-midpoint-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Singularity at nonzero charge: probe E arrow omitted, undefined reported */
+  await efPage.locator('#p').fill('-0.75');
+  await efPage.locator('#p').dispatchEvent('input');
+  const efSing = await efPage.evaluate(() => ({
+    probeECount: document.querySelectorAll('#viz3d [data-ef3d-probe-e]').length,
+    hudRight: document.querySelector('#viz3d [data-ef3d-hud-right]')?.textContent || '',
+    result: document.getElementById('result').textContent
+  }));
+  assert.equal(efSing.probeECount, 0, 'Singularity must omit 3D probe E arrow');
+  assert.match(efSing.hudRight, /undefined/i);
+  assert.match(efSing.result, /undefined/i);
+  checks += 3;
+
+  /* Coincident opposite charges cancel cleanly (not undefined) */
+  await efPage.evaluate(() => {
+    for (const [id, val] of [['q1', 5], ['q2', -5], ['a', 0], ['b', 0], ['p', 0]]) {
+      const el = document.getElementById(id);
+      el.value = String(val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  const efCancel = await efPage.evaluate(() => ({
+    probeECount: document.querySelectorAll('#viz3d [data-ef3d-probe-e]').length,
+    fieldArrows: document.querySelectorAll('#viz3d [data-ef3d-field-arrow]').length,
+    noteHidden: document.getElementById('calculationNote').hidden,
+    result: document.getElementById('result').textContent
+  }));
+  assert.equal(efCancel.probeECount, 0);
+  assert.equal(efCancel.fieldArrows, 0);
+  assert.equal(efCancel.noteHidden, false, 'Coincident cancellation note must be visible');
+  assert.match(efCancel.result, /Potential:\s*0\s*V/);
+  checks += 4;
+
+  /* Four-quadrant direction check: away from +Q and toward -Q */
+  for (const [qSign, expectedSign] of [[5, 1], [-5, -1]]) {
+    await efPage.evaluate((qv) => {
+      for (const [id, val] of [['q1', qv], ['q2', 0], ['a', 0], ['b', 2], ['p', 1]]) {
+        const el = document.getElementById(id);
+        el.value = String(val);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }, qSign);
+    const quadCheck = await efPage.evaluate(() => {
+      const arrows = [...document.querySelectorAll('#viz3d [data-ef3d-field-arrow]')];
+      const quads = { pp: 0, np: 0, nn: 0, pn: 0 };
+      let wrongSign = 0;
+      for (const a of arrows) {
+        const gx = Number(a.getAttribute('data-ef3d-gx'));
+        const gz = Number(a.getAttribute('data-ef3d-gz'));
+        const ex = Number(a.getAttribute('data-ef3d-ex'));
+        const ez = Number(a.getAttribute('data-ef3d-ez'));
+        if (gx === 0 || gz === 0) continue;
+        const radial = gx * ex + gz * ez;
+        if (gx > 0 && gz > 0) quads.pp++;
+        else if (gx < 0 && gz > 0) quads.np++;
+        else if (gx < 0 && gz < 0) quads.nn++;
+        else if (gx > 0 && gz < 0) quads.pn++;
+        if (radial === 0) wrongSign++;
+      }
+      const dots = arrows
+        .map(a => {
+          const gx = Number(a.getAttribute('data-ef3d-gx'));
+          const gz = Number(a.getAttribute('data-ef3d-gz'));
+          const ex = Number(a.getAttribute('data-ef3d-ex'));
+          const ez = Number(a.getAttribute('data-ef3d-ez'));
+          return gx * ex + gz * ez;
+        });
+      return { quads, dots };
+    });
+    assert.ok(quadCheck.quads.pp > 0 && quadCheck.quads.np > 0 && quadCheck.quads.nn > 0 && quadCheck.quads.pn > 0, `All 4 quadrants must have E arrows for q=${qSign}`);
+    assert.ok(quadCheck.dots.every(d => expectedSign > 0 ? d > 0 : d < 0), `All E arrows must point ${expectedSign > 0 ? 'away from +Q' : 'toward -Q'}`);
+    checks += 2;
+  }
+
+  /* Restore default dipole for camera presets, orbit, drag, fallback & screenshots */
+  await efPage.evaluate(() => {
+    for (const [id, val] of [['q1', 5], ['q2', -5], ['a', -0.75], ['b', 0.75], ['p', 0], ['vmax', 100], ['emax', 200]]) {
+      const el = document.getElementById(id);
+      el.value = String(val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  const dipoleBeforeCam = await efPage.evaluate(() => ({
+    a: document.getElementById('a').value,
+    b: document.getElementById('b').value,
+    p: document.getElementById('p').value,
+    result: document.getElementById('result').textContent
+  }));
+
+  /* Camera presets: Top view (exact pi/2), Side view (pitch=0), Reset view */
+  await efPage.locator('#camTop').click();
+  const efTop = await efPage.evaluate(() => {
+    const root = document.querySelector('#viz3d [data-ef3d-mode]');
+    return {
+      preset: root.getAttribute('data-ef3d-preset'),
+      pitch: Number(root.getAttribute('data-cam-pitch')),
+      result: document.getElementById('result').textContent
+    };
+  });
+  assert.equal(efTop.preset, 'top');
+  assert.ok(Math.abs(efTop.pitch - Math.PI / 2) < 1e-3, `Top view must use exact pi/2 pitch, got ${efTop.pitch}`);
+  assert.equal(efTop.result, dipoleBeforeCam.result);
+  checks += 3;
+  if (SAVE_SHOTS) {
+    await efPage.screenshot({ path: 'stage11-screenshots/electric-field-3d-top-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  await efPage.locator('#camSide').click();
+  const efSide = await efPage.evaluate(() => {
+    const root = document.querySelector('#viz3d [data-ef3d-mode]');
+    return {
+      preset: root.getAttribute('data-ef3d-preset'),
+      pitch: Number(root.getAttribute('data-cam-pitch')),
+      yaw: Number(root.getAttribute('data-cam-yaw')),
+      result: document.getElementById('result').textContent
+    };
+  });
+  assert.equal(efSide.preset, 'side');
+  assert.ok(Math.abs(efSide.pitch) < 1e-3);
+  assert.ok(Math.abs(efSide.yaw) < 1e-3);
+  assert.equal(efSide.result, dipoleBeforeCam.result);
+  checks += 4;
+  if (SAVE_SHOTS) {
+    await efPage.screenshot({ path: 'stage11-screenshots/electric-field-3d-side-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  await efPage.locator('#camReset').click();
+
+  /* Orbiting background does not alter charges, probe, or physical readings */
+  const vizBox = await efPage.locator('#viz3d').boundingBox();
+  const beforeOrbitYaw = await efPage.evaluate(() => Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-cam-yaw')));
+  await efPage.mouse.move(vizBox.x + 60, vizBox.y + 60);
+  await efPage.mouse.down();
+  await efPage.mouse.move(vizBox.x + 140, vizBox.y + 85, { steps: 5 });
+  await efPage.mouse.up();
+  const afterOrbit = await efPage.evaluate(() => ({
+    yaw: Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-cam-yaw')),
+    a: document.getElementById('a').value,
+    b: document.getElementById('b').value,
+    p: document.getElementById('p').value,
+    result: document.getElementById('result').textContent
+  }));
+  assert.ok(Math.abs(afterOrbit.yaw - beforeOrbitYaw) > 0.1, 'Background drag must orbit camera yaw');
+  assert.equal(afterOrbit.a, dipoleBeforeCam.a);
+  assert.equal(afterOrbit.b, dipoleBeforeCam.b);
+  assert.equal(afterOrbit.p, dipoleBeforeCam.p);
+  assert.equal(afterOrbit.result, dipoleBeforeCam.result);
+  checks += 5;
+
+  await efPage.locator('#camReset').click();
+
+  /* Direct 3D charge drag: moves Q1, preserves Q2, updates separation,
+     and does NOT announce intermediate drag positions in #ef3dStatus until release */
+  await efPage.evaluate(() => { document.getElementById('ef3dStatus').textContent = 'BASELINE'; });
+  const q1Box = await efPage.locator('#viz3d [data-ef3d-drag="a"]').boundingBox();
+  const bBeforeDrag = await efPage.evaluate(() => document.getElementById('b').value);
+  await efPage.mouse.move(q1Box.x + q1Box.width / 2, q1Box.y + q1Box.height / 2);
+  await efPage.mouse.down();
+  await efPage.mouse.move(q1Box.x + q1Box.width / 2 - 55, q1Box.y + q1Box.height / 2, { steps: 6 });
+  const efMidDrag = await efPage.evaluate(() => ({
+    a: Number(document.getElementById('a').value),
+    b: document.getElementById('b').value,
+    sep: document.getElementById('separation').textContent,
+    status: document.getElementById('ef3dStatus').textContent
+  }));
+  assert.ok(efMidDrag.a < -0.8, `Dragging Q1 left must move #a more negative, got ${efMidDrag.a}`);
+  assert.equal(efMidDrag.b, bBeforeDrag, 'Dragging Q1 must preserve Q2 position');
+  assert.equal(efMidDrag.status, 'BASELINE', 'Live status must NOT announce every intermediate drag position');
+  await efPage.mouse.up();
+  const afterDragStatus = await efPage.evaluate(() => document.getElementById('ef3dStatus').textContent);
+  assert.match(afterDragStatus, /Moved Q1 to x =/, 'Live status must announce final charge position on release');
+  checks += 4;
+
+  /* Overlay toggles & 3D <-> 2D fallback invariance */
+  const resBeforeToggles = await efPage.evaluate(() => document.getElementById('result').textContent);
+  await efPage.locator('#showSurface3d').uncheck();
+  assert.equal(await efPage.evaluate(() => Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-ef3d-surface-quads'))), 0);
+  assert.equal(await efPage.evaluate(() => document.getElementById('result').textContent), resBeforeToggles);
+  await efPage.locator('#showSurface3d').check();
+
+  await efPage.locator('#showField3d').uncheck();
+  assert.equal(await efPage.evaluate(() => Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-ef3d-field-arrows'))), 0);
+  assert.equal(await efPage.evaluate(() => document.getElementById('result').textContent), resBeforeToggles);
+  await efPage.locator('#showField3d').check();
+
+  await efPage.locator('#view2d').click();
+  const ef2dState = await efPage.evaluate(() => ({
+    vizHidden: document.getElementById('viz3d').hidden,
+    camHidden: document.getElementById('camGroup').hidden,
+    overlayHidden: document.getElementById('efOverlayBar').hidden,
+    probeCount1d: document.querySelectorAll('[data-probe]').length,
+    result: document.getElementById('result').textContent
+  }));
+  assert.equal(ef2dState.vizHidden, true);
+  assert.equal(ef2dState.camHidden, true);
+  assert.equal(ef2dState.overlayHidden, true);
+  assert.equal(ef2dState.probeCount1d, 2);
+  assert.equal(ef2dState.result, resBeforeToggles);
+  checks += 9;
+  if (SAVE_SHOTS) {
+    await efPage.screenshot({ path: 'stage11-screenshots/electric-field-2d-fallback-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await efPage.locator('#view3d').click();
+
+  /* Keyboard probe control on #viz3d + falsifiable Tab focus exit */
+  await efPage.locator('#viz3d').focus();
+  const pBeforeKey = await efPage.evaluate(() => Number(document.getElementById('p').value));
+  await efPage.keyboard.press('ArrowRight');
+  const pAfterRight = await efPage.evaluate(() => Number(document.getElementById('p').value));
+  assert.ok(Math.abs(pAfterRight - (pBeforeKey + 0.05)) < 1e-6, 'ArrowRight on #viz3d must move probe +0.05 m');
+  await efPage.keyboard.press('ArrowLeft');
+  const pAfterLeft = await efPage.evaluate(() => Number(document.getElementById('p').value));
+  assert.ok(Math.abs(pAfterLeft - pBeforeKey) < 1e-6, 'ArrowLeft on #viz3d must return probe');
+  await efPage.keyboard.press('Tab');
+  const afterTabId = await efPage.evaluate(() => document.activeElement?.id || '');
+  assert.notEqual(afterTabId, 'viz3d', 'Tab from #viz3d must exit focus cleanly');
+  checks += 3;
+
+  /* Strictly event-driven: 0 requestAnimationFrame calls */
+  await efPage.waitForTimeout(250);
+  const efRaf = await efPage.evaluate(() => window.__efRafCount);
+  assert.equal(efRaf, 0, `electric-field.html must execute 0 requestAnimationFrame calls, got ${efRaf}`);
+  checks++;
+
+  /* Responsive 3-viewport verification (1440 / 768 / 390 px) */
+  await efPage.evaluate(() => {
+    for (const [id, val] of [['q1', 5], ['q2', -5], ['a', -0.75], ['b', 0.75], ['p', 0]]) {
+      const el = document.getElementById(id);
+      el.value = String(val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  const efViewports = new Set();
+  for (const vp of [{ width: 1440, height: 900, tag: '1440' }, { width: 768, height: 1024, tag: '768' }, { width: 390, height: 844, tag: '390' }]) {
+    await efPage.setViewportSize({ width: vp.width, height: vp.height });
+    const lay = await efPage.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      vizWidth: document.getElementById('viz3d').getBoundingClientRect().width
+    }));
+    assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `electric-field overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
+    assert.ok(lay.vizWidth > 260, `electric-field #viz3d too narrow at ${vp.width}px`);
+    efViewports.add(vp.width);
+    checks += 2;
+    if (SAVE_SHOTS && vp.width !== 1440) {
+      await efPage.screenshot({ path: `stage11-screenshots/electric-field-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
+    }
+  }
+  assert.equal(efViewports.size, 3, 'All 3 viewports (1440, 768, 390) must be verified for electric-field');
+  assert.deepEqual(efErrors, [], `electric-field runtime errors: ${efErrors.join('; ')}`);
+  checks += 2;
+  await efCtx.close();
+
 console.log(`PASS stage11-visual (${BROWSER_NAME}): ${checks} assertions passed across ${verifiedViewports.size}/3 viewports.`);
 } finally {
   await browser.close();
