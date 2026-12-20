@@ -2096,7 +2096,10 @@ try {
   assert.equal(mgInit.tabindex, '0', '3D #rings must have tabindex="0"');
   assert.equal(mgInit.describedby, 'rings-kb-hint');
   assert.equal(mgInit.has3dClass, true);
-  assert.equal(mgInit.touchAction, 'none', '3D #rings must scope touch-action: none');
+  assert.notEqual(mgInit.touchAction, 'none', '3D #rings must NEVER use touch-action: none (must preserve pinch-to-zoom)');
+  if (BROWSER_NAME !== 'webkit') {
+    assert.equal(mgInit.touchAction, 'pinch-zoom', '3D #rings must scope touch-action: pinch-zoom');
+  }
   checks += 8;
   await assertMgVisualGeometry('3d-iso-default');
   if (SAVE_SHOTS) {
@@ -2272,7 +2275,7 @@ try {
   assert.equal(aria2d.roledesc, null, '2D #rings must remove aria-roledescription');
   assert.equal(aria2d.describedby, null, '2D #rings must remove aria-describedby');
   assert.equal(aria2d.has3dClass, false, '2D #rings must remove s7-3d-active');
-  assert.notEqual(aria2d.touchAction, 'none', '2D #rings must restore ordinary page scrolling');
+  assert.equal(aria2d.touchAction, 'auto', '2D #rings must restore ordinary page scrolling (touch-action: auto)');
   assert.equal(aria2d.camGroupHidden, true, '2D mode must hide 3D camera presets');
   checks += 9;
 
@@ -2411,6 +2414,55 @@ try {
       await mgPage.screenshot({ path: `stage11-screenshots/motors-generators-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
     }
   }
+  /* Multi-touch pinch-to-zoom cancellation at 390px: second touch finger cancels active orbit cleanly */
+  await mgPage.setViewportSize({ width: 390, height: 844 });
+  const pinchRes = await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    const r = svg.getBoundingClientRect();
+    const x0 = r.left + r.width * 0.5, y0 = r.top + r.height * 0.5;
+    const beforeYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0, clientY: y0, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0 + 45, clientY: y0 + 8, bubbles: true }));
+    const afterSingleYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    /* Second finger arrives for pinch-to-zoom */
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 42, isPrimary: false, pointerType: 'touch', clientX: x0 - 30, clientY: y0 - 20, bubbles: true }));
+    const orbitingDuringPinch = svg.classList.contains('s7-orbiting');
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0 + 120, clientY: y0 + 35, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 42, isPrimary: false, pointerType: 'touch', clientX: x0 - 90, clientY: y0 - 40, bubbles: true }));
+    const yawAfterPinchMove = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0 + 120, clientY: y0 + 35, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 42, isPrimary: false, pointerType: 'touch', clientX: x0 - 90, clientY: y0 - 40, bubbles: true }));
+    /* Verify single-finger orbit works again after pinch finishes */
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 43, isPrimary: true, pointerType: 'touch', clientX: x0, clientY: y0, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 43, isPrimary: true, pointerType: 'touch', clientX: x0 - 50, clientY: y0, bubbles: true }));
+    const yawAfterResume = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 43, isPrimary: true, pointerType: 'touch', clientX: x0 - 50, clientY: y0, bubbles: true }));
+    return { beforeYaw, afterSingleYaw, orbitingDuringPinch, yawAfterPinchMove, yawAfterResume };
+  });
+  assert.ok(Math.abs(pinchRes.afterSingleYaw - pinchRes.beforeYaw) > 0.1, 'Single-finger touch drag must orbit camera before pinch');
+  assert.equal(pinchRes.orbitingDuringPinch, false, 'Second touch pointer must cancel active orbit for pinch-to-zoom');
+  assert.ok(Math.abs(pinchRes.yawAfterPinchMove - pinchRes.afterSingleYaw) < 1e-6, 'Pinch pointermove must not orbit camera');
+  assert.ok(Math.abs(pinchRes.yawAfterResume - pinchRes.yawAfterPinchMove) > 0.1, 'Single-finger orbit must resume cleanly after pinch ends');
+  checks += 4;
+
+  /* 2D end-on mobile layout & visual evidence at 390px */
+  await mgPage.locator('#view2d').click();
+  await mgPage.locator('#angle').fill('90');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const lay2d390 = await mgPage.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    svgWidth: document.getElementById('rings').getBoundingClientRect().width,
+    touchAction: getComputedStyle(document.getElementById('rings')).touchAction
+  }));
+  assert.ok(lay2d390.scrollWidth <= lay2d390.innerWidth + 1, `2D mobile overflow at 390px: ${lay2d390.scrollWidth} > ${lay2d390.innerWidth}`);
+  assert.ok(lay2d390.svgWidth > 260, `2D #rings too narrow at 390px: ${lay2d390.svgWidth}`);
+  assert.equal(lay2d390.touchAction, 'auto', '2D #rings at 390px must have touch-action: auto');
+  checks += 3;
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-390.png', fullPage: true, animations: 'disabled' });
+  }
+
   assert.equal(mgViewports.size, 3, 'All 3 viewports (1440, 768, 390) must be verified for motors-generators.html');
   assert.deepEqual(mgErrors, [], `motors-generators.html runtime errors: ${mgErrors.join('; ')}`);
   checks += 2;

@@ -265,23 +265,30 @@
     frame = requestAnimationFrame(animate);
   }
 
-  /* Pointer Events ONLY for 3D camera orbit */
+  /* Pointer Events ONLY for 3D camera orbit (preserves two-finger pinch-to-zoom) */
   let dragStart = null;
+  const activeTouchIds = new Set();
 
   function endOrbit(e) {
+    if (e && e.pointerType === 'touch') activeTouchIds.delete(e.pointerId);
     if (!dragStart) return;
     const pid = dragStart.pointerId;
     dragStart = null;
     ringsEl.classList.remove('s7-orbiting');
-    if (e && e.pointerId === pid && ringsEl.hasPointerCapture && ringsEl.hasPointerCapture(pid)) {
-      try { ringsEl.releasePointerCapture(pid); } catch (_) { /* ignore */ }
-    } else if (!e && ringsEl.hasPointerCapture && ringsEl.hasPointerCapture(pid)) {
+    if (ringsEl.hasPointerCapture && ringsEl.hasPointerCapture(pid)) {
       try { ringsEl.releasePointerCapture(pid); } catch (_) { /* ignore */ }
     }
   }
 
   ringsEl.addEventListener('pointerdown', e => {
     if (viewMode !== '3d') return;
+    if (e.pointerType === 'touch') {
+      activeTouchIds.add(e.pointerId);
+      if (activeTouchIds.size > 1) {
+        endOrbit();
+        return;
+      }
+    }
     if (!e.isPrimary) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     dragStart = {
@@ -298,6 +305,10 @@
   });
 
   ringsEl.addEventListener('pointermove', e => {
+    if (activeTouchIds.size > 1) {
+      endOrbit();
+      return;
+    }
     if (!dragStart || e.pointerId !== dragStart.pointerId) return;
     if (viewMode !== '3d') {
       endOrbit(e);

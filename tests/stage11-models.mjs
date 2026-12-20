@@ -966,7 +966,7 @@ assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(mg3dJs), 'Stage 11.7 must not req
 assert.ok(!/requestAnimationFrame/.test(mg3dJs), 'motors-generators-3d.js must have 0 requestAnimationFrame');
 assert.ok(!/touchstart|touchmove/.test(mgJs), 'motors-generators.js must remove legacy touchstart/touchmove listeners');
 assert.ok(!/label,a,svg\{touch-action:manipulation\}/.test(mgHtml), 'motors-generators.html must remove global svg from touch-action:manipulation');
-assert.ok(mgHtml.includes('#rings.s7-3d-active{touch-action:none'), 'motors-generators.html must scope touch-action:none to #rings.s7-3d-active');
+assert.ok(mgHtml.includes('#rings.s7-3d-active{touch-action:pinch-zoom'), 'motors-generators.html must scope touch-action:pinch-zoom to #rings.s7-3d-active');
 checks += 9;
 
 for (const id of ['rings', 'view3d', 'view2d', 'mg3dCamGroup', 'camIso', 'camEnd', 'camTop', 'reset-view', 'rings-kb-hint', 'play', 'nudge', 'playback', 'waveforms', 'machine-status', 'angle', 'field', 'turns', 'coil-area', 'current', 'polarity', 'omega']) {
