@@ -1434,18 +1434,20 @@ try {
 
   await efPage.locator('#view2d').click();
   const ef2dState = await efPage.evaluate(() => ({
-    vizHidden: document.getElementById('viz3d').hidden,
+    vizHidden: document.getElementById('viz3d').hasAttribute('hidden'),
+    vizDisplay: getComputedStyle(document.getElementById('viz3d')).display,
     camHidden: document.getElementById('camGroup').hidden,
     overlayHidden: document.getElementById('efOverlayBar').hidden,
     probeCount1d: document.querySelectorAll('[data-probe]').length,
     result: document.getElementById('result').textContent
   }));
   assert.equal(ef2dState.vizHidden, true);
+  assert.equal(ef2dState.vizDisplay, 'none', '2D fallback must hide #viz3d in rendered layout');
   assert.equal(ef2dState.camHidden, true);
   assert.equal(ef2dState.overlayHidden, true);
   assert.equal(ef2dState.probeCount1d, 2);
   assert.equal(ef2dState.result, resBeforeToggles);
-  checks += 9;
+  checks += 10;
   if (SAVE_SHOTS) {
     await efPage.screenshot({ path: 'stage11-screenshots/electric-field-2d-fallback-1440.png', fullPage: true, animations: 'disabled' });
   }

@@ -147,7 +147,8 @@ return lim;
 function syncViewButtons(){
   $('view3d').setAttribute('aria-pressed',String(mode3d));
   $('view2d').setAttribute('aria-pressed',String(!mode3d));
-  viz3d.hidden=!mode3d;
+  viz3d.toggleAttribute('hidden',!mode3d);
+  viz3d.style.display=mode3d?'block':'none';
   $('viz3dHint').hidden=!mode3d;
   $('camGroup').hidden=!mode3d;
   $('efOverlayBar').hidden=!mode3d;
