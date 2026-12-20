@@ -4,7 +4,7 @@
 - **Trigger:** Two distinct WebKit failures observed during Stage 14A closure verification (Run `#50682692090` on PR #68, plus earlier intermittent WebKit/Firefox `NetworkError` occurrences):
   1. `first-law.html` intermittent runtime `NetworkError: A network error occurred.` across `tests/browser-checks.mjs` and `tests/science-browser.mjs`.
   2. `induction.html` intermittent `Pointer pause acknowledgement at 390` (`'Pause playback'` vs `'Resume playback'`) in `tests/browser-checks.mjs`.
-- **Branch:** `ci/webkit-reliability` branched from verified `main` (`ae566411bbd7643fd0794a95f21cd4b548296ef4`). PR #68 remains open and Stage 14B remains gated until this workstream is certified and merged.
+- **Branch:** `ci/webkit-reliability` (PR #69) branched from verified `main` (`ae566411bbd7643fd0794a95f21cd4b548296ef4`). PR #68 remains open and Stage 14B remains gated until this workstream is certified and merged.
 
 ## 2. Verified Root Causes (`E1-SOURCE`)
 
@@ -26,7 +26,13 @@
   - Runs **36 consecutive WebKit pause/resume cycles** (3 at `1280 px`, 3 at `768 px`, and **30 consecutive runs at `390 px`**) plus 9 cycles each on Chromium and Firefox, asserting `Text` node stability across animation frames, full `pointerdown`/`pointerup`/`click` firing, label + `frozen` state transitions, and zero runtime errors.
 
 ## 4. Certification Evidence (R5)
-- **`E1-SOURCE`:** Verified across `induction.html`, `tests/test-network.mjs`, `tests/browser-checks.mjs`, `tests/science-browser.mjs`, `tests/webkit-reliability.mjs`, and `.github/workflows/lab-checks.yml`. Zero scientific assertions removed or weakened.
-- **`E2-AUTO`:** Syntax checks (`node --check`) and existing model suites (`stage11-models.mjs`, `stage14a-models.mjs`) verified locally.
-- **`E3-BROWSER` & `E4-VISUAL`:** Pending 3-engine CI run and visual inspection of `webkit-reliability-screenshots-webkit` (`first-law.html` and `induction.html` at `1280 / 768 / 390 px`).
+- **`E1-SOURCE`:** Verified across `induction.html`, `tests/test-network.mjs`, `tests/browser-checks.mjs`, `tests/science-browser.mjs`, `tests/webkit-reliability.mjs`, and `.github/workflows/lab-checks.yml`. Zero scientific assertions removed or weakened; zero retries added.
+- **`E2-AUTO`:** Local verification passed (`node --check` across all four `.mjs` files; `stage14a-models`: 53 assertions; `stage11-models`: 50,300 assertions).
+- **`E3-BROWSER` (Implementation commit `99629e5423b49af1d6a937e0ff24685aacbc087d`, CI Run `#50687091488`, attempt 1):**
+  - **Chromium** (Job `156405563727`): Passed (`webkit-reliability`: 9 induction runs, 102 assertions; `stage14a-browser`: 138 assertions; full `browser-checks.mjs` and 49/49 `science-browser.mjs` passed).
+  - **Firefox** (Job `156405563621`): Passed (`webkit-reliability`: 9 induction runs, 102 assertions; `stage14a-browser`: 138 assertions; full `browser-checks.mjs` and 49/49 `science-browser.mjs` passed).
+  - **WebKit** (Job `156405563747`): Passed (`webkit-reliability`: **36/36 consecutive induction pause/resume runs**, 318 assertions, zero failures; `stage14a-browser`: 138 assertions; full `browser-checks.mjs` including `first-law.html` and `induction.html` at `1280 / 768 / 390 px` and 49/49 `science-browser.mjs` passed on attempt 1).
+- **`E4-VISUAL` (Artifact `17390542546`, `webkit-reliability-screenshots-webkit`, 6/6 PNGs inspected directly):**
+  - `first-law-webkit-1280.png`, `first-law-webkit-768.png`, `first-law-webkit-390.png`: Video walkthrough container preserves its 16:9 geometry and rounded framing across all three viewports under third-party network isolation, with clean caption/link wrapping (`Watch the walkthrough on YouTube`), `Restore default settings`, and footer controls.
+  - `induction-webkit-1280.png`, `induction-webkit-768.png`, `induction-webkit-390.png`: Sliders, numeric inputs, playback controls (`Pause magnet`, `Pause playback`, `Restart experiment`, `Reset position & graph`, `Clear graph`), and live EMF readout render cleanly without clipping or overlap across all three viewports.
 - **`E5-DEVICE`:** Physical touch devices unavailable in this environment; browser emulation only.
