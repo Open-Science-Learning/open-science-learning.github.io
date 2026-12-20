@@ -1354,6 +1354,33 @@ try {
     await efPage.screenshot({ path: 'stage11-screenshots/electric-field-3d-top-1440.png', fullPage: true, animations: 'disabled' });
   }
 
+  /* Horizontal-only orbit from Top View must change yaw while preserving exact pi/2 pitch;
+     deliberate vertical drag must transition pitch away from pi/2 */
+  const topBox = await efPage.locator('#viz3d').boundingBox();
+  await efPage.mouse.move(topBox.x + 80, topBox.y + 80);
+  await efPage.mouse.down();
+  await efPage.mouse.move(topBox.x + 170, topBox.y + 80, { steps: 5 });
+  await efPage.mouse.up();
+  const afterTopHoriz = await efPage.evaluate(() => {
+    const root = document.querySelector('#viz3d [data-ef3d-mode]');
+    return {
+      yaw: Number(root.getAttribute('data-cam-yaw')),
+      pitch: Number(root.getAttribute('data-cam-pitch')),
+      result: document.getElementById('result').textContent
+    };
+  });
+  assert.ok(Math.abs(afterTopHoriz.yaw) > 0.1, `Horizontal drag from Top View must change yaw, got ${afterTopHoriz.yaw}`);
+  assert.ok(Math.abs(afterTopHoriz.pitch - Math.PI / 2) < 1e-3, `Horizontal drag from Top View must preserve exact pi/2 pitch, got ${afterTopHoriz.pitch}`);
+  assert.equal(afterTopHoriz.result, dipoleBeforeCam.result);
+
+  await efPage.mouse.move(topBox.x + 80, topBox.y + 120);
+  await efPage.mouse.down();
+  await efPage.mouse.move(topBox.x + 80, topBox.y + 60, { steps: 5 });
+  await efPage.mouse.up();
+  const afterTopVert = await efPage.evaluate(() => Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-cam-pitch')));
+  assert.ok(afterTopVert < 1.3, `Vertical drag from Top View must transition pitch away from pi/2, got ${afterTopVert}`);
+  checks += 4;
+
   await efPage.locator('#camSide').click();
   const efSide = await efPage.evaluate(() => {
     const root = document.querySelector('#viz3d [data-ef3d-mode]');

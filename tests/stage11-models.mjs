@@ -622,6 +622,39 @@ near(topRxU[2], topCam.w[2], 1e-12, 'Top view (right x up)_z = w_z');
 /* Verify shared lab-3d.js clamp remains unchanged */
 near(D.createCamera({ pitch: Math.PI / 2 }).pitch, 1.25, 1e-12, 'Shared lab-3d.js pitch clamp must remain 1.25');
 
+/* 18b. Rotated top-down camera basis orthonormality (horizontal orbit from Top View) */
+for (let yawDeg = -180; yawDeg <= 180; yawDeg += 30) {
+  const cTop = EF3D.buildCamera({ preset: 'custom', yaw: yawDeg * D.DEG, pitch: Math.PI / 2 });
+  near(cTop.pitch, Math.PI / 2, 1e-12, `Rotated top pitch at yaw=${yawDeg}`);
+  near(D.len(cTop.right), 1, 1e-12, `Rotated top |right| at yaw=${yawDeg}`);
+  near(D.len(cTop.up), 1, 1e-12, `Rotated top |up| at yaw=${yawDeg}`);
+  near(D.dot(cTop.right, cTop.up), 0, 1e-12, `Rotated top right.up at yaw=${yawDeg}`);
+  const rxu = D.cross(cTop.right, cTop.up);
+  near(rxu[0], 0, 1e-12, `Rotated top (r x u)_x at yaw=${yawDeg}`);
+  near(rxu[1], 1, 1e-12, `Rotated top (r x u)_y at yaw=${yawDeg}`);
+  near(rxu[2], 0, 1e-12, `Rotated top (r x u)_z at yaw=${yawDeg}`);
+}
+
+/* 18c. Combined-potential clipping contours |V(x, z)| = vLim */
+const dipCharges = [[-0.75, 0, 0, 5], [0.75, 0, 0, -5]];
+const dipContours = EF3D.clipContourSegments(dipCharges, 100, K_COUL);
+assert.equal(dipContours.length, 2, 'Dipole at ±100 V must produce 2 closed clipping contours');
+checks++;
+for (const poly of dipContours) {
+  assert.ok(poly.points.length >= 20, 'Each clipping contour must sample >= 20 points');
+  checks++;
+  for (const [rx, rz] of poly.points) {
+    const vr = M.electricField3D([rx, 0, rz], dipCharges, K_COUL).V;
+    near(vr, poly.sgn * 100, 1e-2, `Combined potential on clipping contour (${rx.toFixed(3)},${rz.toFixed(3)})`);
+  }
+}
+/* Non-circularity check: on Q1 (+5 nC at -0.75), inner radius toward Q2 (+x) is strictly smaller than outer radius (-x) */
+const q1Poly = dipContours.find(c => c.sgn > 0);
+const rInner = Math.max(...q1Poly.points.map(([rx]) => rx)) - (-0.75);
+const rOuter = (-0.75) - Math.min(...q1Poly.points.map(([rx]) => rx));
+assert.ok(rInner < rOuter - 0.03, `Combined-potential contour must be pulled inward toward Q2: rInner=${rInner}, rOuter=${rOuter}`);
+checks++;
+
 /* 19. Static hygiene for Stage 11.5 electric-field.html & electric-field-3d.js */
 const efHtml = readFileSync('electric-field.html', 'utf8');
 const efJs = readFileSync('electric-field-3d.js', 'utf8');

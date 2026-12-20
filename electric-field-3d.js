@@ -31,13 +31,18 @@ function fmtNum(v){
 }
 
 /* Dedicated camera builder: uses an exact right-handed orthonormal top-down basis
-   for the Top view preset (without altering lab-3d.js pitch clamp for other labs),
-   and delegates all other angles to window.OSC3D.createCamera. */
+   for the Top view preset and horizontal-only orbits at pitch = pi/2 (without altering
+   lab-3d.js pitch clamp for other labs), delegating all other angles to OSC3D.createCamera. */
+function isTopPitch(state){
+  return state.preset==='top'||(Number.isFinite(state.pitch)&&Math.abs(state.pitch-Math.PI/2)<1e-6);
+}
 function buildCamera(state){
   const D=window.OSC3D;
-  if(state.preset==='top'){
+  if(isTopPitch(state)){
+    const yaw=Number.isFinite(state.yaw)?state.yaw:0;
+    const cyaw=Math.cos(yaw),syaw=Math.sin(yaw);
     return Object.freeze({
-      yaw:0,
+      yaw,
       pitch:Math.PI/2,
       distance:state.distance??PRESETS.top.distance,
       focal:state.focal??PRESETS.top.focal,
@@ -45,8 +50,8 @@ function buildCamera(state){
       cy:PRESETS.top.cy,
       target:PRESETS.top.target.slice(),
       minDepth:0.5,
-      right:[1,0,0],
-      up:[0,0,-1],
+      right:[cyaw,0,-syaw],
+      up:[-syaw,0,-cyaw],
       w:[0,1,0]
     });
   }
@@ -129,6 +134,68 @@ function screenDeltaToWorldDX(deltaSvgX,deltaSvgY,state){
   const v2=vx*vx+vy*vy;
   if(v2<1e-6)return 0;
   return (deltaSvgX*vx+deltaSvgY*vy)/v2;
+}
+
+/* Compute combined-potential clipping contour polylines where sgn * V(x, 0, z) = vLim
+   around each nonzero charge using radial ray-marching + bisection on OSCModels.electricField3D. */
+function clipContourSegments(rawCharges,vLim,K=K_DEFAULT){
+  const M=window.OSCModels;
+  if(!M||!M.electricField3D)return [];
+  const active=mergeActiveCharges(rawCharges);
+  const out=[];
+  const segs=40;
+  for(const [cx,cy,cz,cq] of active){
+    const sgn=Math.sign(cq);
+    const radialPts=[];
+    for(let k=0;k<segs;k++){
+      const th=2*Math.PI*k/segs;
+      const ux=Math.cos(th),uz=Math.sin(th);
+      const rStart=0.04;
+      const v0=M.electricField3D([cx+rStart*ux,0,cz+rStart*uz],rawCharges,K).V;
+      if(!Number.isFinite(v0)||sgn*v0<=vLim){radialPts.push(null);continue;}
+      let rLo=rStart,rHi=null;
+      const maxSteps=90,step=0.05;
+      for(let st=1;st<=maxSteps;st++){
+        const rTry=rStart+st*step;
+        const tx=cx+rTry*ux,tz=cz+rTry*uz;
+        if(tx<-4||tx>4||tz<-2||tz>2)break;
+        const vr=M.electricField3D([tx,0,tz],rawCharges,K).V;
+        if(!Number.isFinite(vr))break;
+        if(sgn*vr<=vLim){rHi=rTry;break;}
+        rLo=rTry;
+      }
+      if(rHi===null){radialPts.push(null);continue;}
+      for(let it=0;it<26;it++){
+        const rm=(rLo+rHi)/2;
+        const vm=M.electricField3D([cx+rm*ux,0,cz+rm*uz],rawCharges,K).V;
+        if(Number.isFinite(vm)&&sgn*vm>vLim)rLo=rm;else rHi=rm;
+      }
+      const rSol=(rLo+rHi)/2;
+      const sx=cx+rSol*ux,sz=cz+rSol*uz;
+      if(sx>=-4&&sx<=4&&sz>=-2&&sz<=2){
+        radialPts.push([sx,sz]);
+      }else{
+        radialPts.push(null);
+      }
+    }
+    /* Split into contiguous open/closed runs so no chord crosses out-of-domain gaps */
+    let run=[];
+    const runs=[];
+    for(const pt of radialPts){
+      if(pt){run.push(pt);}else if(run.length){runs.push(run);run=[];}
+    }
+    if(run.length)runs.push(run);
+    if(runs.length===1&&radialPts.every(Boolean)){
+      runs[0].push(runs[0][0]);
+    }else if(runs.length>1&&radialPts[0]&&radialPts[radialPts.length-1]){
+      const last=runs.pop();
+      runs[0]=last.concat(runs[0]);
+    }
+    for(const r of runs){
+      if(r.length>=3)out.push({sgn,points:r});
+    }
+  }
+  return out;
 }
 
 function render(svg,state){
@@ -275,7 +342,7 @@ function render(svg,state){
       },'V = 0');
     }
     /* Vertical V-axis scale bar at left edge (-4, y, 0) - omitted in Top view where y is along line of sight */
-    if(preset!=='top'){
+    if(!isTopPitch(state)){
       const vTop=P([-4,H_SURF,0]),vBot=P([-4,-H_SURF,0]);
       el(refGroup,'line',{
         x1:vTop.x.toFixed(2),y1:vTop.y.toFixed(2),x2:vBot.x.toFixed(2),y2:vBot.y.toFixed(2),
@@ -345,18 +412,12 @@ function render(svg,state){
       surfaceQuadCount++;
     }
 
-    /* Clipping / exclusion boundary rings around nonzero charges where |V| exceeds vLim */
-    for(const [cx,cy,cz,cq] of activeCharges){
-      const sampleRes=M.electricField3D([cx+R_EXCL_SURF,0,cz],rawCharges,K);
-      const clipsHere=sampleRes.singular||!Number.isFinite(sampleRes.V)||Math.abs(sampleRes.V)>vLim;
-      const ringY=clipsHere?(cq>0?H_SURF:-H_SURF):((sampleRes.V/vLim)*H_SURF);
-      const rRing=clipsHere?Math.max(R_EXCL_SURF,Math.min(0.85,Math.abs(K*cq*1e-9)/vLim)):R_EXCL_SURF;
+    /* Combined-potential clipping contours where |V(x, z)| = vLim via radial bisection */
+    const contourPolys=clipContourSegments(rawCharges,vLim,K);
+    for(const poly of contourPolys){
       const ringPts=[];
-      const segs=24;
-      for(let k=0;k<=segs;k++){
-        const th=2*Math.PI*k/segs;
-        const rx=cx+rRing*Math.cos(th),rz=cz+rRing*Math.sin(th);
-        if(rx<-4||rx>4||rz<-2||rz>2)continue;
+      const ringY=poly.sgn>0?H_SURF:-H_SURF;
+      for(const [rx,rz] of poly.points){
         const rp=P([rx,ringY,rz]);
         if(Number.isFinite(rp.x)&&Number.isFinite(rp.y))ringPts.push(`${rp.x.toFixed(2)},${rp.y.toFixed(2)}`);
       }
@@ -364,7 +425,7 @@ function render(svg,state){
         el(surfGroup,'polyline',{
           points:ringPts.join(' '),
           fill:'none',
-          stroke:cq>0?'#9a4b12':'#0e5c59',
+          stroke:poly.sgn>0?'#9a4b12':'#0e5c59',
           'stroke-width':'1.6',
           'stroke-dasharray':'4 3',
           'data-ef3d-excl-ring':'true'
@@ -562,6 +623,7 @@ const api=Object.freeze({
   R_EXCL_SURF,
   R_EXCL_FIELD,
   buildCamera,
+  clipContourSegments,
   screenDeltaToWorldDX,
   render
 });

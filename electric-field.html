@@ -284,7 +284,8 @@ viz3d.addEventListener('pointerdown',event=>{
       startX:event.clientX,
       startY:event.clientY,
       baseYaw:camYaw,
-      basePitch:camPreset==='top'?1.25:camPitch
+      basePitch:camPitch,
+      fromTop:Math.abs(camPitch-Math.PI/2)<1e-6
     };
     viz3d.style.cursor='grabbing';
   }
@@ -308,7 +309,12 @@ viz3d.addEventListener('pointermove',event=>{
     const dy=event.clientY-drag3d.startY;
     camPreset='custom';
     camYaw=drag3d.baseYaw-dx*0.008;
-    camPitch=clamp(drag3d.basePitch+dy*0.008,-1.25,1.25);
+    if(drag3d.fromTop&&Math.abs(dy)<=3){
+      camPitch=Math.PI/2;
+    }else{
+      const startP=drag3d.fromTop?1.25:drag3d.basePitch;
+      camPitch=clamp(startP+dy*0.008,-1.25,1.25);
+    }
     syncViewButtons();
     draw3d();
   }
