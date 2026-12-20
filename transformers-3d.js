@@ -446,12 +446,19 @@ function renderHudCards(parent, state, np, ns, vp, pTurns, sTurns) {
   el(leftG, 'text', { x: '94', y: '166', 'text-anchor': 'middle', 'font-size': '10.5', fill: '#355259' },
     `Schematic coils (${pTurns} shown)`);
   el(leftG, 'line', { x1: '24', y1: '178', x2: '164', y2: '178', stroke: '#c9dcd8', 'stroke-width': '1' });
-  el(leftG, 'text', { x: '94', y: '196', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: '#173b40' },
-    'AC model frequency:');
-  el(leftG, 'text', { x: '94', y: '211', 'text-anchor': 'middle', 'font-size': '10.5', fill: '#355259' },
-    'fixed at 50 Hz');
-  el(leftG, 'text', { x: '94', y: '231', 'text-anchor': 'middle', 'font-size': '10', fill: '#355259' },
-    `Turns ratio Ns/Np = ${fmt(state.turnsRatio, 2)}`);
+  if (isAc) {
+    el(leftG, 'text', { x: '94', y: '196', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: '#173b40' },
+      'AC model frequency:');
+    el(leftG, 'text', { x: '94', y: '211', 'text-anchor': 'middle', 'font-size': '10.5', fill: '#355259' },
+      'fixed at 50 Hz');
+    el(leftG, 'text', { x: '94', y: '231', 'text-anchor': 'middle', 'font-size': '10', fill: '#355259' },
+      `Turns ratio Ns/Np = ${fmt(state.turnsRatio, 2)}`);
+  } else {
+    el(leftG, 'text', { x: '94', y: '200', 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '600', fill: '#173b40' },
+      'Steady-state DC');
+    el(leftG, 'text', { x: '94', y: '222', 'text-anchor': 'middle', 'font-size': '10', fill: '#355259' },
+      `Turns ratio Ns/Np = ${fmt(state.turnsRatio, 2)}`);
+  }
 
   /* Right HUD card: Secondary open-circuit output */
   const rightG = el(hud, 'g', { 'data-tr3d-hud': 'output' });

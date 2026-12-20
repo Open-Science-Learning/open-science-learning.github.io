@@ -1616,7 +1616,10 @@ try {
   assert.match(trInit.hudText, /Vp,rms/i, 'HUD must label Vp,rms');
   assert.match(trInit.hudText, /Vs,rms\s*\(open-circuit\)/i, 'HUD must label Vs,rms (open-circuit)');
   assert.match(trInit.hudText, /open circuit/i, 'HUD must state open circuit');
-  assert.match(trInit.hudText, /fixed at 50 Hz/i, 'HUD must state fixed 50 Hz');
+  assert.match(trInit.hudText, /fixed at 50 Hz/i, 'Desktop AC HUD must state fixed 50 Hz');
+  assert.match(await trPage.locator('#tr3dMobileHud').textContent(), /fixed at 50 Hz/i, 'Mobile AC HUD must state fixed 50 Hz');
+  assert.equal(await trPage.locator('#vp-label').textContent(), 'Input voltage Vp,rms (V)', 'AC mode must label input slider as Vp,rms');
+  checks += 2;
   assert.match(trInit.hudText, /Alternating core flux: its changing magnetic flux induces a secondary voltage\./, 'AC flux label must use refined wording');
   checks += 16;
 
@@ -1694,6 +1697,10 @@ try {
   assert.match(trDc.hudText, /Steady-state DC \(after the switching transient\)/, 'DC HUD must qualify steady-state DC after switching transient');
   assert.match(trDc.hudText, /does not model the switching transient, primary DC current, winding resistance or core saturation/i, 'DC HUD must disclose unmodelled effects');
   assert.match(trDc.status, /after the switching transient/i, 'DC status must qualify switching transient');
+  assert.doesNotMatch(trDc.hudText, /50\s*Hz|frequency/i, 'Desktop DC HUD must omit AC 50 Hz frequency statement');
+  assert.doesNotMatch(await trPage.locator('#tr3dMobileHud').textContent(), /50\s*Hz|frequency/i, 'Mobile DC HUD must omit AC 50 Hz frequency statement');
+  assert.equal(await trPage.locator('#vp-label').textContent(), 'Input voltage Vp (V)', 'DC mode must label input slider as Vp (V)');
+  checks += 3;
   checks += 8;
 
   if (SAVE_SHOTS) {
@@ -1943,9 +1950,12 @@ try {
       await trPage.screenshot({ path: `stage11-screenshots/transformers-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
     }
   }
-  /* Non-default 390px DC capture */
+  /* Non-default 390px DC capture & AC/DC mobile HUD frequency assertions */
   await trPage.setViewportSize({ width: 390, height: 844 });
+  assert.match(await trPage.locator('#tr3dMobileHud').textContent(), /fixed at 50 Hz/i, '390px AC mobile HUD must display fixed at 50 Hz');
   await trPage.locator('#supply-mode').selectOption('dc');
+  assert.doesNotMatch(await trPage.locator('#tr3dMobileHud').textContent(), /50\s*Hz|frequency/i, '390px DC mobile HUD must omit 50 Hz and frequency');
+  checks += 2;
   if (SAVE_SHOTS) {
     await trPage.screenshot({ path: 'stage11-screenshots/transformers-3d-dc-390.png', fullPage: true, animations: 'disabled' });
   }

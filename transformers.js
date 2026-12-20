@@ -111,7 +111,7 @@ window.addEventListener('DOMContentLoaded', () => {
       `<div class="tr3d-mobile-card" data-side="primary">` +
         `<span>${isAc ? 'Input: Vp,rms (AC)' : 'Input: Vp (DC)'}</span>` +
         `<strong>${fmt(vp, 1)} V</strong>` +
-        `<small>Np = ${np} turns (schematic: ${pTurns} shown) | AC model frequency: fixed at 50 Hz</small>` +
+        (isAc ? `<small>Np = ${np} turns (schematic: ${pTurns} shown) | AC model frequency: fixed at 50 Hz</small>` : `<small>Np = ${np} turns (schematic: ${pTurns} shown) | Steady-state DC</small>`) +
       `</div>` +
       `<div class="tr3d-mobile-card" data-side="secondary">` +
         `<span>${isAc ? 'Output: Vs,rms (open-circuit)' : 'Output: Vs (open-circuit)'}</span>` +
@@ -183,6 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const state = model.transformer(mode, np, ns, vp, 50, null);
 
     text('vp-value', fmt(vp, 1));
+    if ($('vp-label')) text('vp-label', mode === 'ac' ? 'Input voltage Vp,rms (V)' : 'Input voltage Vp (V)');
     text('np-value', String(np));
     text('ns-value', String(ns));
 

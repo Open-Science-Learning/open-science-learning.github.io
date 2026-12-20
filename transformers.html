@@ -93,7 +93,7 @@ html,body,button,input,select,label,a{touch-action:manipulation}
   <div class="tr-card">
     <h2>Input supply</h2>
     <div class="s7-field"><label for="supply-mode">Supply type</label><select id="supply-mode"><option value="ac" selected>AC (alternating voltage)</option><option value="dc">DC (steady direct voltage)</option></select></div>
-    <div class="s7-field"><div class="s7-row"><label for="vp">Input voltage Vp (V)</label><strong id="vp-value">6</strong></div><input id="vp" type="range" min="0" max="24" step="1" value="6"></div>
+    <div class="s7-field"><div class="s7-row"><label for="vp" id="vp-label">Input voltage Vp,rms (V)</label><strong id="vp-value">6</strong></div><input id="vp" type="range" min="0" max="24" step="1" value="6"></div>
     <div class="tr-actions"><button type="button" id="reset-tr" class="s7-secondary s7-btn-small">Reset defaults</button></div>
   </div>
 </div>
