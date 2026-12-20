@@ -8,6 +8,7 @@
 - **CI-hygiene integrated `main` commit:** `b379773fc346c4bcdc7d6a2e242c66c932cd6d93` (PR #60 merged, isolated to `tests/science-browser.mjs`; post-merge WebKit intermittent `NetworkError` on Run `#50536387428` retained as open CI-hygiene note)
 - **Stage 11.3 integrated `main` HEAD:** `641fe755600fd3b1e5d5c489f88f6a2d5456d29b` (PR #59 merged, deployed via Run `#50536386328`, live production verified via Run `#50536387611`)
 - **Stage 11.4 integrated `main` HEAD:** `73cc70dd8c4f5acbb8213190516a912eadc7102c` (PR #61 merged, deployed via Run `#50572749185`, live production verified via Run `#50572750069`)
+- **Stage 11.5 integrated `main` HEAD:** `cf830348d54e02233c90cbd12a6c7e2b10c3d1c3` (PR #62 merged, deployed via Run `#50592941764`, live production verified via Run `#50592942868`)
 - **Prior Stage 10C merge:** `8e649b6e1c100d0ac3a68d065147720e6d0fa2f2` (PR #55, live production verified)
 - **Canonical URLs:** 50 (homepage + 49 interactive physics labs)
 
@@ -20,8 +21,8 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 | 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Merged & deployed (`56779deb`) | [#58](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/58) |
 | 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Merged & deployed (`641fe755`) | [#59](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/59) |
 | 11.4 | `induction.html` | Tier 2 (Mandatory) | Merged & deployed (`73cc70dd`) | [#61](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/61) |
-| 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Ready for review | [#62](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/62) |
-| 11.6 | `transformers.html` | Tier 2 (Mandatory, no load/frequency/waveform UI) | Not started | Pending |
+| 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Merged & deployed (`cf830348`) | [#62](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/62) |
+| 11.6 | `transformers.html` | Tier 2 (Mandatory, no load/frequency/waveform UI) | Ready for review | [#63](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/63) |
 | 11.7 | `motors-generators.html` | Optional (360° orbit / WebGL enhancement) | Not started | Pending |
 
 ## 3. Four Mandatory 3D Acceptance Criteria
@@ -151,3 +152,26 @@ Every Stage 11 PR must satisfy all four adopted criteria:
 - **Technical reliability:**
   - Verified by `tests/stage11-visual.mjs` (334 assertions across `1440 / 768 / 390 px`): finite SVG coordinates with zero `NaN`/`Infinity`, four-quadrant $\vec{E}$ arrow direction checks (away from `+Q`, toward `-Q`), strict DOM omission (`count === 0`) of probe $\vec{E}$ arrow at zero-field midpoint and singularity, coincident cancellation, exact `pi/2` Top View and `0` Side View presets, orbit invariance, direct 3D charge dragging preserving the other charge and restraining `#ef3dStatus` until release, `3D <-> 2D` fallback computed `display: none` and `[data-probe]` count `=== 2`, keyboard probe stepping and falsifiable `Tab` focus exit, strictly `0` `requestAnimationFrame` calls, and zero horizontal overflow across all 3 viewports.
   - Visual inspection of all 7 Stage 11.5 Chromium screenshots (`stage11-screenshots-chromium`, artifacts `17346142946` and `17347761455` at `1440 px` default, like-charge midpoint, Top view, Side view, 2D fallback, `768 px`, and `390 px`, implementation head `e075f27bfa89406d3c91e5e9852d651ec91ff605`) confirmed clean base-plane separation, legible clipping rings, unobstructed Top/Side views, hidden `#viz3d` in 2D fallback, and clean mobile stacking.
+
+## 9. Stage 11.6 Audit: `transformers.html` (Ideal Laminated-Core Transformer)
+
+### Implementation Summary
+- **Single rendering owner (`transformers.js`) & strict boundary preservation:** `transformers.js` remains the sole owner of all input controls (`#np`, `#ns`, `#supply-mode`, `#vp`, `#reset-tr`), model evaluation (`window.OSCStage7CModels.transformer(mode, np, ns, vp, 50, null)`), and `#transformer-scene` orchestration (`data-vs-rms` and `data-turns-ratio`). `transformers-3d.js` (`window.OSCTransformers3D`) exposes the 3D SVG renderer; the preserved `renderScene()` 2D fallback retains the verbatim `drawCoils(...)` calls required by `tests/stage8a-models.mjs`. Zero load resistance UI, zero frequency control UI, and zero `#transformer-wave` / waveform UI were added.
+- **3D laminated soft-iron core & depth-split windings (`transformers-3d.js`):** Zero-WebGL, strictly event-driven (`0` idle rAF) painter-sorted SVG assembly built on `lab-3d.js` featuring 6 stacked insulated soft-iron laminations forming a continuous closed magnetic path (with thin electrical insulation seams between adjacent sheets), electrically isolated primary (teal `#147d78`) and secondary (amber `#c97118`) schematic windings split into depth-sorted back and front half-turns around their respective core limbs, and bounded `visualTurns(turns)` (`3..12`) labelled as schematic alongside exact numerical ratios.
+- **Physical clarity & flux states (`#showFlux3d`):**
+  - AC (`vp > 0`): bidirectional alternating core flux arrows labelled *"Alternating core flux: its changing magnetic flux induces a secondary voltage."*
+  - Steady-state DC (`vp > 0`): steady single-direction dashed flux loop labelled *"Steady-state DC (after the switching transient): constant core flux induces 0.00 V."* with explicit disclosure that the ideal steady-state model does not model the switching transient, primary DC current, winding resistance or core saturation.
+  - Zero input (`vp === 0` in AC or DC): strict DOM omission of flux arrows (`count === 0`).
+  - Explicit open-circuit RMS HUD (`Input: Vp,rms`, `Output: Vs,rms (open-circuit)`, `Secondary: open circuit; no load current (Is = 0 A)`, `AC model frequency: fixed at 50 Hz`).
+- **Camera, touch & mobile safeguards:** Presets (`#camIso` 3/4 view, `#camFront` Front view, `#camTop` exact $\pi/2$ Top view, `#camReset`) using a continuous local right-handed orthonormal spherical basis across `(1.25, pi/2]` (leaving `lab-3d.js` untouched), scoped `touch-action: none` on active 3D `#transformer-scene` with pointer capture and `pointercancel` cleanup, keyboard orbit (`Arrow` keys + `Home`) without trapping `Tab`, and stacked responsive HTML HUD cards (`.tr3d-mobile-hud`) below the SVG on narrow mobile screens (`<= 640 px`).
+
+### Three-Dimension Audit Ledger
+- **Scientific correctness:**
+  - Verified by `tests/stage11-models.mjs` (**40,585 assertions**) loading actual `stage7c-models.js` `transformer()` across AC step-up, step-down, isolation, `Vp = 0`, DC nonzero input, DC zero input, full turns/voltage parametric sweep, `visualTurns()` monotonicity and bounds across `10..1000`, and continuous orthonormal right-handed camera basis verification across `[-1.25, pi/2]` including `pitch = 1.25` boundary continuity.
+  - Preserves `tests/stage7c-models.mjs`, `tests/stage7c-browser.mjs`, and `tests/stage8a-models.mjs` contracts unmodified.
+- **Pedagogical effectiveness:**
+  - Shows why thin insulated laminations reduce eddy currents without breaking the closed magnetic path, why primary and secondary windings are electrically isolated, and why alternating flux induces an open-circuit RMS voltage while steady-state DC (after the switching transient) induces `0.00 V`.
+  - Retains the original 2D schematic fallback one click away (`#view2d`).
+- **Technical reliability:**
+  - Verified by `tests/stage11-visual.mjs` (**450 assertions** across `1440 px`, `768 px`, and `390 px`): single-owner rendering (no 2D overwrite in 3D mode), `data-vs-rms` and `data-turns-ratio` parity in 3D/2D, zero HUD-to-core/winding collision and HUD text containment across all 4 camera presets, horizontal-only `pi/2` Top View orbit, smooth small-displacement vertical drag across `pitch = 1.25`, winding back/front depth ordering, strict `0` flux arrows at `Vp = 0`, `Tab` focus exit, zero live-status spam during camera drag, touch drag + `pointercancel` at `768 px` and `390 px`, readable stacked mobile HUD, and strictly `0` `requestAnimationFrame` calls.
+  - Visual inspection of Chromium screenshots (`stage11-screenshots-chromium`, artifact `17356145794` from Run `#50600758332` on commit `a98d2bf`) across default 3D, Front, Top, steady-state DC, zero-input, 2D fallback (`1440 px`), `768 px`, and `390 px` (AC + DC) confirmed crisp SVG typography, zero text clipping, clean 6-lamination rendering, and unobstructed mobile layout.
