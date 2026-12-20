@@ -1550,6 +1550,420 @@ try {
   checks += 2;
   await efCtx.close();
 
+
+  /* === Stage 11.6: transformers.html (3D laminated-core transformer) === */
+  const trCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await trCtx.addInitScript(() => {
+    window.__trRafCount = 0;
+    const orig = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = cb => { window.__trRafCount++; return orig(cb); };
+  });
+  const trPage = await trCtx.newPage();
+  const trErrors = [];
+  trPage.on('pageerror', e => trErrors.push(`pageerror: ${e.message}`));
+  trPage.on('console', m => { if (m.type() === 'error') trErrors.push(`console.error: ${m.text()}`); });
+  await trPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+
+  await trPage.goto(BASE + 'transformers.html', { waitUntil: 'domcontentloaded' });
+  await trPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+  assert.equal(await trPage.locator('meta[name="viewport"]').getAttribute('content'), 'width=device-width,initial-scale=1', 'transformers.html pinch-to-zoom intact');
+  assert.equal(await trPage.locator('#transformer-wave').count(), 0, 'transformers.html must have no waveform graph');
+  checks += 2;
+
+  /* Default 3D AC step-up state (Np=100, Ns=200, Vp=6 V AC) */
+  const trInit = await trPage.evaluate(() => {
+    const svg = document.getElementById('transformer-scene');
+    const root = svg.querySelector('[data-tr3d-mode]');
+    const coreCoils = svg.querySelector('[data-tr3d-core-coils]');
+    const children = coreCoils ? [...coreCoils.children] : [];
+    const firstLeftCore = children.findIndex(c => c.getAttribute('data-tr3d-core') === 'left-limb');
+    const lastLeftCore = children.map(c => c.getAttribute('data-tr3d-core')).lastIndexOf('left-limb');
+    const primBackIdx = children.map((c, i) => c.getAttribute('data-tr3d-coil') === 'primary' && c.getAttribute('data-tr3d-coil-half') === 'back' ? i : -1).filter(i => i >= 0);
+    const primFrontIdx = children.map((c, i) => c.getAttribute('data-tr3d-coil') === 'primary' && c.getAttribute('data-tr3d-coil-half') === 'front' ? i : -1).filter(i => i >= 0);
+    const lams = new Set([...svg.querySelectorAll('[data-tr3d-lam]')].map(n => n.getAttribute('data-tr3d-lam')));
+    const insulCount = svg.querySelectorAll('[data-tr3d-core="insulation"]').length;
+    const hudText = svg.querySelector('[data-tr3d-hud-group]')?.textContent || '';
+    return {
+      mode: root?.getAttribute('data-tr3d-mode'),
+      preset: root?.getAttribute('data-tr3d-preset'),
+      vsRms: svg.getAttribute('data-vs-rms'),
+      turnsRatio: svg.getAttribute('data-turns-ratio'),
+      fluxState: root?.getAttribute('data-tr3d-flux-state'),
+      fluxArrows: svg.querySelectorAll('[data-tr3d-flux-arrow]').length,
+      pTurns: Number(root?.getAttribute('data-tr3d-primary-turns')),
+      sTurns: Number(root?.getAttribute('data-tr3d-secondary-turns')),
+      lamCount: lams.size,
+      insulCount,
+      firstLeftCore,
+      lastLeftCore,
+      maxPrimBack: Math.max(...primBackIdx),
+      minPrimFront: Math.min(...primFrontIdx),
+      hudText,
+      status: document.getElementById('transformer-status').textContent
+    };
+  });
+  assert.equal(trInit.mode, '3d', 'transformers.html default view must be 3D');
+  assert.equal(trInit.preset, 'iso', 'Default camera preset must be 3/4 view (iso)');
+  assert.equal(trInit.vsRms, '12.0000', 'Default data-vs-rms must be 12.0000');
+  assert.equal(trInit.turnsRatio, '2.0000', 'Default data-turns-ratio must be 2.0000');
+  assert.equal(trInit.fluxState, 'alternating', 'Default AC flux state must be alternating');
+  assert.ok(trInit.fluxArrows >= 4, `AC state must render flux arrows, got ${trInit.fluxArrows}`);
+  assert.ok(trInit.pTurns >= 3 && trInit.pTurns <= 12 && trInit.sTurns >= 3 && trInit.sTurns <= 12, 'Visual turns must be bounded in [3,12]');
+  assert.equal(trInit.lamCount, 6, 'Core must render all 6 laminations');
+  assert.ok(trInit.insulCount > 0, 'Core must render inter-sheet insulation layers');
+  assert.ok(trInit.maxPrimBack < trInit.lastLeftCore, `Primary back coil half-turns (${trInit.maxPrimBack}) must render before front of left core limb (${trInit.lastLeftCore})`);
+  assert.ok(trInit.minPrimFront > trInit.firstLeftCore, `Primary front coil half-turns (${trInit.minPrimFront}) must render after back of left core limb (${trInit.firstLeftCore})`);
+  assert.match(trInit.hudText, /Vp,rms/i, 'HUD must label Vp,rms');
+  assert.match(trInit.hudText, /Vs,rms\s*\(open-circuit\)/i, 'HUD must label Vs,rms (open-circuit)');
+  assert.match(trInit.hudText, /open circuit/i, 'HUD must state open circuit');
+  assert.match(trInit.hudText, /fixed at 50 Hz/i, 'Desktop AC HUD must state fixed 50 Hz');
+  assert.match(await trPage.locator('#tr3dMobileHud').textContent(), /fixed at 50 Hz/i, 'Mobile AC HUD must state fixed 50 Hz');
+  assert.equal(await trPage.locator('#vp-label').textContent(), 'Input voltage Vp,rms (V)', 'AC mode must label input slider as Vp,rms');
+  checks += 2;
+  assert.match(trInit.hudText, /Alternating core flux: its changing magnetic flux induces a secondary voltage\./, 'AC flux label must use refined wording');
+  checks += 16;
+
+  if (SAVE_SHOTS) {
+    await trPage.screenshot({ path: 'stage11-screenshots/transformers-3d-default-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Single rendering owner: changing controls must update 3D scene without 2D overwrite */
+  await trPage.evaluate(() => {
+    for (const [id, val] of [['np', 400], ['ns', 100], ['vp', 12]]) {
+      const el = document.getElementById(id);
+      el.value = String(val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  const trStepDown = await trPage.evaluate(() => {
+    const svg = document.getElementById('transformer-scene');
+    const root = svg.querySelector('[data-tr3d-mode]');
+    return {
+      mode: root?.getAttribute('data-tr3d-mode'),
+      has2d: !!svg.querySelector('[data-tr2d-mode]'),
+      vsRms: svg.getAttribute('data-vs-rms'),
+      turnsRatio: svg.getAttribute('data-turns-ratio'),
+      pTurns: Number(root?.getAttribute('data-tr3d-primary-turns')),
+      sTurns: Number(root?.getAttribute('data-tr3d-secondary-turns'))
+    };
+  });
+  assert.equal(trStepDown.mode, '3d', 'Changing controls in 3D mode must keep 3D renderer active');
+  assert.equal(trStepDown.has2d, false, '2D renderer must never overwrite active 3D scene');
+  assert.equal(trStepDown.vsRms, '3.0000', 'Step-down data-vs-rms must be 3.0000');
+  assert.equal(trStepDown.turnsRatio, '0.2500', 'Step-down data-turns-ratio must be 0.2500');
+  assert.ok(trStepDown.pTurns > trStepDown.sTurns, 'Step-down (400 vs 100) must show more visual primary turns than secondary');
+  checks += 5;
+
+  /* Isolation state (200 / 200 / 10 V AC) */
+  await trPage.evaluate(() => {
+    for (const [id, val] of [['np', 200], ['ns', 200], ['vp', 10]]) {
+      const el = document.getElementById(id);
+      el.value = String(val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  assert.equal(await trPage.locator('#transformer-scene').getAttribute('data-vs-rms'), '10.0000');
+  assert.equal(await trPage.locator('#transformer-scene').getAttribute('data-turns-ratio'), '1.0000');
+  checks += 2;
+
+  /* Reset to defaults before DC & zero-input checks */
+  await trPage.locator('#reset-tr').click();
+  assert.equal(await trPage.locator('#transformer-scene').getAttribute('data-vs-rms'), '12.0000');
+  checks++;
+
+  /* Steady-state DC check (6 V DC) */
+  await trPage.locator('#supply-mode').selectOption('dc');
+  const trDc = await trPage.evaluate(() => {
+    const svg = document.getElementById('transformer-scene');
+    const root = svg.querySelector('[data-tr3d-mode]');
+    const hudText = svg.querySelector('[data-tr3d-hud-group]')?.textContent || '';
+    const arrows = [...svg.querySelectorAll('[data-tr3d-flux-arrow]')];
+    return {
+      mode: root?.getAttribute('data-tr3d-mode'),
+      vsRms: svg.getAttribute('data-vs-rms'),
+      turnsRatio: svg.getAttribute('data-turns-ratio'),
+      fluxState: root?.getAttribute('data-tr3d-flux-state'),
+      arrowCount: arrows.length,
+      allSteady: arrows.every(a => a.getAttribute('data-tr3d-flux-kind') === 'steady-dc'),
+      hudText,
+      status: document.getElementById('transformer-status').textContent
+    };
+  });
+  assert.equal(trDc.mode, '3d', 'Switching to DC must remain in 3D mode');
+  assert.equal(trDc.vsRms, '0.0000', 'Steady-state DC data-vs-rms must be 0.0000');
+  assert.equal(trDc.turnsRatio, '2.0000', 'DC must preserve data-turns-ratio');
+  assert.equal(trDc.fluxState, 'constant', 'DC nonzero input flux state must be constant');
+  assert.ok(trDc.arrowCount >= 4 && trDc.allSteady, 'DC nonzero input must render steady-dc flux arrows');
+  assert.match(trDc.hudText, /Steady-state DC \(after the switching transient\)/, 'DC HUD must qualify steady-state DC after switching transient');
+  assert.match(trDc.hudText, /does not model the switching transient, primary DC current, winding resistance or core saturation/i, 'DC HUD must disclose unmodelled effects');
+  assert.match(trDc.status, /after the switching transient/i, 'DC status must qualify switching transient');
+  assert.doesNotMatch(trDc.hudText, /50\s*Hz|frequency/i, 'Desktop DC HUD must omit AC 50 Hz frequency statement');
+  assert.doesNotMatch(await trPage.locator('#tr3dMobileHud').textContent(), /50\s*Hz|frequency/i, 'Mobile DC HUD must omit AC 50 Hz frequency statement');
+  assert.equal(await trPage.locator('#vp-label').textContent(), 'Input voltage Vp (V)', 'DC mode must label input slider as Vp (V)');
+  checks += 3;
+  checks += 8;
+
+  if (SAVE_SHOTS) {
+    await trPage.screenshot({ path: 'stage11-screenshots/transformers-3d-dc-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Zero-input voltage (Vp = 0 V in DC and AC): strict DOM omission of flux arrows */
+  await trPage.locator('#vp').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const trDcZero = await trPage.evaluate(() => ({
+    vsRms: document.getElementById('transformer-scene').getAttribute('data-vs-rms'),
+    fluxState: document.querySelector('#transformer-scene [data-tr3d-mode]').getAttribute('data-tr3d-flux-state'),
+    arrows: document.querySelectorAll('#transformer-scene [data-tr3d-flux-arrow]').length
+  }));
+  assert.equal(trDcZero.vsRms, '0.0000');
+  assert.equal(trDcZero.fluxState, 'zero');
+  assert.equal(trDcZero.arrows, 0, 'DC Vp=0 must render strictly 0 flux arrows');
+
+  await trPage.locator('#supply-mode').selectOption('ac');
+  const trAcZero = await trPage.evaluate(() => ({
+    vsRms: document.getElementById('transformer-scene').getAttribute('data-vs-rms'),
+    fluxState: document.querySelector('#transformer-scene [data-tr3d-mode]').getAttribute('data-tr3d-flux-state'),
+    arrows: document.querySelectorAll('#transformer-scene [data-tr3d-flux-arrow]').length
+  }));
+  assert.equal(trAcZero.vsRms, '0.0000');
+  assert.equal(trAcZero.fluxState, 'zero');
+  assert.equal(trAcZero.arrows, 0, 'AC Vp=0 must render strictly 0 flux arrows');
+  checks += 6;
+
+  if (SAVE_SHOTS) {
+    await trPage.screenshot({ path: 'stage11-screenshots/transformers-3d-zero-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Restore default AC step-up for flux toggle, camera presets, collision, orbit & 2D fallback tests */
+  await trPage.locator('#reset-tr').click();
+  const baseTrStatus = await trPage.locator('#transformer-status').textContent();
+
+  /* Flux overlay toggle preserves model outputs */
+  await trPage.locator('#showFlux3d').uncheck();
+  assert.equal(await trPage.locator('#transformer-scene [data-tr3d-flux-arrow]').count(), 0, 'Unchecking #showFlux3d must hide flux arrows');
+  assert.equal(await trPage.locator('#transformer-scene').getAttribute('data-vs-rms'), '12.0000');
+  await trPage.locator('#showFlux3d').check();
+  assert.ok(await trPage.locator('#transformer-scene [data-tr3d-flux-arrow]').count() >= 4, 'Re-checking #showFlux3d must restore flux arrows');
+  checks += 3;
+
+  /* All 4 camera presets: exact angles, model invariance, and HUD-to-core/winding zero-collision check */
+  const checkHudCollision = () => trPage.evaluate(() => {
+    const svg = document.getElementById('transformer-scene');
+    const coreBox = svg.querySelector('[data-tr3d-core-coils]').getBoundingClientRect();
+    const huds = [...svg.querySelectorAll('[data-tr3d-hud]')];
+    const overlaps = [];
+    for (const h of huds) {
+      const r = h.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const ix = Math.max(0, Math.min(r.right, coreBox.right) - Math.max(r.left, coreBox.left));
+      const iy = Math.max(0, Math.min(r.bottom, coreBox.bottom) - Math.max(r.top, coreBox.top));
+      if (ix > 1 && iy > 1) {
+        overlaps.push({ hud: h.getAttribute('data-tr3d-hud'), ix, iy });
+      }
+      const boxRect = h.querySelector('rect');
+      if (boxRect) {
+        const br = boxRect.getBoundingClientRect();
+        for (const t of h.querySelectorAll('text')) {
+          const tr = t.getBoundingClientRect();
+          if (tr.left < br.left - 2 || tr.right > br.right + 2) {
+            overlaps.push({ hud: h.getAttribute('data-tr3d-hud'), textClip: t.textContent, trLeft: tr.left, trRight: tr.right, brLeft: br.left, brRight: br.right });
+          }
+        }
+      }
+    }
+    const root = svg.querySelector('[data-tr3d-mode]');
+    return {
+      preset: root.getAttribute('data-tr3d-preset'),
+      yaw: Number(root.getAttribute('data-cam-yaw')),
+      pitch: Number(root.getAttribute('data-cam-pitch')),
+      vsRms: svg.getAttribute('data-vs-rms'),
+      turnsRatio: svg.getAttribute('data-turns-ratio'),
+      status: document.getElementById('transformer-status').textContent,
+      overlaps
+    };
+  });
+
+  for (const [btnId, expectedPreset, expectedPitch] of [
+    ['#camIso', 'iso', 0.34],
+    ['#camFront', 'front', 0],
+    ['#camTop', 'top', Math.PI / 2],
+    ['#camReset', 'iso', 0.34]
+  ]) {
+    await trPage.locator(btnId).click();
+    const res = await checkHudCollision();
+    assert.equal(res.preset, expectedPreset, `${btnId} must activate preset ${expectedPreset}`);
+    assert.ok(Math.abs(res.pitch - expectedPitch) < 1e-3, `${btnId} pitch expected ${expectedPitch}, got ${res.pitch}`);
+    assert.deepEqual(res.overlaps, [], `HUD must not collide with core or windings at ${btnId}: ${JSON.stringify(res.overlaps)}`);
+    assert.equal(res.vsRms, '12.0000', `${btnId} must not alter data-vs-rms`);
+    assert.equal(res.turnsRatio, '2.0000', `${btnId} must not alter data-turns-ratio`);
+    assert.equal(res.status, baseTrStatus, `${btnId} must not alter #transformer-status`);
+    checks += 6;
+    if (SAVE_SHOTS && (btnId === '#camTop' || btnId === '#camFront')) {
+      const tag = btnId === '#camTop' ? 'top' : 'front';
+      await trPage.screenshot({ path: `stage11-screenshots/transformers-3d-${tag}-1440.png`, fullPage: true, animations: 'disabled' });
+    }
+  }
+
+  /* Horizontal-only Top View drag preserves exact pi/2 pitch; small-displacement vertical drag is continuous across 1.25 */
+  await trPage.locator('#camTop').click();
+  await trPage.evaluate(() => { document.getElementById('transformer-status').textContent = 'LIVE_GUARD'; });
+  const trBox = await trPage.locator('#transformer-scene').boundingBox();
+  await trPage.mouse.move(trBox.x + 280, trBox.y + 150);
+  await trPage.mouse.down();
+  await trPage.mouse.move(trBox.x + 370, trBox.y + 150, { steps: 5 });
+  await trPage.mouse.up();
+  const trTopHoriz = await trPage.evaluate(() => {
+    const root = document.querySelector('#transformer-scene [data-tr3d-mode]');
+    return {
+      yaw: Number(root.getAttribute('data-cam-yaw')),
+      pitch: Number(root.getAttribute('data-cam-pitch')),
+      status: document.getElementById('transformer-status').textContent
+    };
+  });
+  assert.ok(Math.abs(trTopHoriz.yaw) > 0.1, `Horizontal drag from Top View must change yaw, got ${trTopHoriz.yaw}`);
+  assert.ok(Math.abs(trTopHoriz.pitch - Math.PI / 2) < 1e-3, `Horizontal drag from Top View must preserve exact pi/2 pitch, got ${trTopHoriz.pitch}`);
+  assert.equal(trTopHoriz.status, 'LIVE_GUARD', 'Camera drag must NOT trigger #transformer-status live announcements');
+  checks += 3;
+
+  await trPage.locator('#camTop').click();
+  await trPage.mouse.move(trBox.x + 280, trBox.y + 200);
+  await trPage.mouse.down();
+  let trPrevPitch = Math.PI / 2;
+  for (const dy of [-1, -2, -3, -4, -5, -8, -12, -25, -40, -50]) {
+    await trPage.mouse.move(trBox.x + 280, trBox.y + 200 + dy);
+    const curPitch = await trPage.evaluate(() => Number(document.querySelector('#transformer-scene [data-tr3d-mode]').getAttribute('data-cam-pitch')));
+    const delta = trPrevPitch - curPitch;
+    assert.ok(delta > 0.002 && delta < 0.15, `Vertical drag from Top View at dy=${dy}px must transition smoothly (including across 1.25): prev=${trPrevPitch}, cur=${curPitch}, delta=${delta}`);
+    trPrevPitch = curPitch;
+    checks++;
+  }
+  await trPage.mouse.up();
+  assert.ok(trPrevPitch < 1.22, `Dragging -50px from Top View must smoothly cross pitch=1.25 down below 1.22, got ${trPrevPitch}`);
+  assert.equal(await trPage.locator('#transformer-status').textContent(), 'LIVE_GUARD', 'Continuous camera drag must not spam aria-live status');
+  checks += 2;
+
+  /* Keyboard orbit on #transformer-scene + falsifiable Tab exit */
+  await trPage.locator('#camReset').click();
+  await trPage.locator('#transformer-scene').focus();
+  await trPage.keyboard.press('ArrowRight');
+  await trPage.keyboard.press('ArrowUp');
+  const afterKeyCam = await trPage.evaluate(() => {
+    const root = document.querySelector('#transformer-scene [data-tr3d-mode]');
+    return { yaw: Number(root.getAttribute('data-cam-yaw')), pitch: Number(root.getAttribute('data-cam-pitch')) };
+  });
+  assert.ok(afterKeyCam.yaw > -0.44 + 0.08, 'ArrowRight must orbit yaw');
+  assert.ok(afterKeyCam.pitch > 0.34 + 0.06, 'ArrowUp must orbit pitch');
+  await trPage.keyboard.press('Home');
+  const afterHome = await trPage.evaluate(() => Number(document.querySelector('#transformer-scene [data-tr3d-mode]').getAttribute('data-cam-yaw')));
+  assert.ok(Math.abs(afterHome - (-0.44)) < 1e-3, 'Home key must reset camera');
+  await trPage.keyboard.press('Tab');
+  const trAfterTab = await trPage.evaluate(() => document.activeElement?.id || '');
+  assert.notEqual(trAfterTab, 'transformer-scene', 'Tab must move focus cleanly out of #transformer-scene');
+  assert.equal(await trPage.locator('#transformer-scene').getAttribute('data-vs-rms'), '12.0000', 'Keyboard orbit must not alter model outputs');
+  checks += 5;
+
+  /* Restore live status text before 2D fallback screenshot */
+  await trPage.locator('#reset-tr').click();
+
+  /* 3D <-> 2D schematic fallback invariance */
+  await trPage.locator('#view2d').click();
+  const tr2d = await trPage.evaluate(() => {
+    const svg = document.getElementById('transformer-scene');
+    return {
+      has2d: !!svg.querySelector('[data-tr2d-mode="2d"]'),
+      has3d: !!svg.querySelector('[data-tr3d-mode]'),
+      camHidden: document.getElementById('tr3dCamGroup').hidden,
+      overlayHidden: document.getElementById('tr3dOverlayBar').hidden,
+      touchAction: getComputedStyle(svg).touchAction,
+      vsRms: svg.getAttribute('data-vs-rms'),
+      turnsRatio: svg.getAttribute('data-turns-ratio')
+    };
+  });
+  assert.equal(tr2d.has2d, true, '2D fallback must render 2D schematic');
+  assert.equal(tr2d.has3d, false, '2D fallback must remove 3D scene');
+  assert.equal(tr2d.camHidden, true, '2D fallback must hide camera controls');
+  assert.equal(tr2d.overlayHidden, true, '2D fallback must hide 3D overlay controls');
+  assert.notEqual(tr2d.touchAction, 'none', '2D fallback must restore normal touch scrolling');
+  assert.equal(tr2d.vsRms, '12.0000', '2D fallback must preserve data-vs-rms');
+  assert.equal(tr2d.turnsRatio, '2.0000', '2D fallback must preserve data-turns-ratio');
+  checks += 7;
+  if (SAVE_SHOTS) {
+    await trPage.screenshot({ path: 'stage11-screenshots/transformers-2d-fallback-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await trPage.locator('#view3d').click();
+  await trPage.locator('#reset-tr').click();
+
+  /* Strictly 0 requestAnimationFrame calls */
+  await trPage.waitForTimeout(250);
+  assert.equal(await trPage.evaluate(() => window.__trRafCount), 0, 'transformers.html must issue 0 rAF calls');
+  checks++;
+
+  /* Responsive 3-viewport verification (1440 / 768 / 390 px) + mobile touch drag & pointercancel */
+  const trViewports = new Set();
+  for (const vp of [{ width: 1440, height: 900, tag: '1440' }, { width: 768, height: 1024, tag: '768' }, { width: 390, height: 844, tag: '390' }]) {
+    await trPage.setViewportSize({ width: vp.width, height: vp.height });
+    const lay = await trPage.evaluate(() => {
+      const svg = document.getElementById('transformer-scene');
+      const mobileHud = document.getElementById('tr3dMobileHud');
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        svgWidth: svg.getBoundingClientRect().width,
+        svgTouch: getComputedStyle(svg).touchAction,
+        bodyTouch: getComputedStyle(document.body).touchAction,
+        mobileHudDisplay: getComputedStyle(mobileHud).display
+      };
+    });
+    assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `transformers.html overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
+    assert.ok(lay.svgWidth > 260, `transformers.html #transformer-scene too narrow at ${vp.width}px`);
+    assert.equal(lay.svgTouch, 'none', `3D viewport must scope touch-action: none at ${vp.width}px`);
+    assert.notEqual(lay.bodyTouch, 'none', `Page body must NOT disable scrolling/zooming at ${vp.width}px`);
+    if (vp.width === 390) {
+      assert.notEqual(lay.mobileHudDisplay, 'none', 'Stacked mobile HUD must be visible at 390px');
+      checks++;
+    }
+    /* Touch pointer drag + pointercancel verification at 768 and 390 px */
+    if (vp.width <= 768) {
+      const touchRes = await trPage.evaluate(() => {
+        const svg = document.getElementById('transformer-scene');
+        const r = svg.getBoundingClientRect();
+        const x0 = r.left + r.width * 0.5;
+        const y0 = r.top + r.height * 0.5;
+        const beforeYaw = Number(svg.querySelector('[data-tr3d-mode]').getAttribute('data-cam-yaw'));
+        svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 11, pointerType: 'touch', clientX: x0, clientY: y0, bubbles: true }));
+        svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', clientX: x0 + 50, clientY: y0 + 10, bubbles: true }));
+        const midYaw = Number(svg.querySelector('[data-tr3d-mode]').getAttribute('data-cam-yaw'));
+        svg.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 11, pointerType: 'touch', clientX: x0 + 50, clientY: y0 + 10, bubbles: true }));
+        const orbitingAfterCancel = svg.classList.contains('tr-3d-orbiting');
+        svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 11, pointerType: 'touch', clientX: x0 + 140, clientY: y0 + 40, bubbles: true }));
+        const afterCancelYaw = Number(svg.querySelector('[data-tr3d-mode]').getAttribute('data-cam-yaw'));
+        return { beforeYaw, midYaw, orbitingAfterCancel, afterCancelYaw };
+      });
+      assert.ok(Math.abs(touchRes.midYaw - touchRes.beforeYaw) > 0.1, `Touch drag must orbit camera at ${vp.width}px`);
+      assert.equal(touchRes.orbitingAfterCancel, false, `pointercancel must clear orbiting state at ${vp.width}px`);
+      assert.ok(Math.abs(touchRes.afterCancelYaw - touchRes.midYaw) < 1e-6, `Move after pointercancel must not orbit camera at ${vp.width}px`);
+      await trPage.locator('#camReset').click();
+      checks += 3;
+    }
+    trViewports.add(vp.width);
+    checks += 4;
+    if (SAVE_SHOTS && vp.width !== 1440) {
+      await trPage.screenshot({ path: `stage11-screenshots/transformers-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
+    }
+  }
+  /* Non-default 390px DC capture & AC/DC mobile HUD frequency assertions */
+  await trPage.setViewportSize({ width: 390, height: 844 });
+  assert.match(await trPage.locator('#tr3dMobileHud').textContent(), /fixed at 50 Hz/i, '390px AC mobile HUD must display fixed at 50 Hz');
+  await trPage.locator('#supply-mode').selectOption('dc');
+  assert.doesNotMatch(await trPage.locator('#tr3dMobileHud').textContent(), /50\s*Hz|frequency/i, '390px DC mobile HUD must omit 50 Hz and frequency');
+  checks += 2;
+  if (SAVE_SHOTS) {
+    await trPage.screenshot({ path: 'stage11-screenshots/transformers-3d-dc-390.png', fullPage: true, animations: 'disabled' });
+  }
+  assert.equal(trViewports.size, 3, 'All 3 viewports (1440, 768, 390) must be verified for transformers.html');
+  assert.deepEqual(trErrors, [], `transformers.html runtime errors: ${trErrors.join('; ')}`);
+  checks += 2;
+  await trCtx.close();
+
 console.log(`PASS stage11-visual (${BROWSER_NAME}): ${checks} assertions passed across ${verifiedViewports.size}/3 viewports.`);
 } finally {
   await browser.close();
