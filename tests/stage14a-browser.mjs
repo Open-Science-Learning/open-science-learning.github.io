@@ -247,22 +247,25 @@ async function run() {
       check(magTouch === 'pinch-zoom', `induction: interactive 2D #magnet uses pinch-zoom (got ${magTouch})`);
     }
 
-    // Switch back to 3D and verify stale pointer 301 cannot move camera
+    // Switch back to 3D and verify stale pointer 301 cannot move camera (evaluated synchronously to avoid rAF wave ticks)
     await page.click(lab.view3dSel);
-    const beforeStale = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    await page.evaluate(({ sel, x, y }) => {
+    const staleUnchanged = await page.evaluate(({ sel, x, y }) => {
       const el = document.querySelector(sel);
+      const before = el.innerHTML;
       el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', pointerId: 301, clientX: x + 120, clientY: y + 60 }));
+      return el.innerHTML === before;
     }, { sel: lab.svgSel, x: cx, y: cy });
-    const afterStale = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    check(beforeStale === afterStale, `${lab.name}: mode switch during drag clears stale captured pointer`);
+    check(staleUnchanged, `${lab.name}: mode switch during drag clears stale captured pointer`);
 
     /* 5. Keyboard orbit works and Tab is never intercepted */
     await page.locator(lab.svgSel).focus();
-    const beforeKey = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    await page.keyboard.press(lab.orbitKey);
-    const afterKey = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    check(afterKey !== beforeKey, `${lab.name}: keyboard ${lab.orbitKey} orbits 3D view`);
+    const keyOrbited = await page.evaluate(({ sel, key }) => {
+      const el = document.querySelector(sel);
+      const before = el.innerHTML;
+      el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      return el.innerHTML !== before;
+    }, { sel: lab.svgSel, key: lab.orbitKey });
+    check(keyOrbited, `${lab.name}: keyboard ${lab.orbitKey} orbits 3D view`);
     await page.keyboard.press('Tab');
     const stillFocused = await page.evaluate((sel) => document.activeElement === document.querySelector(sel), lab.svgSel);
     check(!stillFocused, `${lab.name}: Tab exits 3D viewport focus`);
