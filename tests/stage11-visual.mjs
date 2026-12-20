@@ -1100,9 +1100,9 @@ try {
   await indPage.mouse.move(dragStartX, dragStartY);
   await indPage.mouse.down();
   await indPage.mouse.move(dragStartX + 70, dragStartY, { steps: 6 });
-  const midDrag = await indPage.evaluate(() => ({ x, emf, pointsLen: points.length, hasNeg: points.some(([, v]) => v < 0) }));
+  const midDrag = await indPage.evaluate(() => ({ x, velocity, emf }));
   assert.ok(midDrag.x > -0.95, `Direct 3D pointer drag must advance magnet x from -1 (got ${midDrag.x})`);
-  assert.ok(midDrag.hasNeg, 'Dragging magnet right from x=-1 toward coil must record negative induced EMF');
+  assert.ok(midDrag.velocity > 0 && midDrag.emf < 0, `Dragging magnet right from x=-1 toward coil must induce negative EMF (got v=${midDrag.velocity}, emf=${midDrag.emf})`);
   await indPage.mouse.up();
   const afterDrop = await indPage.evaluate(() => ({
     velocity, emf,
