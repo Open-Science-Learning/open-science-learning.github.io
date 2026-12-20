@@ -7,6 +7,7 @@
 - **Stage 11.2 integrated `main` HEAD:** `56779debf3916d4d6b5ce02dcdc1285d55980508` (PR #58 merged, deployed via Run `#50483534373`, live production verified via Run `#50483535388`)
 - **CI-hygiene integrated `main` commit:** `b379773fc346c4bcdc7d6a2e242c66c932cd6d93` (PR #60 merged, isolated to `tests/science-browser.mjs`; post-merge WebKit intermittent `NetworkError` on Run `#50536387428` retained as open CI-hygiene note)
 - **Stage 11.3 integrated `main` HEAD:** `641fe755600fd3b1e5d5c489f88f6a2d5456d29b` (PR #59 merged, deployed via Run `#50536386328`, live production verified via Run `#50536387611`)
+- **Stage 11.4 integrated `main` HEAD:** `73cc70dd8c4f5acbb8213190516a912eadc7102c` (PR #61 merged, deployed via Run `#50572749185`, live production verified via Run `#50572750069`)
 - **Prior Stage 10C merge:** `8e649b6e1c100d0ac3a68d065147720e6d0fa2f2` (PR #55, live production verified)
 - **Canonical URLs:** 50 (homepage + 49 interactive physics labs)
 
@@ -18,8 +19,8 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 | 11.1 | `polarization.html` | Tier 1 (Mandatory) | Merged & deployed (`1a37b02e`) | [#57](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/57) |
 | 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Merged & deployed (`56779deb`) | [#58](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/58) |
 | 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Merged & deployed (`641fe755`) | [#59](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/59) |
-| 11.4 | `induction.html` | Tier 2 (Mandatory) | Ready for review | [#61](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/61) |
-| 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Not started | Pending |
+| 11.4 | `induction.html` | Tier 2 (Mandatory) | Merged & deployed (`73cc70dd`) | [#61](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/61) |
+| 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Ready for review | [#62](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/62) |
 | 11.6 | `transformers.html` | Tier 2 (Mandatory, no load/frequency/waveform UI) | Not started | Pending |
 | 11.7 | `motors-generators.html` | Optional (360° orbit / WebGL enhancement) | Not started | Pending |
 
@@ -120,3 +121,33 @@ Every Stage 11 PR must satisfy all four adopted criteria:
   - Verified by `tests/stage11-visual.mjs` (261 assertions across `1440 / 768 / 390 px`, including direct 3D magnet pointer drag/release, direct `#viz3d` `ArrowRight`/`ArrowLeft` magnet movement without camera orbit, and closed-circuit galvanometer terminal/bridge checks): zero-EMF DOM absence (`count === 0`) at both stationary and flux-peak states, back/front coil depth ordering at $x = 0$, SVG-coordinate reversal under $x \to -x$ and $v \to -v$, End-on CCW/CW screen cross-product checks, fixed physical coil envelope across `N = 50..500`, `3D <-> 2D` and `#showLenz` state invariance, falsifiable `Tab` focus exit, zero idle 3D redraws while paused/stationary, and zero horizontal overflow across all 3 viewports.
   - Visual inspection: All 9 Stage 11.4 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17341303603`, implementation head `b89a7b1bd6742fb4d9092a72e5c8669bb4a54fb9`) inspected across `1440 px` (stationary, approaching peak, flux peak, exiting peak, End-on View, 2D fallback), `768 px`, and `390 px` (default and active Lenz), confirming unobstructed HUD clearance, clean 2D fallback control hiding, and mobile stage ordering.
   - Implementation baseline CI: `Run #50548799862` (attempt 1, head `04d70a37b92180066a3620e8039fbebd0bc21f00`) passed 3/3 engines (`chromium`, `firefox`, `webkit`); polished layout head `2b92383b57d2a4505149fe69690fc56f2c87cd1b` (`Run #50564592457`) passed `tests/stage11-models.mjs` and `tests/stage11-visual.mjs` across all 3 engines (with one recurrence of the tracked intermittent WebKit `NetworkError` in `tests/science-browser.mjs`). Final-head 3-engine verification recorded on PR #61.
+## 8. Stage 11.5 Audit: `electric-field.html` (Electric Field & Potential)
+
+### Explicit Mathematical Model (`lab-models.js`)
+- Preserved `window.OSCModels.electricValue(x, c, field, K)` untouched and added `window.OSCModels.electricField3D(pos, charges, K = 8.9875517923e9)` as the single 3D physical source of truth:
+  - Scalar potential: $V(\vec{r}) = \sum_i \frac{k q_i}{|\vec{r} - \vec{r}_i|}$
+  - Electric field: $\vec{E}(\vec{r}) = \sum_i k q_i \frac{\vec{r} - \vec{r}_i}{|\vec{r} - \vec{r}_i|^3} = -\nabla V(\vec{r})$
+- **Exact coincident-charge aggregation & singularity policy:**
+  - Charges at exactly coincident coordinates (exact IEEE-754 coordinate equality, with no position rounding inside the physical model) are summed and zero-net-charge entries are removed before singularity testing.
+  - Empty effective source lists (including cancelled opposite charges at the probe position) return `{ V: 0, E: [0, 0, 0], Emag: 0, singular: false, zeroSource: true }`, not `NaN`.
+  - Nonzero effective charges within $|\vec{r} - \vec{r}_i| < 10^{-10}\text{ m}$ return `{ V: NaN, E: [NaN, NaN, NaN], Emag: NaN, singular: true, zeroSource: false }`.
+  - Model values are never clipped, normalised, or artificially clamped.
+
+### Implementation Summary
+- **`electric-field-3d.js` (`window.OSCElectricField3D`):** Event-driven (`0` `requestAnimationFrame` calls), zero-WebGL, painter-sorted 3D SVG renderer consuming `OSCModels.electricField3D` directly:
+  - **Unambiguous dual-layer spatial representation:** Physical electric-field vectors $\vec{E}(x, 0, z)$ lie strictly on the horizontal $xz$ base plane (`y = -1.75`), pointing away from positive charges and toward negative charges. Directly above that base plane, the 3D potential surface displays $V(x, z)$ as height relative to the $V = 0$ plane (`y = 0`) using the exact same physical range $\pm V_{\text{lim}}$ as the 1D potential graph.
+  - **Finite visual exclusion & no flat plateaus:** Vertices within visual exclusion radius `R_EXCL_SURF = 0.28 m` of a nonzero charge or outside $\pm V_{\text{lim}}$ are omitted from the mesh (never flattened into a plateau), marked with dashed clipping/exclusion rings and an explicit HUD indicator. The highlighted $z = 0$ axial slice uses exact boundary bisection matching the 1D potential graph.
+  - **Dedicated exact Top View camera basis:** `buildCamera({ preset: 'top' })` constructs a dedicated right-handed orthonormal top-down basis (`pitch = pi/2`, `right = [1,0,0]`, `up = [0,0,-1]`, `w = [0,1,0]`) without modifying `lab-3d.js`'s `[-1.25, 1.25]` pitch clamp for earlier Stage 11 labs.
+  - **Strict DOM namespace isolation:** Uses `data-ef3d-*` exclusively (never `data-probe` or `data-drag`), preserving the exact `[data-probe]` count (`=== 2`) on `#fieldGraphs`.
+- **In-place enhancement of `electric-field.html`:** Preserves all existing controls (`#q1`, `#q2`, `#a`, `#b`, `#separation`, `#scale`, `#manualRange`, `#vmax`, `#emax`, `#reference`, `#showComponents`, `#p`, `#result`, `#calculation*`, `#fieldGraphs`) and adds `3D + 1D graphs` / `2D graphs only` fallback (`#view3d`, `#view2d`, hiding `#viz3d` via both `hidden` attribute and `display: none`), camera presets (`#camIso`, `#camTop`, `#camSide`, `#camReset`), overlay toggles (`#showSurface3d`, `#showField3d`), direct 3D charge dragging along the axis, scoped keyboard probe/orbit controls on `#viz3d`, and restrained `aria-live="polite"` announcements (`#ef3dStatus`, announcing discrete changes and drag completion rather than intermediate `pointermove` steps).
+
+### Three-Dimension Audit Ledger
+- **Scientific correctness:**
+  - Verified by `tests/stage11-models.mjs` (37,878 assertions total): axial parity between `electricField3D` and `electricValue` within floating-point tolerance (`1e-12 * max(1, |val|)`), 3D central-difference $-\nabla V = \vec{E}$ with $O(h^2)$ step-size sensitivity across $h \in \{10^{-4}, 10^{-5}, 10^{-6}\}\text{ m}$, 2-charge and 3+-charge coincident aggregation (zero and nonzero net), zero-valued charge at probe, unrounded coordinate distinction, input permutation invariance, independent `Emag` agreement, $1/r$ and $1/r^2$ scaling, equal-and-opposite midpoint ($V = 0, E_x > 0$) vs. equal-positive midpoint ($V > 0, E_x = 0$), and exact Top View camera orthonormality while keeping `lab-3d.js` pitch clamp at `1.25`.
+  - All existing suites (`tests/science-models.mjs`, `tests/science-browser.mjs`, `tests/stage4e-audit.mjs`, `tests/stage10c-models.mjs`, `tests/stage10c-visual.mjs`, `tests/science-explanations.mjs`, `tests/browser-checks.mjs`) preserved unchanged.
+- **Pedagogical effectiveness:**
+  - Separates the horizontal base-plane physical $\vec{E}$ field from the elevated scalar $V(x, z)$ landscape above it while locking the 3D axial slice to the exact same $\pm V_{\text{lim}}$ range as the 1D graph below, clarifying why $V = 0$ can coexist with $E_x \neq 0$ (dipole midpoint) and why $E_x = 0$ can coexist with $V > 0$ (like-charge midpoint).
+  - Retains the full original `2D graphs only` fallback one click away (`#view2d`).
+- **Technical reliability:**
+  - Verified by `tests/stage11-visual.mjs` (322 assertions across `1440 / 768 / 390 px`): finite SVG coordinates with zero `NaN`/`Infinity`, four-quadrant $\vec{E}$ arrow direction checks (away from `+Q`, toward `-Q`), strict DOM omission (`count === 0`) of probe $\vec{E}$ arrow at zero-field midpoint and singularity, coincident cancellation, exact `pi/2` Top View and `0` Side View presets, orbit invariance, direct 3D charge dragging preserving the other charge and restraining `#ef3dStatus` until release, `3D <-> 2D` fallback computed `display: none` and `[data-probe]` count `=== 2`, keyboard probe stepping and falsifiable `Tab` focus exit, strictly `0` `requestAnimationFrame` calls, and zero horizontal overflow across all 3 viewports.
+  - Visual inspection of all 7 Stage 11.5 Chromium screenshots (`stage11-screenshots-chromium`, artifacts `17346142946` and `17347761455` at `1440 px` default, like-charge midpoint, Top view, Side view, 2D fallback, `768 px`, and `390 px`, implementation head `e075f27bfa89406d3c91e5e9852d651ec91ff605`) confirmed clean base-plane separation, legible clipping rings, unobstructed Top/Side views, hidden `#viz3d` in 2D fallback, and clean mobile stacking.
