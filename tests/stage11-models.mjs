@@ -848,4 +848,130 @@ for (const id of ['transformer-scene', 'transformer-status', 'tr3dMobileHud', 'v
   checks++;
 }
 
+
+/* === Stage 11.7: motors-generators.html (360° 3D + 2D end-on cross-section) === */
+loadScript('stage7b-models.js', ctx);
+loadScript('motors-generators-3d.js', ctx);
+const S7B = ctx.OSCStage7B;
+const MG3D = ctx.OSCMotorsGenerators3D;
+assert.ok(S7B && typeof S7B.machine === 'function' && typeof S7B.motorStep === 'function', 'OSCStage7B must be loaded');
+assert.ok(MG3D && typeof MG3D.buildCamera === 'function' && typeof MG3D.wrapYaw === 'function', 'OSCMotorsGenerators3D must be loaded');
+checks += 2;
+
+/* 24. Actual stage7b-models.js machine() & motorStep() verification across all 3 modes */
+const mgMotor90Fwd = S7B.machine('motor', 90, 0.5, 20, 0.01, 2, 1);
+near(mgMotor90Fwd.torque, 0.2, 1e-12, 'DC motor 90° forward torque = 0.2 N·m');
+near(mgMotor90Fwd.coilCurrent, -2, 1e-12, 'DC motor 90° forward coilCurrent = -2 A');
+assert.equal(mgMotor90Fwd.terminal, null, 'DC motor terminal EMF must be null');
+const mgMotor90Rev = S7B.machine('motor', 90, 0.5, 20, 0.01, 2, -1);
+near(mgMotor90Rev.torque, -0.2, 1e-12, 'DC motor 90° reversed torque = -0.2 N·m');
+for (const deadDeg of [0, 180]) {
+  const dead = S7B.machine('motor', deadDeg, 0.5, 20, 0.01, 2, 1);
+  assert.equal(dead.contact, 0, `DC motor dead point ${deadDeg}° must have contact=0`);
+  near(dead.coilCurrent, 0, 1e-12, `DC motor dead point ${deadDeg}° must have coilCurrent=0`);
+  near(dead.torque, 0, 1e-12, `DC motor dead point ${deadDeg}° must have torque=0`);
+  const stall = S7B.motorStep(deadDeg, 0, 0.5, 20, 0.01, 2, 1, 0.016);
+  assert.equal(stall.stalled, true, `DC motor at rest at ${deadDeg}° must stall`);
+  checks += 2;
+}
+const mgMotorRun = S7B.motorStep(45, 0, 0.5, 20, 0.01, 2, 1, 0.016);
+assert.equal(mgMotorRun.stalled, false, 'DC motor at 45° must accelerate (not stall)');
+assert.ok(mgMotorRun.speed > 0, 'DC motor at 45° forward must gain positive angular speed');
+checks += 3;
+
+const mgAc90 = S7B.machine('ac', 90, 0.5, 20, 0.01, 2, 10);
+const mgAc270 = S7B.machine('ac', 270, 0.5, 20, 0.01, 2, 10);
+near(mgAc90.terminal, 1.0, 1e-12, 'AC generator 90° terminal EMF = +1.0 V');
+near(mgAc270.terminal, -1.0, 1e-12, 'AC generator 270° terminal EMF = -1.0 V');
+near(mgAc90.coilCurrent, 0, 1e-12, 'AC generator open-circuit coilCurrent = 0');
+near(mgAc90.flux, 0, 1e-12, 'AC generator 90° flux = 0');
+
+const mgDc90 = S7B.machine('dc', 90, 0.5, 20, 0.01, 2, 10);
+const mgDc270 = S7B.machine('dc', 270, 0.5, 20, 0.01, 2, 10);
+const mgDc270Neg = S7B.machine('dc', 270, 0.5, 20, 0.01, 2, -10);
+const mgDc180 = S7B.machine('dc', 180, 0.5, 20, 0.01, 2, 10);
+near(mgDc90.terminal, 1.0, 1e-12, 'DC generator 90° terminal EMF = +1.0 V');
+near(mgDc270.terminal, 1.0, 1e-12, 'DC generator 270° rectified terminal EMF = +1.0 V');
+near(mgDc270Neg.terminal, -1.0, 1e-12, 'DC generator 270° negative omega terminal EMF = -1.0 V');
+assert.equal(mgDc180.contact, 0, 'DC generator 180° brushes must be open');
+near(mgDc180.terminal, 0, 1e-12, 'DC generator 180° terminal EMF = 0');
+near(mgDc90.coilCurrent, 0, 1e-12, 'DC generator open-circuit coilCurrent = 0');
+checks++;
+
+/* 25. Clarification A: Full 24-yaw (0..345° in 15° steps) x 5°-pitch + exact boundary sampling grid */
+const mgYawsDeg = Array.from({ length: 24 }, (_, i) => i * 15);
+const mgPitches = [];
+for (let deg = -70; deg <= 90; deg += 5) {
+  const rad = deg * D.DEG;
+  if (rad >= -1.25 && rad <= Math.PI / 2) mgPitches.push(rad);
+}
+for (const exact of [-1.25, 0, 1.25 - 1e-4, 1.25, 1.25 + 1e-4, Math.PI / 2]) {
+  mgPitches.push(exact);
+}
+for (const yawDeg of mgYawsDeg) {
+  const yRad = yawDeg * D.DEG;
+  /* Continuity across pitch = 1.25 */
+  const cBelow = MG3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: 1.25 - 1e-4 });
+  const cAt = MG3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: 1.25 });
+  const cAbove = MG3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: 1.25 + 1e-4 });
+  for (let i = 0; i < 3; i++) {
+    near(cAbove.right[i], cAt.right[i], 2e-4, `MG3D right[${i}] continuity above 1.25 at yaw=${yawDeg}`);
+    near(cAbove.up[i], cAt.up[i], 2e-4, `MG3D up[${i}] continuity above 1.25 at yaw=${yawDeg}`);
+    near(cAbove.w[i], cAt.w[i], 2e-4, `MG3D w[${i}] continuity above 1.25 at yaw=${yawDeg}`);
+    near(cBelow.w[i], cAt.w[i], 2e-4, `MG3D w[${i}] continuity below 1.25 at yaw=${yawDeg}`);
+  }
+  /* Full yaw x pitch grid orthonormality and right-handedness */
+  for (const pVal of mgPitches) {
+    const camM = MG3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: pVal });
+    near(camM.pitch, pVal, 1e-12, `MG3D pitch preserved (${pVal}) at yaw=${yawDeg}`);
+    near(D.len(camM.right), 1, 1e-12, `MG3D |right|=1 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.len(camM.up), 1, 1e-12, `MG3D |up|=1 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.len(camM.w), 1, 1e-12, `MG3D |w|=1 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.dot(camM.right, camM.up), 0, 1e-12, `MG3D right.up=0 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.dot(camM.right, camM.w), 0, 1e-12, `MG3D right.w=0 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.dot(camM.up, camM.w), 0, 1e-12, `MG3D up.w=0 at yaw=${yawDeg}, pitch=${pVal}`);
+    const rxu = D.cross(camM.right, camM.up);
+    near(rxu[0], camM.w[0], 1e-12, `MG3D (r x u)_x at yaw=${yawDeg}, pitch=${pVal}`);
+    near(rxu[1], camM.w[1], 1e-12, `MG3D (r x u)_y at yaw=${yawDeg}, pitch=${pVal}`);
+    near(rxu[2], camM.w[2], 1e-12, `MG3D (r x u)_z at yaw=${yawDeg}, pitch=${pVal}`);
+  }
+}
+/* Continuity across +/-pi yaw wraparound */
+const wrapNeg = MG3D.buildCamera({ preset: 'custom', yaw: Math.PI - 1e-4, pitch: 0.24 });
+const wrapPos = MG3D.buildCamera({ preset: 'custom', yaw: Math.PI + 1e-4, pitch: 0.24 });
+assert.ok(wrapNeg.yaw > 3.14 && wrapPos.yaw < -3.14, 'wrapYaw must cross from +pi to -pi cleanly');
+for (let i = 0; i < 3; i++) {
+  near(wrapNeg.right[i], wrapPos.right[i], 3e-4, `MG3D wraparound right[${i}] continuous across +/-pi`);
+  near(wrapNeg.up[i], wrapPos.up[i], 3e-4, `MG3D wraparound up[${i}] continuous across +/-pi`);
+  near(wrapNeg.w[i], wrapPos.w[i], 3e-4, `MG3D wraparound w[${i}] continuous across +/-pi`);
+}
+near(D.createCamera({ pitch: Math.PI / 2 }).pitch, 1.25, 1e-12, 'Shared lab-3d.js pitch clamp must remain 1.25');
+checks++;
+
+/* 26. Static hygiene for Stage 11.7 motors-generators.html, motors-generators.js & motors-generators-3d.js */
+const mgHtml = readFileSync('motors-generators.html', 'utf8');
+const mgJs = readFileSync('motors-generators.js', 'utf8');
+const mg3dJs = readFileSync('motors-generators-3d.js', 'utf8');
+assert.ok(
+  mgHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
+  'motors-generators.html must preserve pinch-to-zoom viewport meta'
+);
+const strippedMgHtml = mgHtml
+  .replace(/<meta property="og:image:alt"[^>]*>/g, '')
+  .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
+assert.ok(!strippedMgHtml.includes('—'), 'motors-generators.html must have zero visible em dashes');
+assert.ok(!mgJs.includes('—'), 'motors-generators.js must have zero em dashes');
+assert.ok(!mg3dJs.includes('—'), 'motors-generators-3d.js must have zero em dashes');
+assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(mg3dJs), 'Stage 11.7 must not require WebGL');
+assert.ok(!/requestAnimationFrame/.test(mg3dJs), 'motors-generators-3d.js must have 0 requestAnimationFrame');
+assert.ok(!/touchstart|touchmove/.test(mgJs), 'motors-generators.js must remove legacy touchstart/touchmove listeners');
+assert.ok(!/label,a,svg\{touch-action:manipulation\}/.test(mgHtml), 'motors-generators.html must remove global svg from touch-action:manipulation');
+assert.ok(mgHtml.includes('#rings.s7-3d-active{touch-action:pinch-zoom'), 'motors-generators.html must scope touch-action:pinch-zoom to #rings.s7-3d-active');
+checks += 9;
+
+for (const id of ['rings', 'view3d', 'view2d', 'mg3dCamGroup', 'camIso', 'camEnd', 'camTop', 'reset-view', 'rings-kb-hint', 'play', 'nudge', 'playback', 'waveforms', 'machine-status', 'angle', 'field', 'turns', 'coil-area', 'current', 'polarity', 'omega']) {
+  assert.ok(mgHtml.includes(`id="${id}"`), `motors-generators.html must contain id="${id}"`);
+  checks++;
+}
+
 console.log(`PASS stage11-models: ${checks} assertions passed.`);

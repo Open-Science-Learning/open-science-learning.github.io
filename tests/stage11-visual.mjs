@@ -1964,6 +1964,510 @@ try {
   checks += 2;
   await trCtx.close();
 
+
+  /* === Stage 11.7: motors-generators.html (360° 3D + 2D end-on cross-section) === */
+  const mgCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await mgCtx.addInitScript(() => {
+    window.__mgRafCount = 0;
+    const orig = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = cb => { window.__mgRafCount++; return orig(cb); };
+  });
+  const mgPage = await mgCtx.newPage();
+  const mgErrors = [];
+  mgPage.on('pageerror', e => mgErrors.push(`pageerror: ${e.message}`));
+  mgPage.on('console', m => { if (m.type() === 'error') mgErrors.push(`console.error: ${m.text()}`); });
+  await mgPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+
+  await mgPage.goto(BASE + 'motors-generators.html', { waitUntil: 'domcontentloaded' });
+  await mgPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+  assert.equal(await mgPage.locator('meta[name="viewport"]').getAttribute('content'), 'width=device-width,initial-scale=1', 'motors-generators.html pinch-to-zoom intact');
+  assert.equal(await mgPage.evaluate(() => document.body.innerText.includes('\u2014')), false, 'motors-generators.html must have zero visible em dashes');
+  checks += 2;
+
+  /* Reusable Clarification C four-part visual geometry verifier for 3D mode */
+  async function assertMgVisualGeometry(tag) {
+    const geom = await mgPage.evaluate(() => {
+      const svg = document.getElementById('rings');
+      const root = svg.querySelector('[data-mg-mode="3d"]');
+      const toObj = b => ({ x: b.x, y: b.y, w: b.width, h: b.height });
+      const app = toObj(svg.querySelector('[data-mg-apparatus]').getBBox());
+      const header = toObj(svg.querySelector('[data-mg-header]').getBBox());
+      const footer = toObj(svg.querySelector('[data-mg-footer]').getBBox());
+      const circuit = toObj(svg.querySelector('[data-mg-circuit]').getBBox());
+      const labels = [...svg.querySelectorAll('[data-mg-label]')].map(el => ({
+        id: el.getAttribute('data-mg-label'),
+        box: toObj(el.getBBox()),
+        cx: Number(el.querySelector('circle').getAttribute('cx')),
+        cy: Number(el.querySelector('circle').getAttribute('cy'))
+      }));
+      const leads = [...svg.querySelectorAll('[data-mg-lead]')].map(el => ({
+        role: el.getAttribute('data-mg-lead'),
+        pts: el.getAttribute('points').trim().split(/\s+/).map(p => p.split(',').map(Number))
+      }));
+      const brushTop = root.getAttribute('data-mg-brush-top').split(',').map(Number);
+      const brushBot = root.getAttribute('data-mg-brush-bottom').split(',').map(Number);
+
+      const overlap = (a, b, pad = 0) =>
+        a.x + pad < b.x + b.w && a.x + a.w - pad > b.x && a.y + pad < b.y + b.h && a.y + a.h - pad > b.y;
+      const segDist = (x1, y1, x2, y2, px, py) => {
+        const dx = x2 - x1, dy = y2 - y1;
+        const l2 = dx * dx + dy * dy;
+        const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      };
+
+      const labelPairOverlaps = [];
+      for (let i = 0; i < labels.length; i++) {
+        for (let j = i + 1; j < labels.length; j++) {
+          if (overlap(labels[i].box, labels[j].box, 0.5)) {
+            labelPairOverlaps.push(`${labels[i].id}/${labels[j].id}`);
+          }
+        }
+      }
+      const labelAppOverlaps = labels.filter(l => overlap(l.box, app, 0.5)).map(l => l.id);
+      const labelLeadOverlaps = [];
+      for (const l of labels) {
+        for (const lead of leads) {
+          for (let k = 0; k < lead.pts.length - 1; k++) {
+            const [x1, y1] = lead.pts[k];
+            const [x2, y2] = lead.pts[k + 1];
+            if (segDist(x1, y1, x2, y2, l.cx, l.cy) < 10.2) {
+              labelLeadOverlaps.push(`${l.id}/${lead.role}#${k}`);
+            }
+          }
+        }
+      }
+      const topLead = leads.find(l => l.role === 'top');
+      const botLead = leads.find(l => l.role === 'bottom');
+      const topErr = topLead ? Math.hypot(topLead.pts[0][0] - brushTop[0], topLead.pts[0][1] - brushTop[1]) : 999;
+      const botErr = botLead ? Math.hypot(botLead.pts[0][0] - brushBot[0], botLead.pts[0][1] - brushBot[1]) : 999;
+
+      const invalidCoords = [];
+      for (const el of svg.querySelectorAll('polygon, polyline, path, line, circle')) {
+        for (const attr of ['points', 'd', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r']) {
+          const v = el.getAttribute(attr);
+          if (v && /NaN|Infinity/i.test(v)) invalidCoords.push(`${el.tagName}.${attr}=${v}`);
+        }
+      }
+      return {
+        app, header, footer, circuit, labels,
+        labelPairOverlaps, labelAppOverlaps, labelLeadOverlaps,
+        topErr, botErr, invalidCoords,
+        appHitsCircuit: overlap(app, circuit),
+        appHitsHeader: overlap(app, header),
+        appHitsFooter: overlap(app, footer),
+        labelHitsProtected: labels.filter(l => overlap(l.box, circuit) || overlap(l.box, header) || overlap(l.box, footer)).map(l => l.id)
+      };
+    });
+
+    assert.deepEqual(geom.invalidCoords, [], `[${tag}] Invalid SVG coords: ${geom.invalidCoords.join(', ')}`);
+    assert.ok(geom.app.x >= 8 && geom.app.x + geom.app.w <= 550 && geom.app.y >= 28 && geom.app.y + geom.app.h <= 298, `[${tag}] Apparatus out of viewing region: ${JSON.stringify(geom.app)}`);
+    assert.ok(geom.labels.every(l => l.box.x >= 4 && l.box.x + l.box.w <= 550 && l.box.y >= 30 && l.box.y + l.box.h <= 294), `[${tag}] Callout label out of viewing region`);
+    assert.deepEqual(geom.labelPairOverlaps, [], `[${tag}] Label-label overlaps: ${geom.labelPairOverlaps.join(', ')}`);
+    assert.deepEqual(geom.labelAppOverlaps, [], `[${tag}] Label-apparatus overlaps: ${geom.labelAppOverlaps.join(', ')}`);
+    assert.deepEqual(geom.labelLeadOverlaps, [], `[${tag}] Label-lead overlaps: ${geom.labelLeadOverlaps.join(', ')}`);
+    assert.ok(geom.topErr < 0.5 && geom.botErr < 0.5, `[${tag}] Leads detached from brushes: topErr=${geom.topErr}, botErr=${geom.botErr}`);
+    assert.equal(geom.appHitsCircuit, false, `[${tag}] Apparatus must not obscure fixed circuit card`);
+    assert.equal(geom.appHitsHeader, false, `[${tag}] Apparatus must not obscure header text`);
+    assert.equal(geom.appHitsFooter, false, `[${tag}] Apparatus must not obscure footer text`);
+    assert.deepEqual(geom.labelHitsProtected, [], `[${tag}] Labels must not obscure circuit card/header/footer: ${geom.labelHitsProtected.join(', ')}`);
+    checks += 11;
+  }
+
+  /* 1. Default 3D state, ARIA attributes, touch-action scoping, and initial visual geometry */
+  const mgInit = await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    return {
+      mode: svg.querySelector('[data-mg-mode]')?.getAttribute('data-mg-mode'),
+      preset: svg.querySelector('[data-mg-mode]')?.getAttribute('data-mg-preset'),
+      role: svg.getAttribute('role'),
+      roledesc: svg.getAttribute('aria-roledescription'),
+      tabindex: svg.getAttribute('tabindex'),
+      describedby: svg.getAttribute('aria-describedby'),
+      has3dClass: svg.classList.contains('s7-3d-active'),
+      touchAction: getComputedStyle(svg).touchAction,
+      torque: svg.getAttribute('data-torque')
+    };
+  });
+  assert.equal(mgInit.mode, '3d', 'motors-generators must default to 3D view');
+  assert.equal(mgInit.preset, 'iso', 'Default preset must be iso');
+  assert.equal(mgInit.role, 'group', '3D #rings must have role="group"');
+  assert.equal(mgInit.roledesc, 'interactive 3D view');
+  assert.equal(mgInit.tabindex, '0', '3D #rings must have tabindex="0"');
+  assert.equal(mgInit.describedby, 'rings-kb-hint');
+  assert.equal(mgInit.has3dClass, true);
+  assert.notEqual(mgInit.touchAction, 'none', '3D #rings must NEVER use touch-action: none (must preserve pinch-to-zoom)');
+  if (BROWSER_NAME !== 'webkit') {
+    assert.equal(mgInit.touchAction, 'pinch-zoom', '3D #rings must scope touch-action: pinch-zoom');
+  }
+  checks += 8;
+  await assertMgVisualGeometry('3d-iso-default');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-default-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 2. Strict renderApparatusOnly() isolation during orbit, presets & keyboard rotation */
+  const beforeIso = await mgPage.evaluate(() => {
+    const statusEl = document.getElementById('machine-status');
+    window.__mgStatusMutations = 0;
+    window.__mgStatusObserver = new MutationObserver(() => { window.__mgStatusMutations++; });
+    window.__mgStatusObserver.observe(statusEl, { childList: true, characterData: true, subtree: true, attributes: true });
+    const svg = document.getElementById('rings');
+    return {
+      waveHtml: document.getElementById('waveforms').innerHTML,
+      torque: svg.getAttribute('data-torque'),
+      emf: svg.getAttribute('data-terminal-emf'),
+      current: svg.getAttribute('data-coil-current'),
+      raf: window.__mgRafCount
+    };
+  });
+
+  await mgPage.locator('#camEnd').click();
+  assert.equal(await mgPage.locator('#camEnd').getAttribute('aria-pressed'), 'true');
+  await assertMgVisualGeometry('3d-endon');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-endon-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  await mgPage.locator('#camTop').click();
+  assert.equal(await mgPage.locator('#camTop').getAttribute('aria-pressed'), 'true');
+  const mgTopPitch = await mgPage.evaluate(() => Number(document.querySelector('#rings [data-mg-mode]').getAttribute('data-cam-pitch')));
+  assert.ok(Math.abs(mgTopPitch - Math.PI / 2) < 1e-4, `Top view must use exact pi/2 pitch, got ${mgTopPitch}`);
+  await assertMgVisualGeometry('3d-top');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-top-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Horizontal-only drag from Top View preserves exact pi/2 pitch; small vertical drag transitions smoothly */
+  const mgBox = await mgPage.locator('#rings').boundingBox();
+  await mgPage.mouse.move(mgBox.x + 200, mgBox.y + 150);
+  await mgPage.mouse.down();
+  await mgPage.mouse.move(mgBox.x + 290, mgBox.y + 150, { steps: 5 });
+  await mgPage.mouse.up();
+  const topHoriz = await mgPage.evaluate(() => {
+    const r = document.querySelector('#rings [data-mg-mode]');
+    return { yaw: Number(r.getAttribute('data-cam-yaw')), pitch: Number(r.getAttribute('data-cam-pitch')) };
+  });
+  assert.ok(Math.abs(topHoriz.yaw) > 0.2, `Horizontal drag from Top View must change yaw, got ${topHoriz.yaw}`);
+  assert.ok(Math.abs(topHoriz.pitch - Math.PI / 2) < 1e-4, `Horizontal drag from Top View must preserve pi/2 pitch, got ${topHoriz.pitch}`);
+  await assertMgVisualGeometry('3d-top-rotated');
+
+  /* Small-displacement vertical drag from Top View (continuous, zero jump) */
+  await mgPage.locator('#camTop').click();
+  await mgPage.mouse.move(mgBox.x + 200, mgBox.y + 150);
+  await mgPage.mouse.down();
+  let prevMgPitch = Math.PI / 2;
+  for (const dy of [-2, -4, -6, -10]) {
+    await mgPage.mouse.move(mgBox.x + 200, mgBox.y + 150 + dy);
+    const curP = await mgPage.evaluate(() => Number(document.querySelector('#rings [data-mg-mode]').getAttribute('data-cam-pitch')));
+    const delta = prevMgPitch - curP;
+    assert.ok(delta > 0.004 && delta < 0.05, `Top View vertical drag dy=${dy} must be continuous, got delta=${delta}`);
+    prevMgPitch = curP;
+    checks++;
+  }
+  await mgPage.mouse.up();
+  await assertMgVisualGeometry('3d-top-tilt');
+
+  /* Full 360° yaw orbit across +/-pi wraparound to opposite rear view */
+  await mgPage.locator('#camIso').click();
+  await mgPage.mouse.move(mgBox.x + 120, mgBox.y + 160);
+  await mgPage.mouse.down();
+  await mgPage.mouse.move(mgBox.x + 540, mgBox.y + 160, { steps: 12 });
+  await mgPage.mouse.up();
+  const rearCam = await mgPage.evaluate(() => {
+    const r = document.querySelector('#rings [data-mg-mode]');
+    return { yaw: Number(r.getAttribute('data-cam-yaw')), pitch: Number(r.getAttribute('data-cam-pitch')) };
+  });
+  assert.ok(rearCam.yaw > -Math.PI && rearCam.yaw <= Math.PI, `Wrapped yaw must stay in (-pi, pi], got ${rearCam.yaw}`);
+  assert.ok(Math.abs(rearCam.yaw) > 2.0, `Large horizontal drag must orbit to rear side (|yaw|>2.0), got ${rearCam.yaw}`);
+  await assertMgVisualGeometry('3d-rear-opposite');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-rear-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Verify preset click cancels active drag cleanly */
+  await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    const r = svg.getBoundingClientRect();
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 21, isPrimary: true, pointerType: 'mouse', button: 0, clientX: r.left + 120, clientY: r.top + 120, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 21, isPrimary: true, pointerType: 'mouse', clientX: r.left + 180, clientY: r.top + 130, bubbles: true }));
+  });
+  await mgPage.locator('#camEnd').click();
+  await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    const r = svg.getBoundingClientRect();
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 21, isPrimary: true, pointerType: 'mouse', clientX: r.left + 260, clientY: r.top + 170, bubbles: true }));
+  });
+  const afterCancelPreset = await mgPage.evaluate(() => ({
+    preset: document.querySelector('#rings [data-mg-mode]').getAttribute('data-mg-preset'),
+    yaw: Number(document.querySelector('#rings [data-mg-mode]').getAttribute('data-cam-yaw'))
+  }));
+  assert.equal(afterCancelPreset.preset, 'end', 'Preset click must cancel active drag and lock to end preset');
+  assert.ok(Math.abs(afterCancelPreset.yaw) < 1e-4, 'Follow-up pointermove after preset cancel must not change yaw');
+
+  /* Dragging outside #rings (on #waveforms) must NOT orbit camera */
+  const waveBox = await mgPage.locator('#waveforms').boundingBox();
+  await mgPage.mouse.move(waveBox.x + 80, waveBox.y + 80);
+  await mgPage.mouse.down();
+  await mgPage.mouse.move(waveBox.x + 180, waveBox.y + 120, { steps: 4 });
+  await mgPage.mouse.up();
+  const afterOutside = await mgPage.evaluate(() => Number(document.querySelector('#rings [data-mg-mode]').getAttribute('data-cam-yaw')));
+  assert.ok(Math.abs(afterOutside) < 1e-4, 'Dragging outside #rings must not orbit 3D camera');
+
+  /* Keyboard orbit on focused #rings (immediate without prior pointer) + Home + Tab exit */
+  await mgPage.locator('#reset-view').click();
+  const yawBeforeKey = await mgPage.evaluate(() => Number(document.querySelector('#rings [data-mg-mode]').getAttribute('data-cam-yaw')));
+  await mgPage.locator('#rings').focus();
+  await mgPage.keyboard.press('ArrowRight');
+  await mgPage.keyboard.press('ArrowUp');
+  const afterKey = await mgPage.evaluate(() => {
+    const r = document.querySelector('#rings [data-mg-mode]');
+    return { yaw: Number(r.getAttribute('data-cam-yaw')), pitch: Number(r.getAttribute('data-cam-pitch')) };
+  });
+  assert.ok(afterKey.yaw !== yawBeforeKey, 'ArrowRight on focused #rings must orbit yaw immediately');
+  await assertMgVisualGeometry('3d-keyboard-intermediate');
+  await mgPage.keyboard.press('Home');
+  assert.equal(await mgPage.locator('#camIso').getAttribute('aria-pressed'), 'true', 'Home must reset to 3/4 view');
+  await mgPage.keyboard.press('Tab');
+  assert.notEqual(await mgPage.evaluate(() => document.activeElement?.id), 'rings', 'Tab must exit #rings cleanly');
+
+  /* Confirm strict renderApparatusOnly() immutability across ALL camera operations above */
+  const afterIso = await mgPage.evaluate(() => {
+    window.__mgStatusObserver.disconnect();
+    const svg = document.getElementById('rings');
+    return {
+      waveHtml: document.getElementById('waveforms').innerHTML,
+      torque: svg.getAttribute('data-torque'),
+      emf: svg.getAttribute('data-terminal-emf'),
+      current: svg.getAttribute('data-coil-current'),
+      statusMutations: window.__mgStatusMutations,
+      raf: window.__mgRafCount
+    };
+  });
+  assert.equal(afterIso.waveHtml, beforeIso.waveHtml, 'Camera orbit/presets must never touch #waveforms');
+  assert.equal(afterIso.torque, beforeIso.torque, 'Camera orbit/presets must preserve data-torque');
+  assert.equal(afterIso.emf, beforeIso.emf, 'Camera orbit/presets must preserve data-terminal-emf');
+  assert.equal(afterIso.current, beforeIso.current, 'Camera orbit/presets must preserve data-coil-current');
+  assert.equal(afterIso.statusMutations, 0, `Camera orbit/presets must produce 0 mutations on #machine-status, got ${afterIso.statusMutations}`);
+  assert.equal(afterIso.raf, beforeIso.raf, 'Paused 3D orbit/presets must schedule 0 requestAnimationFrame calls');
+  checks += 17;
+
+  /* 3. Clarification B & Independent 2D End-on Cross-Section Milestone across all 3 modes + dead points */
+  await mgPage.locator('#view2d').click();
+  const aria2d = await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    return {
+      mode: svg.querySelector('[data-mg-mode]')?.getAttribute('data-mg-mode'),
+      role: svg.getAttribute('role'),
+      tabindex: svg.getAttribute('tabindex'),
+      roledesc: svg.getAttribute('aria-roledescription'),
+      describedby: svg.getAttribute('aria-describedby'),
+      has3dClass: svg.classList.contains('s7-3d-active'),
+      touchAction: getComputedStyle(svg).touchAction,
+      camGroupHidden: document.getElementById('mg3dCamGroup').hidden,
+      camGroupDisplay: getComputedStyle(document.getElementById('mg3dCamGroup')).display
+    };
+  });
+  assert.equal(aria2d.mode, '2d');
+  assert.equal(aria2d.camGroupDisplay, 'none', '2D mode must visually hide #mg3dCamGroup (display: none)');
+  assert.equal(aria2d.role, 'img', '2D #rings must have role="img"');
+  assert.equal(aria2d.tabindex, null, '2D #rings must remove tabindex');
+  assert.equal(aria2d.roledesc, null, '2D #rings must remove aria-roledescription');
+  assert.equal(aria2d.describedby, null, '2D #rings must remove aria-describedby');
+  assert.equal(aria2d.has3dClass, false, '2D #rings must remove s7-3d-active');
+  assert.equal(aria2d.touchAction, 'auto', '2D #rings must restore ordinary page scrolling (touch-action: auto)');
+  assert.equal(aria2d.camGroupHidden, true, '2D mode must hide 3D camera presets');
+  checks += 9;
+
+  /* 2D DC motor at 90° and 180° dead point */
+  await mgPage.locator('#angle').fill('90');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const motor2d90 = await mgPage.evaluate(() => ({
+    meaning: document.querySelector('#rings [data-mg2d-coil="A"]').getAttribute('data-mg2d-meaning'),
+    symA: document.querySelector('#rings [data-mg2d-coil="A"]').getAttribute('data-mg2d-symbol'),
+    symB: document.querySelector('#rings [data-mg2d-coil="B"]').getAttribute('data-mg2d-symbol'),
+    forceCount: document.querySelectorAll('#rings [data-mg2d-vector="force"]').length,
+    velCount: document.querySelectorAll('#rings [data-mg2d-vector="velocity"]').length
+  }));
+  assert.equal(motor2d90.meaning, 'current', '2D motor symbols must represent conventional current');
+  assert.equal(motor2d90.symA, 'in', '2D motor forward 90° side A current into page');
+  assert.equal(motor2d90.symB, 'out', '2D motor forward 90° side B current out of page');
+  assert.equal(motor2d90.forceCount, 2, '2D motor 90° must render 2 magnetic force arrows');
+  assert.equal(motor2d90.velCount, 0, '2D motor must not render generator velocity arrows');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-motor-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  await mgPage.locator('#angle').fill('180');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const motor2d180 = await mgPage.evaluate(() => ({
+    symA: document.querySelector('#rings [data-mg2d-coil="A"]').getAttribute('data-mg2d-symbol'),
+    symB: document.querySelector('#rings [data-mg2d-coil="B"]').getAttribute('data-mg2d-symbol'),
+    forceCount: document.querySelectorAll('#rings [data-mg2d-vector="force"]').length,
+    txt: document.getElementById('rings').textContent
+  }));
+  assert.equal(motor2d180.symA, 'zero', '2D motor 180° dead point must clear side A symbol');
+  assert.equal(motor2d180.symB, 'zero', '2D motor 180° dead point must clear side B symbol');
+  assert.equal(motor2d180.forceCount, 0, '2D motor 180° dead point must omit force arrows');
+  assert.match(motor2d180.txt, /Both brushes open/);
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-deadpoint-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 2D AC generator at 90°: open-circuit induced EMF + velocity arrows + exactly 2 circle[fill=none] slip rings */
+  await mgPage.locator('#tab-ac').click();
+  await mgPage.locator('#angle').fill('90');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const ac2d90 = await mgPage.evaluate(() => ({
+    meaning: document.querySelector('#rings [data-mg2d-coil="A"]').getAttribute('data-mg2d-meaning'),
+    symA: document.querySelector('#rings [data-mg2d-coil="A"]').getAttribute('data-mg2d-symbol'),
+    velCount: document.querySelectorAll('#rings [data-mg2d-vector="velocity"]').length,
+    forceCount: document.querySelectorAll('#rings [data-mg2d-vector="force"]').length,
+    slipRingCount: document.querySelectorAll('#rings circle[fill=none]').length,
+    txt: document.getElementById('rings').textContent
+  }));
+  assert.equal(ac2d90.meaning, 'induced-emf', '2D AC generator symbols must represent induced EMF');
+  assert.equal(ac2d90.symA, 'out', '2D AC generator 90° side A induced EMF out of page');
+  assert.equal(ac2d90.velCount, 2, '2D AC generator must render 2 velocity arrows');
+  assert.equal(ac2d90.forceCount, 0, '2D AC generator must not render motor force arrows');
+  assert.equal(ac2d90.slipRingCount, 2, '2D AC generator must have exactly 2 circle[fill=none] slip rings');
+  assert.match(ac2d90.txt, /No load current/i, '2D AC generator must indicate open-circuit (no load current)');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-ac-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* 2D DC generator at 270° and 180° */
+  await mgPage.locator('#tab-dc').click();
+  await mgPage.locator('#angle').fill('270');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const dc2d270 = await mgPage.evaluate(() => ({
+    meaning: document.querySelector('#rings [data-mg2d-coil="A"]').getAttribute('data-mg2d-meaning'),
+    velCount: document.querySelectorAll('#rings [data-mg2d-vector="velocity"]').length,
+    commCount: document.querySelectorAll('#rings [data-mg2d-commutator]').length,
+    txt: document.getElementById('rings').textContent
+  }));
+  assert.equal(dc2d270.meaning, 'induced-emf');
+  assert.equal(dc2d270.velCount, 2);
+  assert.equal(dc2d270.commCount, 2, '2D DC generator must render 2 split-ring commutator arcs');
+  assert.match(dc2d270.txt, /Brush \(\+\) touches coil end B/);
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-dc-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  checks += 19;
+
+  /* 4. Return to 3D DC motor, verify #play playback + pause stops rAF, and pointercancel/lostpointercapture */
+  await mgPage.locator('#tab-motor').click();
+  await mgPage.locator('#view3d').click();
+  await mgPage.locator('#angle').fill('45');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const angleBeforePlay = await mgPage.evaluate(() => Number(document.getElementById('angle').value));
+  await mgPage.locator('#play').click();
+  await mgPage.waitForTimeout(180);
+  await mgPage.locator('#play').click();
+  const angleAfterPlay = await mgPage.evaluate(() => Number(document.getElementById('angle').value));
+  assert.notEqual(angleAfterPlay, angleBeforePlay, '#play must advance rotor angle');
+  const rafAfterPause1 = await mgPage.evaluate(() => window.__mgRafCount);
+  await mgPage.waitForTimeout(150);
+  const rafAfterPause2 = await mgPage.evaluate(() => window.__mgRafCount);
+  assert.equal(rafAfterPause2, rafAfterPause1, 'Pausing #play must leave 0 idle rAF calls');
+  checks += 2;
+
+  /* Responsive 1440 / 768 / 390 px + touch pointercancel & lostpointercapture */
+  await mgPage.locator('#angle').fill('45');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  await mgPage.locator('#reset-view').click();
+  const mgViewports = new Set();
+  for (const vp of [{ width: 1440, height: 900, tag: '1440' }, { width: 768, height: 1024, tag: '768' }, { width: 390, height: 844, tag: '390' }]) {
+    await mgPage.setViewportSize({ width: vp.width, height: vp.height });
+    const lay = await mgPage.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      svgWidth: document.getElementById('rings').getBoundingClientRect().width
+    }));
+    assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `motors-generators overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
+    assert.ok(lay.svgWidth > 260, `motors-generators #rings too narrow at ${vp.width}px`);
+    if (vp.width <= 768) {
+      const cancelEvent = vp.width === 768 ? 'pointercancel' : 'lostpointercapture';
+      const touchRes = await mgPage.evaluate(evName => {
+        const svg = document.getElementById('rings');
+        const r = svg.getBoundingClientRect();
+        const x0 = r.left + r.width * 0.5, y0 = r.top + r.height * 0.5;
+        const beforeYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+        svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 33, isPrimary: true, pointerType: 'touch', clientX: x0, clientY: y0, bubbles: true }));
+        svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 33, isPrimary: true, pointerType: 'touch', clientX: x0 + 55, clientY: y0 + 10, bubbles: true }));
+        const midYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+        svg.dispatchEvent(new PointerEvent(evName, { pointerId: 33, isPrimary: true, pointerType: 'touch', clientX: x0 + 55, clientY: y0 + 10, bubbles: true }));
+        const stillOrbiting = svg.classList.contains('s7-orbiting');
+        svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 33, isPrimary: true, pointerType: 'touch', clientX: x0 + 140, clientY: y0 + 30, bubbles: true }));
+        const afterYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+        return { beforeYaw, midYaw, stillOrbiting, afterYaw };
+      }, cancelEvent);
+      assert.ok(Math.abs(touchRes.midYaw - touchRes.beforeYaw) > 0.1, `Touch drag must orbit at ${vp.width}px`);
+      assert.equal(touchRes.stillOrbiting, false, `${cancelEvent} must clear s7-orbiting at ${vp.width}px`);
+      assert.ok(Math.abs(touchRes.afterYaw - touchRes.midYaw) < 1e-6, `Move after ${cancelEvent} must not orbit at ${vp.width}px`);
+      await mgPage.locator('#reset-view').click();
+      checks += 3;
+    }
+    mgViewports.add(vp.width);
+    checks += 2;
+    if (SAVE_SHOTS && vp.width !== 1440) {
+      await mgPage.screenshot({ path: `stage11-screenshots/motors-generators-3d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
+    }
+  }
+  /* Multi-touch pinch-to-zoom cancellation at 390px: second touch finger cancels active orbit cleanly */
+  await mgPage.setViewportSize({ width: 390, height: 844 });
+  const pinchRes = await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    const r = svg.getBoundingClientRect();
+    const x0 = r.left + r.width * 0.5, y0 = r.top + r.height * 0.5;
+    const beforeYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0, clientY: y0, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0 + 45, clientY: y0 + 8, bubbles: true }));
+    const afterSingleYaw = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    /* Second finger arrives for pinch-to-zoom */
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 42, isPrimary: false, pointerType: 'touch', clientX: x0 - 30, clientY: y0 - 20, bubbles: true }));
+    const orbitingDuringPinch = svg.classList.contains('s7-orbiting');
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0 + 120, clientY: y0 + 35, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 42, isPrimary: false, pointerType: 'touch', clientX: x0 - 90, clientY: y0 - 40, bubbles: true }));
+    const yawAfterPinchMove = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 41, isPrimary: true, pointerType: 'touch', clientX: x0 + 120, clientY: y0 + 35, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 42, isPrimary: false, pointerType: 'touch', clientX: x0 - 90, clientY: y0 - 40, bubbles: true }));
+    /* Verify single-finger orbit works again after pinch finishes */
+    svg.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 43, isPrimary: true, pointerType: 'touch', clientX: x0, clientY: y0, bubbles: true }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { pointerId: 43, isPrimary: true, pointerType: 'touch', clientX: x0 - 50, clientY: y0, bubbles: true }));
+    const yawAfterResume = Number(svg.querySelector('[data-mg-mode]').getAttribute('data-cam-yaw'));
+    svg.dispatchEvent(new PointerEvent('pointerup', { pointerId: 43, isPrimary: true, pointerType: 'touch', clientX: x0 - 50, clientY: y0, bubbles: true }));
+    return { beforeYaw, afterSingleYaw, orbitingDuringPinch, yawAfterPinchMove, yawAfterResume };
+  });
+  assert.ok(Math.abs(pinchRes.afterSingleYaw - pinchRes.beforeYaw) > 0.1, 'Single-finger touch drag must orbit camera before pinch');
+  assert.equal(pinchRes.orbitingDuringPinch, false, 'Second touch pointer must cancel active orbit for pinch-to-zoom');
+  assert.ok(Math.abs(pinchRes.yawAfterPinchMove - pinchRes.afterSingleYaw) < 1e-6, 'Pinch pointermove must not orbit camera');
+  assert.ok(Math.abs(pinchRes.yawAfterResume - pinchRes.yawAfterPinchMove) > 0.1, 'Single-finger orbit must resume cleanly after pinch ends');
+  checks += 4;
+
+  /* 2D end-on mobile layout & visual evidence at 390px */
+  await mgPage.locator('#view2d').click();
+  await mgPage.locator('#angle').fill('90');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const lay2d390 = await mgPage.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    svgWidth: document.getElementById('rings').getBoundingClientRect().width,
+    touchAction: getComputedStyle(document.getElementById('rings')).touchAction
+  }));
+  assert.ok(lay2d390.scrollWidth <= lay2d390.innerWidth + 1, `2D mobile overflow at 390px: ${lay2d390.scrollWidth} > ${lay2d390.innerWidth}`);
+  assert.ok(lay2d390.svgWidth > 260, `2D #rings too narrow at 390px: ${lay2d390.svgWidth}`);
+  assert.equal(lay2d390.touchAction, 'auto', '2D #rings at 390px must have touch-action: auto');
+  checks += 3;
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-390.png', fullPage: true, animations: 'disabled' });
+  }
+
+  assert.equal(mgViewports.size, 3, 'All 3 viewports (1440, 768, 390) must be verified for motors-generators.html');
+  assert.deepEqual(mgErrors, [], `motors-generators.html runtime errors: ${mgErrors.join('; ')}`);
+  checks += 2;
+  await mgCtx.close();
+
 console.log(`PASS stage11-visual (${BROWSER_NAME}): ${checks} assertions passed across ${verifiedViewports.size}/3 viewports.`);
 } finally {
   await browser.close();
