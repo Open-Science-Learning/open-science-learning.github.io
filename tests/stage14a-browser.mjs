@@ -140,24 +140,21 @@ async function run() {
     const cx = box.x + box.width * 0.25;
     const cy = box.y + box.height * 0.25;
 
-    const beforeRight = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    await page.evaluate(({ sel, x, y }) => {
+    const mouseRes = await page.evaluate(({ sel, x, y }) => {
       const el = document.querySelector(sel);
+      const beforeRight = el.innerHTML;
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 101, clientX: x, clientY: y }));
       el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 101, clientX: x + 70, clientY: y + 30 }));
       el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 101, clientX: x + 70, clientY: y + 30 }));
-    }, { sel: lab.svgSel, x: cx, y: cy });
-    const afterRight = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    check(beforeRight === afterRight, `${lab.name}: secondary mouse button must not orbit`);
-
-    await page.evaluate(({ sel, x, y }) => {
-      const el = document.querySelector(sel);
+      const afterRight = el.innerHTML;
       el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse', button: 0, isPrimary: true, pointerId: 102, clientX: x, clientY: y }));
       el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', button: 0, isPrimary: true, pointerId: 102, clientX: x + 80, clientY: y + 40 }));
       el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', button: 0, isPrimary: true, pointerId: 102, clientX: x + 80, clientY: y + 40 }));
+      const afterLeft = el.innerHTML;
+      return { rightIgnored: beforeRight === afterRight, leftOrbited: afterLeft !== afterRight };
     }, { sel: lab.svgSel, x: cx, y: cy });
-    const afterLeft = await page.locator(lab.svgSel).evaluate(el => el.innerHTML);
-    check(afterLeft !== beforeRight, `${lab.name}: primary mouse drag orbits 3D scene`);
+    check(mouseRes.rightIgnored, `${lab.name}: secondary mouse button must not orbit`);
+    check(mouseRes.leftOrbited, `${lab.name}: primary mouse drag orbits 3D scene`);
 
     /* 3. Touch single-finger orbit + 2nd finger INSIDE and OUTSIDE svg cancels orbit */
     const touchRes = await page.evaluate(({ sel, x, y }) => {
@@ -262,7 +259,9 @@ async function run() {
     const keyOrbited = await page.evaluate(({ sel, key }) => {
       const el = document.querySelector(sel);
       const before = el.innerHTML;
-      el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      const shiftKey = key.startsWith('Shift+');
+      const rawKey = shiftKey ? key.slice(6) : key;
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: rawKey, shiftKey, bubbles: true, cancelable: true }));
       return el.innerHTML !== before;
     }, { sel: lab.svgSel, key: lab.orbitKey });
     check(keyOrbited, `${lab.name}: keyboard ${lab.orbitKey} orbits 3D view`);
