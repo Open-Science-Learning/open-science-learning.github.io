@@ -30,36 +30,43 @@ function fmtNum(v){
   return Number(v.toPrecision(4)).toString();
 }
 
-/* Dedicated camera builder: uses an exact right-handed orthonormal top-down basis
-   for the Top view preset and horizontal-only orbits at pitch = pi/2 (without altering
-   lab-3d.js pitch clamp for other labs), delegating all other angles to OSC3D.createCamera. */
-function isTopPitch(state){
-  return state.preset==='top'||(Number.isFinite(state.pitch)&&Math.abs(state.pitch-Math.PI/2)<1e-6);
-}
+/* Dedicated camera builder: preserves lab-3d.js [-1.25, 1.25] pitch clamp untouched,
+   and uses a continuous local right-handed orthonormal spherical basis across (1.25, pi/2]
+   so transitions between Top view (pitch = pi/2) and lower pitch angles have zero jump. */
 function buildCamera(state){
   const D=window.OSC3D;
-  if(isTopPitch(state)){
-    const yaw=Number.isFinite(state.yaw)?state.yaw:0;
+  const rawPitch=state.preset==='top'?Math.PI/2:(Number.isFinite(state.pitch)?state.pitch:PRESETS.iso.pitch);
+  const pitch=D.clamp(rawPitch,-1.25,Math.PI/2);
+  const yaw=Number.isFinite(state.yaw)?state.yaw:(state.preset==='top'?0:PRESETS.iso.yaw);
+  const distance=state.distance??(state.preset==='top'?PRESETS.top.distance:PRESETS.iso.distance);
+  const focal=state.focal??(state.preset==='top'?PRESETS.top.focal:PRESETS.iso.focal);
+  if(pitch>1.25){
     const cyaw=Math.cos(yaw),syaw=Math.sin(yaw);
+    const exactTop=Math.abs(pitch-Math.PI/2)<1e-12;
+    const cpitch=exactTop?0:Math.cos(pitch);
+    const spitch=exactTop?1:Math.sin(pitch);
+    const w=[cpitch*syaw,spitch,cpitch*cyaw];
+    const right=[cyaw,0,-syaw];
+    const up=[-spitch*syaw,cpitch,-spitch*cyaw];
     return Object.freeze({
       yaw,
-      pitch:Math.PI/2,
-      distance:state.distance??PRESETS.top.distance,
-      focal:state.focal??PRESETS.top.focal,
-      cx:PRESETS.top.cx,
-      cy:PRESETS.top.cy,
-      target:PRESETS.top.target.slice(),
+      pitch:exactTop?Math.PI/2:pitch,
+      distance,
+      focal,
+      cx:360,
+      cy:188,
+      target:[0,-0.35,0],
       minDepth:0.5,
-      right:[cyaw,0,-syaw],
-      up:[-syaw,0,-cyaw],
-      w:[0,1,0]
+      right,
+      up,
+      w
     });
   }
   return D.createCamera({
-    yaw:state.yaw??PRESETS.iso.yaw,
-    pitch:state.pitch??PRESETS.iso.pitch,
-    distance:state.distance??PRESETS.iso.distance,
-    focal:state.focal??PRESETS.iso.focal,
+    yaw,
+    pitch,
+    distance,
+    focal,
     cx:360,
     cy:188,
     target:[0,-0.35,0],
@@ -342,7 +349,7 @@ function render(svg,state){
       },'V = 0');
     }
     /* Vertical V-axis scale bar at left edge (-4, y, 0) - omitted in Top view where y is along line of sight */
-    if(!isTopPitch(state)){
+    if(cam.pitch<Math.PI/2-0.08){
       const vTop=P([-4,H_SURF,0]),vBot=P([-4,-H_SURF,0]);
       el(refGroup,'line',{
         x1:vTop.x.toFixed(2),y1:vTop.y.toFixed(2),x2:vBot.x.toFixed(2),y2:vBot.y.toFixed(2),

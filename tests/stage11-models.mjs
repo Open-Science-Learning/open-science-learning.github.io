@@ -635,6 +635,34 @@ for (let yawDeg = -180; yawDeg <= 180; yawDeg += 30) {
   near(rxu[2], 0, 1e-12, `Rotated top (r x u)_z at yaw=${yawDeg}`);
 }
 
+/* 18b2. Continuous local camera basis across intermediate pitch band (1.25, pi/2] */
+for (const yawDeg of [-90, -30, 0, 45, 135]) {
+  const yRad = yawDeg * D.DEG;
+  const sharedAt125 = D.createCamera({ yaw: yRad, pitch: 1.25 });
+  const localJustAbove = EF3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: 1.25 + 1e-6 });
+  for (let i = 0; i < 3; i++) {
+    near(localJustAbove.right[i], sharedAt125.right[i], 1e-5, `Boundary continuity right[${i}] at pitch=1.25, yaw=${yawDeg}`);
+    near(localJustAbove.up[i], sharedAt125.up[i], 1e-5, `Boundary continuity up[${i}] at pitch=1.25, yaw=${yawDeg}`);
+    near(localJustAbove.w[i], sharedAt125.w[i], 1e-5, `Boundary continuity w[${i}] at pitch=1.25, yaw=${yawDeg}`);
+  }
+  for (const pVal of [1.26, 1.32, 1.40, 1.48, 1.54, Math.PI / 2]) {
+    const camI = EF3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: pVal });
+    near(camI.pitch, pVal, 1e-12, `Intermediate pitch preserved (${pVal})`);
+    near(D.len(camI.right), 1, 1e-12, `Intermediate |right|=1 at pitch=${pVal}`);
+    near(D.len(camI.up), 1, 1e-12, `Intermediate |up|=1 at pitch=${pVal}`);
+    near(D.len(camI.w), 1, 1e-12, `Intermediate |w|=1 at pitch=${pVal}`);
+    near(D.dot(camI.right, camI.up), 0, 1e-12, `Intermediate right.up=0 at pitch=${pVal}`);
+    near(D.dot(camI.right, camI.w), 0, 1e-12, `Intermediate right.w=0 at pitch=${pVal}`);
+    near(D.dot(camI.up, camI.w), 0, 1e-12, `Intermediate up.w=0 at pitch=${pVal}`);
+    const rxu = D.cross(camI.right, camI.up);
+    near(rxu[0], camI.w[0], 1e-12, `Intermediate (r x u)_x at pitch=${pVal}`);
+    near(rxu[1], camI.w[1], 1e-12, `Intermediate (r x u)_y at pitch=${pVal}`);
+    near(rxu[2], camI.w[2], 1e-12, `Intermediate (r x u)_z at pitch=${pVal}`);
+  }
+}
+/* Confirm shared lab-3d.js pitch clamp remains unchanged at 1.25 */
+near(D.createCamera({ pitch: 1.45 }).pitch, 1.25, 1e-12, 'Shared lab-3d.js pitch clamp must remain 1.25');
+
 /* 18c. Combined-potential clipping contours |V(x, z)| = vLim */
 const dipCharges = [[-0.75, 0, 0, 5], [0.75, 0, 0, -5]];
 const dipContours = EF3D.clipContourSegments(dipCharges, 100, K_COUL);

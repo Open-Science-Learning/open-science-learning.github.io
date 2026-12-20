@@ -284,8 +284,7 @@ viz3d.addEventListener('pointerdown',event=>{
       startX:event.clientX,
       startY:event.clientY,
       baseYaw:camYaw,
-      basePitch:camPitch,
-      fromTop:Math.abs(camPitch-Math.PI/2)<1e-6
+      basePitch:camPitch
     };
     viz3d.style.cursor='grabbing';
   }
@@ -309,12 +308,7 @@ viz3d.addEventListener('pointermove',event=>{
     const dy=event.clientY-drag3d.startY;
     camPreset='custom';
     camYaw=drag3d.baseYaw-dx*0.008;
-    if(drag3d.fromTop&&Math.abs(dy)<=3){
-      camPitch=Math.PI/2;
-    }else{
-      const startP=drag3d.fromTop?1.25:drag3d.basePitch;
-      camPitch=clamp(startP+dy*0.008,-1.25,1.25);
-    }
+    camPitch=clamp(drag3d.basePitch+dy*0.008,-1.25,Math.PI/2);
     syncViewButtons();
     draw3d();
   }
@@ -352,9 +346,8 @@ viz3d.addEventListener('keydown',event=>{
     }
     event.preventDefault();
   }else if((key==='ArrowUp'||key==='ArrowDown')&&event.shiftKey){
-    const baseP=camPreset==='top'?1.25:camPitch;
     camPreset='custom';
-    camPitch=clamp(baseP+(key==='ArrowUp'?0.12:-0.12),-1.25,1.25);
+    camPitch=clamp(camPitch+(key==='ArrowUp'?0.12:-0.12),-1.25,Math.PI/2);
     syncViewButtons();draw3d();
     event.preventDefault();
   }else if(key==='a'||key==='A'||key==='d'||key==='D'){
@@ -363,9 +356,8 @@ viz3d.addEventListener('keydown',event=>{
     syncViewButtons();draw3d();
     event.preventDefault();
   }else if(key==='w'||key==='W'||key==='s'||key==='S'){
-    const baseP=camPreset==='top'?1.25:camPitch;
     camPreset='custom';
-    camPitch=clamp(baseP+((key==='w'||key==='W')?0.12:-0.12),-1.25,1.25);
+    camPitch=clamp(camPitch+((key==='w'||key==='W')?0.12:-0.12),-1.25,Math.PI/2);
     syncViewButtons();draw3d();
     event.preventDefault();
   }else if(key==='Home'){

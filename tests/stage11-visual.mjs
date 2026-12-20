@@ -1373,13 +1373,34 @@ try {
   assert.ok(Math.abs(afterTopHoriz.pitch - Math.PI / 2) < 1e-3, `Horizontal drag from Top View must preserve exact pi/2 pitch, got ${afterTopHoriz.pitch}`);
   assert.equal(afterTopHoriz.result, dipoleBeforeCam.result);
 
-  await efPage.mouse.move(topBox.x + 80, topBox.y + 120);
+  /* Small-displacement vertical continuity test from Top View across 1..12 px (including 3 -> 4 px):
+     every 1 px vertical movement must change pitch smoothly by ~0.008 rad with zero jump */
+  await efPage.locator('#camTop').click();
+  await efPage.mouse.move(topBox.x + 80, topBox.y + 140);
   await efPage.mouse.down();
-  await efPage.mouse.move(topBox.x + 80, topBox.y + 60, { steps: 5 });
+  let prevPitch = Math.PI / 2;
+  for (const dy of [-1, -2, -3, -4, -5, -8, -12]) {
+    await efPage.mouse.move(topBox.x + 80, topBox.y + 140 + dy);
+    const curPitch = await efPage.evaluate(() => Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-cam-pitch')));
+    const delta = prevPitch - curPitch;
+    assert.ok(delta > 0.002 && delta < 0.04, `Vertical drag from Top View at dy=${dy}px must change pitch smoothly without jump: prev=${prevPitch}, cur=${curPitch}, delta=${delta}`);
+    prevPitch = curPitch;
+    checks++;
+  }
+  await efPage.mouse.up();
+  assert.ok(prevPitch > 1.40 && prevPitch < Math.PI / 2 - 0.05, `After -12px vertical drag from Top View, pitch must sit smoothly in intermediate band (1.40, pi/2), got ${prevPitch}`);
+  if (SAVE_SHOTS) {
+    await efPage.screenshot({ path: 'stage11-screenshots/electric-field-3d-top-tilt-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
+  /* Larger vertical drag continues smoothly below 1.3 */
+  await efPage.mouse.move(topBox.x + 80, topBox.y + 140);
+  await efPage.mouse.down();
+  await efPage.mouse.move(topBox.x + 80, topBox.y + 80, { steps: 6 });
   await efPage.mouse.up();
   const afterTopVert = await efPage.evaluate(() => Number(document.querySelector('#viz3d [data-ef3d-mode]').getAttribute('data-cam-pitch')));
-  assert.ok(afterTopVert < 1.3, `Vertical drag from Top View must transition pitch away from pi/2, got ${afterTopVert}`);
-  checks += 4;
+  assert.ok(afterTopVert < 1.3, `Larger vertical drag from Top View must transition pitch below 1.3, got ${afterTopVert}`);
+  checks += 5;
 
   await efPage.locator('#camSide').click();
   const efSide = await efPage.evaluate(() => {
