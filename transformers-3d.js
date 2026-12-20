@@ -456,18 +456,20 @@ function renderHudCards(parent, state, np, ns, vp, pTurns, sTurns) {
   /* Right HUD card: Secondary open-circuit output */
   const rightG = el(hud, 'g', { 'data-tr3d-hud': 'output' });
   el(rightG, 'rect', {
-    x: '524',
+    x: '522',
     y: '74',
-    width: '164',
+    width: '168',
     height: '168',
     rx: '10',
     fill: '#fdf6ec',
     stroke: '#c97118',
     'stroke-width': '1.8'
   });
-  el(rightG, 'text', { x: '606', y: '96', 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#8f4b09' },
-    isAc ? 'Output: Vs,rms (open-circuit)' : 'Output: Vs (open-circuit)');
-  el(rightG, 'text', { x: '606', y: '126', 'text-anchor': 'middle', 'font-size': '22', 'font-weight': '700', fill: '#8f4b09' },
+  el(rightG, 'text', { x: '606', y: '92', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: '#8f4b09' },
+    isAc ? 'Output: Vs,rms' : 'Output: Vs');
+  el(rightG, 'text', { x: '606', y: '105', 'text-anchor': 'middle', 'font-size': '10', 'font-weight': '600', fill: '#8f4b09' },
+    '(open-circuit)');
+  el(rightG, 'text', { x: '606', y: '130', 'text-anchor': 'middle', 'font-size': '21', 'font-weight': '700', fill: '#8f4b09' },
     `${isAc ? fmt(state.vsRms, 2) : '0.00'} V`);
   el(rightG, 'text', { x: '606', y: '148', 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '600', fill: '#173b40' },
     `Ns = ${ns} turns`);

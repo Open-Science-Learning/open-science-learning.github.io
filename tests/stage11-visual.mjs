@@ -1614,7 +1614,7 @@ try {
   assert.ok(trInit.maxPrimBack < trInit.lastLeftCore, `Primary back coil half-turns (${trInit.maxPrimBack}) must render before front of left core limb (${trInit.lastLeftCore})`);
   assert.ok(trInit.minPrimFront > trInit.firstLeftCore, `Primary front coil half-turns (${trInit.minPrimFront}) must render after back of left core limb (${trInit.firstLeftCore})`);
   assert.match(trInit.hudText, /Vp,rms/i, 'HUD must label Vp,rms');
-  assert.match(trInit.hudText, /Vs,rms \(open-circuit\)/i, 'HUD must label Vs,rms (open-circuit)');
+  assert.match(trInit.hudText, /Vs,rms\s*\(open-circuit\)/i, 'HUD must label Vs,rms (open-circuit)');
   assert.match(trInit.hudText, /open circuit/i, 'HUD must state open circuit');
   assert.match(trInit.hudText, /fixed at 50 Hz/i, 'HUD must state fixed 50 Hz');
   assert.match(trInit.hudText, /Alternating core flux: its changing magnetic flux induces a secondary voltage\./, 'AC flux label must use refined wording');
