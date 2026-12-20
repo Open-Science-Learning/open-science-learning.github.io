@@ -19,22 +19,36 @@
 <meta name="twitter:image:alt" content="Open Science Learning — interactive physics labs">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/induction.html#resource","url":"https://open-science-learning.github.io/induction.html","name":"Electromagnetic Induction Simulation","description":"Move a magnet through a coil and compare magnetic flux with induced EMF. Change the coil turns or magnet speed to investigate Faraday’s law.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"educationalLevel":"Secondary and introductory university physics","teaches":"Electricity: Electromagnetic Induction Simulation","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","@id":"https://open-science-learning.github.io/induction.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Science Learning","item":"https://open-science-learning.github.io/"},{"@type":"ListItem","position":2,"name":"Electromagnetic Induction Simulation","item":"https://open-science-learning.github.io/induction.html"}]}]}</script>
 <link rel="stylesheet" href="lab-base.css"><style>.tool-page{max-width:1480px}
+.ind-view-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px}
+.ind-view-bar button{padding:6px 10px;font-size:.86rem;border-radius:7px;border:1px solid #9ab9b5;background:#f4faf9;color:#173b40;cursor:pointer}
+.ind-view-bar button[aria-pressed="true"]{background:#147d78;color:#fff;border-color:#147d78;font-weight:600}
+.ind-view-bar .ind-cam-group{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.ind-overlay-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:4px 0 6px;font-size:.9rem;color:#173b40}
+.ind-overlay-bar label{display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:500}
+.ind-cam-group[hidden],.ind-overlay-bar[hidden],#viz3dHint[hidden]{display:none}
+#viz3d{width:100%;display:block;background:#eef5f4;border-radius:10px;margin:6px auto 12px;cursor:grab;touch-action:pan-y}
+#viz3d:focus-visible{outline:3px solid #147d78;outline-offset:2px}
+.ind-hint{font-size:.82rem;color:#3d5b60;margin:0 0 8px}
 @media (max-width: 800px) {
   .induction-workspace > .induction-setup { display: contents; }
   .induction-controls { grid-row: 3; }
+  .ind-view-bar .ind-cam-group { margin-left: 0; }
 }
 @media (max-width: 520px) {
   #graph #axes text { font-size: 19px; }
   #graph #empty { font-size: 22px; }
   #graph .emf-axis-title { transform: translate(65px, 2px); }
 }
-</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Electromagnetic induction</h1><p>Drag the magnet through the coil, or press Move magnet to use the selected automatic velocity. The graph records induced EMF against simulated elapsed time once the magnet moves. Playback speed changes viewing speed, not the selected physical magnet velocity. Stop or reverse the magnet to observe the change in EMF.</p><div class="osc-workspace induction-workspace"><div class="induction-setup"><svg id="apparatus" viewBox="0 0 720 210" style="width:100%;display:block;background:#eef5f4;border-radius:10px;margin:12px auto;touch-action:pan-y" aria-label="Magnet and induction coil"><path d="M60 112H660" stroke="#abc5c1" stroke-width="2"/><g id="coil" fill="none" stroke="#b56b25" stroke-width="3"></g><text x="360" y="182" text-anchor="middle" font-size="15" fill="#173b40">Coil</text><g id="magnet" tabindex="0" role="slider" aria-label="Drag magnet along coil axis" aria-valuemin="-2" aria-valuemax="2" style="cursor:grab;touch-action:none"><rect x="-48" y="91" width="48" height="42" rx="3" fill="#b56b25"/><rect x="0" y="91" width="48" height="42" rx="3" fill="#147d78"/><g fill="white" text-anchor="middle" font-size="17" font-weight="bold"><text x="-24" y="118">N</text><text x="24" y="118">S</text></g><text x="0" y="76" font-size="14" text-anchor="middle" fill="#173b40">↔ Drag magnet</text></g><text id="liveMeter" x="360" y="26" text-anchor="middle" font-size="20" font-weight="bold" fill="#173b40">EMF: 0.000 V</text></svg><div class="induction-controls"><label for="turns">Coil turns <output id="turnso"></output></label><input id="turns" type="range" min="50" max="500" step="50" value="200"><label for="strength">Magnet strength <output id="strengtho"></output></label><input id="strength" type="range" min="0.1" max="2" step="0.1" value="1"><label for="speed">Automatic velocity <output id="speedo"></output></label><input id="speed" type="range" min="-2" max="2" step="0.1" value="0.5"><label for="pos">Starting position <output id="poso"></output></label><input id="pos" type="range" min="-2" max="2" step="0.02" value="-1"><label for="emfScale">EMF axis scale (V)</label><select id="emfScale"><option value="0.05">±0.05 V</option><option value="0.2">±0.2 V</option><option value="0.5" selected>±0.5 V</option><option value="1">±1.0 V</option><option value="2">±2.0 V</option><option value="5">±5.0 V</option><option value="10">±10 V</option></select><div class="playback-controls"><button id="slower">− Slower</button> <button id="faster">+ Faster</button> <span id="rateLabel">Playback: 0.5×</span></div><button id="run">Move magnet</button> <button id="freeze">Pause playback</button> <button id="restart">Restart experiment</button> <button id="reset">Reset position &amp; graph</button> <button id="clearGraph">Clear graph</button><p class="result" id="result"></p></div></div><div><svg id="graph" viewBox="0 0 720 340" style="width:100%;display:block;background:#eef5f4;border-radius:10px;margin:12px auto" role="img" aria-label="Recorded induced EMF against time"><defs><clipPath id="emfClip"><rect x="77" y="23" width="613" height="259"/></clipPath></defs><g id="axes"></g><path id="trace" clip-path="url(#emfClip)" fill="none" stroke="#147d78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text id="empty" x="380" y="155" text-anchor="middle" fill="#456269" font-size="16">Move or drag the magnet to start recording</text></svg></div></div><p class="challenge">Challenge: Keep magnet strength and coil turns fixed. Compare induced voltage at the same magnet position for equal speeds in opposite directions. Then double coil turns at fixed speed and compare peak voltage.</p><details class="science-explanation">
+</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Electromagnetic induction</h1><p>Drag the magnet through the coil, or press Move magnet to use the selected automatic velocity. The graph records induced EMF against simulated elapsed time once the magnet moves. Playback speed changes viewing speed, not the selected physical magnet velocity. Stop or reverse the magnet to observe the change in EMF.</p><div class="osc-workspace induction-workspace"><div class="induction-setup"><div class="ind-stage"><div class="ind-view-bar" role="toolbar" aria-label="Apparatus view and camera controls"><button type="button" id="view3d" aria-pressed="true">3D view</button><button type="button" id="view2d" aria-pressed="false">2D view</button><span class="ind-cam-group" id="camGroup"><button type="button" id="camIso" aria-pressed="true">3/4 view</button><button type="button" id="camSide" aria-pressed="false">Side</button><button type="button" id="camEnd" aria-pressed="false">End-on</button><button type="button" id="camReset">Reset view</button></span></div><div class="ind-overlay-bar" id="overlayBar"><label for="showLenz"><input id="showLenz" type="checkbox" checked> Show closed-circuit induced current &amp; Lenz field</label></div><svg id="viz3d" viewBox="0 0 720 340" tabindex="0" role="application" aria-label="3D electromagnetic induction apparatus"></svg><p class="ind-hint" id="viz3dHint">Drag the magnet along the axis, drag the background to orbit, or focus the 3D view and use Left/Right arrows to move the magnet (Shift+Arrows or A/D/W/S to orbit, Home to reset).</p><svg id="apparatus" viewBox="0 0 720 210" hidden style="width:100%;display:block;background:#eef5f4;border-radius:10px;margin:12px auto;touch-action:pan-y" aria-label="Magnet and induction coil"><path d="M60 112H660" stroke="#abc5c1" stroke-width="2"/><g id="coil" fill="none" stroke="#b56b25" stroke-width="3"></g><text x="360" y="182" text-anchor="middle" font-size="15" fill="#173b40">Coil</text><g id="magnet" tabindex="0" role="slider" aria-label="Drag magnet along coil axis" aria-valuemin="-2" aria-valuemax="2" style="cursor:grab;touch-action:none"><rect x="-48" y="91" width="48" height="42" rx="3" fill="#b56b25"/><rect x="0" y="91" width="48" height="42" rx="3" fill="#147d78"/><g fill="white" text-anchor="middle" font-size="17" font-weight="bold"><text x="-24" y="118">N</text><text x="24" y="118">S</text></g><text x="0" y="76" font-size="14" text-anchor="middle" fill="#173b40">↔ Drag magnet</text></g><text id="liveMeter" x="360" y="26" text-anchor="middle" font-size="20" font-weight="bold" fill="#173b40">EMF: 0.000 V</text></svg></div><div class="induction-controls"><label for="turns">Coil turns <output id="turnso"></output></label><input id="turns" type="range" min="50" max="500" step="50" value="200"><label for="strength">Magnet strength <output id="strengtho"></output></label><input id="strength" type="range" min="0.1" max="2" step="0.1" value="1"><label for="speed">Automatic velocity <output id="speedo"></output></label><input id="speed" type="range" min="-2" max="2" step="0.1" value="0.5"><label for="pos">Starting position <output id="poso"></output></label><input id="pos" type="range" min="-2" max="2" step="0.02" value="-1"><label for="emfScale">EMF axis scale (V)</label><select id="emfScale"><option value="0.05">±0.05 V</option><option value="0.2">±0.2 V</option><option value="0.5" selected>±0.5 V</option><option value="1">±1.0 V</option><option value="2">±2.0 V</option><option value="5">±5.0 V</option><option value="10">±10 V</option></select><div class="playback-controls"><button id="slower">− Slower</button> <button id="faster">+ Faster</button> <span id="rateLabel">Playback: 0.5×</span></div><button id="run">Move magnet</button> <button id="freeze">Pause playback</button> <button id="restart">Restart experiment</button> <button id="reset">Reset position &amp; graph</button> <button id="clearGraph">Clear graph</button><p class="result" id="result" aria-live="polite"></p></div></div><div><svg id="graph" viewBox="0 0 720 340" style="width:100%;display:block;background:#eef5f4;border-radius:10px;margin:12px auto" role="img" aria-label="Recorded induced EMF against time"><defs><clipPath id="emfClip"><rect x="77" y="23" width="613" height="259"/></clipPath></defs><g id="axes"></g><path id="trace" clip-path="url(#emfClip)" fill="none" stroke="#147d78" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text id="empty" x="380" y="155" text-anchor="middle" fill="#456269" font-size="16">Move or drag the magnet to start recording</text></svg></div></div><p class="challenge">Challenge: Keep magnet strength and coil turns fixed. Compare induced voltage at the same magnet position for equal speeds in opposite directions. Then double coil turns at fixed speed and compare peak voltage.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
 <p>Changing the magnetic flux through a coil induces an electromotive force. The faster the flux changes, the greater the magnitude of the induced voltage. More turns add their contributions.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℰ</mi><mo>=</mo><mi>−</mi><mi>N</mi><mfrac><mrow><mi>d</mi><mi>Φ</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></math></p>
-<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> is the number of turns and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi></math> is flux through one turn in webers. Webers per second are volts. The minus sign is Lenz’s law: with a closed circuit, the induced current would produce a magnetic field opposing the change in flux.</p>
-<p>The lab uses a symmetric Gaussian flux profile centred on the coil with width parameter 0.5 m. At the 1× magnet setting, the peak flux per turn is 1 mWb. The induced voltage depends on both the magnet’s velocity and its position on that profile. A stationary magnet gives zero induced voltage, and a moving magnet also passes through zero instantaneous induced voltage at the peak of flux.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Φ</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>s</mi><mo>)</mo><mo>=</mo><mi>s</mi><msub><mi>Φ</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo>/</mo><mo>(</mo><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup><mo>)</mo></mrow></msup></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>d</mi><mi>Φ</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi>x</mi><mi>v</mi></mrow><msup><mi>σ</mi><mn>2</mn></msup></mfrac><mi>Φ</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℰ</mi><mo>=</mo><mo>−</mo><mi>N</mi><mfrac><mrow><mi>d</mi><mi>Φ</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>N</mi><mi>x</mi><mi>v</mi></mrow><msup><mi>σ</mi><mn>2</mn></msup></mfrac><mi>Φ</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>s</mi><mo>)</mo></mrow></math></p>
+<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> is the number of turns, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi></math> is the single-turn magnetic flux in webers, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mi>Φ</mi></mrow></math> is the total flux linkage. Webers per second are volts. The minus sign is Lenz’s law: when the coil is connected in a closed circuit, the induced current creates an opposing magnetic field <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>B</mi><mo>→</mo></mover><mi>ind</mi></msub></math> that opposes the change in flux.</p>
+<p>The lab uses a symmetric Gaussian flux profile centred on the coil with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Φ</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mtext> Wb</mtext></mrow></math> (1 mWb at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow></math>) and width parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi><mo>=</mo><mn>0.5</mn><mtext> m</mtext></mrow></math>. For fixed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>s</mi></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math>, the induced EMF has exact zeros when the magnet is stationary (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow></math>) or at the flux peak (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math>), and reaches maximum magnitude at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mo>±</mo><mi>σ</mi><mo>=</mo><mo>±</mo><mn>0.5</mn><mtext> m</mtext></mrow></math>.</p>
+<p>In the 3D End-on view (looking from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mi>x</mi></mrow></math> toward <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>x</mi></mrow></math>), the right-hand grip rule connects the induced current circulation directly to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>B</mi><mo>→</mo></mover><mi>ind</mi></msub></math>: counterclockwise current produces an induced field toward the viewer (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mi>x</mi></mrow></math>), and clockwise current produces an induced field away from the viewer (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>x</mi></mrow></math>). Visual winding count and field-line density scale for clarity without altering the fixed coil geometry or the model equations.</p>
 <p>As we move the magnet, the graph records the motion as it occurs. Coil and magnet strength controls set model parameters. Adjusting those controls does not represent motion or a physical change of flux over time.</p>
   </div>
 </details></section>
@@ -46,10 +60,13 @@
   <li><a href="motors-generators.html">Electric Motors and Generators</a></li>
 </ul>
 </nav>
-</main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script src="lab-format.js"></script><script>
+</main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script src="lab-format.js"></script><script src="lab-3d.js"></script><script src="induction-3d.js"></script><script>
 
-const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',svg=$('apparatus'),mag=$('magnet');
+const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',svg=$('apparatus'),mag=$('magnet'),viz3d=$('viz3d');
 const rates=[.0625,.125,.25,.5,1,2];let rate=0.5,simNow=0,frozen=false,startingX=-1;let x=-1,active=false,drag=false,grab=0,recording=false,origin=0,points=[],lastFrame=performance.now(),lastMotion=0,lastSample=0,velocity=0,emf=0,peak=0,manualSamples=[];
+let mode3d=true,camPreset='iso',camYaw=window.OSCInduction3D.PRESETS.iso.yaw,camPitch=window.OSCInduction3D.PRESETS.iso.pitch,camDistance=window.OSCInduction3D.PRESETS.iso.distance,camFocal=window.OSCInduction3D.PRESETS.iso.focal;
+let orbitDrag=false,orbitStartX=0,orbitStartY=0,orbitBaseYaw=0,orbitBasePitch=0;
+let drag3dMagnet=false,drag3dLastX=0,render3dCount=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function make(parent,tag,a,t){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;parent.appendChild(e);return e}
 for(let j=0;j<9;j++)make($('coil'),'ellipse',{cx:328+j*8,cy:112,rx:11,ry:48});
@@ -64,20 +81,113 @@ for(let j=0;j<=5;j++){let t=begin+(end-begin)*j/5,px=X(t);make(a,'line',{x1:px,y
 make(a,'path',{d:'M'+left+' '+top+'V'+bottom+'H'+right,fill:'none',stroke:'#245b60','stroke-width':2});make(a,'text',{x:12,y:14,class:'emf-axis-title','font-size':14,fill:'#173b40'},'EMF (V)');make(a,'text',{x:380,y:328,'text-anchor':'middle','font-size':15,fill:'#173b40'},'Elapsed time (s)');
 let visible=points.filter(p=>p[0]>=begin&&p[0]<=end);let visPeak=visible.reduce((m,p)=>Math.max(m,Math.abs(p[1])),Math.abs(emf));let overY=visPeak>Y;$('trace').setAttribute('d',visible.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(2)+' '+py(p[1]).toFixed(2)).join(' '));if(overY){make(a,'rect',{x:365,y:28,width:318,height:24,fill:'#fff4e5',stroke:'#b56b25','stroke-width':1.5,rx:4});make(a,'text',{x:524,y:44,'text-anchor':'middle',fill:'#865117','font-size':12,'font-weight':700,'data-out-of-range':'true'},'Signal ('+visPeak.toFixed(3)+' V) exceeds ±'+Y+' V scale')}$('empty').style.display=recording?'none':'block';
 }
-function draw(){ $('rateLabel').textContent='Playback: '+rate+'×';$('slower').disabled=rate===rates[0];$('faster').disabled=rate===rates.at(-1);$('freeze').textContent=frozen?'Resume playback':'Pause playback';mag.setAttribute('transform','translate('+(360+120*x)+' 0)');mag.setAttribute('aria-valuenow',x.toFixed(2));$('pos').value=x;$('poso').textContent=x.toFixed(2)+' m';$('turnso').textContent=n('turns');$('strengtho').textContent=n('strength').toFixed(1)+'×';$('speedo').textContent=n('speed')+' m/s';$('liveMeter').textContent='EMF: '+emf.toFixed(3)+' V';let yLim=n('emfScale'),peakOut=Math.max(peak,Math.abs(emf))>yLim;$('result').textContent='Induced EMF: '+emf.toFixed(3)+' V · Actual velocity: '+velocity.toFixed(2)+' m/s'+(peakOut?' · Signal exceeds ±'+yLim+' V scale; increase EMF scale.':'');$('run').textContent=active?'Pause magnet':'Move magnet';drawGraph()}
+function syncViewButtons(){
+  $('view3d').setAttribute('aria-pressed',String(mode3d));
+  $('view2d').setAttribute('aria-pressed',String(!mode3d));
+  viz3d.hidden=!mode3d;
+  viz3d.style.display=mode3d?'block':'none';
+  $('viz3dHint').hidden=!mode3d;
+  $('camGroup').hidden=!mode3d;
+  $('overlayBar').hidden=!mode3d;
+  svg.hidden=mode3d;
+  svg.style.display=mode3d?'none':'block';
+  for(const [id,key] of [['camIso','iso'],['camSide','side'],['camEnd','end']]){
+    $(id).setAttribute('aria-pressed',String(camPreset===key));
+  }
+}
+function draw3d(){
+  if(!mode3d||!window.OSCInduction3D)return;
+  render3dCount++;
+  window.OSCInduction3D.render(viz3d,{
+    turns:n('turns'),
+    strength:n('strength'),
+    x,
+    velocity,
+    showLenz:$('showLenz').checked,
+    preset:camPreset,
+    yaw:camYaw,
+    pitch:camPitch,
+    distance:camDistance,
+    focal:camFocal
+  });
+}
+function applyPreset(key){
+  const p=window.OSCInduction3D.PRESETS[key]||window.OSCInduction3D.PRESETS.iso;
+  camPreset=key;camYaw=p.yaw;camPitch=p.pitch;camDistance=p.distance;camFocal=p.focal;
+  syncViewButtons();draw3d();
+}
+function draw(){ $('rateLabel').textContent='Playback: '+rate+'×';$('slower').disabled=rate===rates[0];$('faster').disabled=rate===rates.at(-1);$('freeze').textContent=frozen?'Resume playback':'Pause playback';mag.setAttribute('transform','translate('+(360+120*x)+' 0)');mag.setAttribute('aria-valuenow',x.toFixed(2));$('pos').value=x;$('poso').textContent=x.toFixed(2)+' m';$('turnso').textContent=n('turns');$('strengtho').textContent=n('strength').toFixed(1)+'×';$('speedo').textContent=n('speed')+' m/s';$('liveMeter').textContent='EMF: '+emf.toFixed(3)+' V';let yLim=n('emfScale'),peakOut=Math.max(peak,Math.abs(emf))>yLim;$('result').textContent='Induced EMF: '+emf.toFixed(3)+' V · Actual velocity: '+velocity.toFixed(2)+' m/s'+(peakOut?' · Signal exceeds ±'+yLim+' V scale; increase EMF scale.':'');$('run').textContent=active?'Pause magnet':'Move magnet';draw3d();drawGraph()}
 function move(next,now,v){next=clamp(next,-2,2);if(Math.abs(next-x)<1e-7)return;start(now);x=next;velocity=v;emf=voltage(x,v);lastMotion=now;sample(now,emf);draw()}
 function stop(now){velocity=0;emf=0;if(recording)sample(now,0,true);draw()}
 function local(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).x}
+function local3d(e){let p=viz3d.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(viz3d.getScreenCTM().inverse())}
 mag.addEventListener('pointerdown',e=>{active=false;frozen=false;drag=true;grab=local(e)-(360+120*x);manualSamples=[[performance.now(),x]];mag.setPointerCapture(e.pointerId);mag.style.cursor='grabbing';stop(simNow);e.preventDefault()});
 mag.addEventListener('pointermove',e=>{if(!drag)return;let now=performance.now(),next=clamp((local(e)-grab-360)/120,-2,2);manualSamples.push([now,next]);while(manualSamples.length>2&&now-manualSamples[0][0]>100)manualSamples.shift();let old=manualSamples[0],dt=Math.max(.008,(now-old[0])/1000);move(next,simNow,(next-old[1])/dt)});
 function release(){if(!drag)return;drag=false;manualSamples=[];mag.style.cursor='grab';stop(simNow)}
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])mag.addEventListener(ev,release);
 mag.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();active=false;let dx=e.key==='ArrowLeft'?-.05:.05,now=performance.now(),next=clamp(x+dx,-2,2);simNow+=100;move(next,simNow,(next-x)/.1);});
+
+viz3d.addEventListener('pointerdown',e=>{
+  const pt=local3d(e);
+  if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-ind-magnet')==='true'){
+    active=false;frozen=false;drag=true;drag3dMagnet=true;drag3dLastX=pt.x;
+    manualSamples=[[performance.now(),x]];
+    viz3d.setPointerCapture(e.pointerId);viz3d.style.cursor='grabbing';
+    stop(simNow);e.preventDefault();return;
+  }
+  orbitDrag=true;orbitStartX=e.clientX;orbitStartY=e.clientY;orbitBaseYaw=camYaw;orbitBasePitch=camPitch;
+  viz3d.setPointerCapture(e.pointerId);viz3d.style.cursor='grabbing';e.preventDefault();
+});
+viz3d.addEventListener('pointermove',e=>{
+  if(drag3dMagnet){
+    const pt=local3d(e),dxPx=pt.x-drag3dLastX;drag3dLastX=pt.x;
+    const dxM=window.OSCInduction3D.screenDeltaToMagnetX(dxPx,{yaw:camYaw,pitch:camPitch,distance:camDistance,focal:camFocal});
+    const now=performance.now(),next=clamp(x+dxM,-2,2);
+    manualSamples.push([now,next]);
+    while(manualSamples.length>2&&now-manualSamples[0][0]>100)manualSamples.shift();
+    const old=manualSamples[0],dt=Math.max(.008,(now-old[0])/1000);
+    move(next,simNow,(next-old[1])/dt);
+    return;
+  }
+  if(!orbitDrag)return;
+  camPreset='custom';
+  camYaw=orbitBaseYaw+(e.clientX-orbitStartX)*0.008;
+  camPitch=clamp(orbitBasePitch+(e.clientY-orbitStartY)*0.008,-1.15,1.15);
+  syncViewButtons();draw3d();
+});
+function release3d(){
+  if(drag3dMagnet){drag3dMagnet=false;drag=false;manualSamples=[];viz3d.style.cursor='grab';stop(simNow);}
+  if(orbitDrag){orbitDrag=false;viz3d.style.cursor='grab';}
+}
+for(let ev of ['pointerup','pointercancel','lostpointercapture'])viz3d.addEventListener(ev,release3d);
+
+viz3d.addEventListener('keydown',e=>{
+  if(e.key==='Home'){e.preventDefault();applyPreset('iso');return;}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.shiftKey){
+    e.preventDefault();active=false;
+    const dx=e.key==='ArrowLeft'?-.05:.05,next=clamp(x+dx,-2,2);
+    simNow+=100;move(next,simNow,(next-x)/.1);return;
+  }
+  const step=0.14;
+  if((e.shiftKey&&e.key==='ArrowLeft')||e.key==='a'||e.key==='A'){e.preventDefault();camPreset='custom';camYaw-=step;syncViewButtons();draw3d();return;}
+  if((e.shiftKey&&e.key==='ArrowRight')||e.key==='d'||e.key==='D'){e.preventDefault();camPreset='custom';camYaw+=step;syncViewButtons();draw3d();return;}
+  if((e.shiftKey&&e.key==='ArrowUp')||e.key==='w'||e.key==='W'){e.preventDefault();camPreset='custom';camPitch=clamp(camPitch+step,-1.15,1.15);syncViewButtons();draw3d();return;}
+  if((e.shiftKey&&e.key==='ArrowDown')||e.key==='s'||e.key==='S'){e.preventDefault();camPreset='custom';camPitch=clamp(camPitch-step,-1.15,1.15);syncViewButtons();draw3d();return;}
+});
+
+$('view3d').onclick=()=>{if(!mode3d){mode3d=true;syncViewButtons();draw3d();}};
+$('view2d').onclick=()=>{if(mode3d){mode3d=false;syncViewButtons();}};
+$('camIso').onclick=()=>applyPreset('iso');
+$('camSide').onclick=()=>applyPreset('side');
+$('camEnd').onclick=()=>applyPreset('end');
+$('camReset').onclick=()=>applyPreset('iso');
+$('showLenz').addEventListener('change',draw3d);
+
 $('run').onclick=()=>{if(active){active=false;stop(simNow);return}if(!n('speed')){stop(simNow);return}active=true;frozen=false;lastFrame=performance.now();draw()};
 $('pos').addEventListener('input',()=>{active=false;drag=false;x=n('pos');startingX=x;stop(simNow)});
-for(let id of ['turns','strength','speed'])$(id).addEventListener('input',()=>{if(active||drag){active=false;drag=false;mag.style.cursor='grab';stop(simNow)}else draw()});
-function clearGraph(){active=false;drag=false;mag.style.cursor='grab';recording=false;points=[];peak=0;velocity=emf=0;draw()}
+for(let id of ['turns','strength','speed'])$(id).addEventListener('input',()=>{if(active||drag){active=false;drag=false;mag.style.cursor='grab';viz3d.style.cursor='grab';stop(simNow)}else draw()});
+function clearGraph(){active=false;drag=false;drag3dMagnet=false;mag.style.cursor='grab';viz3d.style.cursor='grab';recording=false;points=[];peak=0;velocity=emf=0;draw()}
 $('emfScale').addEventListener('change',draw);$('emfScale').addEventListener('input',draw);$('clearGraph').onclick=clearGraph;$('reset').onclick=()=>{x=startingX=-1;frozen=false;clearGraph()};$('restart').onclick=()=>{x=startingX;frozen=false;clearGraph();active=n('speed')!==0;lastFrame=performance.now();draw()};$('freeze').onclick=()=>{frozen=!frozen;lastFrame=performance.now();draw()};$('slower').onclick=()=>{rate=rates[Math.max(0,rates.indexOf(rate)-1)];draw()};$('faster').onclick=()=>{rate=rates[Math.min(rates.length-1,rates.indexOf(rate)+1)];draw()};
 function frame(now){let wall=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;if(!frozen||drag){let dt=wall*(drag?1:rate);simNow+=dt*1000;if(active&&!drag){let target=clamp(x+n('speed')*dt,-2,2);if(dt>0)move(target,simNow,(target-x)/dt);if((x>=2&&n('speed')>0)||(x<=-2&&n('speed')<0)||!n('speed')){active=false;stop(simNow)}}else if(velocity!==0&&simNow-lastMotion>110){stop(simNow)}else if(recording&&velocity===0&&simNow-lastSample>=100){sample(simNow,0);drawGraph()}}requestAnimationFrame(frame)}
-draw();requestAnimationFrame(frame);
+syncViewButtons();draw();requestAnimationFrame(frame);
 </script><script src="lab-common.js" defer></script></html>

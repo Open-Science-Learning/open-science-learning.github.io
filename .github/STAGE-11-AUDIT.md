@@ -5,6 +5,8 @@
 - **Pre-Stage 11 baseline `main` HEAD:** `5bf419e13d1ea9b3ebcba31843fa8c2527ed2efe` (Stage 10C formally closed via PR #56)
 - **Stage 11.1 integrated `main` HEAD:** `1a37b02e30de09fb87f7759ef580d4d5a9f27ad0` (PR #57 merged, deployed via Run `#50458144916`, live production verified via Run `#50458146500`)
 - **Stage 11.2 integrated `main` HEAD:** `56779debf3916d4d6b5ce02dcdc1285d55980508` (PR #58 merged, deployed via Run `#50483534373`, live production verified via Run `#50483535388`)
+- **CI-hygiene integrated `main` commit:** `b379773fc346c4bcdc7d6a2e242c66c932cd6d93` (PR #60 merged, isolated to `tests/science-browser.mjs`; post-merge WebKit intermittent `NetworkError` on Run `#50536387428` retained as open CI-hygiene note)
+- **Stage 11.3 integrated `main` HEAD:** `641fe755600fd3b1e5d5c489f88f6a2d5456d29b` (PR #59 merged, deployed via Run `#50536386328`, live production verified via Run `#50536387611`)
 - **Prior Stage 10C merge:** `8e649b6e1c100d0ac3a68d065147720e6d0fa2f2` (PR #55, live production verified)
 - **Canonical URLs:** 50 (homepage + 49 interactive physics labs)
 
@@ -15,8 +17,8 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 | --- | --- | --- | --- | --- |
 | 11.1 | `polarization.html` | Tier 1 (Mandatory) | Merged & deployed (`1a37b02e`) | [#57](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/57) |
 | 11.2 | `magnetic-force.html` | Tier 1 (Mandatory) | Merged & deployed (`56779deb`) | [#58](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/58) |
-| 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Ready for review | [#59](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/59) |
-| 11.4 | `induction.html` | Tier 2 (Mandatory) | Not started | Pending |
+| 11.3 | `hubble-law.html` | Tier 1 (Mandatory) | Merged & deployed (`641fe755`) | [#59](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/59) |
+| 11.4 | `induction.html` | Tier 2 (Mandatory) | Ready for review | [#61](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/61) |
 | 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Not started | Pending |
 | 11.6 | `transformers.html` | Tier 2 (Mandatory, no load/frequency/waveform UI) | Not started | Pending |
 | 11.7 | `motors-generators.html` | Optional (360° orbit / WebGL enhancement) | Not started | Pending |
@@ -89,3 +91,32 @@ Every Stage 11 PR must satisfy all four adopted criteria:
 - **Technical reliability:**
   - Strictly event-driven (`0` `requestAnimationFrame` calls under `prefers-reduced-motion: reduce`), zero WebGL dependency, zero horizontal overflow across `1440 px`, `768 px`, and `390 px`, falsifiable `Tab` focus-exit checks, camera/observer/mode invariance, and SVG-coordinate verification of fixed galaxy positions, radial arrow re-centering on Observer B, `A -> B -> A` round-trip geometry restoration, and $H_0$ arrow-length scaling (`90/50 = 1.8x`).
   - CI & visual inspection: Consolidated 3-engine `Laboratory regression checks` passed across Chromium, Firefox, and WebKit on `Run #50513722878` (attempt 1, implementation head SHA `024f54dd0098ff4d04250ed70a4f200447f4ce2d`); visual inspection of all 9 Stage 11.3 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17320400888`) across `1440 px` (default Observer A, Observer B, `H=90 d=300`, `#showRedshiftCue`, Top view, 2D fallback), `768 px`, and `390 px` (default and Observer B + cue) confirmed clean HUD padding, non-overlapping legend, crisp radial arrow re-centering, and zero overflow.
+
+## 7. Stage 11.4 Audit: `induction.html` (Electromagnetic Induction, Faraday's & Lenz's Law)
+
+### Explicit Mathematical Model (`lab-models.js`)
+- Preserved `window.OSCModels.inducedVoltage(turns, strength, p, v)` unchanged and added `window.OSCModels.inductionValues(turns, strength, p, v)` as the single source of truth:
+  - Single-turn flux: $\Phi(x, s) = s\Phi_0 e^{-x^2/(2\sigma^2)}$ with $\Phi_0 = 1\times 10^{-3}\text{ Wb}$ and $\sigma = 0.5\text{ m}$ (`flux`).
+  - Total flux linkage: $N\Phi(x, s)$ (`totalFlux`, explicitly distinguished from single-turn `flux` in both code and HUD).
+  - Rate of change of flux: $\frac{d\Phi}{dt} = -\frac{xv}{\sigma^2}\Phi(x, s)$ (`dFluxDt`).
+  - Induced EMF (Faraday's & Lenz's law): $\mathcal{E} = -N\frac{d\Phi}{dt} = \frac{Nxv}{\sigma^2}\Phi(x, s)$ (`emf`), with maximum magnitude at $x = \pm\sigma = \pm 0.5\text{ m}$.
+- **Exact physical zero-condition policy:** Exact zeros are triggered solely by physical conditions `v === 0` (`zeroCause: 'stationary'`) and `p === 0` (`zeroCause: 'flux-peak'`). No arbitrary clamping is applied to legitimate small non-zero EMF values near range edges (e.g. $x=2, v=0.1, N=50, s=0.1$), and `lenzDir === 0` strictly when `emf === 0`.
+
+### Implementation Summary
+- **`induction-3d.js` (`window.OSCInduction3D`):** Event-driven, zero-WebGL, painter-sorted 3D SVG renderer built on `lab-3d.js` with no second animation loop:
+  - **Depth-split 3D solenoid & draggable bar magnet:** Bar magnet retains existing polarity (`N` left $-x$, `S` right $+x$, axial $\vec{B}_{\text{ext}}$ along $-\hat{x}$) and passes visibly through depth-sorted back/front coil windings.
+  - **Physical vs. visual scaling:** Solenoid windings span a fixed physical coil envelope (`halfLen = 0.42`, `radius = 0.72`) while visible winding count scales legibly (`5..14`) with `#turns`; magnetic field-line shells (`1..3`) and opacity respond visually to `#strength` without acting as physics sources of truth.
+  - **Closed-circuit Lenz overlay (`#showLenz`):** Explicitly depicts the continuous closed galvanometer loop with left/right copper terminals and circular conventional galvanometer symbol (`Closed circuit (G)`), four-quadrant conventional induced-current arrows derived from $\vec{r}\times\hat{t} = +R\hat{x}$, and dashed axial $\vec{B}_{\text{ind}}$ arrow; strictly omits all current and $\vec{B}_{\text{ind}}$ SVG elements (`count === 0`) when `emf === 0`.
+  - **Coordinate-derived End-on View (`#camEnd`, $+x \to -x$):** Camera positioned on the $+x$ side looking toward $-x$ (`yaw = pi/2 - 0.15`): $\vec{B}_{\text{ind}}$ along $+\hat{x}$ (toward viewer, `lenzDir = +1`, $\mathcal{E} < 0$) projects **CCW** on screen; $\vec{B}_{\text{ind}}$ along $-\hat{x}$ (away from viewer, `lenzDir = -1`, $\mathcal{E} > 0$) projects **CW** on screen.
+- **In-place enhancement of `induction.html`:** Preserves all existing controls (`#turns`, `#strength`, `#speed`, `#pos`, `#emfScale`, `#slower`, `#faster`, `#run`, `#freeze`, `#restart`, `#reset`, `#clearGraph`), `#graph` manual scaling (`#emfClip`, `data-out-of-range`, zero Y-autoscaling), top-level globals, single playback loop, synchronised `#magnet` transform, and 2D fallback (`#view2d`), with 3D-only controls cleanly hidden in 2D mode and apparatus stacked above controls on `<= 800 px`.
+
+### Three-Dimension Audit Ledger
+- **Scientific correctness:**
+  - Verified by `tests/stage11-models.mjs` (37,025 assertions total): independent analytical and central-difference derivative checks across all $(N, s, p, v)$ grid points, exact parity with `inducedVoltage`, exact non-clamping of small edge EMFs, four-quadrant `lenzDir`, peak at $x = \pm 0.5\text{ m}$, and coordinate-derived $\vec{r}\times\hat{t} = +R\hat{x}$ and End-on CCW/CW circulation proofs across 36 angles.
+  - All existing suites (`tests/science-models.mjs`, `tests/science-browser.mjs`, `tests/browser-checks.mjs`, `tests/stage4e-audit.mjs`, `tests/stage10a-models.mjs`, `tests/stage10a-scaling.mjs`, `tests/performance-browser.mjs`, `tests/science-explanations.mjs`) preserved unchanged.
+- **Pedagogical effectiveness:**
+  - Depth-split 3D coil, closed-circuit galvanometer loop, End-on View, and explicit $\Phi$ (1 turn) vs. $N\Phi$ HUD directly connect changing flux to induced EMF, current circulation, and Lenz's law while retaining the full 2D fallback (`#view2d`).
+- **Technical reliability:**
+  - Verified by `tests/stage11-visual.mjs` (261 assertions across `1440 / 768 / 390 px`, including direct 3D magnet pointer drag/release, direct `#viz3d` `ArrowRight`/`ArrowLeft` magnet movement without camera orbit, and closed-circuit galvanometer terminal/bridge checks): zero-EMF DOM absence (`count === 0`) at both stationary and flux-peak states, back/front coil depth ordering at $x = 0$, SVG-coordinate reversal under $x \to -x$ and $v \to -v$, End-on CCW/CW screen cross-product checks, fixed physical coil envelope across `N = 50..500`, `3D <-> 2D` and `#showLenz` state invariance, falsifiable `Tab` focus exit, zero idle 3D redraws while paused/stationary, and zero horizontal overflow across all 3 viewports.
+  - Visual inspection: All 9 Stage 11.4 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17341303603`, implementation head `b89a7b1bd6742fb4d9092a72e5c8669bb4a54fb9`) inspected across `1440 px` (stationary, approaching peak, flux peak, exiting peak, End-on View, 2D fallback), `768 px`, and `390 px` (default and active Lenz), confirming unobstructed HUD clearance, clean 2D fallback control hiding, and mobile stage ordering.
+  - Implementation baseline CI: `Run #50548799862` (attempt 1, head `04d70a37b92180066a3620e8039fbebd0bc21f00`) passed 3/3 engines (`chromium`, `firefox`, `webkit`); polished layout head `2b92383b57d2a4505149fe69690fc56f2c87cd1b` (`Run #50564592457`) passed `tests/stage11-models.mjs` and `tests/stage11-visual.mjs` across all 3 engines (with one recurrence of the tracked intermittent WebKit `NetworkError` in `tests/science-browser.mjs`). Final-head 3-engine verification recorded on PR #61.
