@@ -28,7 +28,7 @@
 .ef-overlay-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:4px 0 6px;font-size:.88rem;color:#173b40}
 .ef-overlay-bar label{display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:500}
 .ef-cam-group[hidden],.ef-overlay-bar[hidden],#viz3dHint[hidden],#viz3d[hidden]{display:none}
-#viz3d{width:100%;display:block;background:#eef5f4;border-radius:10px;margin:4px 0 8px;cursor:grab;touch-action:pan-y}
+#viz3d{width:100%;display:block;background:#eef5f4;border-radius:10px;margin:4px 0 8px;cursor:grab;touch-action:pinch-zoom}
 #viz3d:focus-visible{outline:3px solid #147d78;outline-offset:2px}
 .ef-hint{font-size:.82rem;color:#3d5b60;margin:0 0 10px}
 .ef-sr-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -262,68 +262,66 @@ for(const type of ['pointerup','pointercancel','lostpointercapture']){
 }
 
 /* 3D stage pointer interactions (charge dragging along x-axis + background orbit) */
-viz3d.addEventListener('pointerdown',event=>{
-  if(!mode3d||drag3d||event.button!==0)return;
-  const handle=event.target.closest('[data-ef3d-drag]');
-  if(handle){
-    const pt=local(viz3d,event);
-    const control=handle.getAttribute('data-ef3d-drag');
-    drag3d={
-      kind:'charge',
-      pointer:event.pointerId,
-      control,
-      startSvgX:pt.x,
-      startSvgY:pt.y,
-      startVal:n(control),
-      moved:false
-    };
-  }else{
-    drag3d={
-      kind:'orbit',
-      pointer:event.pointerId,
-      startX:event.clientX,
-      startY:event.clientY,
-      baseYaw:camYaw,
-      basePitch:camPitch
-    };
-    viz3d.style.cursor='grabbing';
+let efOrbitBaseYaw=camYaw,efOrbitBasePitch=camPitch;
+function isEfChargeTarget(event){return !!(event&&event.target&&event.target.closest&&event.target.closest('[data-ef3d-drag]'));}
+const efOrbit=window.OSC3D&&window.OSC3D.attachOrbitController?window.OSC3D.attachOrbitController(viz3d,{
+  isEnabled:()=>mode3d,
+  shouldIntercept:(event)=>!!drag3d||isEfChargeTarget(event),
+  onOrbitStart:()=>{efOrbitBaseYaw=camYaw;efOrbitBasePitch=camPitch;},
+  onOrbitMove:(_dx,_dy,_e,st)=>{
+    camPreset='custom';
+    camYaw=efOrbitBaseYaw-st.totalDx*0.008;
+    camPitch=clamp(efOrbitBasePitch+st.totalDy*0.008,-1.25,Math.PI/2);
+    syncViewButtons();
+    draw3d();
   }
-  viz3d.setPointerCapture(event.pointerId);
+}):null;
+viz3d.addEventListener('pointerdown',event=>{
+  if(!mode3d||drag3d)return;
+  if(event.isPrimary===false)return;
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  const handle=event.target&&event.target.closest?event.target.closest('[data-ef3d-drag]'):null;
+  if(!handle)return;
+  const pt=local(viz3d,event);
+  const control=handle.getAttribute('data-ef3d-drag');
+  drag3d={
+    kind:'charge',
+    pointer:event.pointerId,
+    control,
+    startSvgX:pt.x,
+    startSvgY:pt.y,
+    startVal:n(control),
+    moved:false
+  };
+  if(viz3d.setPointerCapture){try{viz3d.setPointerCapture(event.pointerId)}catch(_){}}
   event.preventDefault();
 });
 viz3d.addEventListener('pointermove',event=>{
   if(!drag3d||drag3d.pointer!==event.pointerId)return;
-  if(drag3d.kind==='charge'){
-    const pt=local(viz3d,event);
-    const dx=window.OSCElectricField3D.screenDeltaToWorldDX(pt.x-drag3d.startSvgX,pt.y-drag3d.startSvgY,currentCamState());
-    const input=$(drag3d.control);
-    const nextVal=Math.round(clamp(drag3d.startVal+dx,+input.min,+input.max)*20)/20;
-    if(Number(input.value)!==nextVal){
-      input.value=nextVal;
-      drag3d.moved=true;
-      draw();
-    }
-  }else{
-    const dx=event.clientX-drag3d.startX;
-    const dy=event.clientY-drag3d.startY;
-    camPreset='custom';
-    camYaw=drag3d.baseYaw-dx*0.008;
-    camPitch=clamp(drag3d.basePitch+dy*0.008,-1.25,Math.PI/2);
-    syncViewButtons();
-    draw3d();
+  const pt=local(viz3d,event);
+  const dx=window.OSCElectricField3D.screenDeltaToWorldDX(pt.x-drag3d.startSvgX,pt.y-drag3d.startSvgY,currentCamState());
+  const input=$(drag3d.control);
+  const nextVal=Math.round(clamp(drag3d.startVal+dx,+input.min,+input.max)*20)/20;
+  if(Number(input.value)!==nextVal){
+    input.value=nextVal;
+    drag3d.moved=true;
+    draw();
   }
 });
+function endEfCharge(event){
+  if(!drag3d)return;
+  if(event&&event.pointerId!==undefined&&drag3d.pointer!==event.pointerId)return;
+  const finished=drag3d;
+  drag3d=null;
+  viz3d.style.cursor='grab';
+  if(finished.pointer!==undefined&&viz3d.releasePointerCapture){try{viz3d.releasePointerCapture(finished.pointer)}catch(_){}}
+  if(finished.kind==='charge'&&finished.moved){
+    const lbl=finished.control==='a'?'Q1':'Q2';
+    announce3d(`Moved ${lbl} to x = ${fmt(n(finished.control))} m. Charge separation: ${fmt(Math.abs(n('b')-n('a')))} m.`);
+  }
+}
 for(const type of ['pointerup','pointercancel','lostpointercapture']){
-  viz3d.addEventListener(type,event=>{
-    if(!drag3d||drag3d.pointer!==event.pointerId)return;
-    const finished=drag3d;
-    drag3d=null;
-    viz3d.style.cursor='grab';
-    if(finished.kind==='charge'&&finished.moved){
-      const lbl=finished.control==='a'?'Q1':'Q2';
-      announce3d(`Moved ${lbl} to x = ${fmt(n(finished.control))} m. Charge separation: ${fmt(Math.abs(n('b')-n('a')))} m.`);
-    }
-  });
+  viz3d.addEventListener(type,endEfCharge);
 }
 
 /* Scoped keyboard navigation inside focused 3D viewport (never traps Tab) */
@@ -367,7 +365,7 @@ viz3d.addEventListener('keydown',event=>{
 });
 
 $('view3d').onclick=()=>{mode3d=true;syncViewButtons();draw3d();announce3d('Switched to 3D and 1D graphs view.');};
-$('view2d').onclick=()=>{mode3d=false;syncViewButtons();announce3d('Switched to 2D graphs only view.');};
+$('view2d').onclick=()=>{if(typeof efOrbit!=='undefined'&&efOrbit)efOrbit.cancel();endEfCharge();mode3d=false;syncViewButtons();announce3d('Switched to 2D graphs only view.');};
 $('camIso').onclick=()=>applyPreset('iso');
 $('camTop').onclick=()=>applyPreset('top');
 $('camSide').onclick=()=>applyPreset('side');

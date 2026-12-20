@@ -265,70 +265,33 @@
     frame = requestAnimationFrame(animate);
   }
 
-  /* Pointer Events ONLY for 3D camera orbit (preserves two-finger pinch-to-zoom) */
-  let dragStart = null;
-  const activeTouchIds = new Set();
+  /* Pointer Events ONLY for 3D camera orbit (Stage 14A shared controller, preserves pinch-to-zoom) */
+  let orbitBaseYaw = camYaw;
+  let orbitBasePitch = camPitch;
+  const mgOrbit = window.OSC3D && typeof window.OSC3D.attachOrbitController === 'function'
+    ? window.OSC3D.attachOrbitController(ringsEl, {
+        isEnabled: () => viewMode === '3d',
+        orbitingClass: 's7-orbiting',
+        onOrbitStart: () => {
+          orbitBaseYaw = camYaw;
+          orbitBasePitch = camPitch;
+        },
+        onOrbitMove: (_dx, _dy, _e, st) => {
+          camYaw = renderer.wrapYaw(orbitBaseYaw + st.totalDx * 0.009);
+          const nextPitch = orbitBasePitch + st.totalDy * 0.008;
+          camPitch = Math.max(-1.25, Math.min(Math.PI / 2, nextPitch));
+          activePreset = 'custom';
+          camIsoBtn.setAttribute('aria-pressed', 'false');
+          camEndBtn.setAttribute('aria-pressed', 'false');
+          camTopBtn.setAttribute('aria-pressed', 'false');
+          renderApparatusOnly();
+        }
+      })
+    : null;
 
-  function endOrbit(e) {
-    if (e && e.pointerType === 'touch') activeTouchIds.delete(e.pointerId);
-    if (!dragStart) return;
-    const pid = dragStart.pointerId;
-    dragStart = null;
-    ringsEl.classList.remove('s7-orbiting');
-    if (ringsEl.hasPointerCapture && ringsEl.hasPointerCapture(pid)) {
-      try { ringsEl.releasePointerCapture(pid); } catch (_) { /* ignore */ }
-    }
+  function endOrbit() {
+    if (mgOrbit) mgOrbit.cancel();
   }
-
-  ringsEl.addEventListener('pointerdown', e => {
-    if (viewMode !== '3d') return;
-    if (e.pointerType === 'touch') {
-      activeTouchIds.add(e.pointerId);
-      if (activeTouchIds.size > 1) {
-        endOrbit();
-        return;
-      }
-    }
-    if (!e.isPrimary) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    dragStart = {
-      pointerId: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      yaw: camYaw,
-      pitch: camPitch
-    };
-    ringsEl.classList.add('s7-orbiting');
-    if (ringsEl.setPointerCapture) {
-      try { ringsEl.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
-    }
-  });
-
-  ringsEl.addEventListener('pointermove', e => {
-    if (activeTouchIds.size > 1) {
-      endOrbit();
-      return;
-    }
-    if (!dragStart || e.pointerId !== dragStart.pointerId) return;
-    if (viewMode !== '3d') {
-      endOrbit(e);
-      return;
-    }
-    const dx = e.clientX - dragStart.x;
-    const dy = e.clientY - dragStart.y;
-    camYaw = renderer.wrapYaw(dragStart.yaw + dx * 0.009);
-    const nextPitch = dragStart.pitch + dy * 0.008;
-    camPitch = Math.max(-1.25, Math.min(Math.PI / 2, nextPitch));
-    activePreset = 'custom';
-    camIsoBtn.setAttribute('aria-pressed', 'false');
-    camEndBtn.setAttribute('aria-pressed', 'false');
-    camTopBtn.setAttribute('aria-pressed', 'false');
-    renderApparatusOnly();
-  });
-
-  ringsEl.addEventListener('pointerup', endOrbit);
-  ringsEl.addEventListener('pointercancel', endOrbit);
-  ringsEl.addEventListener('lostpointercapture', endOrbit);
 
   /* Keyboard orbit on focused 3D canvas (never intercepts Tab) */
   ringsEl.addEventListener('keydown', e => {

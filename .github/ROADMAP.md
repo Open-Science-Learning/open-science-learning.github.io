@@ -692,14 +692,14 @@ Following the formal closure of Stage 11 on `main` (`3d056fe40d0f43b7e2dd33ce03d
 
 Every stage requires its own evidence, independent review, audit-ledger update, and explicit user authorisation before merge, deployment, closure, or progression to the next stage. Zero-dependency vanilla HTML/CSS/JavaScript architecture is preserved throughout unless separately approved.
 
-### Stage 13: Review-Process Overhaul (In Progress, Documentation Only)
+### Stage 13: Review-Process Overhaul - Formally Closed (2026-12-21 NZDT)
 - **Working branch:** `stage-13/review-process-overhaul` from verified `main` (`3d056fe40d0f43b7e2dd33ce03d7d66fc76afbaa`).
 - **Persistent ledger:** [`.github/STAGE-13-AUDIT.md`](STAGE-13-AUDIT.md).
 - **Deliverables:** [`.github/REVIEW-FRAMEWORK.md`](REVIEW-FRAMEWORK.md), [`.github/checklists/LAB-REVIEW-CHECKLIST.md`](checklists/LAB-REVIEW-CHECKLIST.md), [`.github/checklists/CONTROL-JUSTIFICATION-AUDIT.md`](checklists/CONTROL-JUSTIFICATION-AUDIT.md), [`.github/protocols/VISUAL-INSPECTION-PROTOCOL.md`](protocols/VISUAL-INSPECTION-PROTOCOL.md), [`.github/protocols/LEARNER-TASK-PROTOCOL.md`](protocols/LEARNER-TASK-PROTOCOL.md), reconciled [`.github/QA.md`](QA.md), and this roadmap update.
 - **Governance model:** Establishes three mandatory review dimensions (Scientific correctness, Pedagogical effectiveness, Technical & interaction reliability), six non-hierarchical verification dimensions (`E1-SOURCE` to `E6-PROD`), four separate screenshot lifecycle states (`generated`, `available`, `inspected`, `findings recorded`), the 9-field finding record schema, and Test-Contract Migration Notes whenever controls change or are removed.
-- **Exit gate:** Zero HTML/CSS/JS/test changes; independent framework review; user-authorised merge and formal Stage 13 closure before Stage 14 begins.
+- **Closure record:** PR [#66](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/66) merged into `main` at `635b70539699e8823b1c6d0a2684da83bf06c319` after 3/3 green CI ([Run #50629208173](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50629208173)); post-merge Pages (`#50630906439`) and Production verification (`#50630907439`) succeeded; post-merge WebKit failure (`#50630907415`, job `156229245416`) recorded as a separate CI qualification. Formally closed by user authorisation.
 
-### Stage 14: Site-Wide Interaction, Usability and Visual Improvements (Gated behind Stage 13 closure)
+### Stage 14: Site-Wide Interaction, Usability and Visual Improvements (Stage 14A In Progress)
 Fixes shared interaction and presentation problems at their common source before individual Stage 15 laboratory work. Governed by `.github/REVIEW-FRAMEWORK.md`.
 - **Stage 14A (Dedicated Milestone: Site-Wide 3D Camera & Touch-Interaction Audit):**
   - Audit all 7 3D labs (`polarization.html`, `magnetic-force.html`, `hubble-law.html`, `induction.html`, `electric-field.html`, `transformers.html`, `motors-generators.html`) for pointer/touch drag, scroll conflict, pinch-to-zoom, `pointercancel`/`lostpointercapture`, outside-viewport drag boundaries, and keyboard alternatives.
