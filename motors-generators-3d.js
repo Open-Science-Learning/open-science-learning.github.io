@@ -174,14 +174,14 @@
         '</g>';
     }
     return `<g data-mg-circuit="true">` +
-      '<rect x="556" y="104" width="126" height="134" rx="8" fill="#fdf6ec" stroke="#c97118" stroke-width="1.5"/>' +
-      svgText(619, 121, 'Open terminals', 'middle', 11, 600, '#8f4b09') +
+      '<rect x="556" y="96" width="126" height="148" rx="8" fill="#fdf6ec" stroke="#c97118" stroke-width="1.5"/>' +
+      svgText(619, 113, 'Open terminals', 'middle', 11, 600, '#8f4b09') +
       `<circle cx="${termX}" cy="${topY}" r="5.5" fill="#fff" stroke="${topWireCol}" stroke-width="2.6"/>` +
       `<circle cx="${termX}" cy="${botY}" r="5.5" fill="#fff" stroke="${botWireCol}" stroke-width="2.6"/>` +
       svgText(termX + 14, topY + 5, topTerminalSign, 'start', 13, 700, topWireCol) +
       svgText(termX + 14, botY + 5, botTerminalSign, 'start', 13, 700, botWireCol) +
       svgText(termX + 8, (topY + botY) / 2 + 4, 'EMF', 'middle', 13, 700, '#173b40') +
-      svgText(619, 231, 'No load current', 'middle', 10, 400, '#5d4a35') +
+      svgText(619, 236, 'No load current', 'middle', 10, 400, '#5d4a35') +
       '</g>';
   }
 
@@ -583,7 +583,7 @@
       for (const yOff of [-42, 0, 42]) {
         parts.push(svgArrow(104, cy + yOff, 326, cy + yOff, '#84b7b1', 1.8, 7, 'data-mg2d-field="true"'));
       }
-      parts.push(svgText(216, 108, 'Uniform B (N to S)', 'middle', 10.5, 600, COL_FIELD));
+      parts.push(svgText(216, 62, 'Uniform B (N to S)', 'middle', 10.5, 600, COL_FIELD));
     }
 
     // 3. Rotation circle and coil plane rod
@@ -668,7 +668,7 @@
       parts.push(svgText(rx, 214, 'A -> (+)  |  B -> (−)', 'middle', 10, 600, '#355259'));
       /* External leads */
       parts.push(`<polyline points="${rx + 43},${ry} 540,${ry} 540,128 ${termX},128" fill="none" stroke="${COL_POS}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="top"/>`);
-      parts.push(`<polyline points="${rx - 30},${ry} 418,${ry} 418,242 540,242 540,214 ${termX},214" fill="none" stroke="${COL_NEG}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
+      parts.push(`<polyline points="${rx - 30},${ry} 398,${ry} 398,244 540,244 540,214 ${termX},214" fill="none" stroke="${COL_NEG}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
       /* Note: the two visible slip-ring circles above already satisfy #rings circle[fill=none] === 2;
          add an explicit marker attribute and keep no extra circle[fill=none] outside them! */
     } else {
@@ -688,7 +688,7 @@
       topWireCol = rightCol;
       botWireCol = leftCol;
       parts.push(`<polyline points="${rx + 42},${ry} 540,${ry} 540,128 ${termX},128" fill="none" stroke="${topWireCol}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="top"/>`);
-      parts.push(`<polyline points="${rx - 42},${ry} 418,${ry} 418,242 540,242 540,214 ${termX},214" fill="none" stroke="${botWireCol}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
+      parts.push(`<polyline points="${rx - 42},${ry} 398,${ry} 398,244 540,244 540,214 ${termX},214" fill="none" stroke="${botWireCol}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
     }
 
     const rightCircuit = buildRightCircuit(mode, topTerminalSign, botTerminalSign, topWireCol, botWireCol, currentVal);

@@ -2261,10 +2261,12 @@ try {
       describedby: svg.getAttribute('aria-describedby'),
       has3dClass: svg.classList.contains('s7-3d-active'),
       touchAction: getComputedStyle(svg).touchAction,
-      camGroupHidden: document.getElementById('mg3dCamGroup').hidden
+      camGroupHidden: document.getElementById('mg3dCamGroup').hidden,
+      camGroupDisplay: getComputedStyle(document.getElementById('mg3dCamGroup')).display
     };
   });
   assert.equal(aria2d.mode, '2d');
+  assert.equal(aria2d.camGroupDisplay, 'none', '2D mode must visually hide #mg3dCamGroup (display: none)');
   assert.equal(aria2d.role, 'img', '2D #rings must have role="img"');
   assert.equal(aria2d.tabindex, null, '2D #rings must remove tabindex');
   assert.equal(aria2d.roledesc, null, '2D #rings must remove aria-roledescription');
@@ -2272,7 +2274,7 @@ try {
   assert.equal(aria2d.has3dClass, false, '2D #rings must remove s7-3d-active');
   assert.notEqual(aria2d.touchAction, 'none', '2D #rings must restore ordinary page scrolling');
   assert.equal(aria2d.camGroupHidden, true, '2D mode must hide 3D camera presets');
-  checks += 8;
+  checks += 9;
 
   /* 2D DC motor at 90° and 180° dead point */
   await mgPage.locator('#angle').fill('90');
