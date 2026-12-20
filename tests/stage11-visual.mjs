@@ -1086,6 +1086,53 @@ try {
   assert.notEqual(await indPage.evaluate(() => document.activeElement?.id), 'viz3d', 'Tab must cleanly exit focus from #viz3d');
   checks += 10;
 
+  /* Direct 3D closed-circuit continuity & magnet interaction tests (pointer drag + keyboard Left/Right) */
+  assert.equal(await indPage.locator('#viz3d [data-ind-circuit-bridge="true"]').count(), 1, 'Closed-circuit galvanometer bridge must be rendered');
+  assert.equal(await indPage.locator('#viz3d [data-ind-galv-terminal="left"]').count(), 1, 'Left galvanometer terminal must be rendered');
+  assert.equal(await indPage.locator('#viz3d [data-ind-galv-terminal="right"]').count(), 1, 'Right galvanometer terminal must be rendered');
+
+  await indPage.locator('#reset').click();
+  await indPage.locator('#camIso').click();
+  const magBox = await indPage.locator('#viz3d [data-ind-magnet="true"]').first().boundingBox();
+  assert.ok(magBox && magBox.width > 5 && magBox.height > 5, '3D magnet polygon must have valid hit target');
+  const dragStartX = magBox.x + magBox.width / 2;
+  const dragStartY = magBox.y + magBox.height / 2;
+  await indPage.mouse.move(dragStartX, dragStartY);
+  await indPage.mouse.down();
+  await indPage.mouse.move(dragStartX + 70, dragStartY, { steps: 6 });
+  const midDrag = await indPage.evaluate(() => ({ x, emf, pointsLen: points.length, hasNeg: points.some(([, v]) => v < 0) }));
+  assert.ok(midDrag.x > -0.95, `Direct 3D pointer drag must advance magnet x from -1 (got ${midDrag.x})`);
+  assert.ok(midDrag.hasNeg, 'Dragging magnet right from x=-1 toward coil must record negative induced EMF');
+  await indPage.mouse.up();
+  const afterDrop = await indPage.evaluate(() => ({
+    velocity, emf,
+    zeroCause: document.querySelector('#viz3d [data-ind-status]').getAttribute('data-ind-zero-cause'),
+    curCount: document.querySelectorAll('#viz3d [data-ind-current]').length,
+    bindCount: document.querySelectorAll('#viz3d [data-ind-bind]').length
+  }));
+  assert.equal(afterDrop.velocity, 0, 'Releasing 3D magnet pointer must zero velocity');
+  assert.equal(afterDrop.emf, 0, 'Releasing 3D magnet pointer must return EMF to zero');
+  assert.equal(afterDrop.zeroCause, 'stationary', 'Releasing 3D magnet pointer must show stationary zero cause');
+  assert.equal(afterDrop.curCount, 0, 'Releasing 3D magnet pointer must clear current arrows');
+  assert.equal(afterDrop.bindCount, 0, 'Releasing 3D magnet pointer must clear B_ind arrow');
+
+  /* Direct 3D keyboard ArrowRight / ArrowLeft moves magnet WITHOUT orbiting camera */
+  await indPage.locator('#reset').click();
+  await indPage.locator('#viz3d').focus();
+  const beforeKey = await indPage.evaluate(() => ({ x, camYaw, camPitch }));
+  await indPage.keyboard.press('ArrowRight');
+  const afterRight = await indPage.evaluate(() => ({ x, emf, camYaw, camPitch }));
+  assert.ok(Math.abs(afterRight.x - (beforeKey.x + 0.05)) < 1e-6, 'ArrowRight on #viz3d must advance magnet by +0.05 m');
+  assert.ok(afterRight.emf < 0, 'ArrowRight from x=-1 must induce negative EMF');
+  assert.equal(afterRight.camYaw, beforeKey.camYaw, 'ArrowRight must not change camera yaw');
+  assert.equal(afterRight.camPitch, beforeKey.camPitch, 'ArrowRight must not change camera pitch');
+  await indPage.keyboard.press('ArrowLeft');
+  const afterLeft = await indPage.evaluate(() => ({ x, camYaw, camPitch }));
+  assert.ok(Math.abs(afterLeft.x - beforeKey.x) < 1e-6, 'ArrowLeft on #viz3d must return magnet to initial x');
+  assert.equal(afterLeft.camYaw, beforeKey.camYaw, 'ArrowLeft must not change camera yaw');
+  assert.equal(afterLeft.camPitch, beforeKey.camPitch, 'ArrowLeft must not change camera pitch');
+  checks += 18;
+
   /* Zero idle 3D redraws while frozen/stationary */
   await indPage.evaluate(() => { frozen = true; active = false; stop(5000); });
   const rBefore = await indPage.evaluate(() => render3dCount);

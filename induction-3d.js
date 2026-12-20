@@ -168,8 +168,8 @@ function render(svg,state){
   /* 1. Closed-circuit load / galvanometer loop below coil (makes closed-circuit distinction explicit) */
   const R=COIL_GEOMETRY.radius;
   const Lh=COIL_GEOMETRY.halfLen;
-  const leadPtsL=[[-Lh,-R,0],[-Lh,-1.18,0],[-0.26,-1.18,0]];
-  const leadPtsR=[[Lh,-R,0],[Lh,-1.18,0],[0.26,-1.18,0]];
+  const leadPtsL=[[-Lh,-R,0],[-Lh,-1.18,0],[-0.22,-1.18,0]];
+  const leadPtsR=[[Lh,-R,0],[Lh,-1.18,0],[0.22,-1.18,0]];
   for(const seg of [
     [leadPtsL[0],leadPtsL[1]],[leadPtsL[1],leadPtsL[2]],
     [leadPtsR[0],leadPtsR[1]],[leadPtsR[1],leadPtsR[2]]
@@ -181,31 +181,56 @@ function render(svg,state){
         el(parent,'line',{
           x1:a.x.toFixed(2),y1:a.y.toFixed(2),
           x2:b.x.toFixed(2),y2:b.y.toFixed(2),
-          stroke:'#9a5a1d','stroke-width':2.4,'stroke-linecap':'round',
+          stroke:'#9a5a1d','stroke-width':2.5,'stroke-linecap':'round',
           'data-ind-circuit-lead':'true'
         });
       }
     });
   }
+  const galvL=D3.project([-0.22,-1.18,0],cam);
+  const galvR=D3.project([0.22,-1.18,0],cam);
   const galvC=D3.project([0,-1.18,0],cam);
   items.push({
     depth:galvC.depth+0.12,
     draw(parent){
       const g=el(parent,'g',{'data-ind-galvanometer':'true'});
-      el(g,'rect',{
-        x:(galvC.x-44).toFixed(2),y:(galvC.y-14).toFixed(2),
-        width:88,height:28,rx:6,fill:'#ffffff',stroke:'#245b60','stroke-width':1.5
+      /* Explicit continuous conducting path through the galvanometer terminals */
+      el(g,'line',{
+        x1:galvL.x.toFixed(2),y1:galvL.y.toFixed(2),
+        x2:galvR.x.toFixed(2),y2:galvR.y.toFixed(2),
+        stroke:'#9a5a1d','stroke-width':2.2,'stroke-linecap':'round',
+        'data-ind-circuit-bridge':'true'
+      });
+      /* Conventional circular galvanometer symbol */
+      el(g,'circle',{
+        cx:galvC.x.toFixed(2),cy:galvC.y.toFixed(2),r:16,
+        fill:'#ffffff',stroke:'#245b60','stroke-width':1.8
+      });
+      /* Explicit left/right terminal posts where copper leads join the meter */
+      el(g,'circle',{
+        cx:galvL.x.toFixed(2),cy:galvL.y.toFixed(2),r:3.2,
+        fill:'#9a5a1d',stroke:'#173b40','stroke-width':0.9,
+        'data-ind-galv-terminal':'left'
+      });
+      el(g,'circle',{
+        cx:galvR.x.toFixed(2),cy:galvR.y.toFixed(2),r:3.2,
+        fill:'#9a5a1d',stroke:'#173b40','stroke-width':0.9,
+        'data-ind-galv-terminal':'right'
       });
       const needleAng=Math.max(-35,Math.min(35,val.emf*45));
       const nr=needleAng*Math.PI/180;
       el(g,'line',{
         x1:galvC.x.toFixed(2),y1:(galvC.y+7).toFixed(2),
-        x2:(galvC.x+Math.sin(nr)*14).toFixed(2),y2:(galvC.y+7-Math.cos(nr)*14).toFixed(2),
+        x2:(galvC.x+Math.sin(nr)*12).toFixed(2),y2:(galvC.y+7-Math.cos(nr)*12).toFixed(2),
         stroke:val.emf===0?'#527175':(val.emf>0?'#0f6b66':'#b56b25'),
         'stroke-width':2,'stroke-linecap':'round'
       });
       el(g,'text',{
-        x:galvC.x.toFixed(2),y:(galvC.y+25).toFixed(2),
+        x:galvC.x.toFixed(2),y:(galvC.y+12).toFixed(2),
+        'text-anchor':'middle','font-size':9,'font-weight':700,fill:'#245b60'
+      },'G');
+      el(g,'text',{
+        x:galvC.x.toFixed(2),y:(galvC.y+28).toFixed(2),
         'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#173b40'
       },'Closed circuit (G)');
     }
