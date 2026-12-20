@@ -707,4 +707,145 @@ for (const id of ['view3d', 'view2d', 'camIso', 'camTop', 'camSide', 'camReset',
   checks++;
 }
 
+/* === Stage 11.6: transformers.html (3D laminated-core transformer) === */
+loadScript('stage7c-models.js', ctx);
+loadScript('transformers-3d.js', ctx);
+const S7C = ctx.OSCStage7CModels;
+const TR3D = ctx.OSCTransformers3D;
+assert.ok(S7C && typeof S7C.transformer === 'function', 'OSCStage7CModels.transformer must be loaded');
+assert.ok(TR3D && typeof TR3D.buildCamera === 'function' && typeof TR3D.visualTurns === 'function', 'OSCTransformers3D must be loaded');
+checks += 2;
+
+/* 20. Actual stage7c-models.js transformer() verification: AC step-up, step-down, isolation, Vp=0, DC nonzero & DC zero */
+const trStepUp = S7C.transformer('ac', 100, 200, 6, 50, null);
+assert.equal(trStepUp.mode, 'ac');
+assert.equal(trStepUp.type, 'step-up');
+assert.equal(trStepUp.isOpen, true);
+assert.equal(trStepUp.fluxState, 'alternating');
+near(trStepUp.turnsRatio, 2, 1e-12, 'AC step-up turns ratio Ns/Np = 2');
+near(trStepUp.vsRms, 12, 1e-12, 'AC step-up Vs,rms = 12 V');
+near(trStepUp.vsRms / trStepUp.vpRms, trStepUp.turnsRatio, 1e-12, 'AC step-up Vs,rms/Vp,rms = Ns/Np');
+near(trStepUp.isRms, 0, 1e-12, 'Open-circuit secondary current Is = 0');
+near(trStepUp.powerSecondary, 0, 1e-12, 'Open-circuit secondary power = 0');
+checks += 4;
+
+const trStepDown = S7C.transformer('ac', 400, 100, 12, 50, null);
+assert.equal(trStepDown.type, 'step-down');
+assert.equal(trStepDown.fluxState, 'alternating');
+near(trStepDown.turnsRatio, 0.25, 1e-12, 'AC step-down turns ratio Ns/Np = 0.25');
+near(trStepDown.vsRms, 3, 1e-12, 'AC step-down Vs,rms = 3 V');
+near(trStepDown.vsRms / trStepDown.vpRms, trStepDown.turnsRatio, 1e-12, 'AC step-down Vs,rms/Vp,rms = Ns/Np');
+checks += 2;
+
+const trIso = S7C.transformer('ac', 250, 250, 15, 50, null);
+assert.equal(trIso.type, 'isolation');
+assert.equal(trIso.fluxState, 'alternating');
+near(trIso.turnsRatio, 1, 1e-12, 'AC isolation turns ratio = 1');
+near(trIso.vsRms, 15, 1e-12, 'AC isolation Vs,rms = Vp,rms');
+checks += 2;
+
+const trAcZero = S7C.transformer('ac', 100, 200, 0, 50, null);
+assert.equal(trAcZero.fluxState, 'zero');
+near(trAcZero.vsRms, 0, 1e-12, 'AC Vp=0 yields Vs,rms = 0');
+near(trAcZero.fluxMax, 0, 1e-12, 'AC Vp=0 yields fluxMax = 0');
+checks++;
+
+const trDcNonZero = S7C.transformer('dc', 100, 200, 12, 50, null);
+assert.equal(trDcNonZero.mode, 'dc');
+assert.equal(trDcNonZero.fluxState, 'constant');
+near(trDcNonZero.vsRms, 0, 1e-12, 'Steady-state DC nonzero Vp yields Vs = 0');
+near(trDcNonZero.vsPeak, 0, 1e-12, 'Steady-state DC nonzero Vp yields vsPeak = 0');
+near(trDcNonZero.turnsRatio, 2, 1e-12, 'DC preserves geometric turns ratio Ns/Np');
+assert.equal(trDcNonZero.ipRms, null, 'Ideal DC model does not predict primary DC current');
+checks += 3;
+
+const trDcZero = S7C.transformer('dc', 100, 200, 0, 50, null);
+assert.equal(trDcZero.fluxState, 'zero');
+near(trDcZero.vsRms, 0, 1e-12, 'DC Vp=0 yields Vs = 0');
+checks++;
+
+/* Parametric sweep across permitted turns and voltage ranges */
+for (const np of [10, 100, 500, 1000]) {
+  for (const ns of [10, 100, 500, 1000]) {
+    for (const vp of [0, 6, 24]) {
+      const ac = S7C.transformer('ac', np, ns, vp, 50, null);
+      near(ac.turnsRatio, ns / np, 1e-12, `AC turnsRatio (${np},${ns},${vp})`);
+      near(ac.vsRms, vp * (ns / np), 1e-11, `AC vsRms (${np},${ns},${vp})`);
+      assert.equal(ac.fluxState, vp > 0 ? 'alternating' : 'zero');
+      const dc = S7C.transformer('dc', np, ns, vp, 50, null);
+      near(dc.vsRms, 0, 1e-12, `DC vsRms (${np},${ns},${vp})`);
+      assert.equal(dc.fluxState, vp > 0 ? 'constant' : 'zero');
+      checks += 2;
+    }
+  }
+}
+
+/* 21. visualTurns() monotonicity and boundaries across entire permitted range 10..1000 */
+let prevVis = TR3D.visualTurns(10);
+assert.equal(prevVis, 3, 'visualTurns(10) must be lower bound 3');
+assert.equal(TR3D.visualTurns(1000), 12, 'visualTurns(1000) must be upper bound 12');
+checks += 2;
+for (let n = 10; n <= 1000; n++) {
+  const v = TR3D.visualTurns(n);
+  assert.ok(Number.isInteger(v) && v >= 3 && v <= 12, `visualTurns(${n}) must be integer in [3,12], got ${v}`);
+  assert.ok(v >= prevVis, `visualTurns must be monotonically non-decreasing: visualTurns(${n})=${v} < prev=${prevVis}`);
+  prevVis = v;
+  checks++;
+}
+
+/* 22. Stage 11.6 camera basis orthonormality, right-handedness, Top View & boundary continuity at pitch=1.25 */
+for (const yawDeg of [-180, -120, -60, -30, 0, 30, 60, 120, 180]) {
+  const yRad = yawDeg * D.DEG;
+  const sharedAt125 = D.createCamera({ yaw: yRad, pitch: 1.25 });
+  const localJustAbove = TR3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: 1.25 + 1e-6 });
+  for (let i = 0; i < 3; i++) {
+    near(localJustAbove.right[i], sharedAt125.right[i], 1e-5, `TR3D boundary right[${i}] at pitch=1.25, yaw=${yawDeg}`);
+    near(localJustAbove.up[i], sharedAt125.up[i], 1e-5, `TR3D boundary up[${i}] at pitch=1.25, yaw=${yawDeg}`);
+    near(localJustAbove.w[i], sharedAt125.w[i], 1e-5, `TR3D boundary w[${i}] at pitch=1.25, yaw=${yawDeg}`);
+  }
+  for (const pVal of [-1.25, -0.5, 0, 0.34, 1.25, 1.26, 1.38, 1.48, Math.PI / 2]) {
+    const camT = TR3D.buildCamera({ preset: 'custom', yaw: yRad, pitch: pVal });
+    near(camT.pitch, pVal, 1e-12, `TR3D pitch preserved (${pVal})`);
+    near(D.len(camT.right), 1, 1e-12, `TR3D |right|=1 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.len(camT.up), 1, 1e-12, `TR3D |up|=1 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.len(camT.w), 1, 1e-12, `TR3D |w|=1 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.dot(camT.right, camT.up), 0, 1e-12, `TR3D right.up=0 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.dot(camT.right, camT.w), 0, 1e-12, `TR3D right.w=0 at yaw=${yawDeg}, pitch=${pVal}`);
+    near(D.dot(camT.up, camT.w), 0, 1e-12, `TR3D up.w=0 at yaw=${yawDeg}, pitch=${pVal}`);
+    const rxu = D.cross(camT.right, camT.up);
+    near(rxu[0], camT.w[0], 1e-12, `TR3D (r x u)_x at yaw=${yawDeg}, pitch=${pVal}`);
+    near(rxu[1], camT.w[1], 1e-12, `TR3D (r x u)_y at yaw=${yawDeg}, pitch=${pVal}`);
+    near(rxu[2], camT.w[2], 1e-12, `TR3D (r x u)_z at yaw=${yawDeg}, pitch=${pVal}`);
+  }
+}
+near(D.createCamera({ pitch: Math.PI / 2 }).pitch, 1.25, 1e-12, 'Shared lab-3d.js pitch clamp must remain 1.25');
+
+/* 23. Static hygiene for Stage 11.6 transformers.html, transformers.js & transformers-3d.js */
+const trHtml = readFileSync('transformers.html', 'utf8');
+const trJs = readFileSync('transformers.js', 'utf8');
+const tr3dJs = readFileSync('transformers-3d.js', 'utf8');
+assert.ok(
+  trHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
+  'transformers.html must preserve pinch-to-zoom viewport meta'
+);
+const strippedTrHtml = trHtml
+  .replace(/<meta property="og:image:alt"[^>]*>/g, '')
+  .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
+assert.ok(!strippedTrHtml.includes('—'), 'transformers.html must have zero visible em dashes');
+assert.ok(!trJs.includes('—'), 'transformers.js must have zero em dashes');
+assert.ok(!tr3dJs.includes('—'), 'transformers-3d.js must have zero em dashes');
+assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(tr3dJs), 'Stage 11.6 must not require WebGL');
+assert.ok(!/requestAnimationFrame/.test(tr3dJs), 'transformers-3d.js must be strictly event-driven (0 rAF)');
+assert.ok(!/requestAnimationFrame/.test(trJs), 'transformers.js must be strictly event-driven (0 rAF)');
+assert.ok(!/transformer-wave/.test(trHtml), 'transformers.html must NOT add waveform UI');
+assert.ok(!/load-resistance|frequency-slider/i.test(trHtml), 'transformers.html must NOT add load resistance or frequency UI');
+assert.ok(trJs.includes("drawCoils(204, 268, 96, 214, pTurns, '#147d78', 'left')"), '2D primary drawCoils preserved verbatim');
+assert.ok(trJs.includes("drawCoils(432, 496, 96, 214, sTurns, '#c97118', 'right')"), '2D secondary drawCoils preserved verbatim');
+checks += 11;
+
+for (const id of ['transformer-scene', 'transformer-status', 'tr3dMobileHud', 'view3d', 'view2d', 'tr3dCamGroup', 'camIso', 'camFront', 'camTop', 'camReset', 'tr3dOverlayBar', 'showFlux3d', 'np', 'ns', 'supply-mode', 'vp', 'reset-tr']) {
+  assert.ok(trHtml.includes(`id="${id}"`), `transformers.html must contain id="${id}"`);
+  checks++;
+}
+
 console.log(`PASS stage11-models: ${checks} assertions passed.`);
