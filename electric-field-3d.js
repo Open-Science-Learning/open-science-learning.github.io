@@ -9,9 +9,9 @@ const R_EXCL_SURF=0.28;
 const R_EXCL_FIELD=0.36;
 
 const PRESETS=Object.freeze({
-  iso:Object.freeze({yaw:-0.34,pitch:0.42,distance:12.4,focal:760,target:[0,-0.35,0],cx:360,cy:198,label:'3/4 view'}),
-  top:Object.freeze({yaw:0,pitch:Math.PI/2,distance:12.6,focal:780,target:[0,-0.35,0],cx:360,cy:198,label:'Top view'}),
-  side:Object.freeze({yaw:0,pitch:0.0,distance:12.4,focal:780,target:[0,-0.35,0],cx:360,cy:198,label:'Side view'})
+  iso:Object.freeze({yaw:-0.34,pitch:0.42,distance:12.4,focal:760,target:[0,-0.35,0],cx:360,cy:188,label:'3/4 view'}),
+  top:Object.freeze({yaw:0,pitch:Math.PI/2,distance:12.6,focal:780,target:[0,-0.35,0],cx:360,cy:188,label:'Top view'}),
+  side:Object.freeze({yaw:0,pitch:0.0,distance:12.4,focal:780,target:[0,-0.35,0],cx:360,cy:188,label:'Side view'})
 });
 
 function el(parent,tag,attrs,text){
@@ -56,7 +56,7 @@ function buildCamera(state){
     distance:state.distance??PRESETS.iso.distance,
     focal:state.focal??PRESETS.iso.focal,
     cx:360,
-    cy:198,
+    cy:188,
     target:[0,-0.35,0],
     minDepth:0.5
   });
@@ -217,13 +217,7 @@ function render(svg,state){
       },tx===4?'4 m':String(tx));
     }
   }
-  const baseLbl=P([-3.85,Y_BASE,2.45]);
-  if(Number.isFinite(baseLbl.x)&&Number.isFinite(baseLbl.y)&&preset!=='side'){
-    el(baseGroup,'text',{
-      x:Math.max(16,baseLbl.x).toFixed(1),y:Math.min(362,baseLbl.y+12).toFixed(1),
-      fill:'#34555a','font-size':'10.5','font-weight':'600','text-anchor':'start'
-    },'Base plane (x, z): physical E vectors');
-  }
+
 
   /* 2. Physical E-field vectors on the base plane (y = Y_BASE) */
   const fieldGroup=el(root,'g',{'data-ef3d-field-layer':'true'});
@@ -280,20 +274,22 @@ function render(svg,state){
         fill:'#3f6266','font-size':'11','font-weight':'600','text-anchor':'start'
       },'V = 0');
     }
-    /* Vertical V-axis scale bar at left edge (-4, y, 0) */
-    const vTop=P([-4,H_SURF,0]),vBot=P([-4,-H_SURF,0]);
-    el(refGroup,'line',{
-      x1:vTop.x.toFixed(2),y1:vTop.y.toFixed(2),x2:vBot.x.toFixed(2),y2:vBot.y.toFixed(2),
-      stroke:'#5c7f82','stroke-width':'1.2'
-    });
-    el(refGroup,'text',{
-      x:(vTop.x-6).toFixed(1),y:(vTop.y+4).toFixed(1),
-      fill:'#34555a','font-size':'10.5','text-anchor':'end'
-    },'+'+fmtNum(vLim)+' V');
-    el(refGroup,'text',{
-      x:(vBot.x-6).toFixed(1),y:(vBot.y+4).toFixed(1),
-      fill:'#34555a','font-size':'10.5','text-anchor':'end'
-    },'−'+fmtNum(vLim)+' V');
+    /* Vertical V-axis scale bar at left edge (-4, y, 0) - omitted in Top view where y is along line of sight */
+    if(preset!=='top'){
+      const vTop=P([-4,H_SURF,0]),vBot=P([-4,-H_SURF,0]);
+      el(refGroup,'line',{
+        x1:vTop.x.toFixed(2),y1:vTop.y.toFixed(2),x2:vBot.x.toFixed(2),y2:vBot.y.toFixed(2),
+        stroke:'#5c7f82','stroke-width':'1.2'
+      });
+      el(refGroup,'text',{
+        x:(vTop.x-6).toFixed(1),y:(vTop.y+4).toFixed(1),
+        fill:'#34555a','font-size':'10.5','text-anchor':'end'
+      },'+'+fmtNum(vLim)+' V');
+      el(refGroup,'text',{
+        x:(vBot.x-6).toFixed(1),y:(vBot.y+4).toFixed(1),
+        fill:'#34555a','font-size':'10.5','text-anchor':'end'
+      },'−'+fmtNum(vLim)+' V');
+    }
   }
 
   /* 4. 3D Potential surface y = h(V(x, z)) with finite exclusion & no flat plateau */
@@ -453,6 +449,15 @@ function render(svg,state){
   const actorGroup=el(root,'g',{'data-ef3d-actors':'true'});
   for(const item of D.sortPainter(actorItems)){
     if(item.kind==='charge'){
+      if(showSurface&&Number.isFinite(item.pV0.x)&&Number.isFinite(item.pV0.y)){
+        el(actorGroup,'line',{
+          x1:item.pBase.x.toFixed(2),y1:item.pBase.y.toFixed(2),
+          x2:item.pV0.x.toFixed(2),y2:item.pV0.y.toFixed(2),
+          stroke:item.qVal>0?'#9a4b12':item.qVal<0?'#126664':'#52716f',
+          'stroke-width':'1.4','stroke-dasharray':'3 3',opacity:'0.75',
+          'pointer-events':'none'
+        });
+      }
       const g=el(actorGroup,'g',{
         'data-ef3d-charge':item.id,
         'data-ef3d-drag':item.id,
@@ -460,14 +465,6 @@ function render(svg,state){
         style:'cursor:ew-resize'
       });
       el(g,'title',{},`${item.lbl} at x = ${fmtNum(item.posX)} m, q = ${fmtNum(item.qVal)} nC (drag along axis)`);
-      if(showSurface&&Number.isFinite(item.pV0.x)&&Number.isFinite(item.pV0.y)){
-        el(g,'line',{
-          x1:item.pBase.x.toFixed(2),y1:item.pBase.y.toFixed(2),
-          x2:item.pV0.x.toFixed(2),y2:item.pV0.y.toFixed(2),
-          stroke:item.qVal>0?'#9a4b12':item.qVal<0?'#126664':'#52716f',
-          'stroke-width':'1.4','stroke-dasharray':'3 3',opacity:'0.75'
-        });
-      }
       el(g,'circle',{
         cx:item.pBase.x.toFixed(2),cy:item.pBase.y.toFixed(2),r:22,fill:'transparent'
       });
