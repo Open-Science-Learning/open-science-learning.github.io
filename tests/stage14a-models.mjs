@@ -208,4 +208,21 @@ function makeTarget() {
   ctrl.destroy();
 }
 
+
+/* 6. Touch lostpointercapture clears activeTouchIds so subsequent single-finger touch orbits cleanly */
+{
+  const win = makeTarget();
+  const svg = makeTarget();
+  const ctrl = OSC3D.attachOrbitController(svg, { globalTarget: win });
+  win.dispatch('pointerdown', { pointerType: 'touch', isPrimary: true, pointerId: 51, clientX: 10, clientY: 10 }, true);
+  svg.dispatch('pointerdown', { pointerType: 'touch', isPrimary: true, pointerId: 51, clientX: 10, clientY: 10 });
+  check(ctrl.isOrbiting() && ctrl.getActiveTouchCount() === 1, 'Touch 51 starts orbit');
+  svg.dispatch('lostpointercapture', { pointerType: 'touch', pointerId: 51 });
+  check(!ctrl.isOrbiting() && ctrl.getActiveTouchCount() === 0, 'Touch lostpointercapture clears both orbit and activeTouchIds');
+  win.dispatch('pointerdown', { pointerType: 'touch', isPrimary: true, pointerId: 52, clientX: 20, clientY: 20 }, true);
+  svg.dispatch('pointerdown', { pointerType: 'touch', isPrimary: true, pointerId: 52, clientX: 20, clientY: 20 });
+  check(ctrl.isOrbiting(), 'Fresh single-finger touch 52 orbits cleanly after lostpointercapture');
+  ctrl.destroy();
+}
+
 console.log(JSON.stringify({ suite: 'stage14a-models', assertions: count }));

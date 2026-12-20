@@ -180,7 +180,7 @@ function attachOrbitController(svgEl,options={}){
   }
 
   function onPointerEnd(e){
-    if(e&&e.pointerType==='touch'&&e.type!=='lostpointercapture'){
+    if(e&&e.pointerType==='touch'){
       activeTouchIds.delete(e.pointerId);
       if(activeTouchIds.size===0)multiTouchBlocked=false;
     }
