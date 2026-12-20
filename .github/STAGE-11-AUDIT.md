@@ -10,6 +10,7 @@
 - **Stage 11.4 integrated `main` HEAD:** `73cc70dd8c4f5acbb8213190516a912eadc7102c` (PR #61 merged, deployed via Run `#50572749185`, live production verified via Run `#50572750069`)
 - **Stage 11.5 integrated `main` HEAD:** `cf830348d54e02233c90cbd12a6c7e2b10c3d1c3` (PR #62 merged, deployed via Run `#50592941764`, live production verified via Run `#50592942868`)
 - **Stage 11.6 integrated `main` HEAD:** `47fe6aba26e71196db1a9e1592fb77dbead87e61` (PR #63 merged, deployed via Run `#50607169465`, live production verified via Run `#50607170583`)
+- **Stage 11.7 integrated `main` HEAD (Stage 11 Final):** `06715f3f1251bf2ead5951382653b70bcf07fe0d` (PR #64 merged, deployed via Run `#50621360930`, live production verified via Run `#50621361838`, post-merge 3-engine `Laboratory regression checks` passed via Run `#50621361944`)
 - **Prior Stage 10C merge:** `8e649b6e1c100d0ac3a68d065147720e6d0fa2f2` (PR #55, live production verified)
 - **Canonical URLs:** 50 (homepage + 49 interactive physics labs)
 
@@ -24,7 +25,7 @@ Per `OSL_Stages_8_to_12_Definitive_Roadmap.md`, Stage 11 delivers **6 mandatory 
 | 11.4 | `induction.html` | Tier 2 (Mandatory) | Merged & deployed (`73cc70dd`) | [#61](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/61) |
 | 11.5 | `electric-field.html` | Tier 2 (Mandatory) | Merged & deployed (`cf830348`) | [#62](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/62) |
 | 11.6 | `transformers.html` | Tier 2 (Mandatory, no load/frequency/waveform UI) | Merged & deployed (`47fe6aba`) | [#63](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/63) |
-| 11.7 | `motors-generators.html` | Optional (360° orbit & 2D cross-section) | Ready for review | [#64](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/64) |
+| 11.7 | `motors-generators.html` | Optional (360° orbit & 2D cross-section) | Merged, deployed & closed (`06715f3f`) | [#64](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/64) |
 
 ## 3. Four Mandatory 3D Acceptance Criteria
 Every Stage 11 PR must satisfy all four adopted criteria:
@@ -194,3 +195,16 @@ Every Stage 11 PR must satisfy all four adopted criteria:
 - **Technical reliability:**
   - Verified by `tests/stage11-visual.mjs` (**616 assertions** across `1440 px`, `768 px`, and `390 px` on Chromium, Firefox, and WebKit): four-part Clarification C geometric checks (viewing-region containment, zero label-to-label/label-to-apparatus/label-to-lead overlap, `< 0.5 px` brush-to-lead attachment, zero obscuration of circuit card/header/footer) at presets and intermediate/rear angles; strict `renderApparatusOnly()` immutability (`0` `#machine-status` mutations via `MutationObserver`, unchanged `#waveforms` and data attributes, `0` idle rAF); 3D/2D ARIA and focusability transitions (`display: none` on `#mg3dCamGroup` in 2D); `touch-action: pinch-zoom` (never `none`) in 3D and `touch-action: auto` in 2D; multi-touch pinch-to-zoom orbit cancellation and resumption at `390 px`; `pointercancel`/`lostpointercapture` and outside-apparatus drag non-interference; normal `#play` playback; and zero horizontal overflow across 3D (`1440 / 768 / 390 px`) and 2D (`1440 / 390 px`).
   - Visual inspection of all 11 Stage 11.7 Chromium screenshots (`stage11-screenshots-chromium`, artifact `17360770089` from Run `#50611683884` and artifact `17363095647` from Run `#50617628083` on commit `e6e07978`: 3D default, End-on, Top, rear opposite-yaw, 2D DC motor, 2D dead-point `180°`, 2D AC generator, 2D DC generator, 3D `768 px`, 3D `390 px`, and 2D `390 px`) confirmed crisp button contrast, hidden 3D camera controls in 2D mode, clean `Uniform B` and `Open terminals` spacing, unobstructed perimeter leads, and readable 3D and 2D mobile layouts.
+
+## 11. Stage 11 Formal Closure Record (2026-12-21 NZDT)
+- **Status:** Stage 11.7 and **Stage 11 (Targeted 3D Upgrades: 11.1 through 11.7)** are complete, certified across Chromium, Firefox, and WebKit, integrated into `main`, deployed to GitHub Pages, live-verified, and formally closed by user authorisation.
+- **Final Stage 11 `main` HEAD:** `06715f3f1251bf2ead5951382653b70bcf07fe0d` (PR [#64](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/64) squash-merged; working branch `stage-11/7-motors-generators-3d` deleted; `0` open implementation PRs).
+- **Post-merge verification on `main` (`06715f3f`):**
+  - `pages build and deployment` ([Run #50621360930](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50621360930)): completed, `success`.
+  - `Production verification` ([Run #50621361838](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50621361838)): completed, `success`.
+  - `Laboratory regression checks` ([Run #50621361944](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50621361944)): completed, `success` on attempt 1 across all three browser engines (`browser (chromium)`, `browser (firefox)`, and `browser (webkit)`).
+  - Live HTTP `200` confirmed on `motors-generators.html`, `motors-generators-3d.js`, and `motors-generators.js` with the deployed Stage 11.7 implementation intact.
+- **Recorded qualifications (non-blocking for Stage 11):**
+  - Separate historical baseline-comparison workflows `Stage 3 paired performance comparison` ([Run #50621361915](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50621361915)) and `Stage 3D paired stability comparison` ([Run #50621361901](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50621361901)) failed on `06715f3f` (as on `47fe6aba`); these are outside the Stage 11 regression gate and remain recorded transparently.
+  - The intermittent `NetworkError: A network error occurred.` flake in `tests/science-browser.mjs` on Firefox/WebKit did not occur on Run `#50621361944` and remains tracked as a separate CI-hygiene item.
+- **Next stage gate:** Following merge of this documentation-sync closure record, **Stage 13 (Review-process overhaul)** is authorised to begin under the revised roadmap sequence (`Stage 11 -> Stage 13 -> Stage 14 -> Stage 15 -> Stage 12`). No laboratory code changes may begin until Stage 13 is formally closed.
