@@ -152,6 +152,18 @@ jobs:
           name: stage14a-screenshots-chromium
           path: stage14a-screenshots/
           if-no-files-found: ignore
+      - name: WebKit reliability and network isolation checks
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+          WEBKIT_REL_SHOT_DIR: webkit-reliability-screenshots
+        run: node tests/webkit-reliability.mjs
+      - name: Upload WebKit reliability screenshots
+        if: always() && matrix.browser == 'webkit'
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit-reliability-screenshots-webkit
+          path: webkit-reliability-screenshots/
+          if-no-files-found: ignore
       - name: Upload Stage 7C screenshots
         if: always()
         uses: actions/upload-artifact@v4

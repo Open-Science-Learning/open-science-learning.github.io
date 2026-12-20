@@ -1,16 +1,19 @@
 import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
+import { createDiagnostics, isolateThirdParty, attachFailureDiagnostics } from './test-network.mjs';
 const base=process.env.OSC_BASE||'http://127.0.0.1:8000/';
 const browserTypes={chromium,firefox,webkit};
 const browserName=process.env.PW_BROWSER||'chromium';
 if(!browserTypes[browserName])throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserTypes[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
 const page=await browser.newPage({reducedMotion:'reduce'});
-// Isolate laboratory calculations from third-party telemetry in the local test environment.
-await page.route('https://static.cloudflareinsights.com/**',route=>route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:''}));
+// Isolate laboratory calculations from all third-party network dependencies (analytics, video embeds).
+const diag=createDiagnostics();
+await isolateThirdParty(page,base,diag);
+attachFailureDiagnostics(page,base,'science-browser',diag);
 let count=0, failures=[], coverage=new Set();
 const pageErrors=[];
-page.on('pageerror',e=>pageErrors.push(e.message));
+page.on('pageerror',e=>pageErrors.push(page.url()+': '+e.message));
 async function lab(name,fn){
  try{
  await page.goto(base+name+'.html',{waitUntil:'load'});
@@ -139,4 +142,5 @@ for(const name of [...coverage].sort()){
  }
 }
 assert.equal(pageErrors.length,0,'No browser runtime exceptions across scientific and boundary checks: '+pageErrors.join(' | '));
-await browser.close();console.log(JSON.stringify({browser:browserName,assertions:count,covered:[...coverage].sort(),rangeBoundaryAndSeededChecks:true,failures},null,2));if(failures.length)process.exitCode=1;
+assert.equal(diag.failedRequests.length,0,'No failed same-origin requests across scientific and boundary checks: '+JSON.stringify(diag.failedRequests));
+await browser.close();console.log(JSON.stringify({browser:browserName,assertions:count,covered:[...coverage].sort(),rangeBoundaryAndSeededChecks:true,blockedThirdPartyCount:diag.blockedThirdParty.length,failures},null,2));if(failures.length)process.exitCode=1;

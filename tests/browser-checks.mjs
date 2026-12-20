@@ -1,15 +1,16 @@
 import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { createDiagnostics, isolateThirdParty, attachFailureDiagnostics } from './test-network.mjs';
 const base=process.env.OSC_BASE||'http://127.0.0.1:8000/';
 const browserTypes={chromium,firefox,webkit};
 const browserName=process.env.PW_BROWSER||'chromium';
 if(!browserTypes[browserName])throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
 const browser=await browserTypes[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
-const errors=[];let count=0;
+const errors=[];let count=0;const netDiag=createDiagnostics();
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900}});
- await page.route('https://static.cloudflareinsights.com/**',route=>route.abort());
+ await isolateThirdParty(page,base,netDiag);
  await page.goto(base+'index.html');
  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://open-science-learning.github.io/');
  assert.equal(await page.locator('script[src="site-analytics.js"]').count(),1);
@@ -177,7 +178,7 @@ try{
    window.advanceFrame=ms=>{clock+=ms;const jobs=[...queue.values()];queue.clear();for(const fn of jobs)fn(clock)};
  });
  const tp=await timingContext.newPage();
- await tp.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(tp,base,netDiag);
  for(const name of ['collisions','energy','momentum-2d','driven-resonance','damping','standing-waves','wave-explorer','interference']){
    await tp.goto(base+name+'.html');
    const outcome=await tp.evaluate(name=>{
@@ -213,7 +214,8 @@ try{
    for(const viewport of [{width:1280,height:900},{width:768,height:1024},{width:390,height:844}]){
      const context=await browser.newContext({viewport,hasTouch:viewport.width<=768,reducedMotion:'reduce'});
      const p=await context.newPage();
-     await p.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+     await isolateThirdParty(p,base,netDiag);
+     attachFailureDiagnostics(p,base,path+' '+viewport.width,netDiag);
      p.on('pageerror',e=>errors.push(path+' '+viewport.width+' runtime: '+e.message));
      try{
        await p.goto(base+path,{waitUntil:'domcontentloaded'});
@@ -281,7 +283,7 @@ try{
  const opticsContext=await browser.newContext({reducedMotion:'reduce'});
  await opticsContext.addInitScript(()=>{let now=0;let queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceOpticsFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
  const optics=await opticsContext.newPage();
- await optics.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(optics,base,netDiag);
  for(const [name,phrase] of [['diffraction-grating','Keep wavelength fixed'],['double-slit','vary slit width alone'],['lenses','20 cm, 10 cm and 5 cm'],['polarization','0°, 45° and 90°'],['refraction','Estimate the critical angle']]){
    for(const width of [1280,768,390]){
      await optics.setViewportSize({width,height:900});
@@ -302,7 +304,7 @@ try{
  await mkdir('stage5e-screenshots',{recursive:true});
  const circuitsContext=await browser.newContext({reducedMotion:'reduce'});
  const circuits=await circuitsContext.newPage();
- await circuits.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(circuits,base,netDiag);
  for(const [name,phrase] of [['circuit-builder','same battery EMF'],['ohms-law','double the current'],['resistivity','Restore the original length'],['internal-resistance','graph slope'],['potential-divider','LDR in the upper position'],['potentiometer','supply voltage of 6 V']]){
    for(const width of [1280,768,390]){
      await circuits.setViewportSize({width,height:900});
@@ -335,7 +337,7 @@ try{
  const fieldsContext=await browser.newContext({reducedMotion:'reduce'});
  await fieldsContext.addInitScript(()=>{let now=0,queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceFieldFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
  const fields=await fieldsContext.newPage();
- await fields.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(fields,base,netDiag);
  for(const [name,phrase] of [['ac-rlc','maximum RMS current'],['bridge-rectifier','90° and 270°'],['capacitor-rc','Double resistance'],['electric-field','equal positive charges'],['induction','same magnet position'],['magnetic-force','Tare with zero current']]){
    for(const width of [1280,768,390]){
      await fields.setViewportSize({width,height:900});
@@ -414,7 +416,7 @@ try{
  const thermalContext=await browser.newContext({reducedMotion:'reduce'});
  await thermalContext.addInitScript(()=>{let now=0,queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceThermalFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
  const thermal=await thermalContext.newPage();
- await thermal.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(thermal,base,netDiag);
  for(const [name,phrase] of [['first-law','transfer 50 J'],['gas-laws','Set 250 K and 5 L'],['rms-speed','Start at 300 K and 20 g/mol']]){
    for(const width of [1280,768,390]){
      await thermal.setViewportSize({width,height:900});
@@ -443,7 +445,7 @@ try{
  const modernContext=await browser.newContext({reducedMotion:'reduce'});
  await modernContext.addInitScript(()=>{let now=0,queue=[];Object.defineProperty(performance,'now',{value:()=>now});window.requestAnimationFrame=cb=>{queue.push(cb);return queue.length};window.advanceModernFrame=ms=>{now+=ms;const callbacks=queue;queue=[];callbacks.forEach(cb=>cb(now))}});
  const modern=await modernContext.newPage();
- await modern.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(modern,base,netDiag);
  for(const [name,phrase] of [['nuclear-decay','total charge conservation'],['pet-scanning','one line locate'],['radioactive-decay','5 s and 10 s'],['xray','same fraction'],['line-spectra','upper levels 3, 4 and 5'],['photoelectric','double intensity']]){
    for(const width of [1280,768,390]){
      await modern.setViewportSize({width,height:900});
@@ -466,7 +468,7 @@ try{
  await mkdir('stage5i-screenshots',{recursive:true});
  const astroContext=await browser.newContext({reducedMotion:'reduce'});
  const astro=await astroContext.newPage();
- await astro.route('https://static.cloudflareinsights.com/**',r=>r.abort());
+ await isolateThirdParty(astro,base,netDiag);
  for(const name of ['hubble-law','stellar-radius']){
   for(const width of [1280,768,390]){
    await astro.setViewportSize({width,height:900});
@@ -518,16 +520,25 @@ try{
 for(const width of [1280,768,390]){
  const pc=await browser.newContext({viewport:{width,height:900}});
  const pp=await pc.newPage();
+ await isolateThirdParty(pp,base,netDiag);
+ attachFailureDiagnostics(pp,base,'induction-pause '+width,netDiag);
  await pp.goto(base+'induction.html');
+ await pp.evaluate(()=>{window.__pauseTrace=[];const btn=document.getElementById('freeze');for(const ev of ['pointerdown','pointerup','click'])btn.addEventListener(ev,()=>window.__pauseTrace.push({ev,label:btn.textContent,frozen}));});
  await pp.locator('#restart').click();
  const freeze=pp.locator('#freeze');
  await freeze.scrollIntoViewIfNeeded();
  await freeze.click();
- assert.equal(await freeze.innerText(),'Resume playback','Pointer pause acknowledgement at '+width);
- const snap=()=>pp.evaluate(()=>({x,simNow,frozen,transform:document.getElementById('magnet').getAttribute('transform')}));
- const paused=await snap();assert.equal(paused.frozen,true);
- await pp.waitForTimeout(300);assert.deepEqual(await snap(),paused,'Pointer pause stability at '+width);
- await freeze.click();assert.equal(await freeze.innerText(),'Pause playback','Pointer resume acknowledgement at '+width);
+ const snap=()=>pp.evaluate(()=>({x,simNow,frozen,active,label:document.getElementById('freeze').textContent,transform:document.getElementById('magnet').getAttribute('transform'),trace:window.__pauseTrace.slice()}));
+ const paused=await snap();
+ assert.equal(await freeze.innerText(),'Resume playback','Pointer pause acknowledgement at '+width+' '+JSON.stringify(paused));
+ assert.equal(paused.frozen,true,'Pointer pause simulation state at '+width+' '+JSON.stringify(paused));
+ await pp.waitForTimeout(300);
+ const pausedAfter=await snap();
+ assert.deepEqual({x:pausedAfter.x,simNow:pausedAfter.simNow,frozen:pausedAfter.frozen,transform:pausedAfter.transform},{x:paused.x,simNow:paused.simNow,frozen:paused.frozen,transform:paused.transform},'Pointer pause stability at '+width);
+ await freeze.click();
+ const resumed=await snap();
+ assert.equal(await freeze.innerText(),'Pause playback','Pointer resume acknowledgement at '+width+' '+JSON.stringify(resumed));
+ assert.equal(resumed.frozen,false,'Pointer resume simulation state at '+width+' '+JSON.stringify(resumed));
  await pp.waitForFunction(old=>simNow>old.simNow&&x>old.x,paused);
  await pc.close();
 }
@@ -535,6 +546,7 @@ for(const width of [1280,768,390]){
  await page.goto(base+'lenses.html');await page.locator('#zoomOut').click();assert.match(await page.locator('#rangeLabel').innerText(),/80/);await page.locator('#zoomIn').click();assert.match(await page.locator('#rangeLabel').innerText(),/40/);
  const touchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
  const touchPage=await touchContext.newPage();
+ await isolateThirdParty(touchPage,base,netDiag);
  await touchPage.goto(base+'circuit-builder.html');await touchPage.locator('#parallel').click();
  const originalX=await touchPage.evaluate(()=>parts[1].x);
  const board=touchPage.locator('#board'),component=touchPage.locator('[data-part="1"]'),box=await component.boundingBox(),boardBox=await board.boundingBox();
