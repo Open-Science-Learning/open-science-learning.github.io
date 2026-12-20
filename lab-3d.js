@@ -143,7 +143,7 @@ function attachOrbitController(svgEl,options={}){
     }
     if(multiTouchBlocked)return;
     if(!isEnabled())return;
-    if(e.isPrimary===false)return;
+    if(e.isPrimary===false&&(e.pointerType!=='touch'||e.isTrusted))return;
     if(e.pointerType==='mouse'&&e.button!==0)return;
     if(shouldIntercept(e))return;
     if(orbiting)return;
