@@ -223,6 +223,10 @@ try {
         const summaryCount = document.querySelectorAll('details > summary').length;
         const oscNavLinks = isHome ? 0 : document.querySelectorAll('.osc-nav a').length;
         const has3DFocusable = is3D ? Boolean(document.querySelector('svg[tabindex="0"]')) : true;
+        const clippedBtnText = [...document.querySelectorAll('.damping-types button')]
+          .filter(visible)
+          .filter((b) => b.scrollWidth > b.clientWidth + 1)
+          .map((b) => b.id || b.textContent.trim().slice(0, 24));
 
         return {
           pinchPreserved,
@@ -234,6 +238,7 @@ try {
           summaryCount,
           oscNavLinks,
           has3DFocusable,
+          clippedBtnText,
           heroContrastBg: isHome ? adjacentBgForOutline(document.querySelector('.hero a.cta')) : null,
         };
       }, {
@@ -250,6 +255,7 @@ try {
       if (audit.clipped.length) problems.push(`${relPath}@${vp.width}: clipped controls: ${audit.clipped.join(', ')}`);
       if (audit.nonTabular.length) problems.push(`${relPath}@${vp.width}: live readouts missing tabular-nums: ${audit.nonTabular.join(', ')}`);
       if (!audit.has3DFocusable) problems.push(`${relPath}@${vp.width}: 3D SVG missing tabindex="0"`);
+      if (audit.clippedBtnText.length) problems.push(`${relPath}@${vp.width}: clipped button text: ${audit.clippedBtnText.join(', ')}`);
       assertions += 6;
 
       // 2. Skip-to-main keyboard traversal + actual focus movement on desktop (all 50 pages).
