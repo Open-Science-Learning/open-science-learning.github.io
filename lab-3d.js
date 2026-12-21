@@ -233,10 +233,10 @@ const LABEL_FONT_DEFAULTS=Object.freeze({
   fontFamily:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
   fontSize:12.5,
   fontWeight:700,
-  padX:7,
+  padX:8,
   padY:4,
   rx:5,
-  safetyMargin:1.08,
+  safetyMargin:1.18,
   minFontSize:10.5,
   maxFontSize:16,
   minResponsiveScale:0.85,
@@ -335,11 +335,11 @@ function estimateLabelBox(text,options={}){
 
   let textW;
   if(Number.isFinite(options.measuredWidth)&&options.measuredWidth>0){
-    textW=options.measuredWidth*Math.max(1,safetyMargin*0.96);
+    textW=options.measuredWidth*1.04;
   }else{
     let emSum=0;
     for(const ch of raw)emSum+=glyphAdvanceEm(ch);
-    const weightBoost=fontWeight>=600?1.06:1.0;
+    const weightBoost=fontWeight>=600?1.08:1.0;
     textW=Math.max(fontSize*0.8,emSum*fontSize*weightBoost*safetyMargin);
   }
   const width=Math.ceil((textW+padX*2)*10)/10;
