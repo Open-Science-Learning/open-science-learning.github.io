@@ -54,9 +54,9 @@ async function snapAllViewports(name, labKey = name) {
 
 // Explicit keyboard navigation, focus retention, and screen-reader semantics check
 // Leaves the cue checkbox checked at the end so downstream assertions inspect the active state.
-async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
+async function verifyCueA11y(labKey, cueId, { svgId = null, defaultChecked = false } = {}) {
   const loc = page.locator(`#${cueId}`);
-  assert.equal(await loc.isChecked(), false, `${labKey}: #${cueId} must start unchecked by default`);
+  assert.equal(await loc.isChecked(), defaultChecked, `${labKey}: #${cueId} must start ${defaultChecked ? 'checked' : 'unchecked'} by default`);
 
   // Verify accessible label and keyboard reachability
   const meta = await loc.evaluate(el => {
@@ -83,12 +83,19 @@ async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
     cueId,
     `${labKey}: #${cueId} must accept keyboard focus`
   );
-  await page.keyboard.press('Space');
-  assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} ON`);
-  await page.keyboard.press('Space');
-  assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
-  await page.keyboard.press('Space');
-  assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  if (defaultChecked) {
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  } else {
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} ON`);
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  }
   assert.equal(
     await page.evaluate(() => document.activeElement && document.activeElement.id),
     cueId,
@@ -395,6 +402,7 @@ try {
 
   // 16. hubble-law.html
   await page.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
+  await verifyCueA11y('hubble-law', 'showWaves', { defaultChecked: true });
   await page.locator('[data-hl-galaxy="G12"]').click();
   assert.equal(await page.locator('[data-hl-graph-selected="G12"]').count(), 1);
   assert.match(await page.locator('#mZ').innerText(), /0\.0700/);
