@@ -126,9 +126,9 @@ async function run() {
 
     for (const vp of viewports) {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
-      await isolateThirdParty(ctx);
-      const page = await ctx.newPage();
       const diag = createDiagnostics();
+      await isolateThirdParty(ctx, baseUrl, diag);
+      const page = await ctx.newPage();
       attachFailureDiagnostics(page, diag);
 
       /* 1. Magnetic Force: default + electrons + stressed extreme orbit + zero-force banner */
@@ -249,7 +249,7 @@ async function run() {
       if (vp.tag === '1440') await snap(page, '#viz3d', 'electric-field-1440-hud.png');
 
       check(diag.pageErrors.length === 0, `Stage 14B ${BROWSER_NAME} ${vp.tag} zero runtime pageErrors: ${JSON.stringify(diag.pageErrors)}`);
-      check(diag.sameOriginFailed.length === 0, `Stage 14B ${BROWSER_NAME} ${vp.tag} zero same-origin failed requests`);
+      check(diag.failedRequests.length === 0, `Stage 14B ${BROWSER_NAME} ${vp.tag} zero failed requests: ${JSON.stringify(diag.failedRequests)}`);
       await ctx.close();
     }
 
