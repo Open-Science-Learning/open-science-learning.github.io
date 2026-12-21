@@ -48,7 +48,8 @@
 .cb-part-editor[hidden] { display: none; }
 .cb-part-editor label { margin: 0; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 .cb-part-editor input[type="number"] { width: 64px; padding: 3px 6px; font: inherit; font-size: 12.5px; border: 1px solid #9ab7b2; border-radius: 5px; margin: 0; }
-.cb-part-editor button { margin: 0; padding: 3px 8px; font-size: 12px; min-height: 26px; }
+.cb-part-editor button { margin: 0; padding: 3px 8px; font-size: 12px; min-height: 28px; }
+  @media (max-width: 640px) { .cb-part-editor button { min-height: 40px; } }
 @media (max-width: 960px) {
   .cb-workspace { grid-template-columns: 1fr; }
   .cb-sidebar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
@@ -57,7 +58,7 @@
   .tool-page { padding: 12px; }
   .cb-sidebar { grid-template-columns: 1fr; }
   .cb-btn-grid button { min-height: 44px; }
-  .flow-controls button { min-height: 40px; }
+  .flow-controls button { min-height: 44px; }
   #board text[font-size] { font-size: 19px; }
 }
 </style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Circuit builder</h1><p>Build a circuit by dragging components onto the grid (or selecting a component and clicking a grid point). Click any two terminals directly to connect a wire, and drag any placed component or wire directly to rearrange it. Filled dots mark connected terminals; crossing lines without a junction dot are not connected. Use ideal ammeters in series and voltmeters across components.</p>

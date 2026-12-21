@@ -1,5 +1,5 @@
 /* Shared laboratory and catalogue styling. */
-*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#173b40;font:16px/1.6 system-ui,sans-serif}header,main,footer{max-width:1080px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}a{color:#176b68}nav a{margin-left:18px}.hero{background:#123f46;color:white;padding:48px 32px;border-radius:20px}h1{font-size:clamp(36px,6vw,66px);line-height:1.05;margin:12px 0}h2{line-height:1.2}h3{margin:0} .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}.tool{background:white;border:1px solid #d5e1df;border-radius:16px;padding:22px}canvas{width:100%;height:auto;background:#eef5f4;border-radius:10px;display:block}label{display:block;margin-top:12px}input[type=range]{width:100%;accent-color:#147d78}output{font-weight:700;float:right}button,.cta{display:inline-block;background:#146b67;color:white;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e2a842;outline-offset:3px}.result{background:#e8f2ee;padding:12px;border-radius:8px;font-weight:600}.challenge{font-size:14px;color:#456269}footer{font-size:14px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}.brand{color:inherit;text-decoration:none}.catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}.tile{display:block;background:white;border:1px solid #d5e1df;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}.tile:hover{transform:translateY(-3px);box-shadow:0 8px 24px #123f4615}.tile svg{display:block;width:100%;height:auto;background:#e8f2ee}.tile-copy{padding:18px}.tile-copy p{margin:8px 0}.tool-page{max-width:900px;margin:auto}.tool-page .tool{padding:clamp(16px,4vw,32px)}.tool-page h1{font-size:clamp(24px,4vw,38px);line-height:inherit;margin:0}.tool-page canvas{max-width:720px;margin:12px auto}.back{display:inline-block;margin-bottom:18px}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#173b40;font:16px/1.6 system-ui,sans-serif}header,main,footer{max-width:1080px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}a{color:#176b68}nav a{margin-left:18px}.hero{background:#123f46;color:white;padding:48px 32px;border-radius:20px}h1{font-size:clamp(36px,6vw,66px);line-height:1.05;margin:12px 0}h2{line-height:1.2}h3{margin:0} .eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}.tool{background:white;border:1px solid #d5e1df;border-radius:16px;padding:22px}canvas{width:100%;height:auto;background:#eef5f4;border-radius:10px;display:block}label{display:block;margin-top:12px}input[type=range]{width:100%;accent-color:#147d78}output{font-weight:700;float:right;font-variant-numeric:tabular-nums}button,.cta{display:inline-block;background:#146b67;color:white;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{outline:3px solid #b45309;outline-offset:3px}.hero button:focus-visible,.hero a:focus-visible,.hero [tabindex]:not([tabindex="-1"]):focus-visible{outline-color:#f5c451}.result{background:#e8f2ee;padding:12px;border-radius:8px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.challenge{font-size:14px;color:#456269}footer{font-size:14px}details{margin-top:14px}summary{cursor:pointer;font-weight:600}.brand{color:inherit;text-decoration:none}.catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}.tile{display:block;background:white;border:1px solid #d5e1df;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}.tile:hover{transform:translateY(-3px);box-shadow:0 8px 24px #123f4615}.tile svg{display:block;width:100%;height:auto;background:#e8f2ee}.tile-copy{padding:18px}.tile-copy p{margin:8px 0}.tool-page{max-width:900px;margin:auto}.tool-page .tool{padding:clamp(16px,4vw,32px)}.tool-page h1{font-size:clamp(24px,4vw,38px);line-height:inherit;margin:0}.tool-page canvas{max-width:720px;margin:12px auto}.back{display:inline-block;margin-bottom:18px}
 
 .feedback-section{margin:24px 0;padding:22px;background:#e8f2ee;border:1px solid #d5e1df;border-radius:12px}.feedback-section p{max-width:none;text-wrap:pretty}
 
@@ -40,4 +40,131 @@
 .science-explanation-body math[display="block"] {
   font-size: 1.25rem;
   margin: 1rem 0;
+}
+/* Stage 14C: Skip-to-main navigation, touch-target floors, and responsive readout stability. */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  background: #123f46;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 8px;
+  z-index: 1000;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: normal;
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Universal >= 24x24 px minimum hit area on desktop and tablet. */
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+header nav a {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 6px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 0;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 0;
+  margin-bottom: 14px;
+}
+.related-labs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 2px;
+}
+summary {
+  min-height: 28px;
+  padding: 4px 0;
+}
+button, .cta {
+  min-height: 28px;
+  min-width: 28px;
+}
+select {
+  min-height: 28px;
+}
+input[type=range],
+.tool .collision-controls input[type=range] {
+  min-height: 28px;
+}
+
+/* Mobile (<= 640 px): 44 px primary touch targets without distorting visual artwork. */
+@media (max-width: 640px) {
+  button, .cta, select, input[type=range],
+  .tool .lab-workspace input[type=range],
+  .tool .collision-controls input[type=range],
+  .tool .mf-shell input[type=range] {
+    min-height: 44px;
+  }
+  header nav a, .brand, .back, .related-labs a {
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  summary {
+    min-height: 44px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+
+/* Narrow-screen floated output safeguard (avoids label/output crowding without altering DOM). */
+@media (max-width: 520px) {
+  label:has(> output):not(:has(input, select)) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+  label:has(> output):not(:has(input, select)) > output {
+    float: none;
+    margin-left: auto;
+  }
 }

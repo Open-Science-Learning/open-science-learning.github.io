@@ -135,3 +135,49 @@
 ### 8.5 Stage 14B Closure Status & Stage 14C Gate
 - **Stage 14B status:** Implemented via PR `#70` (`54b07a827e8757e45c1a3367793c89f095bdbabf`), deployed to GitHub Pages, and verified across `E1-SOURCE`, `E2-AUTO`, `E3-BROWSER`, `E4-VISUAL`, and `E6-PROD` (with `E5-DEVICE` explicitly recorded as not performed). Ready for formal closure upon independent review and merge of this documentation reconciliation PR.
 - **Stage 14C & Stage 15 gate:** Stage 14C (Shared Responsive Layout, Card Stability & Cross-Engine Certification) and Stage 15 remain unauthorised and gated until Stage 14B is formally closed.
+
+---
+
+## 9. Stage 14C: Shared Responsive Layout, Card Stability & Cross-Engine Certification
+
+### 9.1 Baseline & Scope
+- **Pre-Stage 14C baseline:** `main` at `ae49d46cea1e8e15fa53265c9d23610023b569c9` (Stage 14B formally closed via PR `#70` at `54b07a82` and closure docs PR `#71` at `ae49d46c`).
+- **Authorised scope (PR `#72`, branch `stage-14c/responsive-layout-certification`):** Shared responsive layout, readout/card stability, surface-aware focus indicators, site-wide skip-to-main navigation, rendered touch-target floors, 12 px HTML UI readability targets, and permanent 3-engine 50-page certification (`1440 / 768 / 390 px`). All five deliberate design boundaries (`transformers.html`, `pet-scanning.html`, `first-law.html`, `uncertainties.html`/`.js`, and zero autoscaling site-wide) are regression-protected and preserved intact. Stage 15 and Stage 12 remain gated.
+
+### 9.2 Findings Register (`F14C-1` to `F14C-6`)
+
+| ID | Area | Finding & Reproduction Conditions | Permanent Resolution |
+|---|---|---|---|
+| `F14C-1` | Focus contrast & coverage (`lab-base.css`) | `outline: 3px solid #e2a842` failed WCAG 2.1 SC 1.4.11 (`>= 3.0:1`) on `#ffffff` (`2.12:1`) and `#f3f6f5` (`1.95:1`), and omitted `summary` (49/49 labs) and `[tabindex]:not([tabindex="-1"])` (3D SVGs). | Upgraded `:focus-visible` in `lab-base.css` to `#b45309` on light surfaces (`>= 4.4:1`) and `#f5c451` inside `.hero` (`> 7.5:1`), covering `button, a, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])` without `!important` so local focus styles are preserved. |
+| `F14C-2` | Readout & card stability (`lab-base.css` + 43 labs) | 43/49 labs use `<output>` and `.result` for live scientific readouts without shared `font-variant-numeric: tabular-nums` or `overflow-wrap: anywhere`; floated `<output>` could crowd labels on narrow screens. | Added `tabular-nums` on `output` and `.result`, `overflow-wrap: anywhere` on `.result` (no fixed clipping height), and narrow-screen (`<= 520 px`) flex wrapping on `label:has(> output):not(:has(input, select))` without modifying `uncertainties.html`/`.js`. |
+| `F14C-3` | Rendered touch targets (`lab-base.css`, `lab-common.js`, targeted labs) | `header nav a`, `.related-labs a`, `.osc-nav a`/select, `summary`, `input[type=range]`, and inline compact buttons fell below `24x24 px` (desktop) or `44 px` (mobile), including 8 labs with inline `min-height: 20-24px` range overrides caught by Run `#50729166164`. | Enforced universal `>= 24x24 px` desktop/tablet minimum (`min-height: 28px`, `button min-width: 28px`), `>= 44 px` mobile height on primary controls, sliders, summaries, and static/dynamic nav links, and documented `40 px` mobile exceptions for 9 dense secondary toolbars below. |
+| `F14C-4` | Tablet `768 px` & mobile visual layout (`damping.html` + 50 pages) | Existing `accessibility-browser.mjs` skipped `768 px` tablet; direct `E4-VISUAL` inspection of Run `#50730123179` (`damping-390.png`) caught horizontal text clipping on `"Underdamped"` inside the 3-column `.damping-types` button grid at `390 px`. | Added 50-page 3-engine certification across `1440 / 768 / 390 px` (`tests/stage14c-browser.mjs`) and updated `.damping-types` at `<= 520 px` to `repeat(auto-fit, minmax(120px, 1fr))` with a permanent non-clipping assertion. |
+| `F14C-5` | Keyboard landmark entry (50/50 pages) | `0/50` canonical pages provided a skip-to-main link past header navigation. | Added `.skip-link` in `lab-common.js` (before early return, covering all 49 labs) and explicitly in `index.html`; visually hidden with zero layout shift when unfocused, clearly visible on focus (`>= 44 px`, `>= 4.6:1` outline contrast), and moves keyboard focus directly to `<main tabindex="-1">`. |
+| `F14C-6` | 12 px HTML UI readability target (5 files) | 5 files (`index.html`, `damping.html`, `electric-field.html`, `line-spectra.html`, `stellar-life-cycle.html`) had `10px-11px` HTML UI text labels/pills/headers. | Raised HTML UI text in those 5 files to `12px` without altering SVG geometry or visual contracts. |
+
+### 9.3 Explicitly Documented `40 px` Mobile Secondary Toolbar Exceptions
+All primary controls, sliders, summaries, and navigation links enforce `>= 44 px` height on `390 px` mobile. Only the following 9 dense secondary toolbar / table-row button controls use the authorised `40 px` mobile floor (with `>= 28 px` desktop minimum):
+
+| Laboratory | Selector | Justification |
+|---|---|---|
+| `circuit-builder.html` | `.cb-part-editor button` | Inline component value/delete mini-bar inside the selected-part editor. |
+| `electric-field.html` | `.ef-view-bar button` | Horizontal 3D camera/view preset secondary toolbar. |
+| `hubble-law.html` | `.hl-toolbar button, .hl-obs-bar button` | Horizontal 3D camera and observer-switch secondary toolbars. |
+| `induction.html` | `.ind-view-bar button` | Horizontal 3D camera preset secondary toolbar. |
+| `line-spectra.html` | `td button` | Compact per-row action button inside the measurements table. |
+| `magnetic-force.html` | `.mf-toolbar button, .mf-presets button` | Horizontal 3D camera and angle-preset secondary toolbars. |
+| `moments.html` | `.load-head button` | Compact per-load card header remove action button. |
+| `polarization.html` | `.pol-toolbar button` | Horizontal 3D camera preset secondary toolbar. |
+| `transformers.html` | `.tr3d-btn-group button` | Horizontal 3D camera preset secondary toolbar (preserves `transformers.html` design boundary). |
+
+### 9.4 Verification Evidence (Stage 14C)
+- **`E1-SOURCE`:** Verified across `lab-base.css`, `lab-common.js`, `index.html`, 11 targeted lab HTML files, `tests/stage14c-browser.mjs`, and `.github/workflows/lab-checks.yml`. `uncertainties.html`/`.js`, `pet-scanning.html`, and `first-law.html` remain unmodified.
+- **`E2-AUTO`:** `node --check` on `lab-common.js` and `tests/stage14c-browser.mjs` plus `python3 tests/seo-checks.py` (50 canonical URLs, 199 crawlable edges, zero broken links/orphans) passed.
+- **`E3-BROWSER` (PR `#72` 3-Engine CI):**
+  - Initial probe Run `#50729166164` (HEAD `44099467`) caught 11 real touch-target violations across all 3 engines (8 labs with inline `min-height: 20-24px` range overrides plus `circuit-builder.html` `.flow-controls button` at `40 px`), resolved in `9c65f548` without weakening assertions.
+  - Implementation HEAD `9c65f548` ([Run #50730123179](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50730123179), Artifact `17408037568`) passed **3/3 on attempt 1** across Chromium (`156541860633`), Firefox (`156541861072`), and WebKit (`156541860952`), verifying all 50 canonical pages at `1440 / 768 / 390 px`, skip-to-main focus transfer, surface-aware focus contrast, rendered touch targets, live `tabular-nums`, slider-sweep card stability, and all 5 deliberate design boundaries alongside all existing Stage 7-14B and WebKit reliability suites.
+  - Post-visual-fix HEAD `1cd2b179` ([Run #50737311677](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50737311677), Artifact `17411455562`) passed **3/3 on attempt 1** across Chromium (`156564361558`), Firefox (`156564361683`), and WebKit (`156564361234`) (`1024` Stage 14C assertions per engine).
+  - Final reviewed HEAD adds the explicit ordinary-button focus-contrast case (`pendulum.html` `button#pause` on light surface) to `focusCases` so all five documented control types (hero CTA, summary, ordinary button, `.osc-nav` link, and 3D SVG) are verified on fresh 3-engine CI.
+- **`E4-VISUAL`:** Direct inspection of all 20 Chromium screenshots from Run `#50730123179` Artifact `17408037568` (`index-1440-skip-focus.png`, `index-768.png`, `index-390.png`, `circuit-builder-768.png`, `circuit-builder-390.png`, `electric-field-768.png`, `electric-field-390.png`, `magnetic-force-768.png`, `magnetic-force-390.png`, `line-spectra-768.png`, `line-spectra-390.png`, `moments-390.png`, `damping-390.png`, `stellar-life-cycle-390.png`, `transformers-768.png`, `transformers-390.png`, `pendulum-768.png`, `pendulum-390.png`, `uncertainties-768.png`, `uncertainties-390.png`) confirmed clean skip-link focus visibility, generous touch targets, crisp tablet/mobile stacking, and intact boundary layouts, while catching one visual defect on `damping-390.png` (`"Underdamped"` clipped inside the 3-column `.damping-types` grid), resolved and re-verified visually in the updated screenshot artifact.
+- **`E5-DEVICE`:** **Not performed (physical touch devices unavailable in this environment).** All `1440 / 768 / 390 px` checks in CI are browser emulation (`E3-BROWSER`) and are not reported as physical-device verification.
+- **`E6-PROD`:** Pending independent review, merge authorisation, and GitHub Pages deployment (Stage 14C remains open; Stage 15 and Stage 12 remain gated).

@@ -166,6 +166,18 @@ jobs:
           name: stage14b-screenshots-chromium
           path: stage14b-screenshots/
           if-no-files-found: ignore
+      - name: Stage 14C responsive layout, touch targets & focus certification
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+          STAGE14C_SHOT_DIR: stage14c-screenshots
+        run: node tests/stage14c-browser.mjs
+      - name: Upload Stage 14C screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage14c-screenshots-chromium
+          path: stage14c-screenshots/
+          if-no-files-found: ignore
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
