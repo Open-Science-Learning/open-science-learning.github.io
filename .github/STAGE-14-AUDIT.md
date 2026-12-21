@@ -76,15 +76,15 @@
   - **Live HTTP verification (`https://open-science-learning.github.io/`):** All 7 affected laboratories (`/polarization.html`, `/magnetic-force.html`, `/hubble-law.html`, `/induction.html`, `/electric-field.html`, `/transformers.html`, `/motors-generators.html`) and all modified JavaScript assets (`/lab-3d.js`, `/lab-3d.js?v=2`, `/transformers.js?v=5`, `/motors-generators.js?v=8`) returned HTTP `200` with verified Stage 14A implementation markers live.
 
 ## 7. Stage 14A Closure Status & Stage 14B Gate
-- **Stage 14A status:** Implementation, post-merge three-engine regression, Pages deployment, and live production verification are complete and reconciled in this ledger. Stage 14A formal closure takes effect upon review and merge of this documentation-only closure PR.
-- **Stage 14B status:** Remains unauthorised and gated until Stage 14A is formally closed and a Stage 14B audit/design proposal is separately approved.
+- **Stage 14A status:** Formally closed on `main` via PR `#68` (`11532dc0a698b9278df05b244db66af33850c771`), following Stage 14A implementation PR `#67` (`ae566411bbd7643fd0794a95f21cd4b548296ef4`) and WebKit reliability PR `#69` (`6bee8792898514c0e7d43af0345aa31fcff9454a`).
+- **Stage 14B status:** Audit/design approved and implementation under independent review in PR `#70` (Stage 14C and Stage 15 remain unauthorised and gated).
 
 ---
 
 ## 8. Stage 14B: Site-Wide 3D Label & Annotation Collision Audit & Reusable Primitives
 
 ### 8.1 Baseline & Scope
-- **Baseline:** `main` at `11532dc0a698b9278df05b244db66af33850c771` (Stage 14A formally closed; WebKit reliability PR `#69` merged).
+- **Baseline:** `main` at `11532dc0a698b9278df05b244db66af33850c771` (PR `#68`, Stage 14A closure; direct parent is PR `#69` WebKit reliability at `6bee8792898514c0e7d43af0345aa31fcff9454a`; grandparent is PR `#67` Stage 14A implementation at `ae566411bbd7643fd0794a95f21cd4b548296ef4`). PR `#70` is strictly based on current `origin/main` with zero commits behind.
 - **Authorised scope:** Opt-in pure geometry and canonical SVG annotation primitives in `lab-3d.js`, integrated across all 7 3D laboratories without forcing a single rigid layout algorithm or hiding scientific information. Hubble's larger scientific/visual redesign remains reserved for Batch 15B; Motors & Generators' commutator inspection and force-arrow/A/B redesign remain reserved for Batch 15E.
 
 ### 8.2 Shared `OSC3D` Primitives (`lab-3d.js`)
@@ -111,15 +111,17 @@
 ### 8.4 Verification Evidence (Stage 14B)
 - **`E1-SOURCE`:** Verified across `lab-3d.js`, all 7 `*-3d.js` renderers, `motors-generators.html`, `transformers.html`, `tests/stage14b-models.mjs`, and `tests/stage14b-browser.mjs`.
 - **`E2-AUTO`:** `tests/stage14b-models.mjs` (**89 assertions**, covering oversized width/height overflow, responsive downscale recovery, soft-obstacle `constrained` status, coordinated leader-crossing resolution, soft/hard leader obstruction reporting, margin-column overflow, XML escaping, and WCAG `>= 4.5:1` contrast), `tests/stage14a-models.mjs` (**53 assertions**), and `tests/stage11-models.mjs` (**50,300 assertions**) passed locally and in CI.
-- **`E3-BROWSER` (PR `#70` 3-engine CI on review-revised implementation HEAD `d909d865b3ceff64beda54b364f3543eff190e26`):**
-  - `Laboratory regression checks` ([Run #50713605078](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50713605078)) passed **3/3 on attempt 1**:
+- **`E3-BROWSER` (PR `#70` 3-engine CI across implementation HEAD `d909d865b3ceff64beda54b364f3543eff190e26` and reconciled audit HEAD `76f31b08a757523c37dd4a081a13bfbff839ad08`):**
+  - `Laboratory regression checks` on implementation HEAD `d909d865` ([Run #50713605078](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50713605078), screenshot artifact `17401577165`) passed **3/3 on attempt 1**:
     - `browser (chromium)` (Job `156489490960`): `stage14b-models` **89/89**, `stage14b-browser` **123/123**, `stage14a-models` **53/53**, `stage14a-browser` **138/138**, `webkit-reliability` **102/102**.
     - `browser (firefox)` (Job `156489491366`): `stage14b-models` **89/89**, `stage14b-browser` **123/123**, `stage14a-models` **53/53**, `stage14a-browser` **138/138**, `webkit-reliability` **102/102**.
     - `browser (webkit)` (Job `156489491222`): `stage14b-models` **89/89**, `stage14b-browser` **123/123**, `stage14a-models` **53/53**, `stage14a-browser` **138/138**, `webkit-reliability` **318/318** (36 consecutive pause/resume runs).
+  - `Laboratory regression checks` on audit HEAD `76f31b08` ([Run #50715337321](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50715337321), screenshot artifact `17401224342`) passed **3/3 on attempt 1**:
+    - `browser (chromium)` (Job `156495076678`), `browser (firefox)` (Job `156495076162`), `browser (webkit)` (Job `156495076362`).
   - *Cross-engine & review-driven catches resolved without weakening assertions:*
     - Run `#50704270518` caught a `1.8 x 5.8 px` Firefox-only overlap on `polarization.html` at `390 px` (`Middle · 45°` vs. `Analyser · 45°`) due to wider Linux sans-serif glyph metrics; resolved via `safetyMargin: 1.18`, `weightBoost: 1.08`, and `padX: 8` in `b27238a5`.
     - Run `#50712297483` caught 1 leader crossing in end-on `polarization.html` (`1440 px`); generalized wrap-around detours around nearby existing leaders in `d909d865` resolved end-on crossings to `0` across all three engines.
     - `stage14b-browser.mjs` now exercises Motors & Generators across Motor (2 distinct extreme orbits) plus AC and DC modes, verifies `0` leader crossings on Magnetic Force and Polarization stressed orbits, and constructs both maximum-length simultaneous Electric Field HUD states (`Custom orbit · V range: ±100 V (clipped near charge)` paired with `(fields cancel)` and with `V and E undefined`), verifying `stackRight` entry, zero overlap, and complete text fitting inside both backing rectangles across `1440`, `768`, and `390 px`.
-- **`E4-VISUAL`:** Direct inspection of all 13 Chromium screenshots from Artifact `17401577165` (`magnetic-force-1440-default.png`, `magnetic-force-1440-stressed.png`, `magnetic-force-390-stressed.png`, `polarization-1440-stressed.png`, `polarization-390-stressed.png`, `motors-generators-1440-stressed.png`, `motors-generators-390-stressed.png`, `induction-1440-stressed.png`, `hubble-law-1440-stressed.png`, `transformers-1440-top.png`, `electric-field-1440-hud.png`, `electric-field-1440-stacked-hud.png`, `electric-field-390-stacked-hud.png`) confirmed crisp pill padding, high contrast, zero-crossing haloed leaders, clean stacked HUD chips under maximum readouts, and zero viewport clipping.
+- **`E4-VISUAL`:** Direct inspection of all 13 Chromium screenshots from Run `#50713605078` Artifact `17401577165` (with subsequent documentation-only Run `#50715337321` producing Artifact `17401224342` over identical code) (`magnetic-force-1440-default.png`, `magnetic-force-1440-stressed.png`, `magnetic-force-390-stressed.png`, `polarization-1440-stressed.png`, `polarization-390-stressed.png`, `motors-generators-1440-stressed.png`, `motors-generators-390-stressed.png`, `induction-1440-stressed.png`, `hubble-law-1440-stressed.png`, `transformers-1440-top.png`, `electric-field-1440-hud.png`, `electric-field-1440-stacked-hud.png`, `electric-field-390-stacked-hud.png`) confirmed crisp pill padding, high contrast, zero-crossing haloed leaders, clean stacked HUD chips under maximum readouts, and zero viewport clipping.
 - **`E5-DEVICE`:** **Not performed (physical touch devices unavailable in this environment).** All 1440/768/390 px checks in CI are browser emulation (`E3-BROWSER`) and are not reported as physical-device verification.
 - **`E6-PROD`:** Pending merge and GitHub Pages deployment (Stage 14B remains open for independent review and merge authorisation; Stage 14C and Stage 15 remain gated).
