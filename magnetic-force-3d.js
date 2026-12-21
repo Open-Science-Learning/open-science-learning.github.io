@@ -86,36 +86,28 @@ function addBox(items,cam,x0,x1,y0,y1,z0,z1,faces,extra={}){
   }
 }
 
-function drawLabels(parent,labels){
-  const placed=[];
-  const ordered=labels.slice().sort((a,b)=>a.x-b.x);
-  for(const lb of ordered){
-    let y=Math.max(22,Math.min(352,lb.y));
-    const halfW=lb.text.length*4.2+10;
-    let moved=false;
-    for(let attempt=0;attempt<8;attempt++){
-      const conflict=placed.some(p=>Math.abs(p.x-lb.x)<(p.halfW+halfW)&&Math.abs(p.y-y)<18);
-      if(!conflict)break;
-      y-=18;
-      moved=true;
-    }
-    if(y<20)y=20;
-    placed.push({x:lb.x,y,halfW});
-    if(moved&&lb.ax!==undefined&&lb.ay!==undefined){
-      createEl(parent,'line',{
-        x1:fmt(lb.ax),y1:fmt(lb.ay),x2:fmt(lb.x),y2:fmt(y+4),
-        stroke:'#789b96','stroke-width':1,'stroke-dasharray':'2 2'
-      });
-    }
-    createEl(parent,'text',{
-      x:fmt(lb.x),y:fmt(y),
-      'text-anchor':'middle',
-      'font-size':13,
-      'font-weight':700,
-      fill:lb.fill||'#173b40',
-      class:'mf3d-label'
-    },lb.text);
-  }
+function drawLabels(parent,labels,hardObstacles,softObstacles){
+  const D=window.OSC3D;
+  const placed=D.resolveLabelCollisions(labels,{
+    bounds:{minX:12,maxX:888,minY:14,maxY:358},
+    padding:6,
+    hardObstacles:hardObstacles||[],
+    softObstacles:softObstacles||[],
+    softPenalty:55,
+    fontSize:12.5
+  });
+  return D.renderAnnotationLayer(parent,placed,{
+    className:'mf3d-label',
+    hardObstacles:hardObstacles||[],
+    softObstacles:softObstacles||[],
+    bounds:{minX:12,maxX:888,minY:14,maxY:358},
+    leaderMode:'auto',
+    layerAttr:'data-mf3d-annotations',
+    leadersAttr:'data-mf3d-leaders',
+    badgesAttr:'data-mf3d-badges',
+    backingFill:'rgba(255,255,255,0.94)',
+    borderColor:'#b8cdc9'
+  });
 }
 
 function zeroForceReason(B,I,a){
@@ -401,8 +393,11 @@ function render(svg,state){
       depth:arcMid.depth-0.01,
       draw(g){
         createEl(g,'polyline',{points:polyPoints(arcPts),fill:'none',stroke:'#9a4d10','stroke-width':2});
-        createEl(g,'text',{x:fmt(arcMid.x),y:fmt(arcMid.y+4),'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#7c3b09'},'θ = '+a+'°');
       }
+    });
+    labels.push({
+      id:'theta',x:arcMid.x,y:arcMid.y+12,ax:arcMid.x,ay:arcMid.y,
+      text:'θ = '+a+'°',fill:'#7c3b09',borderColor:'#d8b38c',fontSize:12,priority:1
     });
   }
 
@@ -425,7 +420,7 @@ function render(svg,state){
         });
         drawArrow2D(cg,cA.x,cA.y,cB.x,cB.y,{color:'#f2bd65',width:3.2,head:10});
         const lblPt=D.project([ux*halfLen*0.86*sg,0.22,uz*halfLen*0.86*sg],cam);
-        labels.push({x:lblPt.x,y:lblPt.y,ax:cB.x,ay:cB.y,text:'I ('+fmtVal(I)+' A)',fill:'#7c4308'});
+        labels.push({id:'current',x:lblPt.x,y:lblPt.y,ax:cB.x,ay:cB.y,text:'I ('+fmtVal(I)+' A)',fill:'#7c4308',borderColor:'#d9b282',priority:3});
 
         if(showElectrons){
           /* Electron drift velocity strictly opposite to conventional current: -sgn(I) * lHat */
@@ -440,7 +435,7 @@ function render(svg,state){
             color:'#1f5f8b',width:2.6,head:10,dash:'6 4',openHead:true
           });
           const eLbl=D.project([-ux*halfLen*0.78*sg+offX,0.34,-uz*halfLen*0.78*sg+offZ],cam);
-          labels.push({x:eLbl.x,y:eLbl.y,ax:eEnd.x,ay:eEnd.y,text:'e- drift (v_e)',fill:'#1f5f8b'});
+          labels.push({id:'electrons',x:eLbl.x,y:eLbl.y,ax:eEnd.x,ay:eEnd.y,text:'e- drift (v_e)',fill:'#1f5f8b',borderColor:'#9bc2d9',priority:2});
         }
       }
     }
@@ -471,8 +466,8 @@ function render(svg,state){
       }
     });
     labels.push({
-      x:fTip.x+16,y:fTip.y+(sg>0?-14:18),ax:fTip.x,ay:fTip.y,
-      text:'F_wire ('+fmtVal(F)+' N)',fill:'#0f6d69'
+      id:'f-wire',x:fTip.x+16,y:fTip.y+(sg>0?-18:22),ax:fTip.x,ay:fTip.y,
+      text:'F_wire ('+fmtVal(F)+' N)',fill:'#0f6d69',borderColor:'#88c4be',priority:4
     });
 
     /* Equal and opposite reaction force on the magnet assembly */
@@ -490,8 +485,8 @@ function render(svg,state){
       }
     });
     labels.push({
-      x:rTip.x+48,y:rTip.y+(-sg>0?-12:16),ax:rTip.x,ay:rTip.y,
-      text:'Reaction ('+fmtVal(-F)+' N)',fill:'#7c3b09'
+      id:'reaction',x:rTip.x+48,y:rTip.y+(-sg>0?-18:22),ax:rTip.x,ay:rTip.y,
+      text:'Reaction ('+fmtVal(-F)+' N)',fill:'#7c3b09',borderColor:'#d8b38c',priority:3
     });
   }
 
@@ -499,8 +494,13 @@ function render(svg,state){
   const sorted=D.sortPainter(items);
   for(const item of sorted)item.draw(scene);
 
-  /* Collision-free labels */
-  drawLabels(scene,labels);
+  /* Collision-aware backed labels with hard HUD/inset obstacles and soft wire obstacle */
+  const hardObstacles=[{id:'rhr-inset',x:14,y:10,width:186,height:136}];
+  if(F===0)hardObstacles.push({id:'zero-force-banner',x:236,y:14,width:438,height:34});
+  const wireMinX=Math.min(pWA.x,pWB.x)-10,wireMaxX=Math.max(pWA.x,pWB.x)+10;
+  const wireMinY=Math.min(pWA.y,pWB.y)-12,wireMaxY=Math.max(pWA.y,pWB.y)+12;
+  const softObstacles=[{id:'active-wire',x:wireMinX,y:wireMinY,width:wireMaxX-wireMinX,height:wireMaxY-wireMinY,weight:1.6}];
+  drawLabels(scene,labels,hardObstacles,softObstacles);
 
   /* Explicit zero-force callout when F === 0 */
   if(F===0){

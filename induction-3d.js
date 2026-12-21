@@ -389,6 +389,7 @@ function render(svg,state){
   }
 
   /* 5. Closed-circuit Lenz overlay: induced current arrows + dashed B_ind arrow (strictly omitted when emf === 0) */
+  const floatingLabels=[];
   if(state.showLenz&&val.emf!==0){
     const arrowPhis=[
       {phi:0,side:'top'},
@@ -427,12 +428,19 @@ function render(svg,state){
           'data-ind-bind':'true',
           'data-ind-lenz-dir':String(val.lenzDir)
         });
-        el(parent,'text',{
-          x:((bStart.x+bEnd.x)/2).toFixed(2),
-          y:(Math.min(bStart.y,bEnd.y)-10).toFixed(2),
-          'text-anchor':'middle',fill:'#5b21b6','font-size':12,'font-weight':700,
-          'data-ind-bind-label':'true'
-        },val.lenzDir>0?'B_ind (+x)':'B_ind (-x)');
+        floatingLabels.push({
+          id:'b-ind',
+          x:(bStart.x+bEnd.x)/2,
+          y:Math.min(bStart.y,bEnd.y)-14,
+          ax:(bStart.x+bEnd.x)/2,
+          ay:(bStart.y+bEnd.y)/2,
+          text:val.lenzDir>0?'B_ind (+x)':'B_ind (-x)',
+          fill:'#5b21b6',
+          borderColor:'#c4b5fd',
+          leaderColor:'#6d28d9',
+          fontSize:12,
+          textAttrs:{'data-ind-bind-label':'true'}
+        });
       }
     });
   }
@@ -452,6 +460,29 @@ function render(svg,state){
     'data-ind-view':viewKey
   });
   for(const item of sorted)item.draw(sceneG);
+
+  /* Stage 14B collision-aware backed label for B_ind around HUD cards */
+  if(floatingLabels.length){
+    const indHardObs=[
+      {id:'hud-flux',x:8,y:8,width:304,height:56},
+      {id:'hud-emf',x:482,y:8,width:230,height:56},
+      {id:'status-bar',x:8,y:302,width:704,height:32}
+    ];
+    const placedInd=D3.resolveLabelCollisions(floatingLabels,{
+      bounds:{minX:12,maxX:708,minY:12,maxY:298},
+      padding:6,
+      hardObstacles:indHardObs,
+      fontSize:12
+    });
+    D3.renderAnnotationLayer(svg,placedInd,{
+      hardObstacles:indHardObs,
+      bounds:{minX:12,maxX:708,minY:12,maxY:298},
+      leaderMode:'auto',
+      layerAttr:'data-ind3d-annotations',
+      backingFill:'rgba(255,255,255,0.94)',
+      borderColor:'#c4b5fd'
+    });
+  }
 
   /* Top-left HUD: single-turn flux, flux linkage N*Phi, and dPhi/dt */
   const hudL=el(svg,'g',{'data-ind-hud-flux':'true'});

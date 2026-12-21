@@ -230,37 +230,28 @@ function addUnpolarisedWave(items,cam,xStart,xEnd,phaseRad){
   });
 }
 
-function drawLabels(parent,labels){
-  const placed=[];
-  const ordered=labels.slice().sort((a,b)=>a.x-b.x);
-  for(const lb of ordered){
-    let y=Math.max(24,Math.min(350,lb.y));
-    const halfW=lb.text.length*4.3+10;
-    let moved=false;
-    for(let attempt=0;attempt<8;attempt++){
-      const conflict=placed.some(p=>Math.abs(p.x-lb.x)<(p.halfW+halfW)&&Math.abs(p.y-y)<18);
-      if(!conflict)break;
-      y-=19;
-      moved=true;
-    }
-    if(y<20)y=20;
-    placed.push({x:lb.x,y,halfW});
-    if(moved&&lb.ax!==undefined&&lb.ay!==undefined){
-      createEl(parent,'line',{
-        x1:fmt(lb.ax),y1:fmt(lb.ay),x2:fmt(lb.x),y2:fmt(y+4),
-        stroke:'#789b96','stroke-width':1,'stroke-dasharray':'2 2'
-      });
-    }
-    createEl(parent,'text',{
-      x:fmt(lb.x),
-      y:fmt(y),
-      'text-anchor':'middle',
-      'font-size':13,
-      'font-weight':700,
-      fill:'#173b40',
-      class:'pol3d-label'
-    },lb.text);
-  }
+function drawLabels(parent,labels,hardObstacles,softObstacles){
+  const D=window.OSC3D;
+  const placed=D.resolveLabelCollisions(labels,{
+    bounds:{minX:12,maxX:888,minY:14,maxY:354},
+    padding:6,
+    hardObstacles:hardObstacles||[],
+    softObstacles:softObstacles||[],
+    softPenalty:55,
+    fontSize:12.5
+  });
+  return D.renderAnnotationLayer(parent,placed,{
+    className:'pol3d-label',
+    hardObstacles:hardObstacles||[],
+    softObstacles:softObstacles||[],
+    bounds:{minX:12,maxX:888,minY:14,maxY:354},
+    leaderMode:'auto',
+    layerAttr:'data-pol3d-annotations',
+    leadersAttr:'data-pol3d-leaders',
+    badgesAttr:'data-pol3d-badges',
+    backingFill:'rgba(255,255,255,0.94)',
+    borderColor:'#b8cdc9'
+  });
 }
 
 function render(svg,state){
@@ -330,7 +321,12 @@ function render(svg,state){
         'stroke-width':1.2,
         'data-pol-screen-lum':String(lum)
       });
-      createEl(g,'text',{x:fmt(scrPct.x),y:fmt(scrPct.y),'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#173b40',class:'pol3d-pct'},pct(q.out));
+      const pctTxt=pct(q.out);
+      const pctBox=D.estimateLabelBox(pctTxt,{fontSize:12.5,padX:6,padY:3});
+      const pctX=D.clamp(scrPct.x,12+pctBox.width/2,888-pctBox.width/2);
+      const pctY=D.clamp(scrPct.y,18+pctBox.height/2,354-pctBox.height/2);
+      createEl(g,'rect',{x:fmt(pctX-pctBox.width/2),y:fmt(pctY-pctBox.height/2),width:fmt(pctBox.width),height:fmt(pctBox.height),rx:5,fill:'rgba(255,255,255,0.94)',stroke:'#b8cdc9','stroke-width':1});
+      createEl(g,'text',{x:fmt(pctX),y:fmt(pctY+4.2),'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:'#173b40',class:'pol3d-pct'},pctTxt);
     }
   });
 
@@ -364,8 +360,21 @@ function render(svg,state){
   const sorted=D.sortPainter(items);
   for(const item of sorted)item.draw(scene);
 
-  /* Collision-free 3D labels on top */
-  drawLabels(scene,labels);
+  /* Collision-aware backed 3D labels on top (screen pct hard obstacle, dark screen block soft obstacle) */
+  const pctEst=D.estimateLabelBox(pct(q.out),{fontSize:12.5,padX:6,padY:3});
+  const pctCx=D.clamp(scrPct.x,12+pctEst.width/2,888-pctEst.width/2);
+  const pctCy=D.clamp(scrPct.y,18+pctEst.height/2,354-pctEst.height/2);
+  const hardObstacles=[{id:'screen-pct',x:pctCx-pctEst.width/2-2,y:pctCy-pctEst.height/2-2,width:pctEst.width+4,height:pctEst.height+4}];
+  const scrXs=scrVerts.map(v=>v.x),scrYs=scrVerts.map(v=>v.y);
+  const softObstacles=[{
+    id:'screen-block',
+    x:Math.min(...scrXs)-6,
+    y:Math.min(...scrYs)-6,
+    width:Math.max(...scrXs)-Math.min(...scrXs)+12,
+    height:Math.max(...scrYs)-Math.min(...scrYs)+12,
+    weight:1.8
+  }];
+  drawLabels(scene,labels,hardObstacles,softObstacles);
 
   /* Evenly spaced HUD legend and propagation arrow at bottom */
   const hud=createEl(root,'g',{class:'pol3d-hud'});

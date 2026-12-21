@@ -591,12 +591,9 @@ function render(svg,state){
     }
   }
 
-  /* 6. Compact HUD chips (view + range on left; probe physics status on right; key at bottom) */
+  /* 6. Coordinated HUD chips (Stage 14B: never overlap or truncate complete scientific readouts) */
   const presetLabel=PRESETS[preset]?.label||'Custom orbit';
   const leftText=`${presetLabel} · V range: ±${fmtNum(vLim)} V`+(showSurface&&clippedAny?' (clipped near charge)':'');
-  el(root,'rect',{x:12,y:10,width:Math.min(390,Math.max(210,leftText.length*6.4+20)),height:24,rx:6,fill:'#ffffff','fill-opacity':'0.88',stroke:'#bfd4d0'});
-  el(root,'text',{x:22,y:26,fill:'#173b40','font-size':'11.5','font-weight':'600','data-ef3d-hud-left':'true'},leftText);
-
   let rightText;
   let rightTone='#173b40';
   if(probeRes.zeroSource){
@@ -612,15 +609,23 @@ function render(svg,state){
     rightText=`Probe: V = ${fmtNum(probeRes.V)} V · Eₓ = ${fmtNum(probeRes.E[0])} N/C`;
     rightTone='#173b40';
   }
-  const rw=Math.min(300,Math.max(220,rightText.length*6.2+20));
-  el(root,'rect',{x:(708-rw).toFixed(1),y:10,width:rw.toFixed(1),height:24,rx:6,fill:'#ffffff','fill-opacity':'0.88',stroke:'#bfd4d0'});
-  el(root,'text',{x:698,y:26,fill:rightTone,'font-size':'11.5','font-weight':'600','text-anchor':'end','data-ef3d-hud-right':'true'},rightText);
+  const leftEst=D.estimateLabelBox(leftText,{fontSize:11.5,fontWeight:600,padX:10,padY:4});
+  const rightEst=D.estimateLabelBox(rightText,{fontSize:11.5,fontWeight:600,padX:10,padY:4});
+  const lw=Math.min(696,Math.max(210,leftEst.width));
+  const rw=Math.min(696,Math.max(210,rightEst.width));
+  const stackRight=(lw+rw+12)>696;
+  const rightY=stackRight?38:10;
+  el(root,'rect',{x:12,y:10,width:lw.toFixed(1),height:24,rx:6,fill:'#ffffff','fill-opacity':'0.92',stroke:'#bfd4d0','data-ef3d-hud-left-box':'true'});
+  el(root,'text',{x:22,y:26,fill:'#173b40','font-size':'11.5','font-weight':'600','data-ef3d-hud-left':'true'},leftText);
+  el(root,'rect',{x:(708-rw).toFixed(1),y:rightY,width:rw.toFixed(1),height:24,rx:6,fill:'#ffffff','fill-opacity':'0.92',stroke:'#bfd4d0','data-ef3d-hud-right-box':'true'});
+  el(root,'text',{x:698,y:rightY+16,fill:rightTone,'font-size':'11.5','font-weight':'600','text-anchor':'end','data-ef3d-hud-right':'true'},rightText);
 
   el(root,'text',{x:14,y:380,fill:'#3b5b60','font-size':'11'},'Surface above: V(x, z) · Base plane below: physical E vectors · Orange: probe');
 
   root.setAttribute('data-ef3d-surface-quads',String(surfaceQuadCount));
   root.setAttribute('data-ef3d-field-arrows',String(fieldArrowCount));
   root.setAttribute('data-ef3d-clipped',String(clippedAny));
+  root.setAttribute('data-ef3d-hud-stacked',String(stackRight));
 }
 
 const api=Object.freeze({
