@@ -64,7 +64,7 @@
   <div class="hl-metrics">
     <div class="hl-card"><span class="hl-card-k">Present-day distance (d₀)</span><span class="hl-card-v" id="mD0" data-hl-metric="d0">--</span></div>
     <div class="hl-card"><span class="hl-card-k">Present-day recession velocity (v₀)</span><span class="hl-card-v" id="mV0" data-hl-metric="v0">--</span></div>
-    <div class="hl-card"><span class="hl-card-k">Emitted frequency (f_emit)</span><span class="hl-card-v" id="mFEmit" data-hl-metric="f_emit">456.7 THz</span></div>
+    <div class="hl-card"><span class="hl-card-k">Emitted frequency (f_emit)</span><span class="hl-card-v" id="mFEmit" data-hl-metric="f_emit">456.67 THz</span></div>
     <div class="hl-card"><span class="hl-card-k">Observed frequency (f_obs)</span><span class="hl-card-v" id="mFObs" data-hl-metric="f_obs">--</span></div>
     <div class="hl-card"><span class="hl-card-k">Frequency shift (Δf)</span><span class="hl-card-v" id="mDeltaF" data-hl-metric="delta_f">--</span></div>
     <div class="hl-card"><span class="hl-card-k">Redshift (z, low-z approx.)</span><span class="hl-card-v" id="mZ" data-hl-metric="z">--</span></div>
@@ -206,7 +206,7 @@ function updatePanel(a){
     if(heading)heading.textContent='SELECTED-GALAXY MEASUREMENTS (OVERVIEW: CLICK OR TAP ANY GALAXY)';
     $('mD0').textContent='--';
     $('mV0').textContent='--';
-    $('mFEmit').textContent=fmt4(H2D.F_EMIT_THZ)+' THz';
+    $('mFEmit').textContent=H2D.F_EMIT_THZ.toFixed(2)+' THz';
     $('mFObs').textContent='--';
     $('mDeltaF').textContent='--';
     $('mZ').textContent='--';
@@ -220,18 +220,18 @@ function updatePanel(a){
   const m=H2D.galaxyMetrics(selG.id,a);
   if(heading)heading.textContent=`SELECTED-GALAXY MEASUREMENTS: ${selG.id} (PRESENT-DAY REFERENCE AT H₀ = 70 km/s/Mpc)`;
   $('mD0').textContent=m.d0+' Mpc';
-  $('mV0').textContent=fmt4(m.v0)+' km/s';
-  $('mFEmit').textContent=fmt4(m.fEmitTHz)+' THz';
-  $('mFObs').textContent=fmt4(m.fObsTHz)+' THz';
-  $('mDeltaF').textContent=fmt3(m.deltaFTHz)+' THz';
-  $('mZ').textContent=fmt3(m.z);
+  $('mV0').textContent=Math.round(m.v0)+' km/s';
+  $('mFEmit').textContent=m.fEmitTHz.toFixed(2)+' THz';
+  $('mFObs').textContent=m.fObsTHz.toFixed(2)+' THz';
+  $('mDeltaF').textContent=m.deltaFTHz.toFixed(2)+' THz';
+  $('mZ').textContent=m.z.toFixed(4);
   $('mLamEmit').textContent=m.lambdaEmit.toFixed(2)+' nm';
-  $('mLamObs').textContent=fmt4(m.lambdaObs)+' nm';
+  $('mLamObs').textContent=m.lambdaObs.toFixed(2)+' nm';
   $('redshiftFormula').textContent=
-    `z = (f_emit / f_obs) - 1 = (${fmt4(m.fEmitTHz)} / ${fmt4(m.fObsTHz)}) - 1 = ${fmt3(m.zFromFreq)} (low-z approx. v₀/c; exact coasting model gives z_coasting = ${fmt3(m.zCoasting)}) · Local speed check: f_obs · λ_obs = ${m.cCheckKms.toFixed(1)} km/s = c.`;
+    `z = (f_emit / f_obs) - 1 = (${m.fEmitTHz.toFixed(2)} / ${m.fObsTHz.toFixed(2)}) - 1 = ${m.zFromFreq.toFixed(4)} (low-z approx. v₀/c; exact coasting model gives z_coasting = ${m.zCoasting.toFixed(4)}) · Local speed check: f_obs · λ_obs = ${m.cCheckKms.toFixed(1)} km/s = c.`;
 
   result(
-    `Selected ${selG.id} · Present-day distance: ${m.d0} Mpc · Present-day velocity: ${fmt4(m.v0)} km/s · Redshift (low-z approx): ${fmt3(m.z)} · Emitted Hα: ${m.lambdaEmit.toFixed(2)} nm (${fmt4(m.fEmitTHz)} THz) · Observed Hα: ${fmt4(m.lambdaObs)} nm (${fmt4(m.fObsTHz)} THz) · Frequency shift: ${fmt3(m.deltaFTHz)} THz · Proper distance d(a): ${fmt3(m.dProper)} Mpc at a = ${a.toFixed(2)}`
+    `Selected ${selG.id} · Present-day distance: ${m.d0} Mpc · Present-day velocity: ${Math.round(m.v0)} km/s · Redshift (low-z approx): ${m.z.toFixed(4)} · Emitted Hα: ${m.lambdaEmit.toFixed(2)} nm (${m.fEmitTHz.toFixed(2)} THz) · Observed Hα: ${m.lambdaObs.toFixed(2)} nm (${m.fObsTHz.toFixed(2)} THz) · Frequency shift: ${m.deltaFTHz.toFixed(2)} THz · Proper distance d(a): ${m.dProper.toFixed(1)} Mpc at a = ${a.toFixed(2)}`
   );
 }
 

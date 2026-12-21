@@ -714,7 +714,7 @@ try {
   assert.ok(selG1.g2Op > 0.2 && selG1.g2Op < 0.5, 'Unselected galaxies must remain visible but subdued');
   assert.equal(selG1.mD0, '85 Mpc');
   assert.match(selG1.mV0, /5950/);
-  assert.match(selG1.mFEmit, /456\.7 THz/);
+  assert.match(selG1.mFEmit, /456\.67 THz/);
   assert.match(selG1.mDeltaF, /^-/);
   assert.equal(selG1.mLamEmit, '656.47 nm');
   assert.match(selG1.formula, /z = \(f_emit \/ f_obs\) - 1/);
