@@ -894,6 +894,46 @@ function routeLeader(badge,anchorPt,options={}){
       p2
     ]);
   }
+  /* Wrap-around detours around the bounding box of any crossed existing leaders */
+  if(straight.leaderCrossings>0&&existingLeaders.length>0){
+    let exMinX=Infinity,exMaxX=-Infinity,exMinY=Infinity,exMaxY=-Infinity;
+    for(const ex of existingLeaders){
+      if(!ex||!ex.points||ex.points.length<2)continue;
+      if(!polylinesCross([p1,p2],ex.points))continue;
+      for(const pt of ex.points){
+        if(pt.x<exMinX)exMinX=pt.x;
+        if(pt.x>exMaxX)exMaxX=pt.x;
+        if(pt.y<exMinY)exMinY=pt.y;
+        if(pt.y>exMaxY)exMaxY=pt.y;
+      }
+    }
+    if(Number.isFinite(exMinX)){
+      for(const pad of [14,32]){
+        const wTop=clampPointToBounds({x:midX,y:exMinY-pad},bounds).y;
+        const wBot=clampPointToBounds({x:midX,y:exMaxY+pad},bounds).y;
+        const wLeft=clampPointToBounds({x:exMinX-pad,y:midY},bounds).x;
+        const wRight=clampPointToBounds({x:exMaxX+pad,y:midY},bounds).x;
+        candidates.push([p1,clampPointToBounds({x:p1.x,y:wBot},bounds),clampPointToBounds({x:p2.x,y:wBot},bounds),p2]);
+        candidates.push([p1,clampPointToBounds({x:p1.x,y:wTop},bounds),clampPointToBounds({x:p2.x,y:wTop},bounds),p2]);
+        candidates.push([p1,clampPointToBounds({x:wLeft,y:p1.y},bounds),clampPointToBounds({x:wLeft,y:p2.y},bounds),p2]);
+        candidates.push([p1,clampPointToBounds({x:wRight,y:p1.y},bounds),clampPointToBounds({x:wRight,y:p2.y},bounds),p2]);
+        candidates.push([
+          p1,
+          clampPointToBounds({x:p1.x,y:wBot},bounds),
+          clampPointToBounds({x:wRight,y:wBot},bounds),
+          clampPointToBounds({x:wRight,y:p2.y},bounds),
+          p2
+        ]);
+        candidates.push([
+          p1,
+          clampPointToBounds({x:p1.x,y:wBot},bounds),
+          clampPointToBounds({x:wLeft,y:wBot},bounds),
+          clampPointToBounds({x:wLeft,y:p2.y},bounds),
+          p2
+        ]);
+      }
+    }
+  }
   let best=mode==='elbow'?null:straight;
   for(const pts of candidates){
     const ev=evaluate(pts,'elbow');
