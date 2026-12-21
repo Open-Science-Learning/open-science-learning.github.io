@@ -1,0 +1,412 @@
+/* 2D dark-space expanding-universe & observer-frame invariance renderer for Hubble's Law.
+   Consumes window.OSCModels.hubbleValues / hubbleOlsSlope as the single source of truth.
+   Strictly event-driven: zero idle animation loops, zero WebGL dependency. */
+(()=>{
+const NS='http://www.w3.org/2000/svg';
+const C_KMS=299792.458;
+const HA_REST_NM=656.47;
+const SCALE_MIN=0.70;
+const SCALE_MAX=1.40;
+const SCALE_EMIT=0.70;
+const GRID_STEP_MPC=50;
+const MPC_TO_PX=1.24;
+const VEL_PX_PER_KMS=0.0040;
+const ORIGIN_X=420;
+const ORIGIN_Y=252;
+
+/* Fixed, deterministic 2D galaxy population in comoving Mpc inside [-145, +145] x [-105, +105].
+   Observer A sits at (0, 0); Observer B sits at off-centre (90, -48).
+   Comoving coordinates NEVER move when switching observers or changing scale factor a. */
+const GALAXIES=Object.freeze([
+  {id:'A',label:'Obs A',comoving:Object.freeze([0,0])},
+  {id:'B',label:'Obs B',comoving:Object.freeze([90,-48])},
+  {id:'G1',comoving:Object.freeze([-132,-76])},
+  {id:'G2',comoving:Object.freeze([-118,62])},
+  {id:'G3',comoving:Object.freeze([-104,-24])},
+  {id:'G4',comoving:Object.freeze([-86,88])},
+  {id:'G5',comoving:Object.freeze([-74,-92])},
+  {id:'G6',comoving:Object.freeze([-58,34])},
+  {id:'G7',comoving:Object.freeze([-46,-46])},
+  {id:'G8',comoving:Object.freeze([-32,96])},
+  {id:'G9',comoving:Object.freeze([-18,-84])},
+  {id:'G10',comoving:Object.freeze([14,72])},
+  {id:'G11',comoving:Object.freeze([28,-66])},
+  {id:'G12',comoving:Object.freeze([48,46])},
+  {id:'G13',comoving:Object.freeze([62,-92])},
+  {id:'G14',comoving:Object.freeze([76,84])},
+  {id:'G15',comoving:Object.freeze([108,52])},
+  {id:'G16',comoving:Object.freeze([122,-84])},
+  {id:'G17',comoving:Object.freeze([136,88])},
+  {id:'G18',comoving:Object.freeze([140,-24])},
+  {id:'G19',comoving:Object.freeze([-140,18])},
+  {id:'G20',comoving:Object.freeze([-92,16])},
+  {id:'G21',comoving:Object.freeze([-26,42])},
+  {id:'G22',comoving:Object.freeze([42,-30])}
+]);
+
+/* Subtle decorative background stars (fixed in screen pixels, visually distinct from comoving galaxies) */
+const BG_STARS=Object.freeze([
+  [44,96,0.9],[112,142,1.1],[184,88,0.8],[266,118,1.0],[334,94,0.7],
+  [512,92,1.0],[604,108,0.8],[718,86,1.1],[842,102,0.9],[958,94,1.0],
+  [68,214,0.8],[156,288,1.0],[248,342,0.8],[364,366,1.1],[548,358,0.9],
+  [684,334,0.8],[796,296,1.0],[914,344,0.9],[988,224,1.1],[876,178,0.8],
+  [622,196,0.7],[484,154,0.9],[298,212,0.8],[94,358,1.0],[744,148,0.9]
+]);
+
+function getGalaxy(id){
+  return GALAXIES.find(g=>g.id===id)||GALAXIES[0];
+}
+
+function properDistance(chi,a=1){
+  return a*chi;
+}
+
+function illustrativePhotonStretch(a=1,aEmit=SCALE_EMIT){
+  const ratio=a/aEmit;
+  return {aEmit,a,ratio,illustrativeZ:ratio-1};
+}
+
+function olsSlope(pairs){
+  if(typeof window!=='undefined'&&window.OSCModels&&window.OSCModels.hubbleOlsSlope){
+    return window.OSCModels.hubbleOlsSlope(pairs);
+  }
+  let sdv=0,sdd=0;
+  for(const [di,vi] of pairs){sdv+=di*vi;sdd+=di*di;}
+  return sdd>0?sdv/sdd:0;
+}
+
+/* Pure observer-frame transformation for present-day Hubble flow:
+   v_{iO} = H0 * (r_{i,0} - r_{O,0}), while comoving coordinates remain fixed
+   and proper positions scale as r_i(a) = a * chi_i. */
+function observerFrame(H,observerId='A',a=1){
+  const obs=getGalaxy(observerId);
+  const [ox,oy]=obs.comoving;
+  const entries=[];
+  const pairs=[];
+  for(const g of GALAXIES){
+    const [gx,gy]=g.comoving;
+    const dx=gx-ox,dy=gy-oy;
+    const d0=Math.hypot(dx,dy);
+    const dProper=properDistance(d0,a);
+    const vx=H*dx,vy=H*dy;
+    const speed0=H*d0;
+    const z0=speed0/C_KMS;
+    const isObserver=g.id===obs.id;
+    entries.push({
+      id:g.id,
+      label:g.label||'',
+      comoving:g.comoving,
+      proper:[a*gx,a*gy],
+      dr0:[dx,dy],
+      d0,
+      dProper,
+      vel0:[vx,vy],
+      speed0,
+      z0,
+      isObserver
+    });
+    if(d0>1e-12)pairs.push([d0,speed0]);
+  }
+  return {
+    observerId:obs.id,
+    observerComoving:obs.comoving,
+    observerProper:[a*ox,a*oy],
+    H,
+    a,
+    entries,
+    recoveredH:olsSlope(pairs)
+  };
+}
+
+function createEl(parent,tag,attrs,text){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(text!==undefined)e.textContent=text;
+  parent.append(e);
+  return e;
+}
+
+function fmt(n){return Number.isFinite(n)?n.toFixed(1):'0';}
+function fmtVal(x){
+  if(typeof scientificDisplay==='function')return scientificDisplay(x,3);
+  return Number(x.toPrecision(3)).toString();
+}
+
+function speedColor(speed){
+  if(speed<6500)return '#38bdf8';
+  if(speed<13000)return '#fbbf24';
+  return '#fb7185';
+}
+
+function drawArrow2D(parent,x1,y1,x2,y2,opts){
+  const c=opts.color||'#38bdf8';
+  const w=opts.width||2.0;
+  const head=opts.head||7.5;
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  if(len<1.5)return;
+  if(opts.halo){
+    createEl(parent,'line',{
+      x1:fmt(x1),y1:fmt(y1),x2:fmt(x2),y2:fmt(y2),
+      stroke:'rgba(7,12,20,0.82)','stroke-width':w+2.4,'stroke-linecap':'round'
+    });
+  }
+  const attrs={x1:fmt(x1),y1:fmt(y1),x2:fmt(x2),y2:fmt(y2),stroke:c,'stroke-width':w,'stroke-linecap':'round'};
+  if(opts.opacity!==undefined)attrs['stroke-opacity']=opts.opacity;
+  createEl(parent,'line',attrs);
+  if(len<5)return;
+  const ang=Math.atan2(dy,dx);
+  const a1=ang-0.44,a2=ang+0.44;
+  const p1x=x2-head*Math.cos(a1),p1y=y2-head*Math.sin(a1);
+  const p2x=x2-head*Math.cos(a2),p2y=y2-head*Math.sin(a2);
+  createEl(parent,'polygon',{
+    points:`${fmt(x2)},${fmt(y2)} ${fmt(p1x)},${fmt(p1y)} ${fmt(p2x)},${fmt(p2y)}`,
+    fill:c
+  });
+}
+
+function drawPill(parent,cx,cy,text,opts){
+  const fontSize=opts.fontSize||11.5;
+  const padX=8,h=20;
+  const estW=Math.max(46,text.length*(fontSize*0.58)+padX*2);
+  const x=Math.max(22,Math.min(1018-estW,cx-estW/2));
+  const y=Math.max(76,Math.min(368,cy-h/2));
+  const g=createEl(parent,'g',{'data-hl-label':opts.id||''});
+  createEl(g,'rect',{
+    x:fmt(x),y:fmt(y),width:fmt(estW),height:h,rx:6,
+    fill:opts.bg||'rgba(15,23,42,0.92)',
+    stroke:opts.border||'#475569','stroke-width':1.1
+  });
+  createEl(g,'text',{
+    x:fmt(x+estW/2),y:fmt(y+14),'text-anchor':'middle',
+    'font-size':fontSize,'font-weight':700,fill:opts.fill||'#f8fafc'
+  },text);
+}
+
+function toScreen(properXY){
+  return [ORIGIN_X+properXY[0]*MPC_TO_PX,ORIGIN_Y-properXY[1]*MPC_TO_PX];
+}
+
+function render(svg,state){
+  const {H,d,v,z,lambda,a=1,observerId='A',showVelField=true}=state;
+  const frame=observerFrame(H,observerId,a);
+  const dProper=properDistance(d,a);
+  const stretch=illustrativePhotonStretch(a,SCALE_EMIT);
+
+  svg.setAttribute('viewBox','0 0 1040 500');
+  svg.replaceChildren();
+
+  /* Deep-space background */
+  const defs=createEl(svg,'defs',{});
+  const grad=createEl(defs,'radialGradient',{id:'hlSpaceBg',cx:'42%',cy:'50%',r:'68%'});
+  createEl(grad,'stop',{offset:'0%','stop-color':'#101b2e'});
+  createEl(grad,'stop',{offset:'65%','stop-color':'#09101d'});
+  createEl(grad,'stop',{offset:'100%','stop-color':'#050912'});
+  const clip=createEl(defs,'clipPath',{id:'hlSpaceClip'});
+  createEl(clip,'rect',{x:14,y:72,width:1012,height:316,rx:8});
+
+  createEl(svg,'rect',{x:0,y:0,width:1040,height:500,rx:10,fill:'url(#hlSpaceBg)'});
+
+  const root=createEl(svg,'g',{
+    'data-hl-mode':'2d-expanding',
+    'data-hl-observer':frame.observerId,
+    'data-hl-h0':String(H),
+    'data-hl-d0':String(d),
+    'data-hl-d-proper':dProper.toFixed(3),
+    'data-hl-scale-a':a.toFixed(2),
+    'data-hl-photon-ratio':stretch.ratio.toFixed(4),
+    'data-hl-recovered-h':frame.recoveredH.toFixed(6),
+    'data-hl-vel-field':String(Boolean(showVelField)),
+    'data-hl-vel-scale':String(VEL_PX_PER_KMS)
+  });
+
+  const scene=createEl(root,'g',{'clip-path':'url(#hlSpaceClip)'});
+
+  /* Subtle background stars */
+  for(const [sx,sy,sr] of BG_STARS){
+    createEl(scene,'circle',{cx:sx,cy:sy,r:sr,fill:'#cbd5e1','fill-opacity':'0.28'});
+  }
+
+  /* 1. Expanding comoving coordinate grid (fixed 50 Mpc comoving spacing; visual spacing = 50 * a Mpc) */
+  const gridG=createEl(scene,'g',{'data-hl-comoving-grid':'true','data-hl-grid-proper-step':(GRID_STEP_MPC*a).toFixed(2)});
+  for(let k=-8;k<=12;k++){
+    const px=ORIGIN_X+k*GRID_STEP_MPC*a*MPC_TO_PX;
+    if(px>=12&&px<=1028){
+      createEl(gridG,'line',{
+        x1:fmt(px),y1:72,x2:fmt(px),y2:388,
+        stroke:k===0?'rgba(148,163,184,0.34)':'rgba(148,163,184,0.16)',
+        'stroke-width':k===0?1.2:0.9,
+        'stroke-dasharray':k===0?'':'4 4'
+      });
+    }
+  }
+  for(let k=-5;k<=5;k++){
+    const py=ORIGIN_Y-k*GRID_STEP_MPC*a*MPC_TO_PX;
+    if(py>=72&&py<=388){
+      createEl(gridG,'line',{
+        x1:14,y1:fmt(py),x2:1026,y2:fmt(py),
+        stroke:k===0?'rgba(148,163,184,0.34)':'rgba(148,163,184,0.16)',
+        'stroke-width':k===0?1.2:0.9,
+        'stroke-dasharray':k===0?'':'4 4'
+      });
+    }
+  }
+
+  /* 2. Comoving galaxies + consistent-scale present-day recession velocity arrows v0 = H0 * (r_i0 - r_O0) */
+  const labelQueue=[];
+  for(const entry of frame.entries){
+    const [sx,sy]=toScreen(entry.proper);
+    if(showVelField&&!entry.isObserver&&entry.d0>1e-9){
+      const vxPx=entry.vel0[0]*VEL_PX_PER_KMS;
+      const vyPx=-entry.vel0[1]*VEL_PX_PER_KMS;
+      const tx=sx+vxPx,ty=sy+vyPx;
+      const isRef=(entry.id==='A'||entry.id==='B');
+      const vg=createEl(scene,'g',{
+        'data-hl-vel-galaxy':entry.id,
+        'data-hl-vel-observer':frame.observerId,
+        'data-hl-vel-speed':entry.speed0.toFixed(3),
+        'data-hl-vel-px':Math.hypot(vxPx,vyPx).toFixed(3)
+      });
+      drawArrow2D(vg,sx,sy,tx,ty,{
+        color:speedColor(entry.speed0),
+        width:isRef?2.6:1.9,
+        head:isRef?8:6.5,
+        halo:true,
+        opacity:0.92
+      });
+    }
+
+    const gg=createEl(scene,'g',{
+      'data-hl-galaxy':entry.id,
+      'data-hl-comoving':`${entry.comoving[0]},${entry.comoving[1]}`,
+      'data-hl-proper':`${entry.proper[0].toFixed(2)},${entry.proper[1].toFixed(2)}`
+    });
+    if(entry.isObserver){
+      gg.setAttribute('data-hl-observer-active',entry.id);
+      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:12,fill:'rgba(45,212,191,0.18)',stroke:'#2dd4bf','stroke-width':2.2});
+      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:4.8,fill:'#2dd4bf'});
+      createEl(gg,'line',{x1:fmt(sx-16),y1:fmt(sy),x2:fmt(sx-8),y2:fmt(sy),stroke:'#2dd4bf','stroke-width':1.6});
+      createEl(gg,'line',{x1:fmt(sx+8),y1:fmt(sy),x2:fmt(sx+16),y2:fmt(sy),stroke:'#2dd4bf','stroke-width':1.6});
+      createEl(gg,'line',{x1:fmt(sx),y1:fmt(sy-16),x2:fmt(sx),y2:fmt(sy-8),stroke:'#2dd4bf','stroke-width':1.6});
+      createEl(gg,'line',{x1:fmt(sx),y1:fmt(sy+8),x2:fmt(sx),y2:fmt(sy+16),stroke:'#2dd4bf','stroke-width':1.6});
+      labelQueue.push({
+        id:'obs-'+entry.id,cx:sx,cy:sy-26,
+        text:entry.label+' (observer)',fill:'#5eead4',border:'#2dd4bf'
+      });
+    }else if(entry.id==='A'||entry.id==='B'){
+      gg.setAttribute('data-hl-observer-ref',entry.id);
+      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:9.2,fill:'rgba(148,163,184,0.16)',stroke:'#cbd5e1','stroke-width':1.5,'stroke-dasharray':'3 2'});
+      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:4.4,fill:'#e2e8f0'});
+      labelQueue.push({
+        id:'ref-'+entry.id,cx:sx,cy:sy-22,
+        text:entry.label,fill:'#e2e8f0',border:'#64748b'
+      });
+    }else{
+      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:7.5,fill:'rgba(147,197,253,0.14)'});
+      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:4.4,fill:'#dbeafe',stroke:'#0f172a','stroke-width':0.9});
+    }
+  }
+
+  /* 3. Selected nearby target galaxy along +x from Home A (comoving chi = d, proper d(a) = a*d) */
+  const [homeX,homeY]=toScreen([0,0]);
+  const [targX,targY]=toScreen([dProper,0]);
+  const targVelPx=v*VEL_PX_PER_KMS;
+  const tg=createEl(scene,'g',{
+    'data-hl-target':'true',
+    'data-hl-target-d0':String(d),
+    'data-hl-target-d-proper':dProper.toFixed(3),
+    'data-hl-target-v0':v.toFixed(3)
+  });
+  createEl(tg,'line',{
+    x1:fmt(homeX),y1:fmt(homeY),x2:fmt(targX),y2:fmt(targY),
+    stroke:'#f59e0b','stroke-width':2.1,'stroke-dasharray':'6 4'
+  });
+  drawArrow2D(tg,targX,targY,Math.min(1018,targX+targVelPx),targY,{
+    color:'#fbbf24',width:2.8,head:8.5,halo:true
+  });
+  createEl(tg,'circle',{cx:fmt(targX),cy:fmt(targY),r:10,fill:'rgba(245,158,11,0.22)',stroke:'#fbbf24','stroke-width':2});
+  const dr=5.5;
+  createEl(tg,'polygon',{
+    points:`${fmt(targX)},${fmt(targY-dr)} ${fmt(targX+dr)},${fmt(targY)} ${fmt(targX)},${fmt(targY+dr)} ${fmt(targX-dr)},${fmt(targY)}`,
+    fill:'#f59e0b',stroke:'#fef3c7','stroke-width':1
+  });
+  labelQueue.push({
+    id:'target',cx:targX,cy:targY+26,
+    text:`Target: χ = ${d} Mpc · d(a) = ${fmtVal(dProper)} Mpc`,
+    fill:'#fde68a',border:'#d97706'
+  });
+
+  for(const lbl of labelQueue){
+    drawPill(scene,lbl.cx,lbl.cy,lbl.text,lbl);
+  }
+
+  /* 4. Top-left & Top-right Dark-Mode HUD Cards */
+  const hudL=createEl(root,'g',{'data-hl-frame-hud':'true'});
+  createEl(hudL,'rect',{x:16,y:12,width:376,height:52,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#334155','stroke-width':1.1});
+  const frameTitle=frame.observerId==='A'?'Reference frame: Observer A (Home)':'Reference frame: Observer B (Shifted)';
+  createEl(hudL,'text',{x:28,y:32,'font-size':12.5,'font-weight':700,fill:'#5eead4'},frameTitle);
+  createEl(hudL,'text',{x:28,y:51,'font-size':11.5,fill:'#e2e8f0'},'Recovered present-day slope: H₀ = '+fmtVal(frame.recoveredH)+' km/s/Mpc (invariant)');
+
+  const hudR=createEl(root,'g',{'data-hl-target-hud':'true'});
+  createEl(hudR,'rect',{x:546,y:12,width:478,height:52,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#334155','stroke-width':1.1});
+  createEl(hudR,'text',{x:558,y:32,'font-size':12,'font-weight':700,fill:'#fde68a'},
+    'Nearby target: χ = d₀ = '+d+' Mpc · Proper d(a) = '+fmtVal(dProper)+' Mpc (a = '+a.toFixed(2)+')');
+  createEl(hudR,'text',{x:558,y:51,'font-size':11.5,fill:'#e2e8f0'},
+    'Present-day v₀ = '+fmtVal(v)+' km/s · Low-z approx: z ≈ '+fmtVal(z)+' · Hα = '+fmtVal(lambda)+' nm');
+
+  /* 5. Illustrative Expanding-Space Photon Wavelength Stretching Band (explicitly separate from nearby target z) */
+  const phG=createEl(root,'g',{'data-hl-photon-demo':'true','data-hl-photon-ratio':stretch.ratio.toFixed(4)});
+  createEl(phG,'rect',{x:16,y:394,width:1008,height:54,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1.1});
+  createEl(phG,'text',{x:28,y:413,'font-size':11.5,'font-weight':700,fill:'#93c5fd'},
+    'Illustrative photon stretch in expanding space (a_emit = '+SCALE_EMIT.toFixed(2)+' -> a = '+a.toFixed(2)+'): λ / λ_emit = '+stretch.ratio.toFixed(2)+'×');
+  createEl(phG,'text',{x:28,y:433,'font-size':11,fill:'#cbd5e1'},
+    'Separate from selected nearby galaxy (z ≈ '+fmtVal(z)+'); local light speed c is invariant.');
+
+  const waveX0=610,waveW=396,waveY=421,baseLamPx=26;
+  const curLamPx=baseLamPx*stretch.ratio;
+  /* Faint reference wave at a_emit */
+  let refPath=`M ${waveX0} ${waveY}`;
+  for(let px=0;px<=waveW;px+=3){
+    const y=waveY-10*Math.sin((2*Math.PI*px)/baseLamPx);
+    refPath+=` L ${(waveX0+px).toFixed(1)} ${y.toFixed(1)}`;
+  }
+  createEl(phG,'path',{d:refPath,fill:'none',stroke:'#64748b','stroke-width':1.2,'stroke-dasharray':'3 3','data-hl-photon-ref':'true'});
+  /* Stretched wave at current scale factor a */
+  let curPath=`M ${waveX0} ${waveY}`;
+  for(let px=0;px<=waveW;px+=3){
+    const y=waveY-12*Math.sin((2*Math.PI*px)/curLamPx);
+    curPath+=` L ${(waveX0+px).toFixed(1)} ${y.toFixed(1)}`;
+  }
+  const waveCol=stretch.ratio>1.15?'#fb7185':stretch.ratio>1.02?'#fbbf24':'#38bdf8';
+  createEl(phG,'path',{d:curPath,fill:'none',stroke:waveCol,'stroke-width':2.4,'data-hl-photon-wave':'true','data-hl-wave-px':curLamPx.toFixed(3)});
+
+  /* 6. Bottom Legend Bar */
+  const leg=createEl(root,'g',{'data-hl-legend':'true'});
+  createEl(leg,'rect',{x:16,y:456,width:1008,height:34,rx:7,fill:'rgba(15,23,42,0.88)',stroke:'#1e293b','stroke-width':1});
+  createEl(leg,'circle',{cx:32,cy:473,r:5.5,fill:'rgba(45,212,191,0.2)',stroke:'#2dd4bf','stroke-width':1.8});
+  createEl(leg,'circle',{cx:32,cy:473,r:2.3,fill:'#2dd4bf'});
+  createEl(leg,'text',{x:44,y:477,'font-size':11,'font-weight':600,fill:'#e2e8f0'},'Active observer');
+
+  createEl(leg,'polygon',{points:'162,468 167,473 162,478 157,473',fill:'#f59e0b',stroke:'#fef3c7','stroke-width':0.9});
+  createEl(leg,'text',{x:174,y:477,'font-size':11,'font-weight':600,fill:'#fde68a'},'Selected target');
+
+  drawArrow2D(leg,286,473,314,473,{color:'#38bdf8',width:2,head:6});
+  createEl(leg,'text',{x:322,y:477,'font-size':11,'font-weight':600,fill:'#e2e8f0'},'Present-day v₀ = H₀ Δr₀ (uniform scale)');
+
+  createEl(leg,'text',{x:1012,y:477,'text-anchor':'end','font-size':11,fill:'#cbd5e1'},
+    'Grid: '+GRID_STEP_MPC+' Mpc comoving = '+(GRID_STEP_MPC*a).toFixed(1)+' Mpc proper · No special centre');
+}
+
+window.OSCHubble2D=Object.freeze({
+  GALAXIES,
+  SCALE_MIN,
+  SCALE_MAX,
+  SCALE_EMIT,
+  GRID_STEP_MPC,
+  MPC_TO_PX,
+  VEL_PX_PER_KMS,
+  properDistance,
+  illustrativePhotonStretch,
+  observerFrame,
+  render
+});
+})();

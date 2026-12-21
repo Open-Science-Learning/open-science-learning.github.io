@@ -474,19 +474,17 @@ try{
    await astro.setViewportSize({width,height:900});
    await astro.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
    await astro.locator('.osc-nav').waitFor();
-   assert.ok((await astro.locator('.challenge').innerText()).includes(name==='hubble-law'?'underlying predicted slope':'quadruple luminosity'));
+   assert.ok((await astro.locator('.challenge').innerText()).includes(name==='hubble-law'?'special spatial centre':'quadruple luminosity'));
    await astro.evaluate(name=>{
     const set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},click=id=>document.getElementById(id).click(),near=(a,b,tol=1e-8)=>{if(Math.abs(a-b)>tol)throw Error(name+' '+a+' != '+b)};
     if(name==='hubble-law'){
-     set('H',70);set('noise',0);click('reset');
+     if(document.getElementById('noise'))throw Error('hubble-law #noise must be removed');
+     set('H',70);set('scaleA',1);click('reset');
      for(const d of [50,100,200]){set('d',d);click('measure')}
      near(points.length,3);for(const [i,v] of [3500,7000,14000].entries())near(points[i][1],v);
      near((points[2][1]-points[0][1])/(points[2][0]-points[0][0]),70);
-     for(const H of [50,70,90])for(const d of [10,100,200,300]){set('H',H);set('d',d);for(const e of document.querySelectorAll('[data-meter-value]')){const b=e.getBBox();if(b.width>130.1||b.x+b.width>610.1)throw Error('Hubble meter overflow '+H+'/'+d)}}
-     set('H',70);set('d',200);click('reset');for(const d of [50,100,200]){set('d',d);click('measure')}
-     set('noise',500);for(const d of [50,100,200]){set('d',d);for(let i=0;i<4;i++)click('measure')}
-     for(const [d,v] of points.slice(3))if(Math.abs(v-70*d)>500)throw Error('peculiar velocity bound');
-     set('H',80);near(points.length,0);set('H',70);set('noise',0);for(const d of [50,100,200]){set('d',d);click('measure')}
+     set('scaleA',1.35);near(points.length,3);near(points[1][0],100);near(points[1][1],7000);
+     set('H',80);near(points.length,0);set('H',70);set('scaleA',1);for(const d of [50,100,200]){set('d',d);click('measure')}
     }else{
      const disks=()=>{const star=document.querySelector('#labScene circle[clip-path="url(#starWindow)"]');const sun=[...document.querySelectorAll('#labScene circle')].find(e=>Number(e.getAttribute('cx'))===415);if(!star||!sun)throw Error('missing disks');return [Number(star.getAttribute('r')),Number(sun.getAttribute('r'))]};
      set('t',5000);set('l',1);const [r0,s0]=disks();

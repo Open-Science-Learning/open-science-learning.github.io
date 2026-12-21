@@ -30,9 +30,10 @@ for(let i=0;i<3;i++)await page.locator('#zoomOut').click();[a,b]=await radii();n
 await set('t',15000);await set('l',.1);[a,b]=await radii();near(a/b,reference(15000,.1));for(let i=0;i<6;i++)await page.locator('#zoomIn').click();[a,b]=await radii();near(b,100);near(a/b,reference(15000,.1));assert.ok(await page.locator('#zoomIn').isDisabled());await shot('hot-faint-zoomed');
 }
 if(lab==='hubble-law'){
-await set('noise',0);await set('H',70);for(const d of [10,100,300]){await set('d',d);await page.locator('#measure').click()}assert.deepEqual(await page.evaluate(()=>points),[[10,700],[100,7000],[300,21000]]);await shot('zero-noise');
-await set('H',90);assert.equal(await page.evaluate(()=>points.length),0);await set('d',300);await set('noise',500);for(let i=0;i<20;i++)await page.locator('#measure').click();assert.ok(await page.evaluate(()=>points.every(([d,v])=>d===300&&v>=26500&&v<=27500)));assert.match(await page.locator('#result').innerText(),/Redshift: 0\.0901/);await shot('maximum-noise');
-await page.locator('#reset').click();assert.equal(await page.evaluate(()=>points.length),0);await set('H',50);await set('d',10);await set('noise',0);await page.locator('#measure').click();assert.deepEqual(await page.evaluate(()=>points),[[10,500]]);await shot('minimum-distance');
+await set('H',70);await set('scaleA',1);for(const d of [10,100,300]){await set('d',d);await page.locator('#measure').click()}assert.deepEqual(await page.evaluate(()=>points),[[10,700],[100,7000],[300,21000]]);await shot('present-day');
+await set('scaleA',1.35);assert.deepEqual(await page.evaluate(()=>points),[[10,700],[100,7000],[300,21000]]);
+await set('H',90);assert.equal(await page.evaluate(()=>points.length),0);await set('d',300);await page.locator('#measure').click();assert.deepEqual(await page.evaluate(()=>points),[[300,27000]]);assert.match(await page.locator('#result').innerText(),/Redshift: 0\.0901/);await shot('expanded-scale');
+await page.locator('#reset').click();assert.equal(await page.evaluate(()=>points.length),0);await set('H',50);await set('d',10);await set('scaleA',1);await page.locator('#measure').click();assert.deepEqual(await page.evaluate(()=>points),[[10,500]]);await shot('minimum-distance');
 }
 }await page.close();
 }}finally{await browser.close()}

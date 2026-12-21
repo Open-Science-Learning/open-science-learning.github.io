@@ -18,59 +18,76 @@
 <meta name="twitter:image" content="https://open-science-learning.github.io/og/astrophysics.png">
 <meta name="twitter:image:alt" content="Open Science Learning — interactive physics labs">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://open-science-learning.github.io/#organization","name":"Open Science Learning","url":"https://open-science-learning.github.io/"},{"@type":"WebSite","@id":"https://open-science-learning.github.io/#website","name":"Open Science Learning","url":"https://open-science-learning.github.io/","publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en"},{"@type":["LearningResource","WebApplication"],"@id":"https://open-science-learning.github.io/hubble-law.html#resource","url":"https://open-science-learning.github.io/hubble-law.html","name":"Hubble’s Law & Redshift Simulation","description":"Investigate the relationship between galaxy distance and recession velocity, explore redshift and compare measurements with Hubble’s law.","isPartOf":{"@id":"https://open-science-learning.github.io/#website"},"publisher":{"@id":"https://open-science-learning.github.io/#organization"},"inLanguage":"en","learningResourceType":"Simulation","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"educationalLevel":"Secondary and introductory university physics","teaches":"Astrophysics: Hubble’s Law & Redshift Simulation","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","@id":"https://open-science-learning.github.io/hubble-law.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Science Learning","item":"https://open-science-learning.github.io/"},{"@type":"ListItem","position":2,"name":"Hubble’s Law & Redshift Simulation","item":"https://open-science-learning.github.io/hubble-law.html"}]}]}</script>
-<link rel="stylesheet" href="lab-base.css"><style>.tool-page{max-width:1450px}.lab-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin:12px 0}.lab-apparatus,.lab-graphs{min-width:0;background:#eef5f4;padding:10px;border-radius:10px;position:relative}.lab-workspace svg{display:block;width:100%;height:auto;margin:0}.lab-workspace label{margin-top:6px}.lab-heading{font-size:14px;font-weight:700;margin:0 0 8px}
-.hl-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:0 0 8px}
-.hl-btn-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.hl-toolbar button,.hl-obs-bar button{padding:5px 10px;font-size:12.5px;border-radius:7px;border:1px solid #9cb8b5;background:#fff;color:#173b40;font-weight:600;cursor:pointer}
-.hl-toolbar button[aria-pressed="true"],.hl-obs-bar button[aria-pressed="true"]{background:#173b40;color:#fff;border-color:#173b40}
-.hl-obs-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}
-.hl-obs-bar .hl-obs-label{font-size:12.5px;font-weight:700;color:#173b40;margin-right:2px}
-#viz3d{cursor:grab;touch-action:pinch-zoom;border-radius:10px;background:#e8f2ee}
-#viz3d:active{cursor:grabbing}
-#viz3d:focus-visible{outline:2px solid #0f6d69;outline-offset:2px}
-.hl-hint{font-size:12px;color:#456269;margin:4px 0 6px}
-.hl-hidden-svg{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:0;top:0}
-.hl-hidden-panel{display:none!important}
-@media(max-width:850px){.lab-workspace{grid-template-columns:1fr}.tool-page{padding:12px}}
-@media (max-width: 520px) {
-  .lab-apparatus svg { --plot-label-size: 20px; }
-  .lab-graphs svg { --plot-label-size: 21px; }
-  #labScene text[font-size="14"] { font-size: var(--plot-label-size, 14px); }
-  #labScene .graph-x-tick { transform: translate(12px, 8px); text-anchor: middle; }
-  #labScene .graph-y-tick { transform: translateX(38px); text-anchor: end; }
-  #labScene .graph-x-title { transform: translate(35px, 12px); text-anchor: middle; }
-  #labScene .graph-y-tick { font-size: 16px; }
-}
-@media(max-width:640px){.hl-toolbar button,.hl-obs-bar button{min-height:40px}}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Astrophysics</div><h1>Hubble’s law</h1><p>Measure recession velocities from redshift and compare them with galaxy distances.</p><div class="lab-workspace"><div class="lab-apparatus"><p class="lab-heading">APPARATUS &amp; CONTROLS</p>
-<div class="hl-toolbar">
-  <div class="hl-btn-group" role="group" aria-label="View mode">
-    <button type="button" id="view3d" aria-pressed="true">3D view</button>
-    <button type="button" id="view2d" aria-pressed="false">2D schematic</button>
-  </div>
-  <div class="hl-btn-group" id="camControls" role="group" aria-label="3D camera presets">
-    <button type="button" id="camIso">3D angle</button>
-    <button type="button" id="camFront">Front view</button>
-    <button type="button" id="camTop">Top view</button>
-    <button type="button" id="camReset">Reset view</button>
-  </div>
+<link rel="stylesheet" href="lab-base.css"><style>.tool-page{max-width:1240px}
+.hl-stack{display:flex;flex-direction:column;gap:16px;margin:12px 0}
+.hl-stage{background:#070c14;padding:10px;border-radius:12px;border:1px solid #1e293b}
+.hl-stage svg{display:block;width:100%;height:auto;margin:0;border-radius:8px}
+.hl-controls,.hl-graph-panel{min-width:0;background:#eef5f4;padding:14px;border-radius:10px}
+.hl-graph-panel svg{display:block;width:100%;height:auto;margin:0;background:#f7fbfa;border-radius:8px}
+.lab-heading{font-size:13.5px;font-weight:700;letter-spacing:.03em;margin:0 0 8px;color:#173b40}
+.hl-stage .lab-heading{color:#cbd5e1;margin:0 0 8px 2px}
+.hl-obs-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.hl-obs-bar .hl-obs-label{font-size:13px;font-weight:700;color:#173b40;margin-right:2px}
+.hl-obs-bar button{padding:7px 12px;font-size:13px;border-radius:7px;border:1px solid #9cb8b5;background:#fff;color:#173b40;font-weight:600;cursor:pointer}
+.hl-obs-bar button[aria-pressed="true"]{background:#173b40;color:#fff;border-color:#173b40}
+.hl-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 12px}
+.hl-slider-group{min-width:0}
+.hl-slider-group label{margin-top:0;font-size:13.5px}
+.hl-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
+.hl-cue-label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:13.5px;color:#173b40}
+#result{margin:8px 0 0;min-height:2.4em}
+@media(max-width:850px){.hl-sliders{grid-template-columns:1fr}.tool-page{padding:12px}}
+@media(max-width:640px){.hl-obs-bar button,.hl-actions button{min-height:44px}}
+@media(max-width:520px){
+  .hl-graph-panel svg{--plot-label-size:18px}
+  #labScene text[font-size="14"]{font-size:var(--plot-label-size,14px)}
+  #labScene .graph-y-tick{font-size:15px}
+}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Astrophysics</div><h1>Hubble’s law</h1><p>Explore expanding space, distinguish comoving separation from proper distance and photon wavelength stretching, and measure present-day recession speeds against galaxy distances.</p><div class="hl-stack">
+<div class="hl-stage">
+  <p class="lab-heading">EXPANDING SPACE &amp; OBSERVER-FRAME VIEW</p>
+  <svg id="spaceViz" viewBox="0 0 1040 500" role="img" aria-label="2D dark-space view of expanding comoving space, present-day recession velocity field, observer-frame invariance, and illustrative photon wavelength stretching."></svg>
 </div>
-<svg id="viz3d" viewBox="0 0 720 392" tabindex="0" role="group" aria-roledescription="interactive 3D view" aria-label="3D expanding galaxy distribution showing observer-frame invariance. Drag or use arrow keys to rotate the 3D view and Home to reset."></svg>
-<p class="hl-hint" id="hint3d">Drag or use arrow keys to rotate the 3D volume. Switch observers to see the same Hubble expansion from another galaxy.</p>
-<svg id="viz" class="hl-hidden-svg" viewBox="0 0 720 280" style="width:100%;display:block;background:#eef5f4;border-radius:10px" aria-label="Hubble’s law"><g id="labScene"></g></svg>
-<div class="hl-obs-bar" id="obsControls" role="group" aria-label="Reference observer frame">
-  <span class="hl-obs-label">Reference frame:</span>
-  <button type="button" id="obsA" aria-pressed="true">Observer A (Home)</button>
-  <button type="button" id="obsB" aria-pressed="false">Observer B (Shifted)</button>
-  <label style="display:inline-flex;align-items:center;gap:5px;margin:0 0 0 4px;font-weight:600;font-size:12.5px"><input type="checkbox" id="showVelField" checked> Show 3D velocity field</label>
+<div class="hl-controls">
+  <p class="lab-heading">CONTROLS &amp; MEASUREMENTS</p>
+  <div class="hl-obs-bar" id="obsControls" role="group" aria-label="Reference observer frame">
+    <span class="hl-obs-label">Reference frame:</span>
+    <button type="button" id="obsA" aria-pressed="true">Observer A (Home)</button>
+    <button type="button" id="obsB" aria-pressed="false">Observer B (Shifted)</button>
+    <label class="hl-cue-label" style="margin-left:4px"><input type="checkbox" id="showVelField" checked> Show present-day velocity field</label>
+  </div>
+  <div class="hl-sliders">
+    <div class="hl-slider-group">
+      <label for="H">Hubble constant H₀ <output id="Ho"></output></label>
+      <input id="H" type="range" min="50" max="90" step="1" value="70" data-unit="km/s/Mpc">
+    </div>
+    <div class="hl-slider-group">
+      <label for="d">Comoving / present-day distance χ (= d₀) <output id="do"></output></label>
+      <input id="d" type="range" min="10" max="300" step="5" value="100" data-unit="Mpc">
+    </div>
+    <div class="hl-slider-group">
+      <label for="scaleA">Cosmic scale factor a <output id="scaleAo"></output></label>
+      <input id="scaleA" type="range" min="0.70" max="1.40" step="0.05" value="1.00">
+    </div>
+  </div>
+  <div class="hl-actions">
+    <button type="button" id="measure">Measure galaxy (present-day)</button>
+    <button type="button" id="reset">Clear measurements</button>
+    <label class="hl-cue-label"><input type="checkbox" id="showRedshiftCue"> Show Hα spectrum shift &amp; fitted present-day slope</label>
+  </div>
+  <p class="result" id="result"></p>
 </div>
-<label for="H">Hubble constant <output id="Ho"></output></label><input id="H" type="range" min="50" max="90" step="1" value="70" data-unit="km/s/Mpc"><label for="d">Galaxy distance <output id="do"></output></label><input id="d" type="range" min="10" max="300" step="5" value="100" data-unit="Mpc"><label for="noise">Peculiar velocity spread <output id="noiseo"></output></label><input id="noise" type="range" min="0" max="500" step="25" value="150" data-unit="km/s"><button id="measure">Measure galaxy</button> <button id="reset">Clear measurements</button><div class="cue-row" style="margin:6px 0 6px"><label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px"><input type="checkbox" id="showRedshiftCue"> Show Hα spectrum shift &amp; fitted slope</label></div><p class="result" id="result"></p></div><div class="lab-graphs"><p class="lab-heading">LIVE GRAPH</p><svg viewBox="0 280 720 300" role="img" aria-label="Experimental graph"><use href="#labScene"/></svg></div></div><p class="challenge">Challenge: Set H₀ to 70 km/s/Mpc and peculiar velocity spread to zero. Predict and measure velocities at 50, 100 and 200 Mpc. Estimate the slope from two points. Then set the spread to 500 km/s and repeat measurements at the same distances. Does the scatter change the underlying predicted slope?</p><details class="science-explanation">
+<div class="hl-graph-panel">
+  <p class="lab-heading">LIVE PRESENT-DAY HUBBLE GRAPH (v₀ = H₀ d₀)</p>
+  <svg id="graphViz" viewBox="0 0 920 330" role="img" aria-label="Present-day Hubble graph of recession velocity versus galaxy distance"><g id="labScene"></g></svg>
+</div>
+</div><p class="challenge">Challenge: Set H₀ to 70 km/s/Mpc and measure present-day galaxies at 50, 100 and 200 Mpc. Enable the fitted slope to verify that the present-day line recovers H₀ = 70 km/s/Mpc. Switch between Observer A and Observer B to confirm there is no special spatial centre. Finally, vary the scale factor a while keeping χ fixed at 100 Mpc: compare fixed comoving separation χ against changing proper distance d(a) = a·χ and the illustrative photon wavelength stretch, and notice that existing present-day graph points do not move.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
-<p>In the nearby-universe approximation, the recession speed associated with expansion grows in proportion to distance.</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mi>d</mi></mrow></math></p>
-<p>With distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> in megaparsecs and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math> in kilometres per second per megaparsec, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>v</mi></math> is in kilometres per second. For small redshifts <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>, we use <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><mi>v</mi><mi>/</mi><mi>c</mi></mrow></math>, with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> in the same speed units. The wavelength shift is measured relative to the vacuum rest wavelength of hydrogen Hα, 656.47 nm (from the reduced-mass hydrogen Rydberg constant, matching the Atomic Spectra lab).</p>
-<p>In a homogeneous expanding universe there is no special spatial centre. Switching between Observer A and Observer B in the 3D view keeps every galaxy at its fixed position and transforms only the relative velocity field according to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>(</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>B</mi></msub><mo>)</mo></mrow></math>. Both observers therefore measure isotropic radial recession with the exact same Hubble constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math>.</p>
-<p>Individual galaxies can move relative to the average expansion. The model adds a peculiar velocity drawn uniformly from the selected negative to positive spread. Measurements can therefore scatter above and below the line. The line represents the selected <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math>, and changing it clears prior measurements. At large redshift, the simple conversion between distance, speed and redshift needs a cosmological model.</p>
+<p>In the <strong>nearby-universe (low-redshift) linear approximation</strong>, the present-day recession speed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mn>0</mn></msub></math> associated with cosmic expansion is proportional to present-day distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub></mrow></math></p>
+<p>With present-day distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math> in megaparsecs (Mpc) and the Hubble constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math> in km/s/Mpc, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mn>0</mn></msub></math> is in km/s. For small redshifts (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≪</mo><mn>1</mn></mrow></math>, here up to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><mn>0.09</mn></mrow></math>), redshift follows the low-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> approximation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><msub><mi>v</mi><mn>0</mn></msub><mo>/</mo><mi>c</mi></mrow></math>. The observed hydrogen Hα wavelength shifts from its vacuum rest value <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>rest</mtext></msub><mo>=</mo><mn>656.47</mn><mtext> nm</mtext></mrow></math> (matching the Atomic Spectra lab) to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>obs</mtext></msub><mo>=</mo><msub><mi>λ</mi><mtext>rest</mtext></msub><mo>(</mo><mn>1</mn><mo>+</mo><mi>z</mi><mo>)</mo></mrow></math>.</p>
+<p><strong>Four distinct cosmological quantities:</strong> (1) <strong>Comoving separation</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>χ</mi></math> is the coordinate distance on the expanding grid; galaxies without local motion keep fixed comoving coordinates, and with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>(</mo><msub><mi>t</mi><mn>0</mn></msub><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math> today, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><msub><mi>d</mi><mn>0</mn></msub></mrow></math>. (2) <strong>Proper distance</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><mi>a</mi><mi>χ</mi></mrow></math> is the physical separation at cosmic scale factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>, which grows as the grid expands. (3) <strong>Recession speed</strong> is the rate at which proper distance increases due to expanding space: in general <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo><mi>d</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>, where the Hubble parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> itself evolves with cosmic time. This lab therefore keeps the Hubble graph strictly on present-day measurements (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub></mrow></math>) rather than assuming a constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math> at arbitrary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>. (4) <strong>Photon wavelength stretching</strong> obeys <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>obs</mtext></msub><mo>/</mo><msub><mi>λ</mi><mtext>emit</mtext></msub><mo>=</mo><msub><mi>a</mi><mtext>obs</mtext></msub><mo>/</mo><msub><mi>a</mi><mtext>emit</mtext></msub><mo>=</mo><mn>1</mn><mo>+</mo><mi>z</mi></mrow></math> as light travels through expanding space. The photon band inside the dark-space panel illustrates this scaling from an illustrative emission scale factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mtext>emit</mtext></msub><mo>=</mo><mn>0.70</mn></mrow></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>, separately from the much smaller low-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> Hα shift of the selected 10 to 300 Mpc galaxy.</p>
+<p><strong>No special central observer and invariant local speed of light:</strong> In a homogeneous, isotropic expanding universe, every galaxy sees the same Hubble law. Switching between Observer A and Observer B keeps every galaxy at its fixed comoving coordinate and transforms the present-day velocity field according to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>(</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>B</mi></msub><mo>)</mo></mrow></math>, recovering the exact same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math>. The local speed of light <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> is invariant for every observer; recession speed is not a local velocity through space, so it does not contradict special relativity. Real nearby galaxies also have small local peculiar velocities from gravitational attraction to nearby structures, which add scatter to observational Hubble plots; at large redshifts, relating distance, redshift and expansion history requires a full cosmological model.</p>
   </div>
 </details></section>
 <nav class="related-labs" aria-labelledby="related-labs-heading">
@@ -80,102 +97,93 @@
   <li><a href="doppler.html">Doppler Effect</a></li>
 </ul>
 </nav>
-</main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-format.js"></script><script src="lab-svg.js"></script><script src="lab-models.js"></script><script src="lab-3d.js"></script><script src="hubble-law-3d.js"></script><script>
-const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('viz'),s3d=$('viz3d');const {el,line,text,rect,dot,graph}=window.OSCSvg.create(NS,()=>$('labScene'));const result=window.OSCUtils.setResult;const M=window.OSCModels,H3D=window.OSCHubble3D;
-let viewMode='3d',observerId='A',camYaw=H3D.PRESETS.iso.yaw,camPitch=H3D.PRESETS.iso.pitch;
-function update(){$('labScene').replaceChildren();window.OSCUtils.updateRangeLabels();draw()}
-document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',update);e.addEventListener('change',update)});
-function set(id,v){$(id).value=v;update()}
-const clamp=window.OSCUtils.clamp;const fmt=x=>scientificDisplay(x,3);
-function arrow(x,y,X,Y,color='#147d78'){line(x,y,X,Y,color,2.5);let a=Math.atan2(Y-y,X-x);line(X,Y,X-9*Math.cos(a-.45),Y-9*Math.sin(a-.45),color,2.5);line(X,Y,X-9*Math.cos(a+.45),Y-9*Math.sin(a+.45),color,2.5)}
-function meter(x,y,label,v){rect(x,y,150,53,'#245b60');el('text',{x:x+10,y:y+17,fill:'#d4e9e5','font-size':12},label);let value=el('text',{x:x+10,y:y+39,fill:'white','font-size':18,'font-weight':600,'data-meter-value':label},v);for(let size=18;size>9&&value.getBBox().width>126;size-=0.5)value.setAttribute('font-size',size-0.5)}
+</main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-format.js"></script><script src="lab-svg.js"></script><script src="lab-models.js"></script><script src="hubble-law-2d.js"></script><script>
+const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',spaceSvg=$('spaceViz'),graphSvg=$('graphViz');
+const {el,dot,graph}=window.OSCSvg.create(NS,()=>$('labScene'));
+const result=window.OSCUtils.setResult;
+const M=window.OSCModels,H2D=window.OSCHubble2D;
+let observerId='A';
 let points=[];
-function syncModeUi(){
-  const is3d=viewMode==='3d';
-  $('view3d').setAttribute('aria-pressed',String(is3d));
-  $('view2d').setAttribute('aria-pressed',String(!is3d));
-  s3d.classList.toggle('hl-hidden-panel',!is3d);
-  $('hint3d').classList.toggle('hl-hidden-panel',!is3d);
-  $('camControls').classList.toggle('hl-hidden-panel',!is3d);
-  $('obsControls').classList.toggle('hl-hidden-panel',!is3d);
-  s.classList.toggle('hl-hidden-svg',is3d);
+const fmt=x=>scientificDisplay(x,3);
+
+function updateScaleLabel(){
+  const a=n('scaleA');
+  const out=$('scaleAo');
+  if(out)out.textContent=Math.abs(a-1)<1e-9?'1.00 (present day)':a.toFixed(2);
+}
+
+function update(){
+  $('labScene').replaceChildren();
+  window.OSCUtils.updateRangeLabels();
+  updateScaleLabel();
+  draw();
+}
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',update);e.addEventListener('change',update)});
+
+function syncUi(){
   $('obsA').setAttribute('aria-pressed',String(observerId==='A'));
   $('obsB').setAttribute('aria-pressed',String(observerId==='B'));
 }
+
 function draw(){
-  let H=n('H'),d=n('d');
+  const H=n('H'),d=n('d'),a=n('scaleA');
   const mv=M.hubbleValues(H,d,0);
-  let v=mv.v,z=mv.z,l=mv.lambda;
-  let X=a=>85+590*a/300,Y=b=>520-210*b/30000;
+  const v=mv.v,z=mv.z,l=mv.lambda;
+  const dProper=H2D.properDistance(d,a);
+  const stretch=H2D.illustrativePhotonStretch(a);
   const showCue=Boolean($('showRedshiftCue')&&$('showRedshiftCue').checked);
-  /* 2D apparatus & shared live graph inside #labScene (preserved verbatim for 2D fallback & .lab-graphs) */
-  for(let j=0;j<24;j++){let a=j*2.4,r=15+Math.sqrt(j)*28;dot(170+r*Math.cos(a),140+r*Math.sin(a),2+j%3,'#789b96')}
-  dot(170,140,6,'#245b60');dot(170+d/300*130,140,7,'#d18a27');arrow(170,140,170+d/300*130,140,'#147d78');
-  text(35,25,'Observer and selected galaxy');
-  meter(470,35,'DISTANCE',d+' Mpc');meter(470,105,'PREDICTED SPEED',fmt(v)+' km/s');meter(470,175,'PREDICTED Hα',fmt(l)+' nm');
-  graph(85,310,590,210,0,300,0,30000,'Distance (Mpc)','Recession velocity (km/s)',[[x=>H*x,'#aabfbb']],value=>String(value));
-  for(let [a,b] of points)dot(X(a),Y(b),4,'#147d78');dot(X(d),Y(v),5,'#d18a27');
+
+  /* 1. Large dark 2D expanding-space view */
+  H2D.render(spaceSvg,{
+    H,d,v,z,lambda:l,a,
+    observerId,
+    showVelField:Boolean($('showVelField')&&$('showVelField').checked)
+  });
+
+  /* 2. Full-width live present-day Hubble graph (fixed 0-300 Mpc, 0-30,000 km/s domain) */
+  const gx=96,gy=28,gw=774,gh=236;
+  const X=val=>gx+gw*val/300,Y=val=>gy+gh-gh*val/30000;
+  graphSvg.setAttribute('viewBox',showCue?'0 0 920 400':'0 0 920 330');
+  graph(gx,gy,gw,gh,0,300,0,30000,'Present-day distance d₀ (Mpc)','Present-day recession speed v₀ (km/s)',[[x=>H*x,'#94b3ae']],val=>String(val));
+  for(const [di,vi] of points)dot(X(di),Y(vi),4.8,'#147d78');
+  dot(X(d),Y(v),6,'#d18a27');
+
   if(showCue){
-    if(viewMode==='2d'){
-      /* Fixed 640 to 740 nm H-alpha spectrum strip in 2D apparatus panel (single DOM instance) */
-      const sx=24,sy=240,sw=416,sh=28,lMin=640,lMax=740;
-      const xLam=lam=>sx+sw*(lam-lMin)/(lMax-lMin);
-      el('rect',{x:sx,y:sy,width:sw,height:sh,rx:4,fill:'#1c2b30',stroke:'#245b60','stroke-width':1.2});
-      const xRest=xLam(656.47),xObs=xLam(Math.min(lMax,Math.max(lMin,l)));
-      el('line',{x1:xRest,y1:sy+2,x2:xRest,y2:sy+sh-2,stroke:'#8fd3ce','stroke-width':2,'stroke-dasharray':'3 2','data-ha-rest':xRest.toFixed(3)});
-      el('line',{x1:xObs,y1:sy+2,x2:xObs,y2:sy+sh-2,stroke:'#f08242','stroke-width':3,'data-ha-obs':xObs.toFixed(3),'data-ha-nm':l.toFixed(4)});
-      el('text',{x:sx,y:sy-6,'font-size':11,'font-weight':600,fill:'#173b40'},'Hα shift (640 to 740 nm): 656.5 nm (dashed) -> '+fmt(l)+' nm');
-    }
-    /* Ordinary least-squares through-origin fit on live graph: H_hat = sum(d*v)/sum(d^2) */
+    /* Ordinary least-squares through-origin fit on present-day measurements */
     if(points.length>=2){
       const hFit=M.hubbleOlsSlope(points);
       const dEnd=hFit>0?Math.min(300,30000/hFit):300;
       const vEnd=Math.max(0,Math.min(30000,hFit*dEnd));
-      el('line',{x1:X(0),y1:Y(0),x2:X(dEnd),y2:Y(vEnd),stroke:'#b56b25','stroke-width':2.4,'stroke-dasharray':'6 4','data-hubble-fit':hFit.toFixed(6)});
-      el('text',{x:95,y:332,'font-size':12,'font-weight':700,fill:'#9a4b12'},'Fitted slope H₀ = '+fmt(hFit)+' km/s/Mpc (model: '+H+' km/s/Mpc)');
+      el('line',{x1:X(0),y1:Y(0),x2:X(dEnd),y2:Y(vEnd),stroke:'#b56b25','stroke-width':2.6,'stroke-dasharray':'6 4','data-hubble-fit':hFit.toFixed(6)});
+      el('text',{x:gx+12,y:gy+22,'font-size':13,'font-weight':700,fill:'#9a4b12'},'Fitted present-day slope H₀ = '+fmt(hFit)+' km/s/Mpc (model: '+H+' km/s/Mpc)');
     }else{
-      el('text',{x:95,y:332,'font-size':12,fill:'#456269'},'Measure 2+ galaxies to fit through-origin slope H₀');
+      el('text',{x:gx+12,y:gy+22,'font-size':13,fill:'#456269'},'Measure 2+ galaxies to fit through-origin present-day slope H₀');
     }
+    /* Fixed 640 to 740 nm H-alpha spectrum strip for the selected nearby galaxy */
+    const sx=gx,sy=352,sw=gw,sh=28,lMin=640,lMax=740;
+    const xLam=lam=>sx+sw*(lam-lMin)/(lMax-lMin);
+    el('rect',{x:sx,y:sy,width:sw,height:sh,rx:5,fill:'#0f172a',stroke:'#245b60','stroke-width':1.2});
+    const xRest=xLam(656.47),xObs=xLam(Math.min(lMax,Math.max(lMin,l)));
+    el('line',{x1:xRest,y1:sy+2,x2:xRest,y2:sy+sh-2,stroke:'#8fd3ce','stroke-width':2.2,'stroke-dasharray':'3 2','data-ha-rest':xRest.toFixed(3)});
+    el('line',{x1:xObs,y1:sy+2,x2:xObs,y2:sy+sh-2,stroke:'#f08242','stroke-width':3.2,'data-ha-obs':xObs.toFixed(3),'data-ha-nm':l.toFixed(4)});
+    el('text',{x:sx,y:sy-8,'font-size':12.5,'font-weight':600,fill:'#173b40'},'Selected galaxy Hα shift (640 to 740 nm): 656.47 nm rest (dashed) -> '+fmt(l)+' nm (low-z approx: z ≈ '+fmt(z)+')');
   }
-  if(viewMode==='3d'){
-    H3D.render(s3d,{
-      H,d,v,z,lambda:l,
-      observerId,
-      showVelField:Boolean($('showVelField')&&$('showVelField').checked),
-      showRedshiftCue:showCue,
-      yaw:camYaw,
-      pitch:camPitch
-    });
-  }else{
-    s3d.replaceChildren();
-  }
-  syncModeUi();
-  result('Predicted velocity: '+fmt(v)+' km/s · Redshift: '+fmt(z)+' · Predicted Hα: '+fmt(l)+' nm · Recorded galaxies: '+points.length+(points.length?' · Last measurement: '+fmt(points.at(-1)[1])+' km/s at '+points.at(-1)[0]+' Mpc · Measured Hα: '+fmt(656.47*(1+points.at(-1)[1]/299792.458))+' nm':''));
+
+  syncUi();
+  result(
+    'Predicted velocity: '+fmt(v)+' km/s (present-day) · Redshift: '+fmt(z)+' · Predicted Hα: '+fmt(l)+' nm · Proper distance d(a): '+fmt(dProper)+' Mpc (χ = '+d+' Mpc, a = '+a.toFixed(2)+') · Illustrative photon stretch: '+stretch.ratio.toFixed(2)+'× · Recorded galaxies: '+points.length
+    +(points.length?' · Last measurement: '+fmt(points.at(-1)[1])+' km/s at '+points.at(-1)[0]+' Mpc · Measured Hα: '+fmt(656.47*(1+points.at(-1)[1]/299792.458))+' nm':'')
+  );
 }
-$('measure').onclick=()=>{const mv=M.hubbleValues(n('H'),n('d'),(Math.random()*2-1)*n('noise'));points.push([mv.d,mv.vMeasured]);update()};
+
+$('measure').onclick=()=>{
+  const mv=M.hubbleValues(n('H'),n('d'),0);
+  points.push([mv.d,mv.v]);
+  update();
+};
 $('reset').onclick=()=>{points=[];update()};
 $('H').addEventListener('input',()=>{points=[];update()});
-let hlOrbit=null;
-$('view3d').onclick=()=>{viewMode='3d';update()};
-$('view2d').onclick=()=>{if(hlOrbit)hlOrbit.cancel();viewMode='2d';update()};
 $('obsA').onclick=()=>{observerId='A';update()};
 $('obsB').onclick=()=>{observerId='B';update()};
-function setCam(p){if(hlOrbit)hlOrbit.cancel();camYaw=p.yaw;camPitch=p.pitch;update()}
-$('camIso').onclick=()=>setCam(H3D.PRESETS.iso);
-$('camFront').onclick=()=>setCam(H3D.PRESETS.front);
-$('camTop').onclick=()=>setCam(H3D.PRESETS.top);
-$('camReset').onclick=()=>setCam(H3D.PRESETS.iso);
-if(window.OSC3D&&window.OSC3D.attachOrbitController){
-  hlOrbit=window.OSC3D.attachOrbitController(s3d,{
-    isEnabled:()=>viewMode==='3d',
-    onOrbitMove:(dx,dy)=>{camYaw+=dx*0.008;camPitch=clamp(camPitch+dy*0.008,-1.35,1.35);update()}
-  });
-}
-s3d.addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'){e.preventDefault();camYaw-=0.14;update()}
-  else if(e.key==='ArrowRight'){e.preventDefault();camYaw+=0.14;update()}
-  else if(e.key==='ArrowUp'){e.preventDefault();camPitch=clamp(camPitch+0.12,-1.35,1.35);update()}
-  else if(e.key==='ArrowDown'){e.preventDefault();camPitch=clamp(camPitch-0.12,-1.35,1.35);update()}
-  else if(e.key==='Home'){e.preventDefault();setCam(H3D.PRESETS.iso)}
-});
-update();</script><script src="lab-common.js" defer></script></html>
+update();
+</script><script src="lab-common.js" defer></script></html>

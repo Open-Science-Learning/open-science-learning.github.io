@@ -46,7 +46,6 @@ const SLIDER_SWEEP_LABS = [
 const THREE_D_LABS = new Set([
   'polarization.html',
   'magnetic-force.html',
-  'hubble-law.html',
   'induction.html',
   'electric-field.html',
   'transformers.html',

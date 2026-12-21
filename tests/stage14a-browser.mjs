@@ -31,17 +31,7 @@ const LABS = [
     expectedRole3d: 'img',
     orbitKey: 'ArrowRight'
   },
-  {
-    name: 'hubble-law',
-    url: '/hubble-law.html',
-    svgSel: '#viz3d',
-    view2dSel: '#view2d',
-    view3dSel: '#view3d',
-    expected2dTouch: null,
-    expected2dTabindex: undefined,
-    expectedRole3d: 'group',
-    orbitKey: 'ArrowRight'
-  },
+
   {
     name: 'induction',
     url: '/induction.html',
@@ -127,9 +117,7 @@ async function run() {
     check(init.exists, `${lab.name}: 3D SVG exists`);
     check(init.touchAction === 'pinch-zoom', `${lab.name}: active 3D viewport must have touch-action: pinch-zoom (got ${init.touchAction})`);
     check(init.bodyTouch !== 'none', `${lab.name}: surrounding page must not suppress normal touch scrolling (got ${init.bodyTouch})`);
-    if (lab.name === 'hubble-law') {
-      check(init.role === 'group', 'hubble-law: #viz3d must use role="group" instead of role="application"');
-    }
+
     if (lab.name === 'polarization') {
       check(init.role === 'group', 'polarization: 3D #viz must use role="group"');
     }
