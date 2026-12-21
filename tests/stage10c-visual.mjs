@@ -142,6 +142,9 @@ try {
   assert.ok(Math.abs(Number(await page.locator('[data-ratio-readout]').getAttribute('data-ratio-readout')) - 4.0) < 1e-4);
   assert.equal(await page.locator('[data-cross-section]').count(), 1);
   assert.equal(await page.locator('[data-ref-circle]').count(), 1);
+  assert.equal(await page.locator('#Lo').textContent(), '10.0 m', 'resistivity: #Lo uses 1 d.p.');
+  assert.equal(await page.locator('#Ao').textContent(), '0.5 mm²', 'resistivity: #Ao uses 1 d.p.');
+  assert.match(await page.locator('#result').textContent(), /Resistance: 0\.336 Ω/, 'resistivity: R formatted to 3 s.f.');
   await snapAllViewports('resistivity');
 
   // 3. potential-divider.html
@@ -162,6 +165,16 @@ try {
   });
   assert.ok(Math.abs(pdCheck.v1 - 3) < 1e-4 && Math.abs(pdCheck.v2 - 9) < 1e-4);
   assert.ok(Math.abs(pdCheck.w1 + pdCheck.w2 - 570) < 0.05, 'potential-divider: Kirchhoff bar widths sum to full 12 V width');
+  assert.equal(await page.locator('#a option').count(), 3, 'potential-divider: merged Resistor + LDR + NTC');
+  assert.equal(await page.locator('#a option[value="variable"]').count(), 0, 'potential-divider: redundant variable option removed');
+  const pdText = await page.locator('#result').textContent();
+  assert.ok(/V₁: 3 V/.test(pdText) && /V₂ \(Vout\): 9 V/.test(pdText) && /Vs = V₁ \+ V₂: 12 V/.test(pdText), 'potential-divider: always shows V1, V2, and sum');
+  await page.selectOption('#a', 'ldr');
+  await page.selectOption('#b', 'ntc');
+  const pdSvgText = await page.locator('#viz').textContent();
+  assert.ok(pdSvgText.includes('LDR') && pdSvgText.includes('NTC thermistor') && !/\bldr\b/.test(pdSvgText), 'potential-divider: proper-case SVG labels');
+  await page.selectOption('#a', 'fixed');
+  await page.selectOption('#b', 'fixed');
   await snapAllViewports('potential-divider');
 
   // 4. potentiometer.html (all 3 tabs + hidden unknown never leaked)
@@ -230,10 +243,29 @@ try {
   assert.ok(Math.abs(brCoords.yOut - yBr(6.6)) < 0.05, 'bridge-rectifier: output marker on curve');
   await snap('bridge-rectifier', 1440, 'bridge-rectifier');
   await snap('bridge-rectifier', 768, 'bridge-rectifier');
+  // Verify full-loop directional arrows on positive half-cycle (AC A -> D1 -> Load -> D4 -> AC B)
+  const posArrows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-arrow-seg]')].map(g => [g.getAttribute('data-arrow-seg'), g.getAttribute('data-dir')])));
+  assert.equal(posArrows['pos-d1'], '60,-36', 'bridge pos D1 arrow points up-right to +');
+  assert.equal(posArrows['pos-load'], '0,80', 'bridge pos Load arrow points down');
+  assert.equal(posArrows['pos-d4'], '60,-36', 'bridge pos D4 arrow points up-right to AC B');
+  assert.equal(posArrows['pos-return'], '-60,0', 'bridge pos return arrow points left to AC');
   await setRange('p', 270);
   assert.equal(await page.locator('[data-active-path="neg"]').count(), 1);
+  const negArrows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-arrow-seg]')].map(g => [g.getAttribute('data-arrow-seg'), g.getAttribute('data-dir')])));
+  assert.equal(negArrows['neg-d2'], '-60,-36', 'bridge neg D2 arrow points up-left to +');
+  assert.equal(negArrows['neg-load'], '0,80', 'bridge neg Load arrow points down');
+  assert.equal(negArrows['neg-d3'], '-60,-36', 'bridge neg D3 arrow points up-left to AC A');
+  assert.equal(negArrows['neg-return'], '60,0', 'bridge neg return arrow points right to AC');
   await setRange('p', 0);
   assert.equal(await page.locator('[data-active-path="dead"]').count(), 1);
+  // Ideal mode: exact zero crossing only, no finite threshold guides
+  await page.selectOption('#diodeModel', 'ideal');
+  assert.equal(await page.locator('[data-threshold]').count(), 0, 'bridge ideal mode has no threshold guides');
+  assert.equal(await page.locator('[data-active-path="zero"]').count(), 1, 'bridge ideal mode shows exact zero crossing at 0 deg');
+  await setRange('p', 5);
+  assert.equal(await page.locator('[data-active-path="pos"]').count(), 1, 'bridge ideal mode conducts immediately at 5 deg');
+  await page.selectOption('#diodeModel', 'silicon');
+  await setRange('p', 0);
   await snap('bridge-rectifier', 390, 'bridge-rectifier');
   await page.setViewportSize({ width: 1440, height: 900 });
 

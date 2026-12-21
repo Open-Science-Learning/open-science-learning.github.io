@@ -36,7 +36,7 @@
 </nav>
 </main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-format.js"></script><script>
 
-const metals=[["Silver",15.9,"#b8c5c9"],["Copper",16.8,"#bd7547"],["Gold",24.4,"#d5aa38"],["Aluminium",26.5,"#aab9bd"],["Tungsten",56,"#858f98"],["Zinc",59,"#9aaeb5"],["Nickel",69.9,"#b4b6af"],["Iron",97.1,"#899095"],["Platinum",106,"#c0c7cb"],["Lead",220,"#737f91"],["Nichrome (alloy)",1100,"#9a928c"]],$=window.OSCUtils.$,s=$('viz'),NS='http://www.w3.org/2000/svg',clamp=window.OSCUtils.clamp,fmt=x=>scientificDisplay(x,5);
+const metals=[["Silver",15.9,"#b8c5c9"],["Copper",16.8,"#bd7547"],["Gold",24.4,"#d5aa38"],["Aluminium",26.5,"#aab9bd"],["Tungsten",56,"#858f98"],["Zinc",59,"#9aaeb5"],["Nickel",69.9,"#b4b6af"],["Iron",97.1,"#899095"],["Platinum",106,"#c0c7cb"],["Lead",220,"#737f91"],["Nichrome (alloy)",1100,"#9a928c"]],$=window.OSCUtils.$,s=$('viz'),NS='http://www.w3.org/2000/svg',clamp=window.OSCUtils.clamp,fmt=scientificDisplay3;
 function el(tag,a,t){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;s.append(e);return e}
 function line(x,y,X,Y,color='#245b60',w=2){return el('line',{x1:x,y1:y,x2:X,y2:Y,stroke:color,'stroke-width':w,'stroke-linecap':'round'})}
 function text(x,y,t,anchor='start',size=15){return el('text',{x,y,'text-anchor':anchor,'font-size':size,fill:'#173b40'},t)}
@@ -60,9 +60,9 @@ if($('showCompare')&&$('showCompare').checked){
   rect(28,24,188,112,'#ffffff',{stroke:'#b5c9c5','stroke-width':1.5});
   text(122,43,'Vs 5.0 m, 1.0 mm² wire','middle',11);
   el('text',{x:122,y:68,'text-anchor':'middle','font-size':16,'font-weight':700,fill:'#147d78','data-ratio-readout':ratio.toFixed(6)},'R / R₀ = '+fmt(ratio)+'×');
-  text(122,90,'L / L₀ = '+(L/L0).toFixed(2)+'×','middle',12);
-  text(122,110,'A₀ / A = '+(A0/A).toFixed(2)+'×','middle',12);
+  text(122,90,'L / L₀ = '+fmt(L/L0)+'×','middle',12);
+  text(122,110,'A₀ / A = '+fmt(A0/A)+'×','middle',12);
 }
-$('Lo').textContent=L.toFixed(1)+' m';$('Ao').textContent=A.toFixed(1)+' mm²';$('result').textContent='Resistance: '+fmt(R)+' Ω · Resistivity: '+rho+' nΩ·m';$('calc').textContent='R = ('+scientificDisplay(rho*1e-9,4,true)+' Ω·m × '+L.toFixed(1)+' m) / '+scientificDisplay(A*1e-6,4,true)+' m² = '+fmt(R)+' Ω';}
+$('Lo').textContent=L.toFixed(1)+' m';$('Ao').textContent=A.toFixed(1)+' mm²';$('result').textContent='Resistance: '+fmt(R)+' Ω · Resistivity: '+rho+' nΩ·m (approx. at 20 °C)';$('calc').textContent='R = ('+scientificDisplay(rho*1e-9,3,true)+' Ω·m × '+fmt(L)+' m) / '+scientificDisplay(A*1e-6,3,true)+' m² = '+fmt(R)+' Ω';}
 let active=null;function local(e){let p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())}s.addEventListener('pointerdown',e=>{let mode=e.target.getAttribute('data-drag');if(!mode)return;let p=local(e);active={mode,x:p.x,y:p.y,L:+$('L').value,D:Math.sqrt(4*(+$('A').value)/Math.PI)};s.setPointerCapture(e.pointerId);e.preventDefault()});s.addEventListener('pointermove',e=>{if(!active)return;let p=local(e);if(active.mode==='L')$('L').value=Math.round(clamp(active.L+(p.x-active.x)/Lscale,.5,10)*10)/10;else{let d=Math.max(0,active.D+2*(active.y-p.y)/Dscale);$('A').value=Math.round(clamp(Math.PI*d*d/4,.1,5)*10)/10}draw()});for(let ev of ['pointerup','pointercancel','lostpointercapture'])s.addEventListener(ev,()=>active=null);for(let id of ['metal','L','A','showCompare']){$(id).addEventListener('input',draw);$(id).addEventListener('change',draw);}draw();
 </script><script src="lab-common.js" defer></script></html>
