@@ -304,7 +304,7 @@ if(name==='bridge-rectifier'){
   assert.equal(await phaseControl.inputValue(),String(Number(pausedPhase)+1));
   assert.equal(await exactPhase.inputValue(),await phaseControl.inputValue());
   await shot('phase-keyboard');
-assert.equal(await page.locator('#r').inputValue(),'470');await set('v',10);await set('r',500);await set('p',90);assert.match(await read('result'),/Load: 8\.6 V.*Current: 17\.2 mA.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);}
+assert.equal(await page.locator('#r').count(),0);assert.equal(await page.locator('#f').count(),0);await set('v',10);await set('p',90);assert.match(await read('result'),/Silicon \(1\.4 V drop\).*Load: 8\.6 V.*D1 \+ D4/);await shot('positive');await set('p',270);assert.match(await read('result'),/Load: 8\.6 V.*D2 \+ D3/);await shot('negative');await set('p',0);assert.match(await read('result'),/All diodes off/);await page.selectOption('#diodeModel','ideal');await set('p',90);assert.match(await read('result'),/Ideal \(0 V drop\).*Load: 10 V.*D1 \+ D4/);await set('p',0);assert.match(await read('result'),/Zero crossing \(off\)/);}
 if(name==='collisions'){
   const canvas=page.locator('#plot');
   const playback=page.locator('#playPause');

@@ -141,7 +141,20 @@ for (let deg = 0; deg < 360; deg++) {
   } else {
     check(!b.pos && !b.neg && b.out === 0, `bridge dead zone at ${deg} deg`);
   }
+  const bi = M.bridge(8, deg, 0);
+  if (deg === 0 || deg === 180) {
+    check(!bi.pos && !bi.neg && bi.v === 0 && bi.out === 0, `ideal bridge exact zero crossing at ${deg} deg`);
+  } else if (deg < 180) {
+    check(bi.pos && !bi.neg, `ideal bridge pos conduction at ${deg} deg`);
+    near(bi.out, v, 1e-12, `ideal bridge pos Vout at ${deg} deg`);
+  } else {
+    check(bi.neg && !bi.pos, `ideal bridge neg conduction at ${deg} deg`);
+    near(bi.out, -v, 1e-12, `ideal bridge neg Vout at ${deg} deg`);
+  }
 }
+const bCustom = M.bridge(8, 90, 0.7);
+check(bCustom.pos && !bCustom.neg, 'bridge custom 0.7 V drop pos');
+near(bCustom.out, 7.3, 1e-12, 'bridge custom 0.7 V drop Vout');
 
 // 3. Checkpoint 10C.2 mathematical & physical invariants
 

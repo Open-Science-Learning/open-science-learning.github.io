@@ -29,12 +29,12 @@ function near(a,b,t=.005,abs=.005){assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=
 async function val(label,expected,id='result',tol=.005,abs=.005){const t=await read(id),i=t.indexOf(label);assert.ok(i>=0,'Missing '+label+' in '+t);near(nums(t.slice(i+label.length))[0],expected,tol,abs)}
 function check(ok,msg){assert.ok(ok,msg);count++}
 await lab('ohms-law',async()=>{for(const r of [2,10,30])for(const v of [0,6,12]){await set({r,v});near(nums(await read('meter'))[0],v/r,0,.0051)}});
-await lab('potential-divider',async()=>{for(const r1 of [1,10,100])for(const r2 of [1,10,100]){await set({v:6,r1,r2});await val('Vout:',6*r2/(r1+r2));await val('Current:',6/(r1+r2))}});
+await lab('potential-divider',async()=>{for(const r1 of [1,10,100])for(const r2 of [1,10,100]){await set({v:6,r1,r2});await val('V₁:',6*r1/(r1+r2));await val('V₂ (Vout):',6*r2/(r1+r2));await val('Vs = V₁ + V₂:',6);await val('Current:',6/(r1+r2))}});
 await lab('resistivity',async()=>{for(const L of [.5,5,10])for(const A of [.1,1,5]){await set({L,A});let t=await read(),rho=nums(t.split('Resistivity:')[1])[0];await val('Resistance:',rho*1e-3*L/A,'result',.005,1e-7)}});
 await lab('internal-resistance',async()=>{for(const r of [.1,1,5])for(const R of [.5,5,30]){await set({e:6,r,R});await val('Current:',6/(r+R));await val('Terminal voltage:',6*R/(R+r));await val('Internal drop:',6*r/(R+r))}});
 await lab('potentiometer',async()=>{for(const x of [0,25,50,100]){await set({v:8,e:2,x});await val('Wire drop:',8*x/100);await val('Galvanometer:',100*(8*x/100-2))}});
 await lab('magnetic-force',async()=>{for(const i of [-5,0,5])for(const a of [0,30,90,180]){await set({b:.5,i,l:.1,a});let F=.5*i*.1*Math.sin(a*Math.PI/180);await val('Wire force:',F);await val('Reaction on magnets:',-F);await val('Balance:',250+1000*F/9.81)}});
-await lab('bridge-rectifier',async()=>{for(const p of [0,90,180,270,360]){await set({v:8,r:500,p});let v=8*Math.sin(p*Math.PI/180),out=Math.max(0,Math.abs(v)-1.4);await val('Input:',v);await val('Load:',out);await val('Current:',2*out)}});
+await lab('bridge-rectifier',async()=>{for(const model of ['silicon','ideal']){const drop=model==='ideal'?0:1.4;await set({diodeModel:model});for(const p of [0,90,180,270,360]){await set({v:8,p});let v=8*Math.sin(p*Math.PI/180);if(Math.abs(v)<1e-12)v=0;let out=Math.max(0,Math.abs(v)-drop);await val('Input:',v);await val('Load:',out);check(!(await read()).includes('Current:'),'no load current readout')}}});
 await lab('forces',async()=>{for(const mass of [1,5,20])for(const push of [0,25,50]){await set({mass,push,opp:25});await val('Net force:',push-25,'acc');await val('Acceleration:',(push-25)/mass,'acc',.005,.0051)}});
 await lab('energy',async()=>{for(const height of [5,20,30])for(const fraction of [0,50,100]){await set({mass:2,height,fraction});await val('Height:',height*(1-fraction/100));await val('Speed:',Math.sqrt(2*9.81*height*fraction/100), 'result',.005,.011);await val('Total energy:',2*9.81*height)}});
 await lab('projectile-motion',async()=>{for(const speed of [5,18,25])for(const angle of [5,45,85]){await set({speed,angle});let a=angle*Math.PI/180;await val('Range:',speed**2*Math.sin(2*a)/9.81,'range',.005,.051);await val('Peak:',(speed*Math.sin(a))**2/19.62,'range',.005,.051)}});
@@ -138,6 +138,7 @@ for(const name of [...coverage].sort()){
    const result=await page.evaluate(({id,value})=>{const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('input',{bubbles:true}));return {value:Number(e.value),text:document.querySelector('main .tool')?.innerText||''}},{id:c.id,value:randomValue});
    assert.ok(Number.isFinite(result.value),name+' '+c.id+' seeded random input finite');
    assert.ok(!/\bNaN\b/.test(result.text),name+' '+c.id+' seeded random input produced NaN');
+   await page.evaluate(({id,value})=>{const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('input',{bubbles:true}));},{id:c.id,value:c.value});
    count++;
  }
 }
