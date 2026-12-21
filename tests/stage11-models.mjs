@@ -338,11 +338,16 @@ for (const H of [50, 70, 90]) {
 
       /* F15B-2: Upper-boundary unclipped uniform velocity arrow check across full parameter space */
       for (const t of [tA, tB]) {
-        const [sx, sy] = H2D.toScreen(t.proper);
+        const [sx, sy] = H2D.toScreen(t.proper, false);
         const tipX = sx + t.vel0[0] * H2D.VEL_PX_PER_KMS;
         const tipY = sy - t.vel0[1] * H2D.VEL_PX_PER_KMS;
-        assert.ok(tipX >= 14 && tipX <= 1018, `Unclipped target arrow tipX=${tipX.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
-        assert.ok(tipY >= 72 && tipY <= 388, `Unclipped target arrow tipY=${tipY.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        assert.ok(tipX >= 14 && tipX <= 1018, `Unclipped desktop target arrow tipX=${tipX.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        assert.ok(tipY >= 72 && tipY <= 388, `Unclipped desktop target arrow tipY=${tipY.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        const [msx, msy] = H2D.toScreen(t.proper, true);
+        const mTipX = msx + t.vel0[0] * H2D.COMPACT_VEL_PX_PER_KMS;
+        const mTipY = msy - t.vel0[1] * H2D.COMPACT_VEL_PX_PER_KMS;
+        assert.ok(mTipX >= 8 && mTipX <= 412, `Unclipped compact target arrow tipX=${mTipX.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        assert.ok(mTipY >= 112 && mTipY <= 360, `Unclipped compact target arrow tipY=${mTipY.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
       }
       checks += 10;
     }

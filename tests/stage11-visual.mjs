@@ -865,19 +865,39 @@ try {
     await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-expanded-cue-1440.png', fullPage: true, animations: 'disabled' });
   }
 
-  /* 3/3 viewport coverage (1440, 768, 390) */
+  /* 3/3 viewport coverage (1440, 768, 390) + F15B-3 mobile legibility verification */
   for (const vp of VIEWPORTS) {
     await hlPage.setViewportSize({ width: vp.width, height: vp.height });
-    const lay = await hlPage.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-      spaceWidth: document.getElementById('spaceViz').getBoundingClientRect().width,
-      graphWidth: document.getElementById('graphViz').getBoundingClientRect().width
-    }));
+    await hlPage.waitForTimeout(40);
+    const lay = await hlPage.evaluate(() => {
+      const spaceRoot = document.querySelector('#spaceViz [data-hl-layout]');
+      const spaceHudText = document.querySelector('#spaceViz [data-hl-frame-hud] text');
+      const graphTick = document.querySelector('#graphViz .graph-y-tick');
+      const graphXTitle = document.querySelector('#graphViz .graph-x-title');
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        spaceWidth: document.getElementById('spaceViz').getBoundingClientRect().width,
+        graphWidth: document.getElementById('graphViz').getBoundingClientRect().width,
+        spaceLayout: spaceRoot?.getAttribute('data-hl-layout'),
+        graphLayout: document.getElementById('graphViz')?.getAttribute('data-hl-graph-layout'),
+        spaceHudPx: spaceHudText ? spaceHudText.getBoundingClientRect().height : 0,
+        graphTickPx: graphTick ? graphTick.getBoundingClientRect().height : 0,
+        graphTitlePx: graphXTitle ? graphXTitle.getBoundingClientRect().height : 0
+      };
+    });
     assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `hubble-law overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
     assert.ok(lay.spaceWidth > 260 && lay.graphWidth > 260, `hubble-law SVGs too narrow at ${vp.width}px`);
+    const expectCompact = vp.width <= 560;
+    assert.equal(lay.spaceLayout, expectCompact ? 'compact' : 'desktop', `hubble-law #spaceViz layout mismatch at ${vp.width}px`);
+    assert.equal(lay.graphLayout, expectCompact ? 'compact' : 'desktop', `hubble-law #graphViz layout mismatch at ${vp.width}px`);
+    if (expectCompact) {
+      assert.ok(lay.spaceHudPx >= 9.0, `Mobile #spaceViz HUD text too small at ${vp.width}px: ${lay.spaceHudPx.toFixed(1)}px`);
+      assert.ok(lay.graphTickPx >= 9.0, `Mobile #graphViz tick text too small at ${vp.width}px: ${lay.graphTickPx.toFixed(1)}px`);
+      assert.ok(lay.graphTitlePx >= 9.0, `Mobile #graphViz axis title too small at ${vp.width}px: ${lay.graphTitlePx.toFixed(1)}px`);
+    }
     hlViewports.add(vp.width);
-    checks += 2;
+    checks += expectCompact ? 7 : 4;
     if (SAVE_SHOTS && vp.width !== 1440) {
       await hlPage.screenshot({ path: `stage11-screenshots/hubble-law-2d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
     }
