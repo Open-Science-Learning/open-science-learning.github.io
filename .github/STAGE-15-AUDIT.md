@@ -131,6 +131,18 @@ No scientific or visual assertion was weakened. Every test update corresponds di
 | **8. Verification method** | `E1-SOURCE`, `tests/stage11-models.mjs` (`E2-AUTO`), `tests/stage11-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage11-models.mjs` (`E2-AUTO`), `tests/stage11-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage11-models.mjs` (`E2-AUTO`), `tests/stage11-visual.mjs` & `tests/stage14b-browser.mjs` (`E3-BROWSER`), `E4-VISUAL` (Artifact `17464741160`), `E6-PROD`. |
 | **9. Final disposition** | `Resolved; deployed to production` (PR `#76`, merge `a2d5c0ff`, Run `#50866600723` 3/3) | `Resolved; deployed to production` (PR `#76`, merge `a2d5c0ff`, Run `#50866600723` 3/3) | `Resolved; deployed to production` (PR `#76`, merge `a2d5c0ff`, Run `#50866600723` 3/3) |
 
+| Field | `F15B-4` |
+| --- | --- |
+| **1. Lab & component** | `hubble-law.html` & `hubble-law-2d.js` (overall pedagogical architecture, animation, light propagation, galaxy selection, measurement panel) |
+| **2. Problem** | Although PR `#76` (`a2d5c0ff`) passed all technical, regression, and deployment checks, its static scale-factor Option A design does not deliver the user's intended animated, interactive pedagogical experience: galaxies do not continuously recede from the observer, emitted light waves do not visibly travel and stretch in wavelength during propagation through expanding space, and learners cannot directly click or tap individual galaxies to inspect their measurements. |
+| **3. Classification** | Pedagogical (Substantive Design Mismatch) |
+| **4. Reproduction** | Inspect deployed `hubble-law.html` at `a2d5c0ff` and compare against the user's clarified pedagogical intent during PR `#77` closure review. |
+| **5. Supporting evidence** | Independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c5b3f78b5`) and explicit user pedagogical clarification. |
+| **6. Proposed correction** | Execute the Batch 15B Corrective Redesign Workstream (Section 13): animated expanding-universe model with continuous galaxy recession, visible in-flight light-wave propagation and wavelength stretching, fixed present-day Hubble constant `H0` (no `H0` slider), click/tap individual galaxy selection with subdued unselected galaxies, full selected-galaxy measurement panel (`d0`, `v0`, `f_emit`, `f_obs`, `Delta f`, `z`, `lambda_emit`, `lambda_obs`) anchored to a known reference spectral line, and animation/signal-following controls. |
+| **7. Acceptance criteria** | Corrective redesign reviewed at design gate, implemented, verified across `E1-SOURCE`, `E2-AUTO`, `E3-BROWSER` (Chromium, Firefox, WebKit), `E4-VISUAL` (desktop, tablet, mobile screenshots inspected), and `E6-PROD`, with `E5-DEVICE` recorded separately, and formally approved for Batch 15B closure. |
+| **8. Verification method** | Design-gate review, `E1-SOURCE`, `E2-AUTO`, `E3-BROWSER`, `E4-VISUAL`, `E6-PROD` (with `E5-DEVICE` tracked separately). |
+| **9. Final disposition** | `Open; corrective workstream required before Batch 15B closure` |
+
 ## 10. Test-Contract Migration Notes (Batch 15B)
 
 No scientific or visual assertion was weakened. Every test update corresponds directly to retiring Hubble's 3D camera view and adopting the approved Option A 2D expanding-space architecture:
@@ -174,7 +186,55 @@ No scientific or visual assertion was weakened. Every test update corresponds di
     - `/hubble-law-2d.js`: HTTP `200`, `24,130 B`, SHA-256 `1d5553daf4ec0dab77aa9b82637a27a241958a81b8083441f68cf768deaf91d3` (exact byte-for-byte match).
     - `/hubble-law-3d.js`: HTTP `404` (confirmed retired from live production).
 
-## 13. Stage 15 Batch 15B Closure Status & Batch 15C Gate
+## 13. Batch 15B Corrective Redesign Workstream: Animated Expanding-Universe Model (`F15B-4`)
+
+During independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c5b3f78b5`), formal closure of Batch 15B was withheld. PR `#76` (`a2d5c0ff5c98c7012639473f8dc5744796d943aa`) remains merged on `main` and its technical, regression, and production verification remain valid, but its static scale-factor design does not deliver the user's intended animated, interactive pedagogical experience. This corrective redesign is part of Batch 15B (not a separate unrelated task), and Batch 15B remains open until it is implemented, independently reviewed, deployed, and verified.
+
+### Consolidated Corrective Design Specification
+1. **A. Central animation:**
+   - Show an observer and a population of galaxies distributed around them, with all galaxies visible simultaneously.
+   - Galaxies visibly recede from the observer as space expands, with more distant galaxies receding faster.
+   - The observer remains the reference point, and expansion is continuous and visibly animated rather than a static illustration.
+2. **B. Light propagation and cosmological redshift:**
+   - Each galaxy emits a visible light wave towards the observer travelling through the intervening expanding space.
+   - Increase the distance between successive wave crests as the light propagates so wavelength stretching is visible during the journey, not merely via separate before-and-after diagrams.
+   - Display emitted and received wavelengths and frequencies, and make clear that local light speed remains `c` (the light is not slowing down).
+3. **C. Fixed present-day Hubble constant:**
+   - Use a fixed present-day Hubble constant `H0` with no slider to vary `H0`.
+   - Keep the present-day Hubble relationship `v0 = H0 * d0` as the quantitative reference.
+   - Do not imply that the Hubble parameter `H(t)` remains constant throughout cosmic history, and distinguish present-day reference measurements from quantities changing during the animation.
+4. **D. Galaxy selection:**
+   - Display all galaxies simultaneously in the default state, with unselected galaxies semi-transparent and visually subdued.
+   - Allow clicking or tapping any galaxy to make it fully opaque and visually prominent while highlighting its emitted light wave and propagation towards the observer, keeping all other galaxies visible but subdued.
+   - Allow selection to transfer directly to another galaxy, provide a clear way to return to the unselected overview, and preserve the selected galaxy's highlight while the animation runs.
+5. **E. Selected-galaxy measurement panel:**
+   - Display all eight quantities for the selected galaxy using a known reference spectral line so frequency and wavelength shifts are physically meaningful:
+     - Present-day distance (`d0`)
+     - Present-day recession velocity (`v0`)
+     - Emitted frequency (`f_emit`)
+     - Observed frequency (`f_obs`)
+     - Frequency shift (`Delta f`)
+     - Redshift (`z`)
+     - Emitted wavelength (`lambda_emit`)
+     - Observed wavelength (`lambda_obs`)
+   - Make the redshift relationship `z = (f_emit / f_obs) - 1` available to students.
+6. **F. Animation controls:**
+   - Provide Play, Pause, Reset, individual galaxy selection, show/hide light-wave propagation, follow an individual light signal, and inspection of the selected galaxy's measurements.
+7. **G. Scientific and pedagogical requirements:**
+   - Keep galaxies at fixed comoving positions while their proper distances increase, distinguishing changing proper distance from fixed comoving separation.
+   - Make the distance-recession velocity relationship clear, show wavelength stretching as a consequence of expansion during photon propagation, avoid suggesting galaxies move through stationary space, and avoid confusing cosmological redshift with ordinary Doppler motion.
+   - Design the animation for prediction, comparison, and investigation rather than passive observation.
+8. **H. Technical and verification requirements:**
+   - Review the existing implementation and model contracts before designing the replacement, and preserve unrelated laboratory functionality and shared architecture.
+   - Keep animation event-driven / bounded and avoid unnecessary idle rendering when paused.
+   - Independently verify scientific correctness, pedagogical effectiveness, and technical reliability across Chromium, Firefox, and WebKit.
+   - Capture and directly inspect desktop, tablet, and mobile screenshots; add model and browser assertions for galaxy selection, recession velocities, wave propagation, and frequency shifts; record physical-device testing (`E5-DEVICE`) separately from browser emulation (`E3-BROWSER`).
+
+## 14. Stage 15 Batch 15B Status & Batch 15C Gate
 - **Batch 15A status:** Formally closed (`b93c9a92` / PR `#74`, closure PR `#75` `4f17dc34`).
-- **Batch 15B status:** Implemented, squash-merged, and production-verified via PR `#76` (`a2d5c0ff5c98c7012639473f8dc5744796d943aa`), awaiting formal closure review and merge authorisation via this docs-only closure PR.
+- **Batch 15B status:** **Open (Corrective Redesign Required).**
+  - **Original implementation:** PR `#76` remains merged and production-verified on `main` at `a2d5c0ff5c98c7012639473f8dc5744796d943aa`.
+  - **New finding (`F15B-4`):** The static scale-factor implementation does not meet the user's intended animated, interactive pedagogical experience.
+  - **Corrective workstream:** Animated expanding-universe Hubble model specified in Section 13.
+  - **Closure condition:** Batch 15B remains open until the corrective redesign is independently reviewed, implemented, deployed, verified, and formally approved for closure.
 - **Batch 15C-15I & Stage 12 gate:** Batches 15C through 15I and deferred Stage 12 remain strictly gated and unauthorised until Batch 15B is formally closed and Batch 15C is explicitly authorised.
