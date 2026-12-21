@@ -691,6 +691,9 @@ try {
     }
     const tEl = document.querySelector('#spaceViz [data-hl-target]');
     const tCircle = tEl?.querySelector('circle');
+    const tArrowLines = [...(tEl?.querySelectorAll('[data-hl-target-arrow] line') || [])];
+    const tArrowLine = tArrowLines[tArrowLines.length - 1];
+    const tRay = tEl?.querySelector('[data-hl-target-ray]');
     const spaceRect = document.getElementById('spaceViz').getBoundingClientRect();
     const graphRect = document.getElementById('graphViz').getBoundingClientRect();
     return {
@@ -704,7 +707,20 @@ try {
       velScale: Number(root?.getAttribute('data-hl-vel-scale')),
       galaxies,
       vels,
-      target: tCircle ? { cx: Number(tCircle.getAttribute('cx')), cy: Number(tCircle.getAttribute('cy')), d0: Number(tEl.getAttribute('data-hl-target-d0')), dProper: Number(tEl.getAttribute('data-hl-target-d-proper')) } : null,
+      target: tCircle ? {
+        cx: Number(tCircle.getAttribute('cx')),
+        cy: Number(tCircle.getAttribute('cy')),
+        comoving: tEl.getAttribute('data-hl-target-comoving'),
+        observer: tEl.getAttribute('data-hl-target-observer'),
+        d0: Number(tEl.getAttribute('data-hl-target-d0')),
+        dProper: Number(tEl.getAttribute('data-hl-target-d-proper')),
+        v0: Number(tEl.getAttribute('data-hl-target-v0')),
+        z: Number(tEl.getAttribute('data-hl-target-z')),
+        ha: Number(tEl.getAttribute('data-hl-target-ha')),
+        velPx: Number(tEl.getAttribute('data-hl-target-vel-px')),
+        ray: tRay ? { x1: Number(tRay.getAttribute('x1')), y1: Number(tRay.getAttribute('y1')), x2: Number(tRay.getAttribute('x2')), y2: Number(tRay.getAttribute('y2')) } : null,
+        arrow: tArrowLine ? { x1: Number(tArrowLine.getAttribute('x1')), y1: Number(tArrowLine.getAttribute('y1')), x2: Number(tArrowLine.getAttribute('x2')), y2: Number(tArrowLine.getAttribute('y2')) } : null
+      } : null,
       spaceAboveGraph: spaceRect.bottom <= graphRect.top + 2,
       result: document.getElementById('result').textContent
     };
@@ -733,13 +749,30 @@ try {
     await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-default-1440.png', fullPage: true, animations: 'disabled' });
   }
 
-  /* Switch to Observer B: fixed comoving coordinates, identical H0, uniform vector scale, radial outward from B */
+  /* Switch to Observer B: fixed comoving coordinates, identical H0, target updates relative to Obs B (F15B-1) */
   await hlPage.locator('#obsB').click();
   const hlB = await readHubbleSvg();
   assert.equal(hlB.observer, 'B', 'Observer switch must activate Observer B');
   assert.ok(Math.abs(hlB.recoveredH - 70) < 1e-6, `Frame B must recover identical H0=70, got ${hlB.recoveredH}`);
-  assert.equal(hlB.result, hlA.result, 'Switching Observer A -> B must not change #result');
-  assert.deepEqual(hlB.target, hlA.target, 'Switching Observer A -> B must not move target');
+  assert.equal(hlB.target.comoving, hlA.target.comoving, 'Target comoving position must stay fixed when switching Observer A -> B');
+  assert.ok(Math.abs(hlB.target.cx - hlA.target.cx) < 0.05 && Math.abs(hlB.target.cy - hlA.target.cy) < 0.05, 'Target screen position must NOT move when switching observers');
+  const expB_d0 = Math.hypot(100 - 80, 0 - 64);
+  const expB_v0 = 70 * expB_d0;
+  const expB_z = expB_v0 / 299792.458;
+  const expB_ha = 656.47 * (1 + expB_z);
+  assert.ok(Math.abs(hlB.target.d0 - expB_d0) < 1e-2, `Target relative d0 in Frame B must equal ${expB_d0.toFixed(2)}, got ${hlB.target.d0}`);
+  assert.ok(Math.abs(hlB.target.v0 - expB_v0) < 0.5, `Target relative v0 in Frame B must equal ${expB_v0.toFixed(1)}, got ${hlB.target.v0}`);
+  assert.ok(Math.abs(hlB.target.z - expB_z) < 1e-4, `Target relative z in Frame B must equal ${expB_z.toFixed(5)}, got ${hlB.target.z}`);
+  assert.ok(Math.abs(hlB.target.ha - expB_ha) < 0.05, `Target relative H-alpha in Frame B must equal ${expB_ha.toFixed(2)}, got ${hlB.target.ha}`);
+  assert.notEqual(hlB.result, hlA.result, 'Switching Observer A -> B must update #result to Observer B target values');
+  assert.match(hlB.result, /Observer B/, '#result must explicitly identify Observer B');
+  /* Target ray must originate at Observer B and target velocity arrow must point radially away from B at exact uniform scale */
+  assert.ok(Math.abs(hlB.target.ray.x1 - hlB.galaxies.B.cx) < 0.2 && Math.abs(hlB.target.ray.y1 - hlB.galaxies.B.cy) < 0.2, 'Target dashed ray must originate from active Observer B');
+  const tRx = hlB.target.cx - hlB.galaxies.B.cx, tRy = hlB.target.cy - hlB.galaxies.B.cy;
+  const tVx = hlB.target.arrow.x2 - hlB.target.arrow.x1, tVy = hlB.target.arrow.y2 - hlB.target.arrow.y1;
+  const tCos = (tRx * tVx + tRy * tVy) / (Math.hypot(tRx, tRy) * Math.hypot(tVx, tVy));
+  assert.ok(tCos > 0.995, `Target velocity arrow in Frame B must point radially away from B (cos=${tCos.toFixed(4)})`);
+  assert.ok(Math.abs(Math.hypot(tVx, tVy) - hlB.target.v0 * hlB.velScale) < 0.35, 'Target velocity arrow in Frame B must follow exact uniform scale');
   assert.equal(hlB.vels.B, undefined, 'Active observer B must have zero velocity arrow');
   assert.ok(hlB.vels.A && hlB.vels.A.speed > 0, 'Galaxy A must recede from Observer B in Frame B');
   for (const id of Object.keys(hlA.galaxies)) {
@@ -781,18 +814,51 @@ try {
   assert.equal(await hlPage.locator('[data-hubble-fit]').count(), 1, 'OLS fit line must render once');
   const fitBefore = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
   assert.ok(Math.abs(fitBefore - 70) < 1e-6, `Present-day OLS fit must recover 70, got ${fitBefore}`);
+  const haObsA = Number(await hlPage.locator('[data-ha-obs]').getAttribute('data-ha-nm'));
   const pointsBefore = await hlPage.evaluate(() => points.map(pt => [...pt]));
 
-  /* Change scale factor a -> 1.40: proper distance & illustrative photon stretch scale, while comoving coordinates, graph points & OLS fit stay invariant */
+  /* Verify per-observer measurement separation + H-alpha strip update + identical H0 recovery in Observer B */
+  await hlPage.locator('#obsB').click();
+  assert.equal(await hlPage.evaluate(() => points.length), 0, 'Switching to Observer B must NOT silently mix Observer A graph points');
+  const haObsB = Number(await hlPage.locator('[data-ha-obs]').getAttribute('data-ha-nm'));
+  assert.ok(Math.abs(haObsB - haObsA) > 1.0, `H-alpha spectrum strip must update when switching Observer A (${haObsA}) -> B (${haObsB})`);
+  for (const dVal of [50, 150, 250]) {
+    await hlPage.locator('#d').evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, dVal);
+    await hlPage.locator('#measure').click();
+  }
+  const fitObsB = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
+  assert.ok(Math.abs(fitObsB - 70) < 1e-6, `Observer B independent OLS fit must recover identical H0=70, got ${fitObsB}`);
+  await hlPage.locator('#obsA').click();
+  assert.deepEqual(await hlPage.evaluate(() => points.map(pt => [...pt])), pointsBefore, 'Switching back to Observer A must preserve Observer A measurements');
+  checks += 5;
+
+  /* F15B-2 upper-boundary regression check: H=90, d=300, a=1.40 -> exact 108.0 px unclipped target velocity arrow */
+  await hlPage.locator('#H').evaluate(el => { el.value = '90'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await hlPage.locator('#d').evaluate(el => { el.value = '300'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await hlPage.locator('#scaleA').evaluate(el => { el.value = '1.40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  const hlBound = await readHubbleSvg();
+  const boundLen = Math.hypot(hlBound.target.arrow.x2 - hlBound.target.arrow.x1, hlBound.target.arrow.y2 - hlBound.target.arrow.y1);
+  assert.ok(Math.abs(boundLen - 27000 * hlBound.velScale) < 0.35, `Upper-boundary target arrow (H=90, d=300, a=1.40) must preserve exact uniform scale 108.0 px, got ${boundLen.toFixed(2)} px`);
+  assert.ok(hlBound.target.arrow.x2 <= 1020, `Upper-boundary target arrow tip x2=${hlBound.target.arrow.x2} must remain inside #spaceViz bounds`);
+  checks += 2;
+
+  /* Restore H=70, re-measure 50/100/200 at a=1.00, then expand a -> 1.40 and confirm graph points & OLS fit stay invariant */
+  await hlPage.locator('#H').evaluate(el => { el.value = '70'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await hlPage.locator('#scaleA').evaluate(el => { el.value = '1.00'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  for (const dVal of [50, 100, 200]) {
+    await hlPage.locator('#d').evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, dVal);
+    await hlPage.locator('#measure').click();
+  }
+  const pointsAt70 = await hlPage.evaluate(() => points.map(pt => [...pt]));
   await hlPage.locator('#d').evaluate(el => { el.value = '300'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await hlPage.locator('#scaleA').evaluate(el => { el.value = '1.40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   const hlExp = await readHubbleSvg();
   assert.ok(Math.abs(hlExp.dProper - 420) < 1e-3, `Proper distance at chi=300, a=1.40 must be 420 Mpc, got ${hlExp.dProper}`);
   assert.ok(Math.abs(hlExp.photonRatio - 2.0) < 1e-3, `Illustrative photon stretch at a=1.40 (a_emit=0.70) must be 2.0x, got ${hlExp.photonRatio}`);
   assert.ok(hlExp.target.cx > 20 && hlExp.target.cx < 1020, 'Target at d=300, a=1.40 must stay inside #spaceViz bounds');
-  assert.deepEqual(await hlPage.evaluate(() => points.map(pt => [...pt])), pointsBefore, 'Changing scale factor a must NOT move existing present-day graph points');
+  assert.deepEqual(await hlPage.evaluate(() => points.map(pt => [...pt])), pointsAt70, 'Changing scale factor a must NOT move existing present-day graph points');
   const fitAfter = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
-  assert.ok(Math.abs(fitAfter - fitBefore) < 1e-9, 'Changing scale factor a must NOT alter fitted present-day OLS slope');
+  assert.ok(Math.abs(fitAfter - 70) < 1e-9, 'Changing scale factor a must NOT alter fitted present-day OLS slope');
   checks += 10;
 
   if (SAVE_SHOTS) {

@@ -61,7 +61,7 @@
       <input id="H" type="range" min="50" max="90" step="1" value="70" data-unit="km/s/Mpc">
     </div>
     <div class="hl-slider-group">
-      <label for="d">Comoving / present-day distance χ (= d₀) <output id="do"></output></label>
+      <label for="d">Target comoving position χ_A <output id="do"></output></label>
       <input id="d" type="range" min="10" max="300" step="5" value="100" data-unit="Mpc">
     </div>
     <div class="hl-slider-group">
@@ -77,17 +77,17 @@
   <p class="result" id="result"></p>
 </div>
 <div class="hl-graph-panel">
-  <p class="lab-heading">LIVE PRESENT-DAY HUBBLE GRAPH (v₀ = H₀ d₀)</p>
+  <p class="lab-heading" id="graphHeading">LIVE PRESENT-DAY HUBBLE GRAPH (v₀ = H₀ d₀ · Observer A)</p>
   <svg id="graphViz" viewBox="0 0 920 330" role="img" aria-label="Present-day Hubble graph of recession velocity versus galaxy distance"><g id="labScene"></g></svg>
 </div>
-</div><p class="challenge">Challenge: Set H₀ to 70 km/s/Mpc and measure present-day galaxies at 50, 100 and 200 Mpc. Enable the fitted slope to verify that the present-day line recovers H₀ = 70 km/s/Mpc. Switch between Observer A and Observer B to confirm there is no special spatial centre. Finally, vary the scale factor a while keeping χ fixed at 100 Mpc: compare fixed comoving separation χ against changing proper distance d(a) = a·χ and the illustrative photon wavelength stretch, and notice that existing present-day graph points do not move.</p><details class="science-explanation">
+</div><p class="challenge">Challenge: Set H₀ to 70 km/s/Mpc and measure present-day galaxies at χ_A = 50, 100 and 200 Mpc in Observer A. Enable the fitted slope to verify that the line recovers H₀ = 70 km/s/Mpc. Switch to Observer B: notice the target stays at its fixed comoving coordinate while its relative distance, recession speed and Hα shift update to Observer B, and measuring galaxies in Observer B independently recovers the same H₀ = 70 km/s/Mpc (confirming there is no special spatial centre). Finally, vary the scale factor a: compare fixed comoving coordinates against changing proper distance d(a) = a·d₀ and the illustrative photon wavelength stretch, and notice that existing present-day graph points do not move.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
 <p>In the <strong>nearby-universe (low-redshift) linear approximation</strong>, the present-day recession speed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mn>0</mn></msub></math> associated with cosmic expansion is proportional to present-day distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub></mrow></math></p>
 <p>With present-day distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math> in megaparsecs (Mpc) and the Hubble constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math> in km/s/Mpc, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mn>0</mn></msub></math> is in km/s. For small redshifts (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≪</mo><mn>1</mn></mrow></math>, here up to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><mn>0.09</mn></mrow></math>), redshift follows the low-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> approximation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><msub><mi>v</mi><mn>0</mn></msub><mo>/</mo><mi>c</mi></mrow></math>. The observed hydrogen Hα wavelength shifts from its vacuum rest value <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>rest</mtext></msub><mo>=</mo><mn>656.47</mn><mtext> nm</mtext></mrow></math> (matching the Atomic Spectra lab) to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>obs</mtext></msub><mo>=</mo><msub><mi>λ</mi><mtext>rest</mtext></msub><mo>(</mo><mn>1</mn><mo>+</mo><mi>z</mi><mo>)</mo></mrow></math>.</p>
-<p><strong>Four distinct cosmological quantities:</strong> (1) <strong>Comoving separation</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>χ</mi></math> is the coordinate distance on the expanding grid; galaxies without local motion keep fixed comoving coordinates, and with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>(</mo><msub><mi>t</mi><mn>0</mn></msub><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math> today, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><msub><mi>d</mi><mn>0</mn></msub></mrow></math>. (2) <strong>Proper distance</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><mi>a</mi><mi>χ</mi></mrow></math> is the physical separation at cosmic scale factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>, which grows as the grid expands. (3) <strong>Recession speed</strong> is the rate at which proper distance increases due to expanding space: in general <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo><mi>d</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>, where the Hubble parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> itself evolves with cosmic time. This lab therefore keeps the Hubble graph strictly on present-day measurements (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub></mrow></math>) rather than assuming a constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math> at arbitrary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>. (4) <strong>Photon wavelength stretching</strong> obeys <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>obs</mtext></msub><mo>/</mo><msub><mi>λ</mi><mtext>emit</mtext></msub><mo>=</mo><msub><mi>a</mi><mtext>obs</mtext></msub><mo>/</mo><msub><mi>a</mi><mtext>emit</mtext></msub><mo>=</mo><mn>1</mn><mo>+</mo><mi>z</mi></mrow></math> as light travels through expanding space. The photon band inside the dark-space panel illustrates this scaling from an illustrative emission scale factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mtext>emit</mtext></msub><mo>=</mo><mn>0.70</mn></mrow></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>, separately from the much smaller low-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> Hα shift of the selected 10 to 300 Mpc galaxy.</p>
-<p><strong>No special central observer and invariant local speed of light:</strong> In a homogeneous, isotropic expanding universe, every galaxy sees the same Hubble law. Switching between Observer A and Observer B keeps every galaxy at its fixed comoving coordinate and transforms the present-day velocity field according to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>(</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>B</mi></msub><mo>)</mo></mrow></math>, recovering the exact same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math>. The local speed of light <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> is invariant for every observer; recession speed is not a local velocity through space, so it does not contradict special relativity. Real nearby galaxies also have small local peculiar velocities from gravitational attraction to nearby structures, which add scatter to observational Hubble plots; at large redshifts, relating distance, redshift and expansion history requires a full cosmological model.</p>
+<p><strong>Four distinct cosmological quantities:</strong> (1) <strong>Comoving separation</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>χ</mi></math> is the coordinate distance on the expanding grid; galaxies without local motion keep fixed comoving coordinates, and with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>(</mo><msub><mi>t</mi><mn>0</mn></msub><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math> today, the relative comoving separation from the active observer equals the present-day distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math>. (2) <strong>Proper distance</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><mi>a</mi><msub><mi>d</mi><mn>0</mn></msub></mrow></math> is the physical separation at cosmic scale factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>, which grows as the grid expands. (3) <strong>Recession speed</strong> is the rate at which proper distance increases due to expanding space: in general <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo><mi>d</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>, where the Hubble parameter <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> itself evolves with cosmic time. This lab therefore keeps the Hubble graph strictly on present-day measurements (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub></mrow></math>) rather than assuming a constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math> at arbitrary <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>. (4) <strong>Photon wavelength stretching</strong> obeys <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mtext>obs</mtext></msub><mo>/</mo><msub><mi>λ</mi><mtext>emit</mtext></msub><mo>=</mo><msub><mi>a</mi><mtext>obs</mtext></msub><mo>/</mo><msub><mi>a</mi><mtext>emit</mtext></msub><mo>=</mo><mn>1</mn><mo>+</mo><mi>z</mi></mrow></math> as light travels through expanding space. The photon band inside the dark-space panel illustrates this scaling from an illustrative emission scale factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mtext>emit</mtext></msub><mo>=</mo><mn>0.70</mn></mrow></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math>, separately from the much smaller low-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> Hα shift of the selected nearby target galaxy.</p>
+<p><strong>No special central observer and invariant local speed of light:</strong> In a homogeneous, isotropic expanding universe, every galaxy sees the same Hubble law. Switching between Observer A and Observer B keeps every galaxy (including the selected target) at its fixed comoving coordinate and transforms the present-day velocity field according to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>B</mi></mrow></msub><mo>=</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>i</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mover><mi>v</mi><mo>→</mo></mover><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>(</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>i</mi></msub><mo>−</mo><msub><mover><mi>r</mi><mo>→</mo></mover><mi>B</mi></msub><mo>)</mo></mrow></math>. Recorded graph measurements are kept separately for Observer A and Observer B so frames are never mixed, and both frames recover the exact same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>0</mn></msub></math>. The local speed of light <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> is invariant for every observer; recession speed is not a local velocity through space, so it does not contradict special relativity. Real nearby galaxies also have small local peculiar velocities from gravitational attraction to nearby structures, which add scatter to observational Hubble plots; at large redshifts, relating distance, redshift and expansion history requires a full cosmological model.</p>
   </div>
 </details></section>
 <nav class="related-labs" aria-labelledby="related-labs-heading">
@@ -103,7 +103,8 @@ const {el,dot,graph}=window.OSCSvg.create(NS,()=>$('labScene'));
 const result=window.OSCUtils.setResult;
 const M=window.OSCModels,H2D=window.OSCHubble2D;
 let observerId='A';
-let points=[];
+const framePoints={A:[],B:[]};
+let points=framePoints.A;
 const fmt=x=>scientificDisplay(x,3);
 
 function updateScaleLabel(){
@@ -123,67 +124,68 @@ document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input'
 function syncUi(){
   $('obsA').setAttribute('aria-pressed',String(observerId==='A'));
   $('obsB').setAttribute('aria-pressed',String(observerId==='B'));
+  const gh=$('graphHeading');
+  if(gh)gh.textContent='LIVE PRESENT-DAY HUBBLE GRAPH (v₀ = H₀ d₀ · Observer '+observerId+')';
 }
 
 function draw(){
   const H=n('H'),d=n('d'),a=n('scaleA');
-  const mv=M.hubbleValues(H,d,0);
-  const v=mv.v,z=mv.z,l=mv.lambda;
-  const dProper=H2D.properDistance(d,a);
+  const targ=H2D.targetRelative(H,d,observerId,a);
+  const d0=targ.d0,v=targ.speed0,z=targ.z0,l=targ.lambda,dProper=targ.dProper;
   const stretch=H2D.illustrativePhotonStretch(a);
   const showCue=Boolean($('showRedshiftCue')&&$('showRedshiftCue').checked);
 
   /* 1. Large dark 2D expanding-space view */
   H2D.render(spaceSvg,{
-    H,d,v,z,lambda:l,a,
+    H,d,a,
     observerId,
     showVelField:Boolean($('showVelField')&&$('showVelField').checked)
   });
 
-  /* 2. Full-width live present-day Hubble graph (fixed 0-300 Mpc, 0-30,000 km/s domain) */
+  /* 2. Full-width live present-day Hubble graph (fixed 0-300 Mpc, 0-30,000 km/s domain, per-observer points) */
   const gx=96,gy=28,gw=774,gh=236;
   const X=val=>gx+gw*val/300,Y=val=>gy+gh-gh*val/30000;
   graphSvg.setAttribute('viewBox',showCue?'0 0 920 400':'0 0 920 330');
-  graph(gx,gy,gw,gh,0,300,0,30000,'Present-day distance d₀ (Mpc)','Present-day recession speed v₀ (km/s)',[[x=>H*x,'#94b3ae']],val=>String(val));
+  graph(gx,gy,gw,gh,0,300,0,30000,'Present-day distance d₀ from Obs '+observerId+' (Mpc)','Present-day recession speed v₀ (km/s)',[[x=>H*x,'#94b3ae']],val=>String(val));
   for(const [di,vi] of points)dot(X(di),Y(vi),4.8,'#147d78');
-  dot(X(d),Y(v),6,'#d18a27');
+  dot(X(d0),Y(v),6,'#d18a27');
 
   if(showCue){
-    /* Ordinary least-squares through-origin fit on present-day measurements */
+    /* Ordinary least-squares through-origin fit on present-day measurements in the active observer frame */
     if(points.length>=2){
       const hFit=M.hubbleOlsSlope(points);
       const dEnd=hFit>0?Math.min(300,30000/hFit):300;
       const vEnd=Math.max(0,Math.min(30000,hFit*dEnd));
       el('line',{x1:X(0),y1:Y(0),x2:X(dEnd),y2:Y(vEnd),stroke:'#b56b25','stroke-width':2.6,'stroke-dasharray':'6 4','data-hubble-fit':hFit.toFixed(6)});
-      el('text',{x:gx+12,y:gy+22,'font-size':13,'font-weight':700,fill:'#9a4b12'},'Fitted present-day slope H₀ = '+fmt(hFit)+' km/s/Mpc (model: '+H+' km/s/Mpc)');
+      el('text',{x:gx+12,y:gy+22,'font-size':13,'font-weight':700,fill:'#9a4b12'},'Fitted present-day slope (Obs '+observerId+'): H₀ = '+fmt(hFit)+' km/s/Mpc (model: '+H+' km/s/Mpc)');
     }else{
-      el('text',{x:gx+12,y:gy+22,'font-size':13,fill:'#456269'},'Measure 2+ galaxies to fit through-origin present-day slope H₀');
+      el('text',{x:gx+12,y:gy+22,'font-size':13,fill:'#456269'},'Measure 2+ galaxies in Observer '+observerId+' to fit through-origin present-day slope H₀');
     }
-    /* Fixed 640 to 740 nm H-alpha spectrum strip for the selected nearby galaxy */
+    /* Fixed 640 to 740 nm H-alpha spectrum strip for the selected nearby target in the active observer frame */
     const sx=gx,sy=352,sw=gw,sh=28,lMin=640,lMax=740;
     const xLam=lam=>sx+sw*(lam-lMin)/(lMax-lMin);
     el('rect',{x:sx,y:sy,width:sw,height:sh,rx:5,fill:'#0f172a',stroke:'#245b60','stroke-width':1.2});
     const xRest=xLam(656.47),xObs=xLam(Math.min(lMax,Math.max(lMin,l)));
     el('line',{x1:xRest,y1:sy+2,x2:xRest,y2:sy+sh-2,stroke:'#8fd3ce','stroke-width':2.2,'stroke-dasharray':'3 2','data-ha-rest':xRest.toFixed(3)});
     el('line',{x1:xObs,y1:sy+2,x2:xObs,y2:sy+sh-2,stroke:'#f08242','stroke-width':3.2,'data-ha-obs':xObs.toFixed(3),'data-ha-nm':l.toFixed(4)});
-    el('text',{x:sx,y:sy-8,'font-size':12.5,'font-weight':600,fill:'#173b40'},'Selected galaxy Hα shift (640 to 740 nm): 656.47 nm rest (dashed) -> '+fmt(l)+' nm (low-z approx: z ≈ '+fmt(z)+')');
+    el('text',{x:sx,y:sy-8,'font-size':12.5,'font-weight':600,fill:'#173b40'},'Selected target Hα shift in Obs '+observerId+' (640 to 740 nm): 656.47 nm rest (dashed) -> '+fmt(l)+' nm (low-z approx: z ≈ '+fmt(z)+')');
   }
 
   syncUi();
   result(
-    'Predicted velocity: '+fmt(v)+' km/s (present-day) · Redshift: '+fmt(z)+' · Predicted Hα: '+fmt(l)+' nm · Proper distance d(a): '+fmt(dProper)+' Mpc (χ = '+d+' Mpc, a = '+a.toFixed(2)+') · Illustrative photon stretch: '+stretch.ratio.toFixed(2)+'× · Recorded galaxies: '+points.length
-    +(points.length?' · Last measurement: '+fmt(points.at(-1)[1])+' km/s at '+points.at(-1)[0]+' Mpc · Measured Hα: '+fmt(656.47*(1+points.at(-1)[1]/299792.458))+' nm':'')
+    'Observer '+observerId+' · Predicted velocity: '+fmt(v)+' km/s (present-day) · Redshift: '+fmt(z)+' · Predicted Hα: '+fmt(l)+' nm · Relative d₀: '+fmt(d0)+' Mpc · Proper d(a): '+fmt(dProper)+' Mpc (a = '+a.toFixed(2)+') · Illustrative photon stretch: '+stretch.ratio.toFixed(2)+'× · Recorded (Obs '+observerId+'): '+points.length
+    +(points.length?' · Last measurement: '+fmt(points.at(-1)[1])+' km/s at '+fmt(points.at(-1)[0])+' Mpc · Measured Hα: '+fmt(656.47*(1+points.at(-1)[1]/299792.458))+' nm':'')
   );
 }
 
 $('measure').onclick=()=>{
-  const mv=M.hubbleValues(n('H'),n('d'),0);
-  points.push([mv.d,mv.v]);
+  const targ=H2D.targetRelative(n('H'),n('d'),observerId,n('scaleA'));
+  points.push([targ.d0,targ.speed0]);
   update();
 };
-$('reset').onclick=()=>{points=[];update()};
-$('H').addEventListener('input',()=>{points=[];update()});
-$('obsA').onclick=()=>{observerId='A';update()};
-$('obsB').onclick=()=>{observerId='B';update()};
+$('reset').onclick=()=>{framePoints[observerId]=[];points=framePoints[observerId];update()};
+$('H').addEventListener('input',()=>{framePoints.A=[];framePoints.B=[];points=framePoints[observerId];update()});
+$('obsA').onclick=()=>{observerId='A';points=framePoints.A;update()};
+$('obsB').onclick=()=>{observerId='B';points=framePoints.B;update()};
 update();
 </script><script src="lab-common.js" defer></script></html>

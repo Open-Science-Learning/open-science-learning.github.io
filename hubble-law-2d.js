@@ -9,17 +9,17 @@ const SCALE_MIN=0.70;
 const SCALE_MAX=1.40;
 const SCALE_EMIT=0.70;
 const GRID_STEP_MPC=50;
-const MPC_TO_PX=1.24;
+const MPC_TO_PX=1.15;
 const VEL_PX_PER_KMS=0.0040;
-const ORIGIN_X=420;
-const ORIGIN_Y=252;
+const ORIGIN_X=400;
+const ORIGIN_Y=230;
 
 /* Fixed, deterministic 2D galaxy population in comoving Mpc inside [-145, +145] x [-105, +105].
-   Observer A sits at (0, 0); Observer B sits at off-centre (90, -48).
+   Observer A sits at (0, 0); Observer B sits off-centre at (80, 64).
    Comoving coordinates NEVER move when switching observers or changing scale factor a. */
 const GALAXIES=Object.freeze([
   {id:'A',label:'Obs A',comoving:Object.freeze([0,0])},
-  {id:'B',label:'Obs B',comoving:Object.freeze([-84,-56])},
+  {id:'B',label:'Obs B',comoving:Object.freeze([80,64])},
   {id:'G1',comoving:Object.freeze([-132,-76])},
   {id:'G2',comoving:Object.freeze([-118,62])},
   {id:'G3',comoving:Object.freeze([-104,-24])},
@@ -33,8 +33,8 @@ const GALAXIES=Object.freeze([
   {id:'G11',comoving:Object.freeze([28,-66])},
   {id:'G12',comoving:Object.freeze([48,46])},
   {id:'G13',comoving:Object.freeze([62,-92])},
-  {id:'G14',comoving:Object.freeze([76,84])},
-  {id:'G15',comoving:Object.freeze([108,52])},
+  {id:'G14',comoving:Object.freeze([118,84])},
+  {id:'G15',comoving:Object.freeze([108,38])},
   {id:'G16',comoving:Object.freeze([122,-84])},
   {id:'G17',comoving:Object.freeze([136,88])},
   {id:'G18',comoving:Object.freeze([140,-24])},
@@ -73,6 +73,38 @@ function olsSlope(pairs){
   let sdv=0,sdd=0;
   for(const [di,vi] of pairs){sdv+=di*vi;sdd+=di*di;}
   return sdd>0?sdv/sdd:0;
+}
+
+/* Observer-relative quantities for the selected target galaxy at fixed comoving coordinate (targetX, 0).
+   The target never moves in comoving space when switching observers; its relative separation,
+   recession velocity vector v = H0 * (r_T - r_O), low-z redshift, and H-alpha shift update to the active frame. */
+function targetRelative(H,targetX,observerId='A',a=1){
+  const obs=getGalaxy(observerId);
+  const [ox,oy]=obs.comoving;
+  const comoving=[targetX,0];
+  const proper=[a*targetX,0];
+  const observerProper=[a*ox,a*oy];
+  const dx=targetX-ox,dy=-oy;
+  const d0=Math.hypot(dx,dy);
+  const dProper=properDistance(d0,a);
+  const vel0=[H*dx,H*dy];
+  const mv=(typeof window!=='undefined'&&window.OSCModels&&window.OSCModels.hubbleValues)
+    ? window.OSCModels.hubbleValues(H,d0,0)
+    : {v:H*d0,z:(H*d0)/C_KMS,lambda:HA_REST_NM*(1+(H*d0)/C_KMS)};
+  return {
+    observerId:obs.id,
+    comoving,
+    proper,
+    observerComoving:obs.comoving,
+    observerProper,
+    dr0:[dx,dy],
+    d0,
+    dProper,
+    vel0,
+    speed0:mv.v,
+    z0:mv.z,
+    lambda:mv.lambda
+  };
 }
 
 /* Pure observer-frame transformation for present-day Hubble flow:
@@ -187,9 +219,9 @@ function toScreen(properXY){
 }
 
 function render(svg,state){
-  const {H,d,v,z,lambda,a=1,observerId='A',showVelField=true}=state;
+  const {H,d,a=1,observerId='A',showVelField=true}=state;
   const frame=observerFrame(H,observerId,a);
-  const dProper=properDistance(d,a);
+  const targ=targetRelative(H,d,observerId,a);
   const stretch=illustrativePhotonStretch(a,SCALE_EMIT);
 
   svg.setAttribute('viewBox','0 0 1040 500');
@@ -210,8 +242,9 @@ function render(svg,state){
     'data-hl-mode':'2d-expanding',
     'data-hl-observer':frame.observerId,
     'data-hl-h0':String(H),
-    'data-hl-d0':String(d),
-    'data-hl-d-proper':dProper.toFixed(3),
+    'data-hl-target-chi-a':String(d),
+    'data-hl-d0':targ.d0.toFixed(4),
+    'data-hl-d-proper':targ.dProper.toFixed(4),
     'data-hl-scale-a':a.toFixed(2),
     'data-hl-photon-ratio':stretch.ratio.toFixed(4),
     'data-hl-recovered-h':frame.recoveredH.toFixed(6),
@@ -306,21 +339,30 @@ function render(svg,state){
     }
   }
 
-  /* 3. Selected nearby target galaxy along +x from Home A (comoving chi = d, proper d(a) = a*d) */
-  const [homeX,homeY]=toScreen([0,0]);
-  const [targX,targY]=toScreen([dProper,0]);
-  const targVelPx=v*VEL_PX_PER_KMS;
+  /* 3. Selected nearby target galaxy at fixed comoving coordinate (d, 0), evaluated in the active observer frame */
+  const [obsX,obsY]=toScreen(targ.observerProper);
+  const [targX,targY]=toScreen(targ.proper);
+  const targVxPx=targ.vel0[0]*VEL_PX_PER_KMS;
+  const targVyPx=-targ.vel0[1]*VEL_PX_PER_KMS;
+  const targVelLenPx=Math.hypot(targVxPx,targVyPx);
   const tg=createEl(scene,'g',{
     'data-hl-target':'true',
-    'data-hl-target-d0':String(d),
-    'data-hl-target-d-proper':dProper.toFixed(3),
-    'data-hl-target-v0':v.toFixed(3)
+    'data-hl-target-observer':frame.observerId,
+    'data-hl-target-comoving':`${targ.comoving[0]},${targ.comoving[1]}`,
+    'data-hl-target-d0':targ.d0.toFixed(4),
+    'data-hl-target-d-proper':targ.dProper.toFixed(4),
+    'data-hl-target-v0':targ.speed0.toFixed(3),
+    'data-hl-target-z':targ.z0.toFixed(6),
+    'data-hl-target-ha':targ.lambda.toFixed(4),
+    'data-hl-target-vel-px':targVelLenPx.toFixed(3)
   });
   createEl(tg,'line',{
-    x1:fmt(homeX),y1:fmt(homeY),x2:fmt(targX),y2:fmt(targY),
-    stroke:'#f59e0b','stroke-width':2.1,'stroke-dasharray':'6 4'
+    x1:fmt(obsX),y1:fmt(obsY),x2:fmt(targX),y2:fmt(targY),
+    stroke:'#f59e0b','stroke-width':2.1,'stroke-dasharray':'6 4',
+    'data-hl-target-ray':'true'
   });
-  drawArrow2D(tg,targX,targY,Math.min(1018,targX+targVelPx),targY,{
+  const tagArrow=createEl(tg,'g',{'data-hl-target-arrow':'true'});
+  drawArrow2D(tagArrow,targX,targY,targX+targVxPx,targY+targVyPx,{
     color:'#fbbf24',width:2.8,head:8.5,halo:true
   });
   createEl(tg,'circle',{cx:fmt(targX),cy:fmt(targY),r:10,fill:'rgba(245,158,11,0.22)',stroke:'#fbbf24','stroke-width':2});
@@ -330,8 +372,8 @@ function render(svg,state){
     fill:'#f59e0b',stroke:'#fef3c7','stroke-width':1
   });
   labelQueue.push({
-    id:'target',cx:targX,cy:targY+26,
-    text:`Target: χ = ${d} Mpc · d(a) = ${fmtVal(dProper)} Mpc`,
+    id:'target',cx:targX,cy:targY+28,
+    text:`Target: d₀ = ${fmtVal(targ.d0)} Mpc · d(a) = ${fmtVal(targ.dProper)} Mpc`,
     fill:'#fde68a',border:'#d97706'
   });
 
@@ -343,15 +385,16 @@ function render(svg,state){
   const hudL=createEl(root,'g',{'data-hl-frame-hud':'true'});
   createEl(hudL,'rect',{x:16,y:12,width:376,height:52,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#334155','stroke-width':1.1});
   const frameTitle=frame.observerId==='A'?'Reference frame: Observer A (Home)':'Reference frame: Observer B (Shifted)';
+  const obsShort=frame.observerId==='A'?'Obs A':'Obs B';
   createEl(hudL,'text',{x:28,y:32,'font-size':12.5,'font-weight':700,fill:'#5eead4'},frameTitle);
   createEl(hudL,'text',{x:28,y:51,'font-size':11.5,fill:'#e2e8f0'},'Recovered present-day slope: H₀ = '+fmtVal(frame.recoveredH)+' km/s/Mpc (invariant)');
 
   const hudR=createEl(root,'g',{'data-hl-target-hud':'true'});
   createEl(hudR,'rect',{x:546,y:12,width:478,height:52,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#334155','stroke-width':1.1});
   createEl(hudR,'text',{x:558,y:32,'font-size':12,'font-weight':700,fill:'#fde68a'},
-    'Nearby target: χ = d₀ = '+d+' Mpc · Proper d(a) = '+fmtVal(dProper)+' Mpc (a = '+a.toFixed(2)+')');
+    'Target from '+obsShort+': d₀ = '+fmtVal(targ.d0)+' Mpc · d(a) = '+fmtVal(targ.dProper)+' Mpc (a = '+a.toFixed(2)+')');
   createEl(hudR,'text',{x:558,y:51,'font-size':11.5,fill:'#e2e8f0'},
-    'Present-day v₀ = '+fmtVal(v)+' km/s · Low-z approx: z ≈ '+fmtVal(z)+' · Hα = '+fmtVal(lambda)+' nm');
+    'Present-day v₀ = '+fmtVal(targ.speed0)+' km/s · Low-z approx: z ≈ '+fmtVal(targ.z0)+' · Hα = '+fmtVal(targ.lambda)+' nm');
 
   /* 5. Illustrative Expanding-Space Photon Wavelength Stretching Band (explicitly separate from nearby target z) */
   const phG=createEl(root,'g',{'data-hl-photon-demo':'true','data-hl-photon-ratio':stretch.ratio.toFixed(4)});
@@ -359,7 +402,7 @@ function render(svg,state){
   createEl(phG,'text',{x:28,y:413,'font-size':11.5,'font-weight':700,fill:'#93c5fd'},
     'Illustrative photon stretch (a_emit = '+SCALE_EMIT.toFixed(2)+' -> a = '+a.toFixed(2)+'): λ / λ_emit = '+stretch.ratio.toFixed(2)+'×');
   createEl(phG,'text',{x:28,y:433,'font-size':11,fill:'#cbd5e1'},
-    'Separate from selected nearby galaxy (z ≈ '+fmtVal(z)+'); local light speed c is invariant.');
+    'Separate from selected target in '+obsShort+' (z ≈ '+fmtVal(targ.z0)+'); local light speed c is invariant.');
 
   const waveX0=644,waveW=364,waveY=421,baseLamPx=26;
   const curLamPx=baseLamPx*stretch.ratio;
@@ -404,9 +447,13 @@ window.OSCHubble2D=Object.freeze({
   GRID_STEP_MPC,
   MPC_TO_PX,
   VEL_PX_PER_KMS,
+  ORIGIN_X,
+  ORIGIN_Y,
   properDistance,
   illustrativePhotonStretch,
+  targetRelative,
   observerFrame,
+  toScreen,
   render
 });
 })();
