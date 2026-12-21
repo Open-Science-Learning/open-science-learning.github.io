@@ -45,7 +45,7 @@
 @media(max-width:560px){main.tool-page{padding:12px 8px}.tool-page .tool{padding:14px 8px}.hl-stage{padding:4px}.hl-controls,.hl-panel,.hl-graph-panel{padding:10px}.hl-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hl-card{padding:8px 9px}.hl-card-v{font-size:14px}}</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Astrophysics</div><h1>Hubble’s law</h1><p>Watch galaxies recede from an observer as space expands, observe light waves stretch during propagation, and select individual galaxies to investigate their present-day velocities, frequencies and cosmological redshifts.</p><div class="hl-stack">
 <div class="hl-stage">
   <p class="lab-heading">ANIMATED EXPANDING UNIVERSE &amp; LIGHT-WAVE PROPAGATION</p>
-  <svg id="spaceViz" viewBox="0 0 1040 520" role="group" aria-label="Animated 2D expanding-universe view with a fixed central observer, twelve clickable receding galaxies, and in-flight stretching light waves."></svg>
+  <svg id="spaceViz" viewBox="0 0 1040 620" role="group" aria-label="Animated 2D expanding-universe view with a fixed central observer, twelve clickable receding galaxies, and in-flight stretching light waves."></svg>
 </div>
 <div class="hl-controls">
   <p class="lab-heading">ANIMATION &amp; INVESTIGATION CONTROLS</p>
@@ -78,7 +78,7 @@
   <p class="lab-heading">PRESENT-DAY HUBBLE REFERENCE GRAPH (v₀ = H₀ d₀ · H₀ = 70 km/s/Mpc FIXED)</p>
   <svg id="graphViz" viewBox="0 0 920 310" role="img" aria-label="Present-day Hubble graph of recession velocity versus distance for all twelve galaxies at fixed H0 equals 70 km/s/Mpc."><g id="labScene"></g></svg>
 </div>
-</div><p class="challenge">Challenge: Before clicking, predict which galaxy has the larger recession velocity and frequency shift: G1 (85 Mpc) or G12 (300 Mpc). Select G1 and launch Follow light signal, then select G12 and follow a signal from it. Compare how far the wave crests separate during transit, check that f_obs · λ_obs = c remains invariant, and verify z = (f_emit / f_obs) - 1 against the present-day Hubble graph.</p><details class="science-explanation">
+</div><p class="challenge">Challenge: Before clicking, predict which galaxy has the larger recession velocity and frequency shift: G1 (40 Mpc) or G12 (300 Mpc). Select G1 and launch Follow light signal, then select G12 and follow a signal from it. Compare how far the wave crests separate during transit, check that f_obs · λ_obs = c remains invariant, and verify z = (f_emit / f_obs) - 1 against the present-day Hubble graph.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
 <p><strong>Present-day Hubble law (low-redshift approximation):</strong> In the nearby universe, the present-day recession velocity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mn>0</mn></msub></math> of a galaxy is proportional to its present-day distance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math>, with fixed present-day Hubble constant <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>=</mo><mn>70</mn><mtext> km/s/Mpc</mtext></mrow></math>:</p>
@@ -88,7 +88,7 @@
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mtext>obs</mtext></msub><mo>=</mo><mfrac><msub><mi>f</mi><mtext>emit</mtext></msub><mrow><mn>1</mn><mo>+</mo><mi>z</mi></mrow></mfrac><mo>,</mo><mspace width="1em"></mspace><mi>z</mi><mo>=</mo><mfrac><msub><mi>f</mi><mtext>emit</mtext></msub><msub><mi>f</mi><mtext>obs</mtext></msub></mfrac><mo>−</mo><mn>1</mn></mrow></math></p>
 <p>Because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mtext>obs</mtext></msub><msub><mi>λ</mi><mtext>obs</mtext></msub><mo>=</mo><msub><mi>f</mi><mtext>emit</mtext></msub><msub><mi>λ</mi><mtext>emit</mtext></msub><mo>=</mo><mi>c</mi></mrow></math>, cosmological redshift lowers the observed frequency (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>f</mi><mo>=</mo><msub><mi>f</mi><mtext>obs</mtext></msub><mo>−</mo><msub><mi>f</mi><mtext>emit</mtext></msub><mo>&lt;</mo><mn>0</mn></mrow></math>) while local light speed remains strictly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math>. The light is not slowing down.</p>
 <p><strong>Comoving separation vs. proper distance, and expanding space vs. Doppler motion:</strong> Each galaxy stays at a fixed <em>comoving coordinate</em> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>χ</mi></math> on the expanding grid (equal to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>d</mi><mn>0</mn></msub></math> today at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow></math>), while its physical <em>proper distance</em> grows as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><mi>a</mi><msub><mi>d</mi><mn>0</mn></msub></mrow></math>. Galaxies are not flying through stationary space, and cosmological redshift is not an ordinary Doppler shift caused by motion through static space: instead, light waves stretch continuously as space expands while the light is in flight.</p>
-<p><strong>Distinction between the illustrative coasting animation and the present-day reference panel:</strong> The animation uses a monotonic illustrative coasting expansion (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>a</mi><mo>˙</mo></mover><mo>=</mo><mtext>const</mtext></mrow></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mover><mi>a</mi><mo>˙</mo></mover><mo>/</mo><mi>a</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> decreases as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math> grows; the Hubble parameter is not constant throughout cosmic history). In an exact coasting cosmology, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mtext>coasting</mtext></msub><mo>=</mo><mi>exp</mi><mo>(</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub><mo>/</mo><mi>c</mi><mo>)</mo><mo>−</mo><mn>1</mn></mrow></math>, which differs slightly from the panel’s linear low-redshift approximation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub><mo>/</mo><mi>c</mi></mrow></math>. In addition, the animated wave-crest separation is visually amplified so stretching is clear to the eye; the SVG distances, wave amplitudes and animation timing are not a scale model of physical space and time. The present-day Hubble graph below stays stationary during playback because it records present-day (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow></math>) reference values.</p>
+<p><strong>Distinction between the illustrative coasting animation and the present-day reference panel:</strong> The animation uses a monotonic illustrative coasting expansion (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>a</mi><mo>˙</mo></mover><mo>=</mo><mtext>const</mtext></mrow></math>, so <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mover><mi>a</mi><mo>˙</mo></mover><mo>/</mo><mi>a</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> decreases as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mi>a</mi></math> grows; the Hubble parameter is not constant throughout cosmic history). In an exact coasting cosmology, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mtext>coasting</mtext></msub><mo>=</mo><mi>exp</mi><mo>(</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub><mo>/</mo><mi>c</mi><mo>)</mo><mo>−</mo><mn>1</mn></mrow></math>, which differs slightly from the panel’s linear low-redshift approximation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≈</mo><msub><mi>H</mi><mn>0</mn></msub><msub><mi>d</mi><mn>0</mn></msub><mo>/</mo><mi>c</mi></mrow></math>. In addition, the animation uses an illustrative expansion rate larger than the real present-day universe (producing up to ~1.45× animated wave-crest stretch at 300 Mpc versus ~1.07× in the present-day reference panel) so wavelength stretching is clearly visible while strictly preserving invariant local wave speed c everywhere along the path; the SVG distances, wave amplitudes and animation timing are not a scale model of physical space and time. The present-day Hubble graph below stays stationary during playback because it records present-day (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow></math>) reference values.</p>
   </div>
 </details></section>
 <nav class="related-labs" aria-labelledby="related-labs-heading">
@@ -189,10 +189,11 @@ function updatePanel(a){
   let sigText='';
   if(signal&&H2D.getGalaxy(signal.galaxyId)){
     const sg=H2D.getGalaxy(signal.galaxyId);
-    const st=H2D.signalState(sg.d0,signal.launchT,simTime);
-    sigText=st.arrived
+    const st=H2D.signalState(sg.d0,signal.launchT,simTime,isCompactView());
+    const prefix=signal.restartedForSignal?'Restarted from a = 1.00 so signal completes transit · ':'';
+    sigText=prefix+(st.arrived
       ? `Tracked signal (${sg.id}): Arrived at Observer · Animation stretch ${st.physicalRatio.toFixed(2)}× (c invariant)`
-      : `Tracked signal (${sg.id}): ${Math.round(st.progress*100)}% to Observer · Animation stretch ${st.physicalRatio.toFixed(2)}× (c invariant)`;
+      : `Tracked signal (${sg.id}): ${Math.round(st.progress*100)}% to Observer · Animation stretch ${st.physicalRatio.toFixed(2)}× (c invariant)`);
   }
 
   const liveBar=$('animReadout');
@@ -282,11 +283,14 @@ $('reset').onclick=()=>{
 
 $('followSignal').onclick=()=>{
   if(!selectedId)selectedId='G6';
-  if(endpointReached||simTime>=H2D.DURATION_S-1e-9){
+  const sg=H2D.getGalaxy(selectedId);
+  let restartedForSignal=false;
+  if(endpointReached||simTime>=H2D.DURATION_S-1e-9||!H2D.canCompleteBeforeEndpoint(sg.d0,simTime)){
     simTime=0;
     endpointReached=false;
+    restartedForSignal=true;
   }
-  signal={galaxyId:selectedId,launchT:simTime};
+  signal={galaxyId:selectedId,launchT:simTime,restartedForSignal};
   playing=true;
   playback.sync();
   renderFrame();

@@ -258,7 +258,7 @@ assert.ok(H2D.hubbleRateAnim(16) < H2D.hubbleRateAnim(0), 'H_anim(t) must strict
 checks++;
 
 /* 9a. All 12 galaxies: velocities, low-z vs. exact coasting redshift, frequency/wavelength identities, and bounds */
-const expectedD0 = [85, 105, 125, 145, 175, 195, 215, 235, 255, 270, 285, 300];
+const expectedD0 = [40, 65, 90, 115, 140, 165, 190, 215, 240, 265, 285, 300];
 assert.deepEqual(Array.from(H2D.GALAXIES, g => g.d0), expectedD0, '12 galaxy present-day distances must match design specification');
 for (const g of H2D.GALAXIES) {
   near(Math.hypot(g.comoving[0], g.comoving[1]), g.d0, 1e-10, `Comoving radius equals d0 for ${g.id}`);
@@ -280,9 +280,9 @@ for (const g of H2D.GALAXIES) {
     near(m.cCheckKms, 299792.458, 1e-9, `Invariant local speed of light f_obs*lambda_obs = c for ${g.id}`);
     /* Bounds inside desktop and compact scenes through a = 1.55 */
     const [dx, dy] = H2D.toScreen(g.comoving, a, false);
-    assert.ok(dx > 20 && dx < 1020 && dy > 66 && dy < 454, `Desktop bounds for ${g.id} at a=${a}: (${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+    assert.ok(dx > 20 && dx < 1020 && dy > 66 && dy < 554, `Desktop bounds for ${g.id} at a=${a}: (${dx.toFixed(1)}, ${dy.toFixed(1)})`);
     const [mx, my] = H2D.toScreen(g.comoving, a, true);
-    assert.ok(mx > 12 && mx < 408 && my > 80 && my < 428, `Compact bounds for ${g.id} at a=${a}: (${mx.toFixed(1)}, ${my.toFixed(1)})`);
+    assert.ok(mx > 12 && mx < 408 && my > 80 && my < 488, `Compact bounds for ${g.id} at a=${a}: (${mx.toFixed(1)}, ${my.toFixed(1)})`);
     checks += 12;
   }
 }
@@ -302,9 +302,52 @@ for (const g of H2D.GALAXIES) {
     checks++;
   }
 }
-const nearEnd = H2D.waveCrestStretch(85, 0);
+const nearEnd = H2D.waveCrestStretch(40, 0);
 const farEnd = H2D.waveCrestStretch(300, 0);
 assert.ok(farEnd.physicalRatio > nearEnd.physicalRatio && farEnd.spacingPx > nearEnd.spacingPx, 'More distant galaxy must exhibit greater in-flight wave crest stretching');
+checks++;
+
+/* 9b-ii. Continuous wave phase: invariant local proper phase speed v_phase = omega/k === C_VIS everywhere (F15B-4-R1) */
+for (const isCompact of [false, true]) {
+  const baseLam = isCompact ? H2D.COMPACT_BASE_CREST_PX : H2D.BASE_CREST_PX;
+  const sc = isCompact ? H2D.COMPACT_SC.scale : H2D.DESKTOP_SC.scale;
+  const lam0Mpc = baseLam / sc;
+  const f0 = H2D.C_VIS_MPC_PER_S / lam0Mpc;
+  for (const g of [H2D.GALAXIES[0], H2D.GALAXIES[5], H2D.GALAXIES[11]]) {
+    for (const t of [0.5, 4.0, 8.0, 12.0, 15.5]) {
+      const a = H2D.scaleFactor(t);
+      const dt = 1e-4;
+      const dChi = 1e-3;
+      let prevLam = 0;
+      let prevFreq = Infinity;
+      for (const frac of [0.95, 0.75, 0.50, 0.25, 0.05]) {
+        const chi = g.d0 * frac;
+        const omega = -(H2D.wavePhase(g.d0, chi, t + dt, isCompact) - H2D.wavePhase(g.d0, chi, t - dt, isCompact)) / (2 * dt);
+        const kProper = -(1 / a) * (H2D.wavePhase(g.d0, chi + dChi, t, isCompact) - H2D.wavePhase(g.d0, chi - dChi, t, isCompact)) / (2 * dChi);
+        const vPhase = omega / kProper;
+        const lamLocal = (2 * Math.PI) / kProper;
+        const fLocal = omega / (2 * Math.PI);
+        const st = H2D.waveCrestStretch(g.d0, chi, isCompact);
+        near(vPhase, H2D.C_VIS_MPC_PER_S, 1e-4, `Local phase speed must equal C_VIS for ${g.id} at frac=${frac}, t=${t}, compact=${isCompact}`);
+        near(lamLocal, lam0Mpc * st.physicalRatio, 1e-4, `Local wavelength must equal lam0*R(chi) for ${g.id} at frac=${frac}`);
+        near(fLocal, f0 / st.physicalRatio, 1e-4, `Local frequency must equal f0/R(chi) for ${g.id} at frac=${frac}`);
+        near(fLocal * lamLocal, H2D.C_VIS_MPC_PER_S, 1e-4, `f_local * lam_local === C_VIS for ${g.id} at frac=${frac}`);
+        assert.ok(lamLocal > prevLam, `Local wavelength must strictly widen toward observer for ${g.id}`);
+        assert.ok(fLocal < prevFreq, `Local frequency must strictly decrease toward observer for ${g.id}`);
+        prevLam = lamLocal;
+        prevFreq = fLocal;
+        checks += 6;
+      }
+    }
+  }
+}
+
+/* 9b-iii. Late-launch completion boundary (F15B-4-R3): every galaxy completes from t=0; late G12 launch detected */
+for (const g of H2D.GALAXIES) {
+  assert.equal(H2D.canCompleteBeforeEndpoint(g.d0, 0), true, `${g.id} launched at t=0 must arrive before expansion endpoint`);
+  checks++;
+}
+assert.equal(H2D.canCompleteBeforeEndpoint(300, 12.0), false, 'G12 launched at t=12s cannot arrive before 16s endpoint and must trigger restart');
 checks++;
 
 /* 9c. Tracked light packet geodesic: constant local speed c_vis, progress, arrival, and local playback loop */

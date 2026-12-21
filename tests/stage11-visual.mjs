@@ -712,8 +712,8 @@ try {
   assert.equal(selG1.st.playing, true, 'Selecting a galaxy must not pause playback');
   assert.equal(selG1.g1Op, 1.0, 'Selected galaxy must be fully opaque');
   assert.ok(selG1.g2Op > 0.2 && selG1.g2Op < 0.5, 'Unselected galaxies must remain visible but subdued');
-  assert.equal(selG1.mD0, '85 Mpc');
-  assert.match(selG1.mV0, /5950/);
+  assert.equal(selG1.mD0, '40 Mpc');
+  assert.match(selG1.mV0, /2800/);
   assert.match(selG1.mFEmit, /456\.67 THz/);
   assert.match(selG1.mDeltaF, /^-/);
   assert.equal(selG1.mLamEmit, '656.47 nm');
@@ -751,22 +751,54 @@ try {
   assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).selectedId, 'G12', 'Reset must preserve selected galaxy');
   assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).a, 1.0, 'Reset must restore a = 1.00');
   await hlPage.locator('#followSignal').click();
-  await hlPage.evaluate(() => window._hubbleSetTimeForTest(3.6));
-  const sigMid = await hlPage.evaluate(() => {
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(2.0));
+  const sigEarly = await hlPage.evaluate(() => {
     const pkt = document.querySelector('[data-hl-signal-packet]');
-    return pkt ? {
+    const br = document.querySelector('[data-hl-crest-bracket="true"]');
+    return pkt && br ? {
       id: pkt.getAttribute('data-hl-signal-packet'),
       progress: Number(pkt.getAttribute('data-hl-signal-progress')),
       stretch: Number(pkt.getAttribute('data-hl-signal-stretch')),
+      bracketPx: Number(br.getAttribute('data-hl-bracket-px')),
+      bracketRatio: Number(br.getAttribute('data-hl-bracket-ratio')),
       arrived: pkt.getAttribute('data-hl-signal-arrived') === 'true'
     } : null;
   });
-  assert.ok(sigMid && sigMid.id === 'G12' && sigMid.progress > 0.3 && sigMid.progress < 0.9 && sigMid.stretch > 1.05 && !sigMid.arrived, `Tracked signal mid-flight check failed: ${JSON.stringify(sigMid)}`);
-  checks += 5;
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(6.5));
+  const sigMid = await hlPage.evaluate(() => {
+    const pkt = document.querySelector('[data-hl-signal-packet]');
+    const br = document.querySelector('[data-hl-crest-bracket="true"]');
+    return pkt && br ? {
+      id: pkt.getAttribute('data-hl-signal-packet'),
+      progress: Number(pkt.getAttribute('data-hl-signal-progress')),
+      stretch: Number(pkt.getAttribute('data-hl-signal-stretch')),
+      bracketPx: Number(br.getAttribute('data-hl-bracket-px')),
+      bracketRatio: Number(br.getAttribute('data-hl-bracket-ratio')),
+      arrived: pkt.getAttribute('data-hl-signal-arrived') === 'true'
+    } : null;
+  });
+  assert.ok(sigEarly && sigMid && sigMid.id === 'G12' && sigMid.progress > 0.35 && sigMid.progress < 0.8 && sigMid.stretch > 1.1 && !sigMid.arrived, `Tracked signal mid-flight check failed: ${JSON.stringify(sigMid)}`);
+  assert.ok(sigMid.bracketPx > sigEarly.bracketPx && sigMid.bracketRatio > sigEarly.bracketRatio, `Live crest-spacing bracket must widen as signal propagates (${JSON.stringify(sigEarly)} -> ${JSON.stringify(sigMid)})`);
+  checks += 6;
 
   if (SAVE_SHOTS) {
     await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-selected-signal-1440.png', fullPage: true, animations: 'disabled' });
   }
+
+  /* 3b. Late-launched signal regression check (F15B-4-R3): launching G12 at t=12s restarts cleanly at a=1.00 and finishes before endpoint */
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(12.0));
+  await hlPage.locator('#followSignal').click();
+  const lateLaunch = await hlPage.evaluate(() => ({
+    st: window._hubbleTestState(),
+    readout: document.getElementById('animReadout').textContent
+  }));
+  assert.ok(lateLaunch.st.t < 1.0 && lateLaunch.st.a < 1.05, `Late-launched G12 signal must restart from a=1.00 (got t=${lateLaunch.st.t}, a=${lateLaunch.st.a})`);
+  assert.equal(lateLaunch.st.signal?.restartedForSignal, true, 'Late-launched G12 signal must set restartedForSignal flag');
+  assert.match(lateLaunch.readout, /Restarted from a = 1\.00/i, 'Late-launched signal must display explicit restart indication');
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(13.5));
+  const lateArr = await hlPage.evaluate(() => document.querySelector('[data-hl-signal-packet]')?.getAttribute('data-hl-signal-arrived'));
+  assert.equal(lateArr, 'true', 'Restarted late-launched G12 signal must arrive cleanly before the 16s endpoint');
+  checks += 4;
 
   /* 4. Monotonic expansion endpoint auto-pause + zero idle rAF + Play from endpoint restarts at a = 1.00 with selection preserved */
   await hlPage.evaluate(() => window._hubbleSetTimeForTest(16.0));

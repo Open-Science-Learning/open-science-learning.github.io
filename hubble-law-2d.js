@@ -15,32 +15,32 @@ const SCALE_START=1.00;
 const SCALE_MAX=1.55;
 const DURATION_S=16.0;
 const A_DOT=(SCALE_MAX-SCALE_START)/DURATION_S;
-const C_VIS_MPC_PER_S=44.0;
-const VISUAL_STRETCH_GAIN=4.2;
-const BASE_CREST_PX=10.5;
+const C_VIS_MPC_PER_S=28.0;
+const BASE_CREST_PX=13.0;
+const COMPACT_BASE_CREST_PX=10.2;
 const GRID_STEP_MPC=50;
 
-const DESKTOP_VW=1040,DESKTOP_VH=520;
-const DESKTOP_SC={x:14,y:62,w:1012,h:396,scale:0.58,velScale:0.0016,hitR:24};
-const COMPACT_VW=420,COMPACT_VH=500;
-const COMPACT_SC={x:8,y:76,w:404,h:356,scale:0.43,velScale:0.0011,hitR:26.5};
+const DESKTOP_VW=1040,DESKTOP_VH=620;
+const DESKTOP_SC={x:14,y:62,w:1012,h:496,scale:0.72,velScale:0.0013,hitR:24};
+const COMPACT_VW=420,COMPACT_VH=560;
+const COMPACT_SC={x:8,y:76,w:404,h:416,scale:0.52,velScale:0.0009,hitR:26};
 
-/* 12 deterministic galaxies spanning 85 to 300 Mpc, arranged in angle so all 66 pairs
-   maintain >= 44 CSS px centre-to-centre separation even at a = 1.00 on 390 px mobile,
-   while staying inside scene bounds through a = 1.55. */
+/* 12 deterministic galaxies at the approved design-proposal distances (40 to 300 Mpc),
+   arranged with >= 17 deg ray separation and >= 44 CSS px centre-to-centre separation
+   at a = 1.00 across 1440/768/390 px while staying inside scene bounds through a = 1.55. */
 const RAW_GALAXIES=[
-  ['G1', 85, 41],
-  ['G2',105,221],
-  ['G3',125,139],
-  ['G4',145,319],
-  ['G5',175, 90],
-  ['G6',195,270],
-  ['G7',215,180],
-  ['G8',235,  0],
-  ['G9',255, 34],
-  ['G10',270,214],
-  ['G11',285,146],
-  ['G12',300,326]
+  ['G1', 40,182],
+  ['G2', 65,357],
+  ['G3', 90, 81],
+  ['G4',115,248],
+  ['G5',140,130],
+  ['G6',165,294],
+  ['G7',190, 24],
+  ['G8',215,339],
+  ['G9',240,199],
+  ['G10',265,148],
+  ['G11',285,220],
+  ['G12',300,320]
 ];
 
 const GALAXIES=Object.freeze(RAW_GALAXIES.map(([id,d0,angleDeg])=>{
@@ -132,24 +132,43 @@ function galaxyMetrics(idOrD0,a=1){
   };
 }
 
-/* Exact coasting-animation scale-factor stretch for a crest currently at comoving radius chiPos
+/* Exact coasting-animation scale-factor stretch for a crest at comoving radius chiPos
    emitted by a galaxy at comoving radius d0:
-   d(chi)/dt = -C_VIS / a(t)  =>  a(t)/a_emit = exp(A_DOT * (d0 - chiPos) / C_VIS). */
-function waveCrestStretch(d0,chiPos){
+   d(chi)/dt = -C_VIS / a(t)  =>  a(t)/a_emit = exp(A_DOT * (d0 - chiPos) / C_VIS).
+   The illustrative animation exaggerates the cosmological expansion rate relative to the
+   present-day low-z universe (~1.45x animated stretch vs ~1.07x real at 300 Mpc) while
+   keeping local phase and group speed strictly invariant at C_VIS_MPC_PER_S everywhere. */
+function waveCrestStretch(d0,chiPos,isCompact=false){
   const travelled=Math.max(0,d0-Math.max(0,Math.min(d0,chiPos)));
   const physicalRatio=Math.exp((A_DOT*travelled)/C_VIS_MPC_PER_S);
-  const displayStretch=1+VISUAL_STRETCH_GAIN*(physicalRatio-1);
+  const baseLam=isCompact?COMPACT_BASE_CREST_PX:BASE_CREST_PX;
   return {
     travelled,
     physicalRatio,
-    displayStretch,
-    spacingPx:BASE_CREST_PX*displayStretch
+    displayStretch:physicalRatio,
+    spacingPx:baseLam*physicalRatio
   };
+}
+
+/* Exact FLRW null-geodesic wave phase Phi(chi, t) = -2*pi*f_emit*t_emit(chi, t).
+   Satisfies omega_local = -dPhi/dt = (2*pi*f_emit)/R(chi) and
+   k_local = (-1/a(t))*dPhi/dchi = (2*pi*f_emit)/(C_VIS*R(chi)), so
+   v_phase = omega_local / k_local === C_VIS_MPC_PER_S identically at every chi and t. */
+function wavePhase(d0,chi,t,isCompact=false){
+  const aNow=scaleFactor(t);
+  const travelled=Math.max(0,d0-Math.max(0,Math.min(d0,chi)));
+  const aEmit=aNow*Math.exp(-(A_DOT*travelled)/C_VIS_MPC_PER_S);
+  const tEmit=(aEmit-SCALE_START)/A_DOT;
+  const baseLam=isCompact?COMPACT_BASE_CREST_PX:BASE_CREST_PX;
+  const scale=isCompact?COMPACT_SC.scale:DESKTOP_SC.scale;
+  const lam0Mpc=baseLam/scale;
+  const fEmitVis=C_VIS_MPC_PER_S/lam0Mpc;
+  return -2*Math.PI*fEmitVis*tEmit;
 }
 
 /* Exact FLRW null geodesic for a tracked light packet launched from galaxy d0 at launchT.
    Local proper propagation speed relative to comoving space is identically C_VIS_MPC_PER_S. */
-function signalState(d0,launchT,currentT){
+function signalState(d0,launchT,currentT,isCompact=false){
   const t0=clampTime(launchT);
   const tNow=Math.max(t0,clampTime(currentT));
   const aEmit=scaleFactor(t0);
@@ -162,7 +181,7 @@ function signalState(d0,launchT,currentT){
   const aEffective=arrived?Math.min(aNow,aArrive):aNow;
   const progress=d0>0?Math.max(0,Math.min(1,(d0-chi)/d0)):1;
   const physicalRatio=aEffective/aEmit;
-  const displayStretch=1+VISUAL_STRETCH_GAIN*(physicalRatio-1);
+  const baseLam=isCompact?COMPACT_BASE_CREST_PX:BASE_CREST_PX;
   return {
     d0,
     launchT:t0,
@@ -176,10 +195,14 @@ function signalState(d0,launchT,currentT){
     progress,
     arrived,
     physicalRatio,
-    displayStretch,
-    spacingPx:BASE_CREST_PX*displayStretch,
+    displayStretch:physicalRatio,
+    spacingPx:baseLam*physicalRatio,
     localSpeedProper:C_VIS_MPC_PER_S
   };
+}
+
+function canCompleteBeforeEndpoint(d0,launchT){
+  return signalState(d0,launchT,DURATION_S).arrived;
 }
 
 /* Local bounded RAF scheduler matching lab-playback.js pause-cancellation semantics:
@@ -242,29 +265,22 @@ function toScreen(comovingXY,a,compact=false){
 }
 
 /* Build sinusoidal wave SVG path segments from galaxy (x0,y0) to observer (x1,y1)
-   with exact position-dependent crest stretching and travelling phase. */
+   using exact FLRW null-geodesic phase wavePhase(d0, chi, t) so local wavelength widens
+   as a(t)/a_emit while local phase velocity remains strictly invariant at C_VIS_MPC_PER_S. */
 function buildWavePaths(x0,y0,x1,y1,d0,t,amp,isCompact){
   const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);
   if(L<8)return ['','',''];
   const ux=dx/L,uy=dy/L;
   const nx=-uy,ny=ux;
-  const steps=Math.max(24,Math.min(72,Math.round(L/(isCompact?3.4:4.2))));
-  const baseLam=isCompact?8.4:BASE_CREST_PX;
-  const phaseTravel=(2*Math.PI*C_VIS_MPC_PER_S*t)/(baseLam/(isCompact?COMPACT_SC.scale:DESKTOP_SC.scale));
-  let phi=0;
+  const steps=Math.max(40,Math.min(110,Math.round(L/(isCompact?2.4:2.8))));
   const pts=[];
   for(let i=0;i<=steps;i++){
     const frac=i/steps;
     const s=frac*L;
     const chi=d0*(1-frac);
-    const st=waveCrestStretch(d0,chi);
-    const localLam=baseLam*st.displayStretch;
-    if(i>0){
-      const ds=L/steps;
-      phi+=(2*Math.PI*ds)/localLam;
-    }
+    const phi=wavePhase(d0,chi,t,isCompact);
     const env=Math.min(1,frac*8)*Math.min(1,(1-frac)*8);
-    const w=amp*env*Math.sin(phi-phaseTravel);
+    const w=amp*env*Math.sin(phi);
     const px=x0+ux*s+nx*w;
     const py=y0+uy*s+ny*w;
     pts.push([px,py]);
@@ -400,9 +416,9 @@ function ensureScene(svg,compact,onSelect,onBackgroundClick){
     hudL2=null;hudR2=null;
 
     const leg=createEl(root,'g',{'data-hl-legend':'true'});
-    createEl(leg,'rect',{x:8,y:438,width:404,height:54,rx:7,fill:'rgba(15,23,42,0.92)',stroke:'#1e293b','stroke-width':1});
-    legTxt=createEl(leg,'text',{x:16,y:458,'font-size':11,'font-weight':600,fill:'#cbd5e1'},'Wave stretch amplified for visibility · Local c invariant');
-    createEl(leg,'text',{x:16,y:478,'font-size':10.5,fill:'#94a3b8'},'Not to physical scale · Tap any galaxy to inspect');
+    createEl(leg,'rect',{x:8,y:498,width:404,height:54,rx:7,fill:'rgba(15,23,42,0.92)',stroke:'#1e293b','stroke-width':1});
+    legTxt=createEl(leg,'text',{x:16,y:518,'font-size':11,'font-weight':600,fill:'#cbd5e1'},'Illustrative expansion rate · Local light speed c invariant');
+    createEl(leg,'text',{x:16,y:538,'font-size':10.5,fill:'#94a3b8'},'Not to physical scale · Tap any galaxy to inspect');
   }else{
     const hL=createEl(root,'g',{'data-hl-frame-hud':'true'});
     createEl(hL,'rect',{x:14,y:10,width:460,height:44,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1});
@@ -415,16 +431,16 @@ function ensureScene(svg,compact,onSelect,onBackgroundClick){
     hudR2=createEl(hR,'text',{x:502,y:45,'font-size':11,fill:'#cbd5e1'},'');
 
     const leg=createEl(root,'g',{'data-hl-legend':'true'});
-    createEl(leg,'rect',{x:14,y:466,width:1012,height:42,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#1e293b','stroke-width':1});
-    createEl(leg,'circle',{cx:30,cy:487,r:5,fill:'rgba(45,212,191,0.2)',stroke:'#2dd4bf','stroke-width':1.6});
-    createEl(leg,'circle',{cx:30,cy:487,r:2,fill:'#2dd4bf'});
-    createEl(leg,'text',{x:41,y:491,'font-size':11.5,'font-weight':600,fill:'#e2e8f0'},'Observer');
-    createEl(leg,'circle',{cx:114,cy:487,r:5,fill:'#fbbf24',stroke:'#fef3c7','stroke-width':1});
-    createEl(leg,'text',{x:125,y:491,'font-size':11.5,'font-weight':600,fill:'#fde68a'},'Selected galaxy');
-    createEl(leg,'circle',{cx:236,cy:487,r:4.5,fill:'#e0f2fe','fill-opacity':'0.5'});
-    createEl(leg,'text',{x:246,y:491,'font-size':11.5,fill:'#cbd5e1'},'Unselected');
-    legTxt=createEl(leg,'text',{x:1014,y:491,'text-anchor':'end','font-size':11.2,fill:'#cbd5e1'},
-      'Crest stretch visually amplified · Local light speed c invariant · Not to physical scale');
+    createEl(leg,'rect',{x:14,y:566,width:1012,height:42,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#1e293b','stroke-width':1});
+    createEl(leg,'circle',{cx:30,cy:587,r:5,fill:'rgba(45,212,191,0.2)',stroke:'#2dd4bf','stroke-width':1.6});
+    createEl(leg,'circle',{cx:30,cy:587,r:2,fill:'#2dd4bf'});
+    createEl(leg,'text',{x:41,y:591,'font-size':11.5,'font-weight':600,fill:'#e2e8f0'},'Observer');
+    createEl(leg,'circle',{cx:114,cy:587,r:5,fill:'#fbbf24',stroke:'#fef3c7','stroke-width':1});
+    createEl(leg,'text',{x:125,y:591,'font-size':11.5,'font-weight':600,fill:'#fde68a'},'Selected galaxy');
+    createEl(leg,'circle',{cx:236,cy:587,r:4.5,fill:'#e0f2fe','fill-opacity':'0.5'});
+    createEl(leg,'text',{x:246,y:591,'font-size':11.5,fill:'#cbd5e1'},'Unselected');
+    legTxt=createEl(leg,'text',{x:1014,y:591,'text-anchor':'end','font-size':11.2,fill:'#cbd5e1'},
+      'Illustrative expansion rate · Local light speed c invariant · Not to physical scale');
   }
 
   svg._hlScene={mode,root,scene,gridG,wavesG,arrowsG,signalG,waveNodes,arrowNodes,galaxyNodes,hudL1,hudL2,hudR1,hudR2,legTxt,lastGridA:-1};
@@ -469,7 +485,7 @@ function render(svg,state){
   const {vw,sc,cx,cy}=layoutCfg(compact);
   const svgRect=svg.getBoundingClientRect?svg.getBoundingClientRect():null;
   const cssPerVb=(svgRect&&svgRect.width>0)?(svgRect.width/vw):1;
-  const minPairVb=compact?57.0:76.8;
+  const minPairVb=compact?54.5:75.5;
   const hitR=Math.min((minPairVb/2)-0.4,Math.max(sc.hitR,Math.ceil((22.5/cssPerVb)*10)/10));
   const s=ensureScene(svg,compact,onSelect,onBackgroundClick);
 
@@ -580,7 +596,7 @@ function render(svg,state){
   let activeSig=null;
   if(signal&&getGalaxy(signal.galaxyId)){
     const sg=getGalaxy(signal.galaxyId);
-    activeSig=signalState(sg.d0,signal.launchT,t);
+    activeSig=signalState(sg.d0,signal.launchT,t,compact);
     const ux=Math.cos(sg.angleRad),uy=-Math.sin(sg.angleRad);
     const [gx,gy]=toScreen(sg.comoving,a,compact);
     const px=cx+activeSig.properRadius*sc.scale*ux;
@@ -595,26 +611,57 @@ function render(svg,state){
     if(activeSig.arrived){
       createEl(pktG,'circle',{cx:fmt1(cx),cy:fmt1(cy),r:compact?16:20,fill:'none',stroke:'#fb7185','stroke-width':2.5,'stroke-dasharray':'4 3'});
       createEl(pktG,'circle',{cx:fmt1(cx),cy:fmt1(cy),r:compact?6:7,fill:'rgba(251,113,133,0.45)'});
+      const brG=createEl(pktG,'g',{
+        'data-hl-crest-bracket':'true',
+        'data-hl-bracket-px':activeSig.spacingPx.toFixed(2),
+        'data-hl-bracket-ratio':activeSig.physicalRatio.toFixed(4)
+      });
+      const bx=cx,by=cy-(compact?30:34);
+      createEl(brG,'rect',{x:fmt1(bx-56),y:fmt1(by-12),width:112,height:19,rx:5,fill:'rgba(15,23,42,0.94)',stroke:'#fbbf24','stroke-width':1.1});
+      createEl(brG,'text',{x:fmt1(bx),y:fmt1(by+1),'text-anchor':'middle','font-size':compact?10:10.8,'font-weight':700,fill:'#fde68a'},
+        `Arrived · λ = ${activeSig.physicalRatio.toFixed(2)}× λ₀`);
     }else{
       /* Render 3 stretched wave crests centred at packet position */
-      const halfSpan=Math.min(compact?18:24,activeSig.spacingPx*1.35);
+      const lamPx=activeSig.spacingPx;
+      const halfSpan=Math.min(compact?26:34,lamPx*1.65);
       const nx=-uy,ny=ux;
       const inUx=-ux,inUy=-uy;
       let dStr='';
-      const segs=28;
+      const segs=36;
       for(let i=0;i<=segs;i++){
         const u=(i/segs)*2-1;
         const along=u*halfSpan;
         const env=Math.cos(u*Math.PI/2);
-        const w=(compact?7.5:9.5)*env*Math.sin((2*Math.PI*along)/activeSig.spacingPx);
+        const w=(compact?7.2:9.2)*env*Math.cos((2*Math.PI*along)/lamPx);
         const x=px+inUx*along+nx*w;
         const y=py+inUy*along+ny*w;
         dStr+=(i===0?'M ':' L ')+`${fmt1(x)} ${fmt1(y)}`;
       }
       createEl(pktG,'circle',{cx:fmt1(px),cy:fmt1(py),r:compact?11:13,fill:'rgba(251,113,133,0.22)',stroke:'#fda4af','stroke-width':1.4});
       createEl(pktG,'path',{d:dStr,fill:'none',stroke:'#ffffff','stroke-width':compact?2.4:2.8,'stroke-linecap':'round'});
-      /* Small guide line from emitting galaxy to packet */
+      /* Guide line from emitting galaxy to packet */
       createEl(pktG,'line',{x1:fmt1(gx),y1:fmt1(gy),x2:fmt1(px),y2:fmt1(py),stroke:'rgba(253,164,175,0.45)','stroke-width':1.2,'stroke-dasharray':'3 3'});
+
+      /* Live crest-spacing bracket spanning exactly one adjacent crest-to-crest wavelength lamPx */
+      const side=(ny<0)?1:-1;
+      const bOff=(compact?15:18)*side;
+      const tick=compact?4.0:4.8;
+      const bx1=px-inUx*(lamPx/2)+nx*bOff,by1=py-inUy*(lamPx/2)+ny*bOff;
+      const bx2=px+inUx*(lamPx/2)+nx*bOff,by2=py+inUy*(lamPx/2)+ny*bOff;
+      const brG=createEl(pktG,'g',{
+        'data-hl-crest-bracket':'true',
+        'data-hl-bracket-px':lamPx.toFixed(2),
+        'data-hl-bracket-ratio':activeSig.physicalRatio.toFixed(4)
+      });
+      createEl(brG,'line',{x1:fmt1(bx1),y1:fmt1(by1),x2:fmt1(bx2),y2:fmt1(by2),stroke:'#fbbf24','stroke-width':1.8,'stroke-linecap':'round'});
+      createEl(brG,'line',{x1:fmt1(bx1-nx*tick*side),y1:fmt1(by1-ny*tick*side),x2:fmt1(bx1+nx*tick*0.5*side),y2:fmt1(by1+ny*tick*0.5*side),stroke:'#fbbf24','stroke-width':1.8,'stroke-linecap':'round'});
+      createEl(brG,'line',{x1:fmt1(bx2-nx*tick*side),y1:fmt1(by2-ny*tick*side),x2:fmt1(bx2+nx*tick*0.5*side),y2:fmt1(by2+ny*tick*0.5*side),stroke:'#fbbf24','stroke-width':1.8,'stroke-linecap':'round'});
+      const lOff=(compact?29:33)*side;
+      const lx=Math.max(sc.x+46,Math.min(sc.x+sc.w-46,px+nx*lOff));
+      const ly=Math.max(sc.y+18,Math.min(sc.y+sc.h-14,py+ny*lOff));
+      createEl(brG,'rect',{x:fmt1(lx-42),y:fmt1(ly-10),width:84,height:17,rx:4,fill:'rgba(15,23,42,0.92)',stroke:'#fbbf24','stroke-width':1});
+      createEl(brG,'text',{x:fmt1(lx),y:fmt1(ly+2),'text-anchor':'middle','font-size':compact?9.8:10.5,'font-weight':700,fill:'#fde68a'},
+        `λ = ${activeSig.physicalRatio.toFixed(2)}× λ₀`);
     }
   }
 
@@ -639,7 +686,8 @@ function render(svg,state){
       s.hudR1.textContent=activeSig.arrived
         ? `Tracked light signal from ${signal.galaxyId} arrived at Observer`
         : `Following light signal from ${signal.galaxyId}: ${Math.round(activeSig.progress*100)}% to Observer`;
-      s.hudR2.textContent=`In-flight animation stretch a/a_emit = ${activeSig.physicalRatio.toFixed(2)}× · Local speed c invariant`;
+      s.hudR2.textContent=(signal.restartedForSignal?'Restarted from a = 1.00 to complete transit · ':'')
+        +`Stretch a/a_emit = ${activeSig.physicalRatio.toFixed(2)}× · Local speed c invariant`;
     }else if(selG){
       const m=galaxyMetrics(selG.id,a);
       s.hudR1.textContent=`Selected ${selG.id}: d₀ = ${m.d0} Mpc · Present-day v₀ = ${fmtVal(m.v0)} km/s`;
@@ -661,8 +709,8 @@ window.OSCHubble2D=Object.freeze({
   DURATION_S,
   A_DOT,
   C_VIS_MPC_PER_S,
-  VISUAL_STRETCH_GAIN,
   BASE_CREST_PX,
+  COMPACT_BASE_CREST_PX,
   GRID_STEP_MPC,
   DESKTOP_VW,
   DESKTOP_VH,
@@ -678,7 +726,9 @@ window.OSCHubble2D=Object.freeze({
   coastingRedshift,
   galaxyMetrics,
   waveCrestStretch,
+  wavePhase,
   signalState,
+  canCompleteBeforeEndpoint,
   createPlaybackLoop,
   toScreen,
   render
