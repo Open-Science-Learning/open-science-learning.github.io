@@ -381,16 +381,33 @@ function renderFluxOverlay(parent, state, showFlux, cam) {
       fill: strokeColor
     }, isAc ? 'AC flux (alt.)' : 'DC steady flux');
   } else {
-    /* Top-view compact badge above top yoke */
+    /* Top-view backed flux badge above top yoke (Stage 14B) */
     const topBadge = D.project([0, yPathTop, -Z_HALF - 0.36], cam);
+    const badgeTxt = isAc ? 'Alternating flux in laminated core' : 'Steady-state DC flux in core';
+    const est = D.estimateLabelBox(badgeTxt, { fontSize: 11, fontWeight: 700, padX: 8, padY: 4, rx: 6 });
+    const bx = D.clamp(topBadge.x, 12 + est.width / 2, 688 - est.width / 2);
+    const by = Math.max(66, topBadge.y);
+    el(g, 'rect', {
+      x: (bx - est.width / 2).toFixed(1),
+      y: (by - est.height / 2).toFixed(1),
+      width: est.width.toFixed(1),
+      height: est.height.toFixed(1),
+      rx: '6',
+      fill: '#ffffff',
+      'fill-opacity': '0.94',
+      stroke: strokeColor,
+      'stroke-width': '1.2',
+      'data-tr3d-top-flux-pill': 'true'
+    });
     el(g, 'text', {
-      x: topBadge.x.toFixed(1),
-      y: Math.max(58, topBadge.y).toFixed(1),
+      x: bx.toFixed(1),
+      y: (by + 3.8).toFixed(1),
       'text-anchor': 'middle',
       'font-size': '11',
       'font-weight': '700',
-      fill: strokeColor
-    }, isAc ? 'Alternating flux in laminated core' : 'Steady-state DC flux in core');
+      fill: strokeColor,
+      'data-tr3d-top-flux-label': 'true'
+    }, badgeTxt);
   }
 
   return { fluxArrowCount: arrowCount };

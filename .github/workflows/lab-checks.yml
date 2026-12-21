@@ -152,6 +152,20 @@ jobs:
           name: stage14a-screenshots-chromium
           path: stage14a-screenshots/
           if-no-files-found: ignore
+      - name: Stage 14B 3D label & annotation collision checks
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+          STAGE14B_SHOT_DIR: stage14b-screenshots
+        run: |
+          node tests/stage14b-models.mjs
+          node tests/stage14b-browser.mjs
+      - name: Upload Stage 14B screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage14b-screenshots-chromium
+          path: stage14b-screenshots/
+          if-no-files-found: ignore
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}

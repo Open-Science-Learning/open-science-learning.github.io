@@ -78,3 +78,38 @@
 ## 7. Stage 14A Closure Status & Stage 14B Gate
 - **Stage 14A status:** Implementation, post-merge three-engine regression, Pages deployment, and live production verification are complete and reconciled in this ledger. Stage 14A formal closure takes effect upon review and merge of this documentation-only closure PR.
 - **Stage 14B status:** Remains unauthorised and gated until Stage 14A is formally closed and a Stage 14B audit/design proposal is separately approved.
+
+---
+
+## 8. Stage 14B: Site-Wide 3D Label & Annotation Collision Audit & Reusable Primitives
+
+### 8.1 Baseline & Scope
+- **Baseline:** `main` at `11532dc0a698b9278df05b244db66af33850c771` (Stage 14A formally closed; WebKit reliability PR `#69` merged).
+- **Authorised scope:** Opt-in pure geometry and canonical SVG annotation primitives in `lab-3d.js`, integrated across all 7 3D laboratories without forcing a single rigid layout algorithm or hiding scientific information. Hubble's larger scientific/visual redesign remains reserved for Batch 15B; Motors & Generators' commutator inspection and force-arrow/A/B redesign remain reserved for Batch 15E.
+
+### 8.2 Shared `OSC3D` Primitives (`lab-3d.js`)
+- `estimateLabelBox(text, options)`: Pure, deterministic glyph-class width estimator (covering narrow/medium/wide glyphs, Greek letters, subscripts, superscripts, and operators), safety margin, optional `measuredWidth`, and clamped `responsiveScale`.
+- `resolveLabelCollisions(labels, options)`: Deterministic 2D collision resolver with explicit two-class obstacles (`hardObstacles` for HUD cards/banners/insets; `softObstacles` for apparatus features with configurable penalty), strict viewport bounds clamping (zero silent clipping), zero dropped labels, and explicit per-label status (`clear` | `constrained` | `overlap`).
+- `layoutMarginColumns(anchors, options)`: Generalized left/right external column layout exposing `capacity`, `leftOverflow`, `rightOverflow`, and `overflow` explicitly.
+- `computeLeaderEndpoints(badge, anchorPt, options)`, `routeLeader(badge, anchorPt, options)`, and `countLeaderCrossings(leaders)`: Exact circle/pill perimeter exit geometry, straight/elbow/auto obstacle-aware leader routing, and leader-crossing verification.
+- `buildAnnotationDescriptors(placed, options)` -> `renderAnnotationLayer()` (DOM with `textContent`) and `annotationMarkup()` (XML-escaped string SVG): Single canonical descriptor pipeline rendering white contrast halos beneath leaders and high-contrast `rgba(255,255,255,0.94)` pills/badges (`>= 4.5:1` WCAG AA contrast verified by `OSC3D.contrastRatio()`).
+
+### 8.3 Findings Register (`F14B-1` to `F14B-9`)
+
+| ID | Laboratory | Finding & Reproduction Conditions | Permanent Resolution |
+|---|---|---|---|
+| `F14B-1` | `magnetic-force.html` | Bare `<text>` vector/current labels (`I`, `e- drift`, `F_wire`, `Reaction`) crossed dark wire (`#303a40`), magnets, and coloured arrows with poor contrast at rotated angles. | Replaced local `drawLabels()` with `OSC3D.resolveLabelCollisions` + `renderAnnotationLayer` (white backed pills + haloed leaders, WCAG `>= 4.5:1` foreground colours). |
+| `F14B-2` | `magnetic-force.html` | Upward-only nudge (`y -= 18`) lacked `x` clamping (`Reaction` clipped `x > 900`), ignored the RHR inset (`16..196, 12..142`) and zero-force banner (`240..670, 16..46`), and piled stacked labels at `y = 20`. | Registered RHR inset and zero-force banner as `hardObstacles`, active wire as `softObstacle`, and clamped strictly inside `[12..888, 14..358]`. |
+| `F14B-3` | `magnetic-force.html` | `θ = ...°` was drawn raw in the painter loop without backing or collision avoidance, colliding with wire/current arrows at small angles or low pitch. | Routed `θ = ...°` through the shared collision-aware backed annotation layer. |
+| `F14B-4` | `motors-generators.html` | External column callouts (`N`, `S`, `A`, `B`, `+`, `−`) used unhaloed dashed leaders (`opacity: 0.65`) that lost contrast over coils/arrows and had implicit column capacity. | Adopted `OSC3D.layoutMarginColumns` + `OSC3D.annotationMarkup` with white contrast halos beneath dashed leaders, explicit `data-mg-col-overflow` and `data-mg-leader-crossings` telemetry, preserving `data-mg-label` and `data-mg-leaders`. |
+| `F14B-5` | `polarization.html` | Confirmed in Stage 14A `E4-VISUAL`: dark `Screen` text overlapped the dark-teal screen block when orbited far right; upward-only nudging lacked `x` clamping and piled 4–5 labels at `y = 20` near end-on yaw. | Replaced duplicated `drawLabels()` with `OSC3D.resolveLabelCollisions` + `renderAnnotationLayer`; backed `pol3d-pct` and registered it as a hard obstacle and the dark screen block as a soft obstacle. |
+| `F14B-6` | `induction.html` | `B_ind (+x/-x)` had no backing pill and no HUD obstacle avoidance, colliding with top HUD cards (`y <= 62`) or coil windings at positive pitch / custom orbits. | Routed `B_ind (+x/-x)` through `OSC3D.resolveLabelCollisions` + `renderAnnotationLayer` with top-left flux HUD, top-right EMF HUD, and bottom status bar as hard obstacles (preserving `data-ind-bind-label`). |
+| `F14B-7` | `hubble-law.html` | `Obs A (observer)`, `Obs B`, and `Target: d Mpc` were bare painter-loop `<text>` with no pairwise or HUD collision avoidance. | Routed all three labels through `OSC3D.resolveLabelCollisions` + `renderAnnotationLayer` with all three HUD regions as hard obstacles; Hubble physics, galaxies, and controls left untouched for Batch 15B. |
+| `F14B-8` | `electric-field.html` | Top-left (`(clipped near charge)`) and top-right (`(fields cancel)` / `V and E undefined`) HUD chips narrowed to a `6 px` gap when both displayed maximum-length readouts simultaneously. | Coordinated chip widths via `OSC3D.estimateLabelBox()`, stacking the right chip cleanly at `y = 38` when combined widths exceed `696 - 12 px` without truncating any scientific readout. |
+| `F14B-9` | `transformers.html` | In Top view (`#camTop`, `cam.pitch > 1.25`), the flux label (`Alternating flux in laminated core` / `Steady-state DC flux in core`) rendered as bare unbacked `<text>` above the top yoke, losing contrast against the core/yoke lines when zoomed or orbited. | Added a clean white backed pill (`data-tr3d-top-flux-pill`) sized via `OSC3D.estimateLabelBox()` and clamped below the title bar (`y >= 66`), preserving all Stage 11 front/3/4 visual contracts. |
+
+### 8.4 Verification Evidence (Stage 14B)
+- **`E1-SOURCE`:** Verified across `lab-3d.js`, all 7 `*-3d.js` renderers, `motors-generators.html`, `transformers.html`, `tests/stage14b-models.mjs`, and `tests/stage14b-browser.mjs`.
+- **`E2-AUTO`:** `tests/stage14b-models.mjs` (**68 assertions**), `tests/stage14a-models.mjs` (**53 assertions**), and `tests/stage11-models.mjs` (**50,300 assertions**) passed locally.
+- **`E3-BROWSER` & `E4-VISUAL`:** Pending 3-engine CI run and direct visual inspection of `stage14b-screenshots-chromium`.
+- **`E5-DEVICE`:** Physical touch devices unavailable in this environment; browser emulation only.

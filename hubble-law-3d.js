@@ -182,6 +182,7 @@ function render(svg,state){
   });
   const scene=createEl(root,'g',{'clip-path':'url(#hl3dClip)'});
   const items=[];
+  const hlLabels=[];
 
   /* 1. Subtle 3D cubic comoving reference volume [-160, +160]^3 Mpc */
   const C=160;
@@ -268,16 +269,20 @@ function render(svg,state){
           createEl(gg,'line',{x1:fmt(p.x+7),y1:fmt(p.y),x2:fmt(p.x+14),y2:fmt(p.y),stroke:'#0f5c59','stroke-width':1.5});
           createEl(gg,'line',{x1:fmt(p.x),y1:fmt(p.y-14),x2:fmt(p.x),y2:fmt(p.y-7),stroke:'#0f5c59','stroke-width':1.5});
           createEl(gg,'line',{x1:fmt(p.x),y1:fmt(p.y+7),x2:fmt(p.x),y2:fmt(p.y+14),stroke:'#0f5c59','stroke-width':1.5});
-          createEl(gg,'text',{
-            x:fmt(p.x),y:fmt(p.y-16),'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#0e3d40'
-          },entry.label+' (observer)');
+          hlLabels.push({
+            id:'obs-'+entry.id,x:p.x,y:p.y-20,ax:p.x,ay:p.y,
+            text:entry.label+' (observer)',fill:'#0e3d40',borderColor:'#9bc2bd',
+            leaderColor:'#0f5c59',fontSize:11.5,priority:3,anchorInset:10
+          });
         }else if(entry.id==='A'||entry.id==='B'){
           gg.setAttribute('data-hl-observer-ref',entry.id);
           createEl(gg,'circle',{cx:fmt(p.x),cy:fmt(p.y),r:8.2,fill:'rgba(255,255,255,0.55)',stroke:'#245b60','stroke-width':1.5,'stroke-dasharray':'3 2'});
           createEl(gg,'circle',{cx:fmt(p.x),cy:fmt(p.y),r:4.2,fill:'#245b60'});
-          createEl(gg,'text',{
-            x:fmt(p.x),y:fmt(p.y-12),'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#245b60'
-          },entry.label);
+          hlLabels.push({
+            id:'ref-'+entry.id,x:p.x,y:p.y-16,ax:p.x,ay:p.y,
+            text:entry.label,fill:'#245b60',borderColor:'#b8cdc9',
+            leaderColor:'#245b60',fontSize:11,priority:2,anchorInset:8
+          });
         }else{
           createEl(gg,'circle',{
             cx:fmt(p.x),cy:fmt(p.y),r:4.2,
@@ -321,16 +326,39 @@ function render(svg,state){
         points:`${fmt(tx)},${fmt(ty-dr)} ${fmt(tx+dr)},${fmt(ty)} ${fmt(tx)},${fmt(ty+dr)} ${fmt(tx-dr)},${fmt(ty)}`,
         fill:'#d18a27',stroke:'#6e3a07','stroke-width':1
       });
-      const lblY=pTarget.y+21;
-      createEl(tg,'text',{
-        x:fmt(pTarget.x),y:fmt(lblY),'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#7c3b09'
-      },'Target: '+d+' Mpc');
+      hlLabels.push({
+        id:'target',x:pTarget.x,y:pTarget.y+22,ax:pTarget.x,ay:pTarget.y,
+        text:'Target: '+d+' Mpc',fill:'#7c3b09',borderColor:'#d8b38c',
+        leaderColor:'#9a5510',fontSize:11.5,priority:3,anchorInset:9
+      });
     }
   });
 
   /* Painter's algorithm depth sort (back-to-front) */
   items.sort((a,b)=>b.depth-a.depth);
   for(const it of items)it.draw(scene);
+
+  /* Stage 14B collision-aware backed labels for observers & target around HUD boxes */
+  if(hlLabels.length){
+    const hlHardObs=[
+      {id:'frame-hud',x:12,y:12,width:262,height:58},
+      {id:'target-hud',x:448,y:12,width:260,height:58},
+      {id:'legend-bar',x:12,y:344,width:696,height:42}
+    ];
+    const placedHl=D.resolveLabelCollisions(hlLabels,{
+      bounds:{minX:14,maxX:706,minY:72,maxY:340},
+      padding:6,
+      hardObstacles:hlHardObs,
+      fontSize:11.5
+    });
+    D.renderAnnotationLayer(scene,placedHl,{
+      hardObstacles:hlHardObs,
+      leaderMode:'auto',
+      layerAttr:'data-hl3d-annotations',
+      backingFill:'rgba(255,255,255,0.94)',
+      borderColor:'#b8cdc9'
+    });
+  }
 
   /* 4. Top-left Frame-Invariance HUD badge */
   const hud=createEl(root,'g',{'data-hl-frame-hud':'true'});

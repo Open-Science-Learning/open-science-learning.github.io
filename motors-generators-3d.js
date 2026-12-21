@@ -452,54 +452,42 @@
       { id: 'brush-neg', txt: '−', col: COL_NEG, pt: proj(...brushNeg3D), prefSide: 'left' }
     ];
 
-    /* Partition labels into left margin column (x = 34) and right margin column (x = 502)
-       sorted by anchor y, with guaranteed vertical spacing >= 26 px so ZERO label-to-label
-       or label-to-apparatus overlap is possible across all 360 deg yaw and all pitches! */
-    const leftLabels = [];
-    const rightLabels = [];
-    for (const a of anchors) {
-      const goLeft = a.pt.x < ORIGIN_X || (Math.abs(a.pt.x - ORIGIN_X) < 4 && a.prefSide === 'left');
-      if (goLeft) leftLabels.push(a);
-      else rightLabels.push(a);
-    }
-
-    function layoutColumn(list, colX) {
-      list.sort((a, b) => a.pt.y - b.pt.y);
-      const minY = 66;
-      const maxY = 264;
-      const gap = 28;
-      for (let i = 0; i < list.length; i++) {
-        let y = Math.max(minY, Math.min(maxY, list[i].pt.y));
-        if (i > 0 && y < list[i - 1].ly + gap) y = list[i - 1].ly + gap;
-        list[i].lx = colX;
-        list[i].ly = y;
-      }
-      for (let i = list.length - 1; i >= 0; i--) {
-        if (list[i].ly > maxY) list[i].ly = maxY;
-        if (i < list.length - 1 && list[i].ly > list[i + 1].ly - gap) {
-          list[i].ly = list[i + 1].ly - gap;
-        }
-      }
-    }
-    const leftColX = 36;
-    const rightColX = 486;
-    layoutColumn(leftLabels, leftColX);
-    layoutColumn(rightLabels, rightColX);
-
-    const leaderNodes = [];
-    const labelNodes = [];
-    for (const a of leftLabels.concat(rightLabels)) {
-      const edgeX = a.lx < ORIGIN_X ? a.lx + 11 : a.lx - 11;
-      leaderNodes.push(
-        `<line x1="${edgeX.toFixed(1)}" y1="${a.ly.toFixed(1)}" x2="${a.pt.x.toFixed(1)}" y2="${a.pt.y.toFixed(1)}" stroke="${a.col}" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.65"/>`
-      );
-      labelNodes.push(
-        `<g data-mg-label="${a.id}">` +
-        `<circle cx="${a.lx.toFixed(1)}" cy="${a.ly.toFixed(1)}" r="10.5" fill="#ffffff" stroke="${a.col}" stroke-width="1.8"/>` +
-        svgText(a.lx, a.ly + 4, a.txt, 'middle', 11.5, 700, a.col) +
-        '</g>'
-      );
-    }
+    /* Shared Stage 14B margin-column layout with explicit capacity/overflow reporting
+       and canonical haloed leader + circular badge markup preserving data-mg-label contracts. */
+    const colLayout = D.layoutMarginColumns(anchors, {
+      originX: ORIGIN_X,
+      leftColX: 36,
+      rightColX: 486,
+      minY: 66,
+      maxY: 264,
+      gap: 28,
+      tieBand: 4
+    });
+    const placedBadges = colLayout.items.map(a => ({
+      ...a,
+      shape: 'circle',
+      r: 10.5,
+      text: a.txt,
+      fill: a.col,
+      borderColor: a.col,
+      leaderColor: a.col,
+      fontSize: 11.5,
+      fontWeight: 700,
+      groupAttrs: { 'data-mg-label': a.id }
+    }));
+    const ann = D.annotationMarkup(placedBadges, {
+      shape: 'circle',
+      alwaysLeader: true,
+      leaderMode: 'straight',
+      leaderDash: '3 2',
+      leaderWidth: 1.25,
+      leaderOpacity: 0.85,
+      haloColor: '#ffffff',
+      haloWidth: 3.4,
+      haloOpacity: 0.85,
+      backingFill: '#ffffff',
+      leaderPad: 0.5
+    });
 
     const rightCircuit = buildRightCircuit(mode, topTerminalSign, botTerminalSign, topWireCol, botWireCol, currentVal);
 
@@ -528,8 +516,8 @@
       `<g data-mg-leads="true">${wireTop}${wireBot}</g>` +
       `<g data-mg-apparatus="true">${sorted.map(item => item.svg).join('')}</g>` +
       semanticRings +
-      `<g data-mg-leaders="true">${leaderNodes.join('')}</g>` +
-      `<g data-mg-labels="true">${labelNodes.join('')}</g>` +
+      `<g data-mg-leaders="true" data-mg-leader-crossings="${ann.descriptors.crossings.count}" data-mg-col-overflow="${colLayout.overflow}">${ann.leadersSvg}</g>` +
+      `<g data-mg-labels="true">${ann.badgesSvg}</g>` +
       rightCircuit +
       `<g data-mg-footer="true">` +
       svgText(350, 306, description, 'middle', 12.5, 600, '#173b40') +
