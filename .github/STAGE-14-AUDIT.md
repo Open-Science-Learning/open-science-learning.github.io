@@ -75,7 +75,7 @@
   - **Production verification workflow:** [Run #50679539217](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50679539217) succeeded (`verify` `156381732954`).
   - **Live HTTP verification (`https://open-science-learning.github.io/`):** All 7 affected laboratories (`/polarization.html`, `/magnetic-force.html`, `/hubble-law.html`, `/induction.html`, `/electric-field.html`, `/transformers.html`, `/motors-generators.html`) and all modified JavaScript assets (`/lab-3d.js`, `/lab-3d.js?v=2`, `/transformers.js?v=5`, `/motors-generators.js?v=8`) returned HTTP `200` with verified Stage 14A implementation markers live.
 
-## 7. Stage 14A Closure Status & Stage 14B Gate
+## 7. Stage 14A & 14B Closure Status and Stage 14C Gate
 - **Stage 14A status:** Formally closed on `main` via PR `#68` (`11532dc0a698b9278df05b244db66af33850c771`), following Stage 14A implementation PR `#67` (`ae566411bbd7643fd0794a95f21cd4b548296ef4`) and WebKit reliability PR `#69` (`6bee8792898514c0e7d43af0345aa31fcff9454a`).
 - **Stage 14B status:** Formally closed on `main` via PR `#71` (`ae49d46cea1e8e15fa53265c9d23610023b569c9`), following Stage 14B implementation PR `#70` (`54b07a827e8757e45c1a3367793c89f095bdbabf`).
 - **Stage 14C status:** Implemented, squash-merged, and production-verified via PR `#72` (`dd1bbf36d40e0fd7b579fc0fa927c541da04d43d`), awaiting formal closure review via PR `#73` (Stage 15 and Stage 12 remain gated until Stage 14C is formally closed).
