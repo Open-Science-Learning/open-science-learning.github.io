@@ -19,7 +19,7 @@ const ORIGIN_Y=252;
    Comoving coordinates NEVER move when switching observers or changing scale factor a. */
 const GALAXIES=Object.freeze([
   {id:'A',label:'Obs A',comoving:Object.freeze([0,0])},
-  {id:'B',label:'Obs B',comoving:Object.freeze([90,-48])},
+  {id:'B',label:'Obs B',comoving:Object.freeze([-84,-56])},
   {id:'G1',comoving:Object.freeze([-132,-76])},
   {id:'G2',comoving:Object.freeze([-118,62])},
   {id:'G3',comoving:Object.freeze([-104,-24])},
@@ -357,11 +357,11 @@ function render(svg,state){
   const phG=createEl(root,'g',{'data-hl-photon-demo':'true','data-hl-photon-ratio':stretch.ratio.toFixed(4)});
   createEl(phG,'rect',{x:16,y:394,width:1008,height:54,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1.1});
   createEl(phG,'text',{x:28,y:413,'font-size':11.5,'font-weight':700,fill:'#93c5fd'},
-    'Illustrative photon stretch in expanding space (a_emit = '+SCALE_EMIT.toFixed(2)+' -> a = '+a.toFixed(2)+'): λ / λ_emit = '+stretch.ratio.toFixed(2)+'×');
+    'Illustrative photon stretch (a_emit = '+SCALE_EMIT.toFixed(2)+' -> a = '+a.toFixed(2)+'): λ / λ_emit = '+stretch.ratio.toFixed(2)+'×');
   createEl(phG,'text',{x:28,y:433,'font-size':11,fill:'#cbd5e1'},
     'Separate from selected nearby galaxy (z ≈ '+fmtVal(z)+'); local light speed c is invariant.');
 
-  const waveX0=610,waveW=396,waveY=421,baseLamPx=26;
+  const waveX0=644,waveW=364,waveY=421,baseLamPx=26;
   const curLamPx=baseLamPx*stretch.ratio;
   /* Faint reference wave at a_emit */
   let refPath=`M ${waveX0} ${waveY}`;
