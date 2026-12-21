@@ -478,7 +478,8 @@
     const ann = D.annotationMarkup(placedBadges, {
       shape: 'circle',
       alwaysLeader: true,
-      leaderMode: 'straight',
+      leaderMode: 'auto',
+      bounds: { minX: 14, maxX: 506, minY: 44, maxY: 284 },
       leaderDash: '3 2',
       leaderWidth: 1.25,
       leaderOpacity: 0.85,

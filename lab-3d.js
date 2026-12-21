@@ -383,8 +383,10 @@ function resolveLabelCollisions(labels,options={}){
   const hardObstacles=rawHard.map(normalizeRect).filter(Boolean);
   const softObstacles=rawSoft.map(normalizeRect).filter(Boolean);
 
+  const availW=Math.max(0,maxX-minX);
+  const availH=Math.max(0,maxY-minY);
   const indexed=list.map((lb,index)=>{
-    const est=estimateLabelBox(lb.text,{
+    const baseOpts={
       fontSize:lb.fontSize??options.fontSize,
       fontWeight:lb.fontWeight??options.fontWeight,
       fontFamily:lb.fontFamily??options.fontFamily,
@@ -393,7 +395,27 @@ function resolveLabelCollisions(labels,options={}){
       rx:lb.rx??options.rx,
       measuredWidth:lb.measuredWidth,
       responsiveScale:options.responsiveScale
-    });
+    };
+    let est=estimateLabelBox(lb.text,baseOpts);
+    let scaledDown=false;
+    if(!(Number.isFinite(lb.width)&&lb.width>0)&&!(Number.isFinite(lb.height)&&lb.height>0)&&(est.width>availW||est.height>availH)){
+      const curScale=Number.isFinite(options.responsiveScale)?options.responsiveScale:1;
+      const ratioW=est.width>0&&availW>0?availW/est.width:1;
+      const ratioH=est.height>0&&availH>0?availH/est.height:1;
+      const targetScale=clamp(curScale*Math.min(ratioW,ratioH),LABEL_FONT_DEFAULTS.minResponsiveScale,curScale);
+      if(targetScale<curScale-1e-4||est.fontSize>LABEL_FONT_DEFAULTS.minFontSize+1e-4){
+        const fallback=estimateLabelBox(lb.text,{
+          ...baseOpts,
+          responsiveScale:targetScale,
+          padX:Math.min(est.padX,5),
+          padY:Math.min(est.padY,3)
+        });
+        if(fallback.width<est.width-1e-4||fallback.height<est.height-1e-4){
+          est=fallback;
+          scaledDown=true;
+        }
+      }
+    }
     const width=Number.isFinite(lb.width)&&lb.width>0?lb.width:est.width;
     const height=Number.isFinite(lb.height)&&lb.height>0?lb.height:est.height;
     return {
@@ -404,7 +426,8 @@ function resolveLabelCollisions(labels,options={}){
       y:Number.isFinite(lb.y)?lb.y:minY,
       width,
       height,
-      est
+      est,
+      scaledDown
     };
   });
 
@@ -490,11 +513,20 @@ function resolveLabelCollisions(labels,options={}){
       if(best&&best.hardArea===0&&best.softArea===0&&ri>=2)break;
     }
 
+    const overflowLeft=Math.max(0,minX-best.box.x);
+    const overflowRight=Math.max(0,(best.box.x+best.box.width)-maxX);
+    const overflowTop=Math.max(0,minY-best.box.y);
+    const overflowBottom=Math.max(0,(best.box.y+best.box.height)-maxY);
+    const overflowX=overflowLeft+overflowRight;
+    const overflowY=overflowTop+overflowBottom;
+    const boundsOverflow=overflowX>1e-4||overflowY>1e-4;
     const hardOverlap=best.hardArea>0;
     const softOverlap=best.softArea>0;
-    const status=hardOverlap
-      ?'overlap'
-      :(best.dist>constrainedThreshold||best.ringIndex>=5?'constrained':'clear');
+    const status=boundsOverflow
+      ?'overflow'
+      :(hardOverlap
+        ?'overlap'
+        :(softOverlap||best.dist>constrainedThreshold||best.ringIndex>=5||item.scaledDown?'constrained':'clear'));
     const ax=Number.isFinite(item.lb.ax)?item.lb.ax:item.x;
     const ay=Number.isFinite(item.lb.ay)?item.lb.ay:item.y;
     const anchorDist=Math.hypot(best.cx-ax,best.cy-ay);
@@ -519,6 +551,10 @@ function resolveLabelCollisions(labels,options={}){
       displacement:best.dist,
       moved,
       status,
+      boundsOverflow,
+      overflowX,
+      overflowY,
+      scaledDown:item.scaledDown,
       hardOverlap,
       softOverlap,
       overlapWith:best.overlapWith
@@ -705,34 +741,86 @@ function polylinePathD(points){
   return d;
 }
 
-/* Leader-line routing & obstacle-checking stage.
-   Supports 'straight', 'elbow', and 'auto' (switches to elbow when straight
-   line crosses a hard obstacle or another label). */
+function polylinesCross(ptsA,ptsB){
+  if(!ptsA||ptsA.length<2||!ptsB||ptsB.length<2)return false;
+  for(let i=0;i<ptsA.length-1;i++){
+    for(let j=0;j<ptsB.length-1;j++){
+      if(segmentsProperlyIntersect(ptsA[i],ptsA[i+1],ptsB[j],ptsB[j+1]))return true;
+    }
+  }
+  return false;
+}
+
+function countPolylineLeaderCrossings(pts,existingLeaders){
+  if(!Array.isArray(existingLeaders)||existingLeaders.length===0)return 0;
+  let hits=0;
+  for(const ex of existingLeaders){
+    const ep=ex&&ex.points;
+    if(ep&&ep.length>=2&&polylinesCross(pts,ep))hits++;
+  }
+  return hits;
+}
+
+function clampPointToBounds(pt,bounds){
+  if(!bounds)return pt;
+  const minX=Number.isFinite(bounds.minX)?bounds.minX:-Infinity;
+  const maxX=Number.isFinite(bounds.maxX)?bounds.maxX:Infinity;
+  const minY=Number.isFinite(bounds.minY)?bounds.minY:-Infinity;
+  const maxY=Number.isFinite(bounds.maxY)?bounds.maxY:Infinity;
+  return {x:clamp(pt.x,minX,maxX),y:clamp(pt.y,minY,maxY)};
+}
+
+/* Leader-line routing & obstacle/crossing-avoidance stage.
+   Evaluates straight, orthogonal elbow, and perpendicular detour candidates
+   against already-placed leaders, hard obstacles, label boxes, and soft obstacles. */
 function routeLeader(badge,anchorPt,options={}){
   const ep=computeLeaderEndpoints(badge,anchorPt,options);
   if(!ep.visible){
-    return {mode:'none',points:[],pathD:'',crossesHardObstacle:false,crossesLabel:false,length:0,visible:false};
+    return {
+      mode:'none',
+      points:[],
+      pathD:'',
+      crossesHardObstacle:false,
+      crossesSoftObstacle:false,
+      crossesLabel:false,
+      leaderCrossings:0,
+      status:'clear',
+      length:0,
+      visible:false
+    };
   }
   const mode=options.mode||'auto';
   const hardObstacles=(options.hardObstacles||[]).map(normalizeRect).filter(Boolean);
+  const softObstacles=(options.softObstacles||[]).map(normalizeRect).filter(Boolean);
   const labelBoxes=(options.labelBoxes||[]).map(normalizeRect).filter(Boolean);
+  const existingLeaders=Array.isArray(options.existingLeaders)?options.existingLeaders:[];
+  const bounds=options.bounds||null;
   const p1={x:ep.x1,y:ep.y1};
   const p2={x:ep.x2,y:ep.y2};
 
   function evaluate(pts,chosenMode){
     const crossesHard=polylineIntersectsAny(pts,hardObstacles,1);
+    const crossesSoft=polylineIntersectsAny(pts,softObstacles,1);
     const crossesLbl=polylineIntersectsAny(pts,labelBoxes,1);
+    const lCross=countPolylineLeaderCrossings(pts,existingLeaders);
     let totalLen=0;
     for(let i=0;i<pts.length-1;i++){
       totalLen+=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y);
     }
-    const cost=(crossesHard?1e5:0)+(crossesLbl?1e4:0)+totalLen;
+    const bendPenalty=pts.length>2?(pts.length-2)*4:0;
+    const cost=(lCross*2e5)+(crossesHard?1e5:0)+(crossesLbl?5e4:0)+(crossesSoft?400:0)+totalLen+bendPenalty;
+    const status=(lCross>0||crossesHard||crossesLbl)
+      ?'obstructed'
+      :(crossesSoft||chosenMode!=='straight'?'constrained':'clear');
     return {
       mode:chosenMode,
       points:pts,
       pathD:polylinePathD(pts),
       crossesHardObstacle:crossesHard,
+      crossesSoftObstacle:crossesSoft,
       crossesLabel:crossesLbl,
+      leaderCrossings:lCross,
+      status,
       length:totalLen,
       visible:true,
       cost
@@ -740,20 +828,74 @@ function routeLeader(badge,anchorPt,options={}){
   }
 
   const straight=evaluate([p1,p2],'straight');
-  if(mode==='straight'||(mode==='auto'&&!straight.crossesHardObstacle&&!straight.crossesLabel)){
+  if(mode==='straight'||(mode==='auto'&&straight.leaderCrossings===0&&!straight.crossesHardObstacle&&!straight.crossesLabel&&!straight.crossesSoftObstacle)){
     return straight;
   }
 
   const midX=(p1.x+p2.x)/2;
   const midY=(p1.y+p2.y)/2;
-  const elbowCandidates=[
-    [p1,{x:p2.x,y:p1.y},p2],
-    [p1,{x:p1.x,y:p2.y},p2],
-    [p1,{x:midX,y:p1.y},{x:midX,y:p2.y},p2],
-    [p1,{x:p1.x,y:midY},{x:p2.x,y:midY},p2]
+  const dx=p2.x-p1.x,dy=p2.y-p1.y;
+  const dist=Math.hypot(dx,dy)||1;
+  const nx=-dy/dist,ny=dx/dist;
+
+  const candidates=[
+    [p1,clampPointToBounds({x:p2.x,y:p1.y},bounds),p2],
+    [p1,clampPointToBounds({x:p1.x,y:p2.y},bounds),p2],
+    [p1,clampPointToBounds({x:midX,y:p1.y},bounds),clampPointToBounds({x:midX,y:p2.y},bounds),p2],
+    [p1,clampPointToBounds({x:p1.x,y:midY},bounds),clampPointToBounds({x:p2.x,y:midY},bounds),p2]
   ];
+  const minPx=Math.min(p1.x,p2.x),maxPx=Math.max(p1.x,p2.x);
+  const minPy=Math.min(p1.y,p2.y),maxPy=Math.max(p1.y,p2.y);
+  for(const margin of [36,68]){
+    const topY=clampPointToBounds({x:midX,y:minPy-margin},bounds).y;
+    const botY=clampPointToBounds({x:midX,y:maxPy+margin},bounds).y;
+    const leftX=clampPointToBounds({x:minPx-margin,y:midY},bounds).x;
+    const rightX=clampPointToBounds({x:maxPx+margin,y:midY},bounds).x;
+    candidates.push([p1,clampPointToBounds({x:p1.x,y:topY},bounds),clampPointToBounds({x:p2.x,y:topY},bounds),p2]);
+    candidates.push([p1,clampPointToBounds({x:p1.x,y:botY},bounds),clampPointToBounds({x:p2.x,y:botY},bounds),p2]);
+    candidates.push([p1,clampPointToBounds({x:leftX,y:p1.y},bounds),clampPointToBounds({x:leftX,y:p2.y},bounds),p2]);
+    candidates.push([p1,clampPointToBounds({x:rightX,y:p1.y},bounds),clampPointToBounds({x:rightX,y:p2.y},bounds),p2]);
+    /* Outer wrap around anchor/badge for X-crossing resolution */
+    candidates.push([
+      p1,
+      clampPointToBounds({x:p1.x,y:botY},bounds),
+      clampPointToBounds({x:rightX,y:botY},bounds),
+      clampPointToBounds({x:rightX,y:p2.y},bounds),
+      p2
+    ]);
+    candidates.push([
+      p1,
+      clampPointToBounds({x:p1.x,y:topY},bounds),
+      clampPointToBounds({x:rightX,y:topY},bounds),
+      clampPointToBounds({x:rightX,y:p2.y},bounds),
+      p2
+    ]);
+    candidates.push([
+      p1,
+      clampPointToBounds({x:leftX,y:p1.y},bounds),
+      clampPointToBounds({x:leftX,y:topY},bounds),
+      clampPointToBounds({x:p2.x,y:topY},bounds),
+      p2
+    ]);
+    candidates.push([
+      p1,
+      clampPointToBounds({x:leftX,y:p1.y},bounds),
+      clampPointToBounds({x:leftX,y:botY},bounds),
+      clampPointToBounds({x:p2.x,y:botY},bounds),
+      p2
+    ]);
+  }
+  for(const off of [-28,28,-56,56,-92,92]){
+    candidates.push([p1,clampPointToBounds({x:midX+nx*off,y:midY+ny*off},bounds),p2]);
+    candidates.push([
+      p1,
+      clampPointToBounds({x:p1.x+nx*off*0.75,y:p1.y+ny*off*0.75},bounds),
+      clampPointToBounds({x:p2.x+nx*off*0.75,y:p2.y+ny*off*0.75},bounds),
+      p2
+    ]);
+  }
   let best=mode==='elbow'?null:straight;
-  for(const pts of elbowCandidates){
+  for(const pts of candidates){
     const ev=evaluate(pts,'elbow');
     if(!best||ev.cost<best.cost-1e-6)best=ev;
   }
@@ -769,18 +911,98 @@ function countLeaderCrossings(leaders){
     for(let j=i+1;j<list.length;j++){
       const pj=list[j]&&list[j].points;
       if(!pj||pj.length<2)continue;
-      let hit=false;
-      for(let si=0;si<pi.length-1&&!hit;si++){
-        for(let sj=0;sj<pj.length-1&&!hit;sj++){
-          if(segmentsProperlyIntersect(pi[si],pi[si+1],pj[sj],pj[sj+1])){
-            hit=true;
-          }
-        }
-      }
-      if(hit)pairs.push([i,j]);
+      if(polylinesCross(pi,pj))pairs.push([i,j]);
     }
   }
   return {count:pairs.length,pairs};
+}
+
+/* Coordinated multi-leader routing pass: routes leaders sequentially against
+   previously placed leaders + hard/soft obstacles + label boxes, then runs a
+   refinement sweep on any obstructed leader and reconciles exact crossing counts. */
+function routeLeaders(requests,options={}){
+  const reqs=Array.isArray(requests)?requests:[];
+  const hardObstacles=options.hardObstacles||[];
+  const softObstacles=options.softObstacles||[];
+  const bounds=options.bounds||null;
+
+  const order=reqs.map((req,idx)=>{
+    const dx=(req.anchorPt?.x??0)-(req.badge?.lx??0);
+    const dy=(req.anchorPt?.y??0)-(req.badge?.ly??0);
+    return {req,idx,dist:Math.hypot(dx,dy)};
+  });
+  order.sort((a,b)=>{
+    if(Math.abs(a.dist-b.dist)>1e-6)return a.dist-b.dist;
+    return a.idx-b.idx;
+  });
+
+  const routedByIdx=new Array(reqs.length).fill(null);
+  const placedSoFar=[];
+  for(const entry of order){
+    const r=entry.req;
+    const res=routeLeader(r.badge,r.anchorPt,{
+      mode:r.mode||options.mode||'auto',
+      hardObstacles,
+      softObstacles,
+      labelBoxes:r.labelBoxes||[],
+      existingLeaders:placedSoFar,
+      bounds,
+      pad:r.pad??options.pad??1,
+      anchorInset:r.anchorInset??options.anchorInset??0
+    });
+    routedByIdx[entry.idx]=res;
+    if(res.visible)placedSoFar.push(res);
+  }
+
+  /* Refinement pass: if any visible leader is obstructed, re-route against all others */
+  for(let sweep=0;sweep<2;sweep++){
+    let improved=false;
+    for(const entry of order){
+      const cur=routedByIdx[entry.idx];
+      if(!cur||!cur.visible||cur.status==='clear')continue;
+      const others=routedByIdx.filter((o,j)=>j!==entry.idx&&o&&o.visible);
+      const r=entry.req;
+      const alt=routeLeader(r.badge,r.anchorPt,{
+        mode:r.mode||options.mode||'auto',
+        hardObstacles,
+        softObstacles,
+        labelBoxes:r.labelBoxes||[],
+        existingLeaders:others,
+        bounds,
+        pad:r.pad??options.pad??1,
+        anchorInset:r.anchorInset??options.anchorInset??0
+      });
+      if(alt.visible&&alt.cost<cur.cost-1e-6){
+        routedByIdx[entry.idx]=alt;
+        improved=true;
+      }
+    }
+    if(!improved)break;
+  }
+
+  const visibleList=[];
+  const visToOrig=[];
+  routedByIdx.forEach((r,idx)=>{
+    if(r&&r.visible){
+      visToOrig.push(idx);
+      visibleList.push(r);
+    }
+  });
+  const crossings=countLeaderCrossings(visibleList);
+  const perVisCross=new Array(visibleList.length).fill(0);
+  for(const [a,b] of crossings.pairs){
+    perVisCross[a]++;
+    perVisCross[b]++;
+  }
+  let obstructedCount=0;
+  visibleList.forEach((r,vi)=>{
+    r.leaderCrossings=perVisCross[vi];
+    r.status=(r.leaderCrossings>0||r.crossesHardObstacle||r.crossesLabel)
+      ?'obstructed'
+      :(r.crossesSoftObstacle||r.mode!=='straight'?'constrained':'clear');
+    if(r.status==='obstructed')obstructedCount++;
+  });
+  return {routedByIdx,visibleList,crossings,obstructedCount};
 }
 
 /* Single canonical annotation descriptor pipeline shared by both
@@ -791,6 +1013,8 @@ function buildAnnotationDescriptors(placed,options={}){
   const alwaysLeader=Boolean(options.alwaysLeader);
   const leaderMode=options.leaderMode||'auto';
   const hardObstacles=options.hardObstacles||[];
+  const softObstacles=options.softObstacles||[];
+  const bounds=options.bounds||null;
   const backingFill=options.backingFill||'rgba(255,255,255,0.94)';
   const defaultBorder=options.borderColor||'#b8cdc9';
   const defaultText=options.textColor||'#173b40';
@@ -814,7 +1038,8 @@ function buildAnnotationDescriptors(placed,options={}){
     return {x:it.lx-w/2,y:it.ly-h/2,width:w,height:h};
   });
 
-  const leaders=[];
+  const leaderReqs=[];
+  const leaderReqItems=[];
   const badges=[];
 
   items.forEach((it,idx)=>{
@@ -832,34 +1057,15 @@ function buildAnnotationDescriptors(placed,options={}){
 
     const wantLeader=alwaysLeader||Boolean(it.alwaysLeader)||Boolean(it.moved);
     if(wantLeader&&Number.isFinite(it.ax)&&Number.isFinite(it.ay)){
-      const otherBoxes=allBoxes.filter((_,j)=>j!==idx);
-      const routed=routeLeader(
-        {shape:shp,lx:it.lx,ly:it.ly,width,height,r},
-        {x:it.ax,y:it.ay},
-        {
-          mode:it.leaderMode||leaderMode,
-          hardObstacles,
-          labelBoxes:otherBoxes,
-          pad:options.leaderPad??1,
-          anchorInset:it.anchorInset??options.anchorInset??0
-        }
-      );
-      if(routed.visible){
-        leaders.push({
-          id:it.id||'',
-          pathD:routed.pathD,
-          points:routed.points,
-          stroke:it.leaderColor||it.col||defaultLeader,
-          strokeWidth:it.leaderWidth??leaderWidth,
-          dash:it.leaderDash!==undefined?it.leaderDash:leaderDash,
-          opacity:it.leaderOpacity??leaderOpacity,
-          haloColor,
-          haloWidth,
-          haloOpacity,
-          crossesHardObstacle:routed.crossesHardObstacle,
-          crossesLabel:routed.crossesLabel
-        });
-      }
+      leaderReqs.push({
+        badge:{shape:shp,lx:it.lx,ly:it.ly,width,height,r},
+        anchorPt:{x:it.ax,y:it.ay},
+        mode:it.leaderMode||leaderMode,
+        labelBoxes:allBoxes.filter((_,j)=>j!==idx),
+        pad:options.leaderPad??1,
+        anchorInset:it.anchorInset??options.anchorInset??0
+      });
+      leaderReqItems.push(it);
     }
 
     badges.push({
@@ -885,11 +1091,50 @@ function buildAnnotationDescriptors(placed,options={}){
       className:it.className!==undefined?it.className:className,
       groupAttrs:it.groupAttrs||null,
       textAttrs:it.textAttrs||null,
-      status:it.status||'clear'
+      status:it.status||'clear',
+      boundsOverflow:Boolean(it.boundsOverflow)
     });
   });
 
-  return {leaders,badges,crossings:countLeaderCrossings(leaders)};
+  const coordinated=routeLeaders(leaderReqs,{
+    mode:leaderMode,
+    hardObstacles,
+    softObstacles,
+    bounds,
+    pad:options.leaderPad??1,
+    anchorInset:options.anchorInset??0
+  });
+
+  const leaders=[];
+  coordinated.routedByIdx.forEach((routed,ri)=>{
+    if(!routed||!routed.visible)return;
+    const it=leaderReqItems[ri];
+    leaders.push({
+      id:it.id||'',
+      mode:routed.mode,
+      pathD:routed.pathD,
+      points:routed.points,
+      stroke:it.leaderColor||it.col||defaultLeader,
+      strokeWidth:it.leaderWidth??leaderWidth,
+      dash:it.leaderDash!==undefined?it.leaderDash:leaderDash,
+      opacity:it.leaderOpacity??leaderOpacity,
+      haloColor,
+      haloWidth,
+      haloOpacity,
+      crossesHardObstacle:routed.crossesHardObstacle,
+      crossesSoftObstacle:routed.crossesSoftObstacle,
+      crossesLabel:routed.crossesLabel,
+      leaderCrossings:routed.leaderCrossings,
+      status:routed.status
+    });
+  });
+
+  return {
+    leaders,
+    badges,
+    crossings:coordinated.crossings,
+    obstructedLeaders:coordinated.obstructedCount
+  };
 }
 
 function renderAnnotationLayer(parent,placed,options={}){
@@ -915,7 +1160,10 @@ function renderAnnotationLayer(parent,placed,options={}){
     rootG=mk('g',{'data-osc3d-annotations':'true'});
   }
 
-  const leaderG=mk('g',options.leadersAttr?{[options.leadersAttr]:'true'}:{'data-osc3d-leaders':'true'});
+  const leaderGAttrs=options.leadersAttr?{[options.leadersAttr]:'true'}:{'data-osc3d-leaders':'true'};
+  leaderGAttrs['data-osc3d-leader-crossings']=String(desc.crossings.count);
+  leaderGAttrs['data-osc3d-obstructed-leaders']=String(desc.obstructedLeaders);
+  const leaderG=mk('g',leaderGAttrs);
   for(const l of desc.leaders){
     leaderG.appendChild(mk('path',{
       d:l.pathD,
@@ -943,7 +1191,7 @@ function renderAnnotationLayer(parent,placed,options={}){
 
   const badgeG=mk('g',options.badgesAttr?{[options.badgesAttr]:'true'}:{'data-osc3d-badges':'true'});
   for(const b of desc.badges){
-    const gAttrs={'data-osc3d-label-status':b.status,...(b.groupAttrs||{})};
+    const gAttrs={'data-osc3d-label-status':b.status,...(b.boundsOverflow?{'data-osc3d-bounds-overflow':'true'}:{}),...(b.groupAttrs||{})};
     if(b.id&&!gAttrs['data-osc3d-label'])gAttrs['data-osc3d-label']=b.id;
     const g=mk('g',gAttrs);
     if(b.shape==='circle'){
@@ -1026,7 +1274,7 @@ function annotationMarkup(placed,options={}){
 
   const badgeParts=[];
   for(const b of desc.badges){
-    const gAttrs={'data-osc3d-label-status':b.status,...(b.groupAttrs||{})};
+    const gAttrs={'data-osc3d-label-status':b.status,...(b.boundsOverflow?{'data-osc3d-bounds-overflow':'true'}:{}),...(b.groupAttrs||{})};
     if(b.id&&!gAttrs['data-osc3d-label']&&!gAttrs['data-mg-label'])gAttrs['data-osc3d-label']=b.id;
     const shapeSvg=b.shape==='circle'
       ?`<circle${attrsToString({cx:fmtNum(b.lx),cy:fmtNum(b.ly),r:fmtNum(b.r),fill:b.fill,stroke:b.stroke,'stroke-width':fmtNum(b.strokeWidth)})}/>`
@@ -1074,6 +1322,7 @@ const api=Object.freeze({
   layoutMarginColumns,
   computeLeaderEndpoints,
   routeLeader,
+  routeLeaders,
   countLeaderCrossings,
   buildAnnotationDescriptors,
   renderAnnotationLayer,

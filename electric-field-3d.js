@@ -625,6 +625,7 @@ function render(svg,state){
   root.setAttribute('data-ef3d-surface-quads',String(surfaceQuadCount));
   root.setAttribute('data-ef3d-field-arrows',String(fieldArrowCount));
   root.setAttribute('data-ef3d-clipped',String(clippedAny));
+  root.setAttribute('data-ef3d-hud-stacked',String(stackRight));
 }
 
 const api=Object.freeze({

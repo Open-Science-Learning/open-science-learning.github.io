@@ -99,6 +99,8 @@ function drawLabels(parent,labels,hardObstacles,softObstacles){
   return D.renderAnnotationLayer(parent,placed,{
     className:'mf3d-label',
     hardObstacles:hardObstacles||[],
+    softObstacles:softObstacles||[],
+    bounds:{minX:12,maxX:888,minY:14,maxY:358},
     leaderMode:'auto',
     layerAttr:'data-mf3d-annotations',
     leadersAttr:'data-mf3d-leaders',

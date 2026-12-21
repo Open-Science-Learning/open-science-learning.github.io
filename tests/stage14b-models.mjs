@@ -94,8 +94,49 @@ const saturated = D.resolveLabelCollisions([
   { id: 's3', text: 'Very Long Label Three', x: 45, y: 18 }
 ], { bounds: tinyBounds });
 eq(saturated.length, 3, 'Impossible packing never drops labels');
-check(saturated.some(p => p.status === 'overlap' && p.hardOverlap), 'Impossible packing explicitly reports overlap status');
-check(saturated.every(p => p.overlapWith.length > 0 || p.status !== 'overlap'), 'Overlap entries report colliding targets');
+check(saturated[0].boundsOverflow === true && saturated[0].overflowX > 0, 'First oversized label in saturated fixture explicitly flags boundsOverflow');
+eq(saturated[0].status, 'overflow', 'Oversized first label is never misreported as clear');
+check(saturated.every(p => p.boundsOverflow && p.status === 'overflow'), 'All oversized labels in tiny bounds report unmistakable overflow status');
+
+/* 5b. Oversized labels in width-only, height-only, and responsive downscale recovery */
+const wideOnly = D.resolveLabelCollisions([
+  { id: 'wide', text: 'Extremely Long Scientific Annotation Text', x: 30, y: 60 }
+], { bounds: { minX: 0, maxX: 60, minY: 0, maxY: 120 } })[0];
+check(wideOnly.boundsOverflow && wideOnly.overflowX > 0 && wideOnly.overflowY === 0, 'Width-only oversized label reports overflowX > 0 and overflowY === 0');
+eq(wideOnly.status, 'overflow', 'Width-only oversized label reports status=overflow');
+
+const tallOnly = D.resolveLabelCollisions([
+  { id: 'tall', text: 'F', x: 150, y: 6 }
+], { bounds: { minX: 0, maxX: 300, minY: 0, maxY: 12 } })[0];
+check(tallOnly.boundsOverflow && tallOnly.overflowY > 0 && tallOnly.overflowX === 0, 'Height-only oversized label reports overflowY > 0 and overflowX === 0');
+eq(tallOnly.status, 'overflow', 'Height-only oversized label reports status=overflow');
+
+const fitBase = D.estimateLabelBox('Polariser 1 · 0°', { fontSize: 12.5 });
+const fitTight = D.resolveLabelCollisions([
+  { id: 'fit', text: 'Polariser 1 · 0°', x: 60, y: 40 }
+], { bounds: { minX: 0, maxX: Math.ceil(fitBase.width * 0.90), minY: 0, maxY: 80 }, fontSize: 12.5 })[0];
+check(fitTight.scaledDown === true && fitTight.boundsOverflow === false, 'Moderately wide label fits inside bounds via explicit responsive downscale');
+check(fitTight.box.x >= -1e-4 && fitTight.box.x + fitTight.box.width <= Math.ceil(fitBase.width * 0.90) + 1e-4, 'Downscaled label box stays strictly inside bounds');
+eq(fitTight.status, 'constrained', 'Downscaled label reports status=constrained');
+
+/* 5c. Pure overlap inside bounds (fitting labels in cramped region) */
+const crampedOverlap = D.resolveLabelCollisions([
+  { id: 'c1', text: 'A', x: 25, y: 15 },
+  { id: 'c2', text: 'B', x: 25, y: 15 },
+  { id: 'c3', text: 'C', x: 25, y: 15 }
+], { bounds: { minX: 0, maxX: 50, minY: 0, maxY: 32 } });
+check(crampedOverlap.every(p => !p.boundsOverflow), 'Small fitting labels remain within bounds');
+check(crampedOverlap.some(p => p.status === 'overlap' && p.hardOverlap && p.overlapWith.length > 0), 'Cramped fitting labels explicitly report overlap status and targets');
+
+/* 5d. Soft obstacle overlap is never misreported as status=clear */
+const softCovered = D.resolveLabelCollisions([
+  { id: 'soft', text: 'I (2 A)', x: 60, y: 30 }
+], {
+  bounds: { minX: 0, maxX: 120, minY: 0, maxY: 60 },
+  softObstacles: [{ id: 'apparatus', x: 0, y: 0, width: 120, height: 60, weight: 1 }]
+})[0];
+check(softCovered.softOverlap === true, 'Label covering soft obstacle sets softOverlap=true');
+eq(softCovered.status, 'constrained', 'Label covering soft obstacle reports status=constrained rather than clear');
 
 /* 6. Leader endpoints for circles and rounded pills */
 const circleEp = D.computeLeaderEndpoints({ shape: 'circle', lx: 36, ly: 120, r: 10.5 }, { x: 180, y: 160 }, { pad: 1 });
@@ -107,14 +148,46 @@ const pillEp = D.computeLeaderEndpoints({ shape: 'pill', lx: 200, ly: 100, width
 check(pillEp.visible, 'Pill leader endpoint is visible');
 check(Math.abs(pillEp.x1 - 200) < 1e-4 && Math.abs(pillEp.y1 - 113) < 1e-4, 'Pill leader exits cleanly at bottom perimeter + pad');
 
-/* 7. Leader routing around hard obstacle + leader crossing detector */
+/* 7. Coordinated leader routing: obstacle avoidance, crossing resolution, and infeasible reporting */
 const routed = D.routeLeader(
   { shape: 'pill', lx: 80, ly: 200, width: 60, height: 22 },
   { x: 300, y: 200 },
   { mode: 'auto', hardObstacles: [{ x: 160, y: 180, width: 60, height: 40 }] }
 );
-check(routed.visible && routed.points.length >= 2, 'Routed leader returns valid polyline');
+check(routed.visible && routed.points.length >= 3, 'Leader detours around hard obstacle via multi-segment route');
+check(!routed.crossesHardObstacle && routed.status === 'constrained', 'Detoured leader avoids hard obstacle cleanly');
 check(routed.pathD.startsWith('M'), 'Routed leader generates valid SVG path data');
+
+const softRouted = D.routeLeader(
+  { shape: 'pill', lx: 80, ly: 200, width: 60, height: 22 },
+  { x: 300, y: 200 },
+  { mode: 'auto', softObstacles: [{ x: 160, y: 185, width: 60, height: 30 }] }
+);
+check(softRouted.visible && !softRouted.crossesSoftObstacle && softRouted.mode === 'elbow', 'Leader detours around soft obstacle when feasible');
+
+/* Feasible crossing pair: straight leaders form an X; coordinated pipeline resolves to 0 crossings */
+const xBadges = [
+  { id: 'L1', text: 'Alpha', lx: 90, ly: 80, ax: 280, ay: 220, width: 64, height: 22, moved: true, status: 'clear' },
+  { id: 'L2', text: 'Beta', lx: 90, ly: 220, ax: 280, ay: 80, width: 64, height: 22, moved: true, status: 'clear' }
+];
+const resolvedDesc = D.buildAnnotationDescriptors(xBadges, { alwaysLeader: true, leaderMode: 'auto', bounds: { minX: 10, maxX: 400, minY: 10, maxY: 300 } });
+eq(resolvedDesc.crossings.count, 0, 'Coordinated leader routing resolves feasible X-crossing to 0 crossings');
+eq(resolvedDesc.obstructedLeaders, 0, 'Resolved leader pair reports 0 obstructed leaders');
+check(resolvedDesc.leaders.some(l => l.mode === 'elbow'), 'At least one leader uses an elbow/detour to eliminate crossing');
+
+/* Infeasible / forced crossing in straight mode explicitly reports obstruction */
+const forcedCrossDesc = D.buildAnnotationDescriptors(xBadges, { alwaysLeader: true, leaderMode: 'straight' });
+eq(forcedCrossDesc.crossings.count, 1, 'Straight-mode forced crossing reports 1 crossing');
+eq(forcedCrossDesc.obstructedLeaders, 2, 'Straight-mode forced crossing marks both leaders obstructed');
+check(forcedCrossDesc.leaders.every(l => l.status === 'obstructed' && l.leaderCrossings === 1), 'Obstructed crossing leaders expose status=obstructed and crossing count');
+
+/* Infeasible hard-obstacle enclosure (anchor trapped inside hard obstacle) explicitly reports obstructed */
+const trappedLeader = D.routeLeader(
+  { shape: 'pill', lx: 80, ly: 100, width: 60, height: 22 },
+  { x: 250, y: 100 },
+  { mode: 'auto', hardObstacles: [{ x: 220, y: 70, width: 60, height: 60 }] }
+);
+check(trappedLeader.crossesHardObstacle === true && trappedLeader.status === 'obstructed', 'Unavoidable hard-obstacle intersection explicitly reports status=obstructed');
 
 const crossCheck1 = D.countLeaderCrossings([
   { points: [{ x: 0, y: 0 }, { x: 100, y: 100 }] },

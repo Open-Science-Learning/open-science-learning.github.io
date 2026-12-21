@@ -243,6 +243,8 @@ function drawLabels(parent,labels,hardObstacles,softObstacles){
   return D.renderAnnotationLayer(parent,placed,{
     className:'pol3d-label',
     hardObstacles:hardObstacles||[],
+    softObstacles:softObstacles||[],
+    bounds:{minX:12,maxX:888,minY:14,maxY:354},
     leaderMode:'auto',
     layerAttr:'data-pol3d-annotations',
     leadersAttr:'data-pol3d-leaders',

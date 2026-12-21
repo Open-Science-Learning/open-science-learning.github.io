@@ -152,6 +152,14 @@ async function run() {
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} extreme orbit zero HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `magnetic-force ${vp.tag} extreme orbit zero clipped: ${m.clipped.join(',')}`);
       check(m.annGroups === 1, `magnetic-force ${vp.tag} no node accumulation after repeated orbits`);
+      const mfLeaders = await page.evaluate(() => {
+        const g = document.querySelector('#viz3d [data-mf3d-leaders]');
+        return {
+          crossings: Number(g?.getAttribute('data-osc3d-leader-crossings') ?? -1),
+          obstructed: Number(g?.getAttribute('data-osc3d-obstructed-leaders') ?? -1)
+        };
+      });
+      check(mfLeaders.crossings === 0, `magnetic-force ${vp.tag} extreme orbit zero leader crossings (got ${mfLeaders.crossings})`);
       if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#viz3d', `magnetic-force-${vp.tag}-stressed.png`);
 
       /* Zero-force banner state (angle=0) */
@@ -175,6 +183,13 @@ async function run() {
       check(m.hudOverlaps.length === 0, `polarization ${vp.tag} far-right orbit zero pct/HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `polarization ${vp.tag} far-right orbit zero clipped: ${m.clipped.join(',')}`);
       check(m.annGroups === 1, `polarization ${vp.tag} single annotation group`);
+      const polLeaders = await page.evaluate(() => {
+        const g = document.querySelector('#viz [data-pol3d-leaders]');
+        return {
+          crossings: Number(g?.getAttribute('data-osc3d-leader-crossings') ?? -1)
+        };
+      });
+      check(polLeaders.crossings === 0, `polarization ${vp.tag} far-right orbit zero leader crossings (got ${polLeaders.crossings})`);
       if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#viz', `polarization-${vp.tag}-stressed.png`);
 
       /* 3. Motors & Generators: motor + AC modes + extreme orbit + leader crossing & overflow check */
@@ -196,6 +211,24 @@ async function run() {
       check(mgCheck.overflow === 'false', `motors-generators ${vp.tag} zero column overflow`);
       check(mgCheck.haloPaths === 6, `motors-generators ${vp.tag} all 6 leaders have white contrast halos`);
       if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#rings', `motors-generators-${vp.tag}-stressed.png`);
+
+      /* Second distinct extreme orbit + AC and DC generator modes */
+      await orbitSvg(page, '#rings', -220, 75);
+      for (const tabSel of ['#tab-ac', '#tab-dc']) {
+        await page.click(tabSel);
+        await page.waitForTimeout(60);
+        const mgMode = await page.evaluate(() => {
+          const leaders = document.querySelector('#rings [data-mg-leaders]');
+          const labels = document.querySelectorAll('#rings [data-mg-label]').length;
+          return {
+            crossings: Number(leaders?.getAttribute('data-mg-leader-crossings') ?? -1),
+            overflow: leaders?.getAttribute('data-mg-col-overflow'),
+            labels
+          };
+        });
+        check(mgMode.labels === 6 && mgMode.crossings === 0 && mgMode.overflow === 'false',
+          `motors-generators ${vp.tag} ${tabSel} second orbit preserves 6 labels, 0 crossings (got ${mgMode.crossings}), no overflow`);
+      }
 
       /* 4. Induction: active Lenz overlay + positive-pitch orbit */
       await page.goto(`${baseUrl}/induction.html`, { waitUntil: 'networkidle' });
@@ -232,21 +265,73 @@ async function run() {
       check(trTop.pill === 1 && trTop.label.includes('flux'), `transformers ${vp.tag} top view renders backed flux pill`);
       if (vp.tag === '1440') await snap(page, '#transformer-scene', 'transformers-1440-top.png');
 
-      /* 7. Electric Field: long simultaneous HUD chips never overlap or truncate */
+      /* 7. Electric Field: default + maximum-length simultaneous HUD readouts (fields cancel & singular) */
       await page.goto(`${baseUrl}/electric-field.html`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(80);
-      const efHud = await page.evaluate(() => {
-        const lBox = document.querySelector('#viz3d [data-ef3d-hud-left-box]')?.getBoundingClientRect();
-        const rBox = document.querySelector('#viz3d [data-ef3d-hud-right-box]')?.getBoundingClientRect();
-        const lTxt = document.querySelector('#viz3d [data-ef3d-hud-left]')?.textContent || '';
-        const rTxt = document.querySelector('#viz3d [data-ef3d-hud-right]')?.textContent || '';
+      const measureEfHud = () => page.evaluate(() => {
+        const root = document.querySelector('#viz3d g[data-ef3d-hud-stacked]');
+        const lBoxEl = document.querySelector('#viz3d [data-ef3d-hud-left-box]');
+        const rBoxEl = document.querySelector('#viz3d [data-ef3d-hud-right-box]');
+        const lTxtEl = document.querySelector('#viz3d [data-ef3d-hud-left]');
+        const rTxtEl = document.querySelector('#viz3d [data-ef3d-hud-right]');
+        const lBox = lBoxEl?.getBoundingClientRect();
+        const rBox = rBoxEl?.getBoundingClientRect();
+        const lTxtBox = lTxtEl?.getBoundingClientRect();
+        const rTxtBox = rTxtEl?.getBoundingClientRect();
         const ix = lBox && rBox ? Math.min(lBox.right, rBox.right) - Math.max(lBox.left, rBox.left) : 0;
         const iy = lBox && rBox ? Math.min(lBox.bottom, rBox.bottom) - Math.max(lBox.top, rBox.top) : 0;
-        return { overlap: ix > 1 && iy > 1, lTxt, rTxt };
+        const lFits = Boolean(lBox && lTxtBox && lTxtBox.left >= lBox.left - 1 && lTxtBox.right <= lBox.right + 1);
+        const rFits = Boolean(rBox && rTxtBox && rTxtBox.left >= rBox.left - 1 && rTxtBox.right <= rBox.right + 1);
+        const stackedGeom = Boolean(lBox && rBox && rBox.top >= lBox.bottom - 1);
+        return {
+          stackedAttr: root?.getAttribute('data-ef3d-hud-stacked') || '',
+          stackedGeom,
+          overlap: ix > 1 && iy > 1,
+          lFits,
+          rFits,
+          lTxt: lTxtEl?.textContent || '',
+          rTxt: rTxtEl?.textContent || ''
+        };
       });
-      check(!efHud.overlap, `electric-field ${vp.tag} top HUD chips do not overlap`);
-      check(efHud.lTxt.includes('V range:') && efHud.rTxt.includes('Probe'), `electric-field ${vp.tag} preserves full scientific HUD readouts`);
+      let efHud = await measureEfHud();
+      check(!efHud.overlap && efHud.lFits && efHud.rFits, `electric-field ${vp.tag} default HUD chips do not overlap and fit complete text`);
+      check(efHud.lTxt.includes('V range:') && efHud.rTxt.includes('Probe'), `electric-field ${vp.tag} preserves full default HUD readouts`);
       if (vp.tag === '1440') await snap(page, '#viz3d', 'electric-field-1440-hud.png');
+
+      /* Construct longest simultaneous readout #1: Custom orbit + (clipped near charge) + (fields cancel) */
+      await orbitSvg(page, '#viz3d', 90, -30);
+      await page.evaluate(() => {
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          el.value = String(v);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        setVal('q1', 5);
+        setVal('q2', 5);
+        setVal('a', -1.5);
+        setVal('b', 1.5);
+        setVal('vmax', 100);
+        setVal('p', 0);
+      });
+      await page.waitForTimeout(80);
+      efHud = await measureEfHud();
+      check(efHud.lTxt.includes('Custom orbit') && efHud.lTxt.includes('(clipped near charge)'), `electric-field ${vp.tag} enters max-length left readout (got "${efHud.lTxt}")`);
+      check(efHud.rTxt.includes('(fields cancel)'), `electric-field ${vp.tag} enters max-length fields-cancel right readout (got "${efHud.rTxt}")`);
+      check(efHud.stackedAttr === 'true' && efHud.stackedGeom, `electric-field ${vp.tag} enters stackRight branch cleanly under max simultaneous readouts`);
+      check(!efHud.overlap && efHud.lFits && efHud.rFits, `electric-field ${vp.tag} stacked fields-cancel chips have zero overlap and full text fits backing rects`);
+      if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#viz3d', `electric-field-${vp.tag}-stacked-hud.png`);
+
+      /* Construct longest simultaneous readout #2: Custom orbit + (clipped near charge) + singular (V and E undefined) */
+      await page.evaluate(() => {
+        const el = document.getElementById('p');
+        el.value = '-1.5';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await page.waitForTimeout(80);
+      efHud = await measureEfHud();
+      check(efHud.rTxt.includes('V and E undefined'), `electric-field ${vp.tag} enters singular right readout (got "${efHud.rTxt}")`);
+      check(efHud.stackedAttr === 'true' && efHud.stackedGeom && !efHud.overlap && efHud.lFits && efHud.rFits,
+        `electric-field ${vp.tag} stacked singular HUD chips have zero overlap and full text fits backing rects`);
 
       check(diag.pageErrors.length === 0, `Stage 14B ${BROWSER_NAME} ${vp.tag} zero runtime pageErrors: ${JSON.stringify(diag.pageErrors)}`);
       check(diag.failedRequests.length === 0, `Stage 14B ${BROWSER_NAME} ${vp.tag} zero failed requests: ${JSON.stringify(diag.failedRequests)}`);

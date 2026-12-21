@@ -353,6 +353,7 @@ function render(svg,state){
     });
     D.renderAnnotationLayer(scene,placedHl,{
       hardObstacles:hlHardObs,
+      bounds:{minX:14,maxX:706,minY:72,maxY:340},
       leaderMode:'auto',
       layerAttr:'data-hl3d-annotations',
       backingFill:'rgba(255,255,255,0.94)',

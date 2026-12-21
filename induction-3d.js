@@ -476,6 +476,7 @@ function render(svg,state){
     });
     D3.renderAnnotationLayer(svg,placedInd,{
       hardObstacles:indHardObs,
+      bounds:{minX:12,maxX:708,minY:12,maxY:298},
       leaderMode:'auto',
       layerAttr:'data-ind3d-annotations',
       backingFill:'rgba(255,255,255,0.94)',
