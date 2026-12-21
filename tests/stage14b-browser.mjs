@@ -243,16 +243,17 @@ async function run() {
       }
       if (vp.tag === '1440') await snap(page, '#viz3d', 'induction-1440-stressed.png');
 
-      /* 5. Hubble's Law: Observer B + rotated orbit around all 3 HUD cards */
+      /* 5. Hubble's Law (Batch 15B 2D dark-space view): Observer B + expanded scale a = 1.40 around HUD, photon demo & legend */
       await page.goto(`${baseUrl}/hubble-law.html`, { waitUntil: 'networkidle' });
       await page.click('#obsB');
-      await orbitSvg(page, '#viz3d', -120, -60);
-      m = await measureBoxes(page, '#viz3d', '[data-hl3d-annotations] [data-osc3d-badges] > g', ['[data-hl-frame-hud]', '[data-hl-target-hud]', '[data-hl-legend]']);
+      await page.locator('#scaleA').evaluate(el => { el.value = '1.40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+      await page.waitForTimeout(40);
+      m = await measureBoxes(page, '#spaceViz', '[data-hl-label]', ['[data-hl-frame-hud]', '[data-hl-target-hud]', '[data-hl-photon-demo]', '[data-hl-legend]']);
       check(m.badges.length === 3, `hubble-law ${vp.tag} preserves Obs A, Obs B, Target labels (got ${m.badges.length})`);
-      check(m.pairOverlaps.length === 0, `hubble-law ${vp.tag} zero badge overlap: ${m.pairOverlaps.join(',')}`);
+      check(m.pairOverlaps.length === 0, `hubble-law ${vp.tag} zero label overlap: ${m.pairOverlaps.join(',')}`);
       check(m.hudOverlaps.length === 0, `hubble-law ${vp.tag} zero HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `hubble-law ${vp.tag} zero clipped`);
-      if (vp.tag === '1440') await snap(page, '#viz3d', 'hubble-law-1440-stressed.png');
+      if (vp.tag === '1440') await snap(page, '#spaceViz', 'hubble-law-1440-stressed.png');
 
       /* 6. Transformers: Top view backed flux pill */
       await page.goto(`${baseUrl}/transformers.html`, { waitUntil: 'networkidle' });

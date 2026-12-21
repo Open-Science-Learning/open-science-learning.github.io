@@ -397,7 +397,7 @@ try {
   await page.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
   await verifyCueA11y('hubble-law', 'showRedshiftCue');
   await setRange('H', 70);
-  await setRange('noise', 0);
+  await setRange('scaleA', 1);
   for (const d of [50, 100, 200]) {
     await setRange('d', d);
     await page.click('#measure');

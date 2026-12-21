@@ -214,80 +214,153 @@ for (const id of ['view3d', 'view2d', 'camIso', 'camFront', 'camTop', 'camReset'
 }
 
 
-/* === Stage 11.3: hubble-law.html & hubble-law-3d.js === */
-loadScript('hubble-law-3d.js', ctx);
-const H3D = ctx.OSCHubble3D;
-assert.ok(H3D && typeof H3D.observerFrame === 'function', 'OSCHubble3D must export observerFrame');
-checks++;
+/* === Stage 11.3 / Batch 15B: hubble-law.html & hubble-law-2d.js === */
+loadScript('hubble-law-2d.js', ctx);
+const H2D = ctx.OSCHubble2D;
+assert.ok(H2D && typeof H2D.observerFrame === 'function', 'OSCHubble2D must export observerFrame');
+assert.ok(typeof H2D.properDistance === 'function' && typeof H2D.illustrativePhotonStretch === 'function', 'OSCHubble2D must export properDistance and illustrativePhotonStretch');
+checks += 2;
 
-/* 8. Deterministic galaxy distribution across fresh reloads */
+/* 8. Deterministic 2D galaxy distribution across fresh reloads */
 const ctx2 = vm.createContext({ window: {}, globalThis: {} });
 ctx2.window = ctx2;
 ctx2.globalThis = ctx2;
 loadScript('lab-models.js', ctx2);
-loadScript('lab-3d.js', ctx2);
-loadScript('hubble-law-3d.js', ctx2);
+loadScript('hubble-law-2d.js', ctx2);
 assert.equal(
-  JSON.stringify(H3D.GALAXIES.map(g => [g.id, Array.from(g.pos)])),
-  JSON.stringify(ctx2.OSCHubble3D.GALAXIES.map(g => [g.id, Array.from(g.pos)])),
-  'Galaxy distribution must be strictly deterministic across reloads'
+  JSON.stringify(H2D.GALAXIES.map(g => [g.id, Array.from(g.comoving)])),
+  JSON.stringify(ctx2.OSCHubble2D.GALAXIES.map(g => [g.id, Array.from(g.comoving)])),
+  'Galaxy comoving distribution must be strictly deterministic across reloads'
 );
-assert.ok(H3D.GALAXIES.length >= 20, '3D galaxy population must contain at least 20 galaxies');
+assert.ok(H2D.GALAXIES.length >= 20, '2D galaxy population must contain at least 20 galaxies');
 checks += 2;
 
-/* 9. Observer-frame invariance, zero-distance limit, radial alignment, and round trip */
+/* 9. Observer-frame invariance, comoving invariance, proper-distance scaling, photon stretch, and round trip */
 for (const H of [50, 60, 70, 80, 90]) {
-  const frameA = H3D.observerFrame(H, 'A');
-  const frameB = H3D.observerFrame(H, 'B');
-  const frameA2 = H3D.observerFrame(H, 'A');
+  const frameA = H2D.observerFrame(H, 'A', 1.0);
+  const frameB = H2D.observerFrame(H, 'B', 1.0);
+  const frameA2 = H2D.observerFrame(H, 'A', 1.0);
+  const frameAExp = H2D.observerFrame(H, 'A', 1.35);
 
-  /* Observer equivalence: identical H0 recovered through the origin */
+  /* Observer equivalence: identical present-day H0 recovered through the origin */
   near(frameA.recoveredH, H, 1e-10, `Observer A must recover H0=${H}`);
   near(frameB.recoveredH, H, 1e-10, `Observer B must recover H0=${H}`);
   near(frameA.recoveredH, frameB.recoveredH, 1e-12, `Observer A and B must recover identical H0=${H}`);
+  near(frameAExp.recoveredH, H, 1e-12, `Scale factor a must not alter recovered present-day H0=${H}`);
 
   /* Relative velocity of B seen from A */
   const bInA = frameA.entries.find(e => e.id === 'B');
   const aInB = frameB.entries.find(e => e.id === 'A');
   assert.ok(bInA && aInB);
-  for (let k = 0; k < 3; k++) {
-    near(aInB.vel[k], -bInA.vel[k], 1e-10, `Reciprocity v_AB = -v_BA component ${k} at H=${H}`);
+  for (let k = 0; k < 2; k++) {
+    near(aInB.vel0[k], -bInA.vel0[k], 1e-10, `Reciprocity v_AB = -v_BA component ${k} at H=${H}`);
   }
 
   for (let idx = 0; idx < frameA.entries.length; idx++) {
     const eA = frameA.entries[idx];
     const eB = frameB.entries[idx];
     const eA2 = frameA2.entries[idx];
+    const eExp = frameAExp.entries[idx];
 
-    /* Galaxy coordinates MUST NOT move when switching observers */
-    assert.deepEqual(Array.from(eA.pos), Array.from(eB.pos), `Galaxy ${eA.id} position must remain fixed when switching observers`);
+    /* Comoving coordinates MUST NOT move when switching observers or changing scale factor a */
+    assert.deepEqual(Array.from(eA.comoving), Array.from(eB.comoving), `Galaxy ${eA.id} comoving position must remain fixed when switching observers`);
+    assert.deepEqual(Array.from(eA.comoving), Array.from(eExp.comoving), `Galaxy ${eA.id} comoving position must remain fixed when changing scale factor a`);
+    /* Proper distance scales linearly with a: d(a) = a * chi */
+    near(eExp.dProper, 1.35 * eA.d0, 1e-10, `Proper distance must scale linearly with a for ${eA.id}`);
+    /* Present-day velocity v0 is invariant under scale factor a */
+    assert.deepEqual(Array.from(eA.vel0), Array.from(eExp.vel0), `Present-day velocity v0 must not change with scale factor a for ${eA.id}`);
     /* Observer round trip A -> B -> A */
-    assert.deepEqual(Array.from(eA.vel), Array.from(eA2.vel), `Round trip A->B->A must restore identical velocity for ${eA.id}`);
+    assert.deepEqual(Array.from(eA.vel0), Array.from(eA2.vel0), `Round trip A->B->A must restore identical velocity for ${eA.id}`);
 
-    /* Galilean/Hubble transformation: v_{iB} = v_{iA} - v_{BA} = H * (r_i - r_B) */
-    for (let k = 0; k < 3; k++) {
-      near(eB.vel[k], eA.vel[k] - bInA.vel[k], 1e-10, `v_iB = v_iA - v_BA for ${eA.id}[${k}] at H=${H}`);
-      near(eB.vel[k], H * (eB.pos[k] - frameB.observerPos[k]), 1e-10, `v_iB = H*(r_i - r_B) for ${eA.id}[${k}] at H=${H}`);
+    /* Galilean/Hubble transformation: v_{iB} = v_{iA} - v_{BA} = H0 * (r_i - r_B) */
+    for (let k = 0; k < 2; k++) {
+      near(eB.vel0[k], eA.vel0[k] - bInA.vel0[k], 1e-10, `v_iB = v_iA - v_BA for ${eA.id}[${k}] at H=${H}`);
+      near(eB.vel0[k], H * (eB.comoving[k] - frameB.observerComoving[k]), 1e-10, `v_iB = H0*(r_i - r_B) for ${eA.id}[${k}] at H=${H}`);
     }
 
     /* Zero-distance limit & radial alignment tolerance (hat_v . hat_dr > 1 - 1e-10) */
     for (const [tag, entry] of [['A', eA], ['B', eB]]) {
       if (entry.isObserver) {
-        near(entry.dist, 0, 1e-12, `Zero-distance limit dist=0 for observer ${tag}`);
-        near(entry.speed, 0, 1e-12, `Zero-distance limit speed=0 for observer ${tag}`);
-        near(entry.z, 0, 1e-12, `Zero-distance limit z=0 for observer ${tag}`);
-        assert.deepEqual(Array.from(entry.vel), [0, 0, 0], `Zero-distance limit vel=[0,0,0] for observer ${tag}`);
+        near(entry.d0, 0, 1e-12, `Zero-distance limit d0=0 for observer ${tag}`);
+        near(entry.speed0, 0, 1e-12, `Zero-distance limit speed0=0 for observer ${tag}`);
+        near(entry.z0, 0, 1e-12, `Zero-distance limit z0=0 for observer ${tag}`);
+        assert.deepEqual(Array.from(entry.vel0), [0, 0], `Zero-distance limit vel0=[0,0] for observer ${tag}`);
         checks++;
       } else {
-        const vNorm = Math.hypot(...entry.vel);
-        const drNorm = Math.hypot(...entry.dr);
+        const vNorm = Math.hypot(...entry.vel0);
+        const drNorm = Math.hypot(...entry.dr0);
         assert.ok(vNorm > 0 && drNorm > 0);
-        const align = (entry.vel[0] * entry.dr[0] + entry.vel[1] * entry.dr[1] + entry.vel[2] * entry.dr[2]) / (vNorm * drNorm);
+        const align = (entry.vel0[0] * entry.dr0[0] + entry.vel0[1] * entry.dr0[1]) / (vNorm * drNorm);
         assert.ok(align > 1 - 1e-10, `Radial alignment failed for ${entry.id} in frame ${tag}: ${align}`);
         checks += 2;
       }
     }
   }
+}
+
+/* 9a. Selected target observer-frame relativity (F15B-1) & upper-boundary uniform arrow scale (F15B-2) */
+assert.ok(typeof H2D.targetRelative === 'function' && typeof H2D.toScreen === 'function', 'OSCHubble2D must export targetRelative and toScreen');
+checks++;
+const obsBPos = H2D.GALAXIES.find(g => g.id === 'B').comoving;
+for (const H of [50, 70, 90]) {
+  for (const targetX of [10, 100, 200, 300]) {
+    for (const a of [0.70, 1.00, 1.40]) {
+      const tA = H2D.targetRelative(H, targetX, 'A', a);
+      const tB = H2D.targetRelative(H, targetX, 'B', a);
+
+      /* Fixed comoving coordinate (targetX, 0) across observers and scale factor */
+      assert.deepEqual(Array.from(tA.comoving), [targetX, 0], `Target comoving in Frame A at x=${targetX}`);
+      assert.deepEqual(Array.from(tB.comoving), [targetX, 0], `Target comoving in Frame B must stay fixed at x=${targetX}`);
+      assert.deepEqual(Array.from(tA.proper), [a * targetX, 0], `Target proper position in Frame A at x=${targetX}, a=${a}`);
+      assert.deepEqual(Array.from(tB.proper), [a * targetX, 0], `Target proper position in Frame B must match Frame A at x=${targetX}, a=${a}`);
+
+      /* Exact relative vector v = H0 * (r_T - r_O), distance, redshift, and H-alpha */
+      const dxB = targetX - obsBPos[0], dyB = -obsBPos[1];
+      const expectedD0B = Math.hypot(dxB, dyB);
+      near(tA.d0, targetX, 1e-12, `Target d0 in Frame A at x=${targetX}`);
+      near(tB.d0, expectedD0B, 1e-12, `Target d0 in Frame B at x=${targetX}`);
+      near(tB.dProper, a * expectedD0B, 1e-12, `Target d(a) in Frame B at x=${targetX}, a=${a}`);
+      near(tB.vel0[0], H * dxB, 1e-12, `Target vx in Frame B at H=${H}, x=${targetX}`);
+      near(tB.vel0[1], H * dyB, 1e-12, `Target vy in Frame B at H=${H}, x=${targetX}`);
+      near(tB.speed0, H * expectedD0B, 1e-12, `Target speed0 in Frame B at H=${H}, x=${targetX}`);
+      near(tB.z0, (H * expectedD0B) / 299792.458, 1e-12, `Target z0 in Frame B at H=${H}, x=${targetX}`);
+      near(tB.lambda, 656.47 * (1 + tB.z0), 1e-12, `Target H-alpha in Frame B at H=${H}, x=${targetX}`);
+
+      /* Target quantities must genuinely differ between Observer A and Observer B while v0/d0 = H0 stays invariant */
+      assert.ok(Math.abs(tA.d0 - tB.d0) > 1, `Target distance must differ between A and B at x=${targetX}`);
+      assert.ok(Math.abs(tA.speed0 - tB.speed0) > 1, `Target speed must differ between A and B at H=${H}, x=${targetX}`);
+      assert.ok(Math.abs(tA.lambda - tB.lambda) > 1e-3, `Target H-alpha must differ between A and B at H=${H}, x=${targetX}`);
+      near(tA.speed0 / tA.d0, H, 1e-12, `Target v0/d0 recovers H0 in Frame A`);
+      near(tB.speed0 / tB.d0, H, 1e-12, `Target v0/d0 recovers H0 in Frame B`);
+
+      /* Target d0 must remain within the fixed 0-300 Mpc graph domain in both frames */
+      assert.ok(tB.d0 > 0 && tB.d0 <= 300, `Target d0 in Frame B must fit fixed 0-300 Mpc graph: got ${tB.d0}`);
+
+      /* F15B-2: Upper-boundary unclipped uniform velocity arrow check across full parameter space */
+      for (const t of [tA, tB]) {
+        const [sx, sy] = H2D.toScreen(t.proper, false);
+        const tipX = sx + t.vel0[0] * H2D.VEL_PX_PER_KMS;
+        const tipY = sy - t.vel0[1] * H2D.VEL_PX_PER_KMS;
+        assert.ok(tipX >= 14 && tipX <= 1018, `Unclipped desktop target arrow tipX=${tipX.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        assert.ok(tipY >= 72 && tipY <= 388, `Unclipped desktop target arrow tipY=${tipY.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        const [msx, msy] = H2D.toScreen(t.proper, true);
+        const mTipX = msx + t.vel0[0] * H2D.COMPACT_VEL_PX_PER_KMS;
+        const mTipY = msy - t.vel0[1] * H2D.COMPACT_VEL_PX_PER_KMS;
+        assert.ok(mTipX >= 8 && mTipX <= 412, `Unclipped compact target arrow tipX=${mTipX.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+        assert.ok(mTipY >= 112 && mTipY <= 360, `Unclipped compact target arrow tipY=${mTipY.toFixed(1)} out of scene bounds for ${t.observerId}, H=${H}, x=${targetX}, a=${a}`);
+      }
+      checks += 10;
+    }
+  }
+}
+
+/* 9b. Proper distance d(a) = a*chi and illustrative photon wavelength stretch lambda/lambda_emit = a/a_emit */
+for (const a of [0.70, 0.85, 1.00, 1.20, 1.40]) {
+  near(H2D.properDistance(100, a), 100 * a, 1e-12, `Proper distance d(a) at a=${a}`);
+  const st = H2D.illustrativePhotonStretch(a);
+  near(st.ratio, a / H2D.SCALE_EMIT, 1e-12, `Illustrative photon stretch ratio at a=${a}`);
+  near(st.illustrativeZ, a / H2D.SCALE_EMIT - 1, 1e-12, `Illustrative photon redshift at a=${a}`);
+  checks += 3;
 }
 
 /* 10. Shared Hubble measurement model: zero peculiar velocity, negative peculiar velocity, redshift & OLS */
@@ -313,9 +386,9 @@ near(
   'Shared OLS slope noisy analytical match'
 );
 
-/* 11. Static hygiene for Stage 11.3 hubble-law.html & hubble-law-3d.js */
+/* 11. Static hygiene for Batch 15B hubble-law.html & hubble-law-2d.js */
 const hlHtml = readFileSync('hubble-law.html', 'utf8');
-const hlJs = readFileSync('hubble-law-3d.js', 'utf8');
+const hlJs = readFileSync('hubble-law-2d.js', 'utf8');
 assert.ok(
   hlHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
   'hubble-law.html must preserve pinch-to-zoom viewport meta'
@@ -324,12 +397,14 @@ const strippedHlHtml = hlHtml
   .replace(/<meta property="og:image:alt"[^>]*>/g, '')
   .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
 assert.ok(!strippedHlHtml.includes('—'), 'hubble-law.html must have zero visible em dashes');
-assert.ok(!hlJs.includes('—'), 'hubble-law-3d.js must have zero em dashes');
-assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(hlJs), 'Stage 11.3 must not require WebGL');
-assert.ok(!/requestAnimationFrame/.test(hlHtml + hlJs), 'Stage 11.3 must be strictly event-driven with zero rAF loop');
-checks += 5;
+assert.ok(!hlJs.includes('—'), 'hubble-law-2d.js must have zero em dashes');
+assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(hlJs), 'Batch 15B must not require WebGL');
+assert.ok(!/requestAnimationFrame/.test(hlHtml + hlJs), 'Batch 15B must be strictly event-driven with zero rAF loop');
+assert.ok(!hlHtml.includes('id="noise"'), 'Batch 15B must remove peculiar-velocity #noise slider');
+assert.ok(!hlHtml.includes('id="viz3d"'), 'Batch 15B must retire Hubble 3D camera SVG');
+checks += 7;
 
-for (const id of ['view3d', 'view2d', 'camIso', 'camFront', 'camTop', 'camReset', 'obsA', 'obsB', 'showVelField', 'viz3d', 'viz', 'H', 'd', 'noise', 'measure', 'reset', 'showRedshiftCue', 'result']) {
+for (const id of ['spaceViz', 'graphViz', 'obsA', 'obsB', 'showVelField', 'H', 'd', 'scaleA', 'measure', 'reset', 'showRedshiftCue', 'result']) {
   assert.ok(hlHtml.includes(`id="${id}"`), `hubble-law.html must contain id="${id}"`);
   checks++;
 }
