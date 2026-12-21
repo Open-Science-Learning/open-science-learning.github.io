@@ -298,11 +298,8 @@ $('showWaves').addEventListener('change',e=>{
 });
 
 window.addEventListener('resize',()=>{
-  const next=isCompactView();
-  if(next!==lastCompact){
-    lastCompact=next;
-    renderFrame();
-  }
+  lastCompact=isCompactView();
+  renderFrame();
 });
 
 /* Expose deterministic inspection hook for automated browser verification without changing runtime semantics */

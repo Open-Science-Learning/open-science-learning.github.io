@@ -23,7 +23,7 @@ const GRID_STEP_MPC=50;
 const DESKTOP_VW=1040,DESKTOP_VH=520;
 const DESKTOP_SC={x:14,y:62,w:1012,h:396,scale:0.58,velScale:0.0016,hitR:24};
 const COMPACT_VW=420,COMPACT_VH=500;
-const COMPACT_SC={x:8,y:76,w:404,h:356,scale:0.415,velScale:0.0011,hitR:26};
+const COMPACT_SC={x:8,y:76,w:404,h:356,scale:0.43,velScale:0.0011,hitR:26.5};
 
 /* 12 deterministic galaxies spanning 85 to 300 Mpc, arranged in angle so all 66 pairs
    maintain >= 44 CSS px centre-to-centre separation even at a = 1.00 on 390 px mobile,
@@ -37,10 +37,10 @@ const RAW_GALAXIES=[
   ['G6',195,270],
   ['G7',215,180],
   ['G8',235,  0],
-  ['G9',255, 30],
-  ['G10',270,210],
-  ['G11',285,150],
-  ['G12',300,330]
+  ['G9',255, 34],
+  ['G10',270,214],
+  ['G11',285,146],
+  ['G12',300,326]
 ];
 
 const GALAXIES=Object.freeze(RAW_GALAXIES.map(([id,d0,angleDeg])=>{
@@ -466,7 +466,11 @@ function render(svg,state){
   }=state;
 
   const a=scaleFactor(t);
-  const {sc,cx,cy}=layoutCfg(compact);
+  const {vw,sc,cx,cy}=layoutCfg(compact);
+  const svgRect=svg.getBoundingClientRect?svg.getBoundingClientRect():null;
+  const cssPerVb=(svgRect&&svgRect.width>0)?(svgRect.width/vw):1;
+  const minPairVb=compact?57.0:76.8;
+  const hitR=Math.min((minPairVb/2)-0.4,Math.max(sc.hitR,Math.ceil((22.5/cssPerVb)*10)/10));
   const s=ensureScene(svg,compact,onSelect,onBackgroundClick);
 
   s.root.setAttribute('data-hl-t',t.toFixed(4));
@@ -520,6 +524,7 @@ function render(svg,state){
     /* Galaxy node */
     const gn=s.galaxyNodes[g.id];
     gn.group.setAttribute('transform',`translate(${fmt1(gx)},${fmt1(gy)})`);
+    gn.hit.setAttribute('r',fmt1(hitR));
     gn.group.setAttribute('opacity',opacity.toFixed(2));
     gn.group.setAttribute('data-hl-selected',String(isSel));
     gn.group.setAttribute('data-hl-opacity',opacity.toFixed(2));
