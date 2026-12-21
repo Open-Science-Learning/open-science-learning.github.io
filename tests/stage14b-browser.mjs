@@ -129,7 +129,7 @@ async function run() {
       const diag = createDiagnostics();
       await isolateThirdParty(ctx, baseUrl, diag);
       const page = await ctx.newPage();
-      attachFailureDiagnostics(page, diag);
+      attachFailureDiagnostics(page, baseUrl, `stage14b-${vp.tag}`, diag);
 
       /* 1. Magnetic Force: default + electrons + stressed extreme orbit + zero-force banner */
       await page.goto(`${baseUrl}/magnetic-force.html`, { waitUntil: 'networkidle' });
