@@ -110,6 +110,13 @@
 
 ### 8.4 Verification Evidence (Stage 14B)
 - **`E1-SOURCE`:** Verified across `lab-3d.js`, all 7 `*-3d.js` renderers, `motors-generators.html`, `transformers.html`, `tests/stage14b-models.mjs`, and `tests/stage14b-browser.mjs`.
-- **`E2-AUTO`:** `tests/stage14b-models.mjs` (**68 assertions**), `tests/stage14a-models.mjs` (**53 assertions**), and `tests/stage11-models.mjs` (**50,300 assertions**) passed locally.
-- **`E3-BROWSER` & `E4-VISUAL`:** Pending 3-engine CI run and direct visual inspection of `stage14b-screenshots-chromium`.
-- **`E5-DEVICE`:** Physical touch devices unavailable in this environment; browser emulation only.
+- **`E2-AUTO`:** `tests/stage14b-models.mjs` (**68 assertions**), `tests/stage14a-models.mjs` (**53 assertions**), and `tests/stage11-models.mjs` (**50,300 assertions**) passed locally and in CI.
+- **`E3-BROWSER` (PR `#70` 3-engine CI on implementation HEAD `b27238a57436fec99b2cc38bb639cd6e88d13ea1`):**
+  - `Laboratory regression checks` ([Run #50706478049](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50706478049)) passed **3/3 on attempt 1**:
+    - `browser (chromium)` (Job `156467017905`): `stage14b-models` **68/68**, `stage14b-browser` **93/93**, `stage14a-models` **53/53**, `stage14a-browser` **138/138**, `webkit-reliability` **102/102**.
+    - `browser (firefox)` (Job `156467017570`): `stage14b-models` **68/68**, `stage14b-browser` **93/93**, `stage14a-models` **53/53**, `stage14a-browser` **138/138**, `webkit-reliability` **102/102**.
+    - `browser (webkit)` (Job `156467017918`): `stage14b-models` **68/68**, `stage14b-browser` **93/93**, `stage14a-models` **53/53**, `stage14a-browser` **138/138**, `webkit-reliability` **318/318** (36 consecutive pause/resume runs).
+  - *Cross-engine catch during CI:* Run `#50704270518` caught a `1.8 x 5.8 px` Firefox-only overlap on `polarization.html` at `390 px` (`Middle · 45°` vs. `Analyser · 45°`) caused by wider Linux sans-serif glyph metrics; increasing `LABEL_FONT_DEFAULTS.safetyMargin` (`1.08 -> 1.18`), `weightBoost` (`1.06 -> 1.08`), and `padX` (`7 -> 8`) in `b27238a5` resolved the overlap across all three engines without weakening any assertion.
+- **`E4-VISUAL`:** Direct inspection of all 11 Chromium screenshots from Artifact `17398681633` (`magnetic-force-1440-default.png`, `magnetic-force-1440-stressed.png`, `magnetic-force-390-stressed.png`, `polarization-1440-stressed.png`, `polarization-390-stressed.png`, `motors-generators-1440-stressed.png`, `motors-generators-390-stressed.png`, `induction-1440-stressed.png`, `hubble-law-1440-stressed.png`, `transformers-1440-top.png`, `electric-field-1440-hud.png`) confirmed crisp pill backing, clean text padding, white-haloed leaders, zero badge/HUD overlaps, and zero viewport clipping across ordinary and stressed orientations.
+- **`E5-DEVICE`:** **Not performed (physical touch devices unavailable in this environment).** All 1440/768/390 px checks in CI are browser emulation (`E3-BROWSER`) and are not reported as physical-device verification.
+- **`E6-PROD`:** Pending merge and GitHub Pages deployment (Stage 14B remains open for independent review and merge authorisation; Stage 14C remains unauthorised and gated).
