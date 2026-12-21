@@ -894,12 +894,11 @@ function routeLeader(badge,anchorPt,options={}){
       p2
     ]);
   }
-  /* Wrap-around detours around the bounding box of any crossed existing leaders */
-  if(straight.leaderCrossings>0&&existingLeaders.length>0){
+  /* Wrap-around detours around existing leaders (both crossed and nearby) */
+  if(existingLeaders.length>0){
     let exMinX=Infinity,exMaxX=-Infinity,exMinY=Infinity,exMaxY=-Infinity;
     for(const ex of existingLeaders){
       if(!ex||!ex.points||ex.points.length<2)continue;
-      if(!polylinesCross([p1,p2],ex.points))continue;
       for(const pt of ex.points){
         if(pt.x<exMinX)exMinX=pt.x;
         if(pt.x>exMaxX)exMaxX=pt.x;
@@ -928,6 +927,20 @@ function routeLeader(badge,anchorPt,options={}){
           p1,
           clampPointToBounds({x:p1.x,y:wBot},bounds),
           clampPointToBounds({x:wLeft,y:wBot},bounds),
+          clampPointToBounds({x:wLeft,y:p2.y},bounds),
+          p2
+        ]);
+        candidates.push([
+          p1,
+          clampPointToBounds({x:p1.x,y:wTop},bounds),
+          clampPointToBounds({x:wRight,y:wTop},bounds),
+          clampPointToBounds({x:wRight,y:p2.y},bounds),
+          p2
+        ]);
+        candidates.push([
+          p1,
+          clampPointToBounds({x:p1.x,y:wTop},bounds),
+          clampPointToBounds({x:wLeft,y:wTop},bounds),
           clampPointToBounds({x:wLeft,y:p2.y},bounds),
           p2
         ]);
