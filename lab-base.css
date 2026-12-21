@@ -129,13 +129,17 @@ button, .cta {
 select {
   min-height: 28px;
 }
-input[type=range] {
+input[type=range],
+.tool .collision-controls input[type=range] {
   min-height: 28px;
 }
 
 /* Mobile (<= 640 px): 44 px primary touch targets without distorting visual artwork. */
 @media (max-width: 640px) {
-  button, .cta, select, input[type=range] {
+  button, .cta, select, input[type=range],
+  .tool .lab-workspace input[type=range],
+  .tool .collision-controls input[type=range],
+  .tool .mf-shell input[type=range] {
     min-height: 44px;
   }
   header nav a, .brand, .back, .related-labs a {
