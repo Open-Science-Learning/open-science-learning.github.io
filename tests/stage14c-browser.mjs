@@ -316,6 +316,7 @@ try {
         { path: 'index.html', selector: '.hero a.cta', label: 'hero CTA on dark background' },
         { path: 'index.html', selector: 'details.domain > summary', label: 'homepage domain summary' },
         { path: 'pendulum.html', selector: 'details > summary', label: 'lab explain-the-science summary' },
+        { path: 'pendulum.html', selector: 'button#pause', label: 'ordinary button on light surface' },
         { path: 'pendulum.html', selector: '.osc-nav a', label: 'dynamic .osc-nav link' },
         { path: 'magnetic-force.html', selector: 'svg[tabindex="0"]', label: '3D interactive SVG' },
       ];
