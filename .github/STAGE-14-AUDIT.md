@@ -77,7 +77,8 @@
 
 ## 7. Stage 14A Closure Status & Stage 14B Gate
 - **Stage 14A status:** Formally closed on `main` via PR `#68` (`11532dc0a698b9278df05b244db66af33850c771`), following Stage 14A implementation PR `#67` (`ae566411bbd7643fd0794a95f21cd4b548296ef4`) and WebKit reliability PR `#69` (`6bee8792898514c0e7d43af0345aa31fcff9454a`).
-- **Stage 14B status:** Implemented and squash-merged into `main` via PR `#70` (`54b07a827e8757e45c1a3367793c89f095bdbabf`), deployed, and verified; ready for formal closure upon review and merge of this documentation reconciliation PR (Stage 14C and Stage 15 remain unauthorised and gated).
+- **Stage 14B status:** Formally closed on `main` via PR `#71` (`ae49d46cea1e8e15fa53265c9d23610023b569c9`), following Stage 14B implementation PR `#70` (`54b07a827e8757e45c1a3367793c89f095bdbabf`).
+- **Stage 14C status:** Implemented, squash-merged, and production-verified via PR `#72` (`dd1bbf36d40e0fd7b579fc0fa927c541da04d43d`), awaiting formal closure review via PR `#73` (Stage 15 and Stage 12 remain gated until Stage 14C is formally closed).
 
 ---
 
@@ -133,8 +134,8 @@
   - **Live HTTP verification (`https://open-science-learning.github.io/`):** All 7 affected laboratories (`/magnetic-force.html`, `/polarization.html`, `/motors-generators.html`, `/induction.html`, `/hubble-law.html`, `/transformers.html`, `/electric-field.html`), all 8 modified JavaScript assets (`/lab-3d.js`, `/magnetic-force-3d.js`, `/polarization-3d.js`, `/motors-generators-3d.js`, `/induction-3d.js`, `/hubble-law-3d.js`, `/transformers-3d.js`, `/electric-field-3d.js`), and the cache-busted asset URL `/lab-3d.js?v=3` returned HTTP `200` and matched `main` (`54b07a827e8757e45c1a3367793c89f095bdbabf`) byte for byte (SHA-256 verified).
 
 ### 8.5 Stage 14B Closure Status & Stage 14C Gate
-- **Stage 14B status:** Implemented via PR `#70` (`54b07a827e8757e45c1a3367793c89f095bdbabf`), deployed to GitHub Pages, and verified across `E1-SOURCE`, `E2-AUTO`, `E3-BROWSER`, `E4-VISUAL`, and `E6-PROD` (with `E5-DEVICE` explicitly recorded as not performed). Ready for formal closure upon independent review and merge of this documentation reconciliation PR.
-- **Stage 14C & Stage 15 gate:** Stage 14C (Shared Responsive Layout, Card Stability & Cross-Engine Certification) and Stage 15 remain unauthorised and gated until Stage 14B is formally closed.
+- **Stage 14B status:** Formally closed on `main` via PR `#71` (`ae49d46cea1e8e15fa53265c9d23610023b569c9`), following Stage 14B implementation PR `#70` (`54b07a827e8757e45c1a3367793c89f095bdbabf`), deployed to GitHub Pages, and verified across `E1-SOURCE`, `E2-AUTO`, `E3-BROWSER`, `E4-VISUAL`, and `E6-PROD` (with `E5-DEVICE` explicitly recorded as not performed).
+- **Stage 14C & Stage 15 gate:** Stage 14C (Shared Responsive Layout, Card Stability & Cross-Engine Certification) has been implemented, squash-merged, and production-verified via PR `#72` (`dd1bbf36d40e0fd7b579fc0fa927c541da04d43d`) and is awaiting its own closure review (PR `#73`). Stage 15 and deferred Stage 12 remain unauthorised and gated until Stage 14C is formally closed.
 
 ---
 
