@@ -135,24 +135,24 @@ async function run() {
       await page.goto(`${baseUrl}/magnetic-force.html`, { waitUntil: 'networkidle' });
       await page.check('#showElectrons');
       await page.waitForTimeout(80);
-      let m = await measureBoxes(page, '#viz', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '.mf3d-hud']);
+      let m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '.mf3d-hud']);
       check(m.badges.length >= 5, `magnetic-force ${vp.tag} default+electrons has >=5 backed labels (got ${m.badges.length})`);
       check(m.pairOverlaps.length === 0, `magnetic-force ${vp.tag} default zero badge overlap: ${m.pairOverlaps.join(',')}`);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} default zero HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `magnetic-force ${vp.tag} default zero clipped: ${m.clipped.join(',')}`);
       check(m.annGroups === 1, `magnetic-force ${vp.tag} single annotation group`);
-      if (vp.tag === '1440') await snap(page, '#viz', 'magnetic-force-1440-default.png');
+      if (vp.tag === '1440') await snap(page, '#viz3d', 'magnetic-force-1440-default.png');
 
       /* Extreme custom orbit (dx=+180, dy=-80) */
-      await orbitSvg(page, '#viz', 180, -80);
-      await orbitSvg(page, '#viz', -60, 40);
-      m = await measureBoxes(page, '#viz', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '.mf3d-hud']);
+      await orbitSvg(page, '#viz3d', 180, -80);
+      await orbitSvg(page, '#viz3d', -60, 40);
+      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '.mf3d-hud']);
       check(m.badges.length >= 5, `magnetic-force ${vp.tag} extreme orbit keeps all labels`);
       check(m.pairOverlaps.length === 0, `magnetic-force ${vp.tag} extreme orbit zero badge overlap: ${m.pairOverlaps.join(',')}`);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} extreme orbit zero HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `magnetic-force ${vp.tag} extreme orbit zero clipped: ${m.clipped.join(',')}`);
       check(m.annGroups === 1, `magnetic-force ${vp.tag} no node accumulation after repeated orbits`);
-      if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#viz', `magnetic-force-${vp.tag}-stressed.png`);
+      if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#viz3d', `magnetic-force-${vp.tag}-stressed.png`);
 
       /* Zero-force banner state (angle=0) */
       await page.evaluate(() => {
@@ -161,7 +161,7 @@ async function run() {
         el.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.waitForTimeout(80);
-      m = await measureBoxes(page, '#viz', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '[data-mf-zero-status]', '.mf3d-hud']);
+      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '[data-mf-zero-status]', '.mf3d-hud']);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} zero-force state zero HUD overlap: ${m.hudOverlaps.join(',')}`);
 
       /* 2. Polarization: 3 filters + extreme far-right orbit (Stage 14A Screen contrast case) */
