@@ -1,547 +1,680 @@
-/* 2D dark-space expanding-universe & observer-frame invariance renderer for Hubble's Law.
-   Consumes window.OSCModels.hubbleValues / hubbleOlsSlope as the single source of truth.
-   Strictly event-driven: zero idle animation loops, zero WebGL dependency. */
+/* 2D dark-space animated expanding-universe, in-flight light-wave propagation,
+   and galaxy-selection renderer for Hubble's Law (Stage 15 Batch 15B F15B-4).
+   Consumes window.OSCModels.hubbleValues as the shared present-day reference.
+   Uses a bounded local playback scheduler with zero idle animation frames when paused. */
 (()=>{
 const NS='http://www.w3.org/2000/svg';
+const H0=70;
 const C_KMS=299792.458;
 const HA_REST_NM=656.47;
-const SCALE_MIN=0.70;
-const SCALE_MAX=1.40;
-const SCALE_EMIT=0.70;
+const F_EMIT_THZ=(C_KMS*1e3)/(HA_REST_NM*1e-9)/1e12;
+
+/* Illustrative monotonic coasting expansion: a(t) = 1 + A_DOT * t from 1.00 to 1.55.
+   H_anim(t) = A_DOT / a(t) decreases with time (never implies constant H(t)). */
+const SCALE_START=1.00;
+const SCALE_MAX=1.55;
+const DURATION_S=16.0;
+const A_DOT=(SCALE_MAX-SCALE_START)/DURATION_S;
+const C_VIS_MPC_PER_S=44.0;
+const VISUAL_STRETCH_GAIN=4.2;
+const BASE_CREST_PX=10.5;
 const GRID_STEP_MPC=50;
-const MPC_TO_PX=1.15;
-const VEL_PX_PER_KMS=0.0040;
-const ORIGIN_X=400;
-const ORIGIN_Y=230;
-const COMPACT_MPC_TO_PX=0.45;
-const COMPACT_VEL_PX_PER_KMS=0.0018;
-const COMPACT_ORIGIN_X=148;
-const COMPACT_ORIGIN_Y=236;
 
-/* Fixed, deterministic 2D galaxy population in comoving Mpc inside [-145, +145] x [-105, +105].
-   Observer A sits at (0, 0); Observer B sits off-centre at (80, 64).
-   Comoving coordinates NEVER move when switching observers or changing scale factor a. */
-const GALAXIES=Object.freeze([
-  {id:'A',label:'Obs A',comoving:Object.freeze([0,0])},
-  {id:'B',label:'Obs B',comoving:Object.freeze([80,64])},
-  {id:'G1',comoving:Object.freeze([-132,-76])},
-  {id:'G2',comoving:Object.freeze([-118,62])},
-  {id:'G3',comoving:Object.freeze([-104,-24])},
-  {id:'G4',comoving:Object.freeze([-86,88])},
-  {id:'G5',comoving:Object.freeze([-74,-92])},
-  {id:'G6',comoving:Object.freeze([-58,34])},
-  {id:'G7',comoving:Object.freeze([-46,-46])},
-  {id:'G8',comoving:Object.freeze([-32,96])},
-  {id:'G9',comoving:Object.freeze([-18,-84])},
-  {id:'G10',comoving:Object.freeze([14,72])},
-  {id:'G11',comoving:Object.freeze([28,-66])},
-  {id:'G12',comoving:Object.freeze([48,46])},
-  {id:'G13',comoving:Object.freeze([62,-92])},
-  {id:'G14',comoving:Object.freeze([118,84])},
-  {id:'G15',comoving:Object.freeze([108,38])},
-  {id:'G16',comoving:Object.freeze([122,-84])},
-  {id:'G17',comoving:Object.freeze([136,88])},
-  {id:'G18',comoving:Object.freeze([140,-24])},
-  {id:'G19',comoving:Object.freeze([-140,18])},
-  {id:'G20',comoving:Object.freeze([-92,16])},
-  {id:'G21',comoving:Object.freeze([-26,42])},
-  {id:'G22',comoving:Object.freeze([42,-30])}
-]);
+const DESKTOP_VW=1040,DESKTOP_VH=520;
+const DESKTOP_SC={x:14,y:62,w:1012,h:396,scale:0.58,velScale:0.0016,hitR:24};
+const COMPACT_VW=420,COMPACT_VH=500;
+const COMPACT_SC={x:8,y:76,w:404,h:356,scale:0.415,velScale:0.0011,hitR:26};
 
-/* Subtle decorative background stars (fixed in screen pixels, visually distinct from comoving galaxies) */
+/* 12 deterministic galaxies spanning 85 to 300 Mpc, arranged in angle so all 66 pairs
+   maintain >= 44 CSS px centre-to-centre separation even at a = 1.00 on 390 px mobile,
+   while staying inside scene bounds through a = 1.55. */
+const RAW_GALAXIES=[
+  ['G1', 85, 41],
+  ['G2',105,221],
+  ['G3',125,139],
+  ['G4',145,319],
+  ['G5',175, 90],
+  ['G6',195,270],
+  ['G7',215,180],
+  ['G8',235,  0],
+  ['G9',255, 30],
+  ['G10',270,210],
+  ['G11',285,150],
+  ['G12',300,330]
+];
+
+const GALAXIES=Object.freeze(RAW_GALAXIES.map(([id,d0,angleDeg])=>{
+  const rad=angleDeg*Math.PI/180;
+  const cx=d0*Math.cos(rad);
+  const cy=d0*Math.sin(rad);
+  return Object.freeze({
+    id,
+    label:id,
+    d0,
+    angleDeg,
+    angleRad:rad,
+    comoving:Object.freeze([cx,cy])
+  });
+}));
+
 const BG_STARS=Object.freeze([
-  [44,96,0.9],[112,142,1.1],[184,88,0.8],[266,118,1.0],[334,94,0.7],
-  [512,92,1.0],[604,108,0.8],[718,86,1.1],[842,102,0.9],[958,94,1.0],
-  [68,214,0.8],[156,288,1.0],[248,342,0.8],[364,366,1.1],[548,358,0.9],
-  [684,334,0.8],[796,296,1.0],[914,344,0.9],[988,224,1.1],[876,178,0.8],
-  [622,196,0.7],[484,154,0.9],[298,212,0.8],[94,358,1.0],[744,148,0.9]
+  [54,96,0.9],[128,142,1.0],[194,88,0.8],[276,118,1.0],[344,94,0.7],
+  [512,86,1.0],[614,108,0.8],[728,86,1.0],[848,102,0.9],[962,94,1.0],
+  [78,214,0.8],[166,288,1.0],[258,342,0.8],[374,392,1.0],[548,388,0.9],
+  [684,364,0.8],[796,316,1.0],[914,354,0.9],[988,224,1.0],[876,178,0.8],
+  [622,196,0.7],[484,154,0.9],[298,212,0.8],[94,398,1.0],[744,148,0.9]
 ]);
 
 function getGalaxy(id){
-  return GALAXIES.find(g=>g.id===id)||GALAXIES[0];
+  return GALAXIES.find(g=>g.id===id)||null;
 }
 
-function properDistance(chi,a=1){
-  return a*chi;
+function clampTime(t){
+  if(!Number.isFinite(t)||t<=0)return 0;
+  return Math.min(DURATION_S,t);
 }
 
-function illustrativePhotonStretch(a=1,aEmit=SCALE_EMIT){
-  const ratio=a/aEmit;
-  return {aEmit,a,ratio,illustrativeZ:ratio-1};
+function scaleFactor(t=0){
+  const tc=clampTime(t);
+  return Math.min(SCALE_MAX,SCALE_START+A_DOT*tc);
 }
 
-function olsSlope(pairs){
-  if(typeof window!=='undefined'&&window.OSCModels&&window.OSCModels.hubbleOlsSlope){
-    return window.OSCModels.hubbleOlsSlope(pairs);
-  }
-  let sdv=0,sdd=0;
-  for(const [di,vi] of pairs){sdv+=di*vi;sdd+=di*di;}
-  return sdd>0?sdv/sdd:0;
+function hubbleRateAnim(t=0){
+  return A_DOT/scaleFactor(t);
 }
 
-/* Observer-relative quantities for the selected target galaxy at fixed comoving coordinate (targetX, 0).
-   The target never moves in comoving space when switching observers; its relative separation,
-   recession velocity vector v = H0 * (r_T - r_O), low-z redshift, and H-alpha shift update to the active frame. */
-function targetRelative(H,targetX,observerId='A',a=1){
-  const obs=getGalaxy(observerId);
-  const [ox,oy]=obs.comoving;
-  const comoving=[targetX,0];
-  const proper=[a*targetX,0];
-  const observerProper=[a*ox,a*oy];
-  const dx=targetX-ox,dy=-oy;
-  const d0=Math.hypot(dx,dy);
-  const dProper=properDistance(d0,a);
-  const vel0=[H*dx,H*dy];
+function properDistance(d0,a=1){
+  return a*d0;
+}
+
+/* Exact cosmological redshift in the illustrative coasting model (a dot = const):
+   d0 = (c / H0) * ln(1 + z)  =>  z = exp(H0 * d0 / c) - 1. */
+function coastingRedshift(d0){
+  return Math.exp((H0*d0)/C_KMS)-1;
+}
+
+/* Present-day low-redshift approximation metrics (fixed H0 = 70 km/s/Mpc, H-alpha = 656.47 nm)
+   plus exact coasting-model redshift for transparent distinction and current proper distance d(a). */
+function galaxyMetrics(idOrD0,a=1){
+  const g=typeof idOrD0==='string'?getGalaxy(idOrD0):null;
+  const d0=g?g.d0:Number(idOrD0);
   const mv=(typeof window!=='undefined'&&window.OSCModels&&window.OSCModels.hubbleValues)
-    ? window.OSCModels.hubbleValues(H,d0,0)
-    : {v:H*d0,z:(H*d0)/C_KMS,lambda:HA_REST_NM*(1+(H*d0)/C_KMS)};
+    ? window.OSCModels.hubbleValues(H0,d0,0)
+    : {H:H0,d:d0,v:H0*d0,z:(H0*d0)/C_KMS,lambda:HA_REST_NM*(1+(H0*d0)/C_KMS),c:C_KMS,haRest:HA_REST_NM};
+  const v0=mv.v;
+  const z=mv.z;
+  const zCoasting=coastingRedshift(d0);
+  const lambdaEmit=HA_REST_NM;
+  const lambdaObs=mv.lambda;
+  const fEmitTHz=F_EMIT_THZ;
+  const fObsTHz=fEmitTHz/(1+z);
+  const deltaFTHz=fObsTHz-fEmitTHz;
+  const zFromFreq=(fEmitTHz/fObsTHz)-1;
+  const cCheckKms=(fObsTHz*1e12)*(lambdaObs*1e-9)/1e3;
   return {
-    observerId:obs.id,
-    comoving,
-    proper,
-    observerComoving:obs.comoving,
-    observerProper,
-    dr0:[dx,dy],
+    id:g?g.id:null,
     d0,
-    dProper,
-    vel0,
-    speed0:mv.v,
-    z0:mv.z,
-    lambda:mv.lambda
+    chi:d0,
+    dProper:properDistance(d0,a),
+    H0,
+    v0,
+    z,
+    zApprox:z,
+    zCoasting,
+    lambdaEmit,
+    lambdaObs,
+    fEmitTHz,
+    fObsTHz,
+    deltaFTHz,
+    zFromFreq,
+    cCheckKms,
+    c:C_KMS
   };
 }
 
-/* Pure observer-frame transformation for present-day Hubble flow:
-   v_{iO} = H0 * (r_{i,0} - r_{O,0}), while comoving coordinates remain fixed
-   and proper positions scale as r_i(a) = a * chi_i. */
-function observerFrame(H,observerId='A',a=1){
-  const obs=getGalaxy(observerId);
-  const [ox,oy]=obs.comoving;
-  const entries=[];
-  const pairs=[];
-  for(const g of GALAXIES){
-    const [gx,gy]=g.comoving;
-    const dx=gx-ox,dy=gy-oy;
-    const d0=Math.hypot(dx,dy);
-    const dProper=properDistance(d0,a);
-    const vx=H*dx,vy=H*dy;
-    const speed0=H*d0;
-    const z0=speed0/C_KMS;
-    const isObserver=g.id===obs.id;
-    entries.push({
-      id:g.id,
-      label:g.label||'',
-      comoving:g.comoving,
-      proper:[a*gx,a*gy],
-      dr0:[dx,dy],
-      d0,
-      dProper,
-      vel0:[vx,vy],
-      speed0,
-      z0,
-      isObserver
-    });
-    if(d0>1e-12)pairs.push([d0,speed0]);
-  }
+/* Exact coasting-animation scale-factor stretch for a crest currently at comoving radius chiPos
+   emitted by a galaxy at comoving radius d0:
+   d(chi)/dt = -C_VIS / a(t)  =>  a(t)/a_emit = exp(A_DOT * (d0 - chiPos) / C_VIS). */
+function waveCrestStretch(d0,chiPos){
+  const travelled=Math.max(0,d0-Math.max(0,Math.min(d0,chiPos)));
+  const physicalRatio=Math.exp((A_DOT*travelled)/C_VIS_MPC_PER_S);
+  const displayStretch=1+VISUAL_STRETCH_GAIN*(physicalRatio-1);
   return {
-    observerId:obs.id,
-    observerComoving:obs.comoving,
-    observerProper:[a*ox,a*oy],
-    H,
-    a,
-    entries,
-    recoveredH:olsSlope(pairs)
+    travelled,
+    physicalRatio,
+    displayStretch,
+    spacingPx:BASE_CREST_PX*displayStretch
   };
+}
+
+/* Exact FLRW null geodesic for a tracked light packet launched from galaxy d0 at launchT.
+   Local proper propagation speed relative to comoving space is identically C_VIS_MPC_PER_S. */
+function signalState(d0,launchT,currentT){
+  const t0=clampTime(launchT);
+  const tNow=Math.max(t0,clampTime(currentT));
+  const aEmit=scaleFactor(t0);
+  const aNow=scaleFactor(tNow);
+  const rawChi=d0-(C_VIS_MPC_PER_S/A_DOT)*Math.log(aNow/aEmit);
+  const chi=Math.max(0,rawChi);
+  const arrived=rawChi<=1e-9;
+  const aArrive=aEmit*Math.exp((A_DOT*d0)/C_VIS_MPC_PER_S);
+  const tArrive=(aArrive-SCALE_START)/A_DOT;
+  const aEffective=arrived?Math.min(aNow,aArrive):aNow;
+  const progress=d0>0?Math.max(0,Math.min(1,(d0-chi)/d0)):1;
+  const physicalRatio=aEffective/aEmit;
+  const displayStretch=1+VISUAL_STRETCH_GAIN*(physicalRatio-1);
+  return {
+    d0,
+    launchT:t0,
+    currentT:tNow,
+    aEmit,
+    aNow,
+    aArrive,
+    tArrive,
+    chi,
+    properRadius:aNow*chi,
+    progress,
+    arrived,
+    physicalRatio,
+    displayStretch,
+    spacingPx:BASE_CREST_PX*displayStretch,
+    localSpeedProper:C_VIS_MPC_PER_S
+  };
+}
+
+/* Local bounded RAF scheduler matching lab-playback.js pause-cancellation semantics:
+   zero idle requestAnimationFrame callbacks when paused or at expansion endpoint. */
+function createPlaybackLoop(active,step,clock,request,cancel){
+  const clk=clock||(typeof performance!=='undefined'?performance:{now:()=>Date.now()});
+  const req=request||(typeof requestAnimationFrame==='function'?requestAnimationFrame:cb=>setTimeout(()=>cb(clk.now()),16));
+  const can=cancel||(typeof cancelAnimationFrame==='function'?cancelAnimationFrame:id=>clearTimeout(id));
+  let pending=null,last=0;
+  function tick(now){
+    pending=null;
+    if(!active())return;
+    const prev=last;
+    last=now;
+    const dt=Math.min(Math.max(0,(now-prev)/1000),0.05);
+    step(dt,now);
+    if(active()&&pending===null)pending=req(tick);
+  }
+  function sync(){
+    if(active()){
+      if(pending===null){
+        last=clk.now();
+        pending=req(tick);
+      }
+    }else if(pending!==null){
+      can(pending);
+      pending=null;
+    }
+  }
+  function isScheduled(){return pending!==null;}
+  return {sync,isScheduled};
 }
 
 function createEl(parent,tag,attrs,text){
   const e=document.createElementNS(NS,tag);
-  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);
   if(text!==undefined)e.textContent=text;
-  parent.append(e);
+  if(parent)parent.append(e);
   return e;
 }
 
-function fmt(n){return Number.isFinite(n)?n.toFixed(1):'0';}
+function fmt1(n){return Number.isFinite(n)?n.toFixed(1):'0.0';}
 function fmtVal(x){
   if(typeof scientificDisplay==='function')return scientificDisplay(x,3);
   return Number(x.toPrecision(3)).toString();
 }
 
-function speedColor(speed){
-  if(speed<6500)return '#38bdf8';
-  if(speed<13000)return '#fbbf24';
-  return '#fb7185';
+function layoutCfg(compact){
+  const vw=compact?COMPACT_VW:DESKTOP_VW;
+  const vh=compact?COMPACT_VH:DESKTOP_VH;
+  const sc=compact?COMPACT_SC:DESKTOP_SC;
+  const cx=sc.x+sc.w/2;
+  const cy=sc.y+sc.h/2;
+  return {vw,vh,sc,cx,cy};
 }
 
-function drawArrow2D(parent,x1,y1,x2,y2,opts){
-  const c=opts.color||'#38bdf8';
-  const w=opts.width||2.0;
-  const head=opts.head||7.5;
-  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
-  if(len<1.5)return;
-  if(opts.halo){
-    createEl(parent,'line',{
-      x1:fmt(x1),y1:fmt(y1),x2:fmt(x2),y2:fmt(y2),
-      stroke:'rgba(7,12,20,0.82)','stroke-width':w+2.4,'stroke-linecap':'round'
-    });
+function toScreen(comovingXY,a,compact=false){
+  const {sc,cx,cy}=layoutCfg(compact);
+  return [cx+a*comovingXY[0]*sc.scale,cy-a*comovingXY[1]*sc.scale];
+}
+
+/* Build sinusoidal wave SVG path segments from galaxy (x0,y0) to observer (x1,y1)
+   with exact position-dependent crest stretching and travelling phase. */
+function buildWavePaths(x0,y0,x1,y1,d0,t,amp,isCompact){
+  const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);
+  if(L<8)return ['','',''];
+  const ux=dx/L,uy=dy/L;
+  const nx=-uy,ny=ux;
+  const steps=Math.max(24,Math.min(72,Math.round(L/(isCompact?3.4:4.2))));
+  const baseLam=isCompact?8.4:BASE_CREST_PX;
+  const phaseTravel=(2*Math.PI*C_VIS_MPC_PER_S*t)/(baseLam/(isCompact?COMPACT_SC.scale:DESKTOP_SC.scale));
+  let phi=0;
+  const pts=[];
+  for(let i=0;i<=steps;i++){
+    const frac=i/steps;
+    const s=frac*L;
+    const chi=d0*(1-frac);
+    const st=waveCrestStretch(d0,chi);
+    const localLam=baseLam*st.displayStretch;
+    if(i>0){
+      const ds=L/steps;
+      phi+=(2*Math.PI*ds)/localLam;
+    }
+    const env=Math.min(1,frac*8)*Math.min(1,(1-frac)*8);
+    const w=amp*env*Math.sin(phi-phaseTravel);
+    const px=x0+ux*s+nx*w;
+    const py=y0+uy*s+ny*w;
+    pts.push([px,py]);
   }
-  const attrs={x1:fmt(x1),y1:fmt(y1),x2:fmt(x2),y2:fmt(y2),stroke:c,'stroke-width':w,'stroke-linecap':'round'};
-  if(opts.opacity!==undefined)attrs['stroke-opacity']=opts.opacity;
-  createEl(parent,'line',attrs);
-  if(len<5)return;
-  const ang=Math.atan2(dy,dx);
-  const a1=ang-0.44,a2=ang+0.44;
-  const p1x=x2-head*Math.cos(a1),p1y=y2-head*Math.sin(a1);
-  const p2x=x2-head*Math.cos(a2),p2y=y2-head*Math.sin(a2);
-  createEl(parent,'polygon',{
-    points:`${fmt(x2)},${fmt(y2)} ${fmt(p1x)},${fmt(p1y)} ${fmt(p2x)},${fmt(p2y)}`,
-    fill:c
-  });
+  const s1=Math.floor(steps/3),s2=Math.floor((2*steps)/3);
+  function slicePath(aIdx,bIdx){
+    let d=`M ${fmt1(pts[aIdx][0])} ${fmt1(pts[aIdx][1])}`;
+    for(let k=aIdx+1;k<=bIdx;k++)d+=` L ${fmt1(pts[k][0])} ${fmt1(pts[k][1])}`;
+    return d;
+  }
+  return [slicePath(0,s1),slicePath(s1,s2),slicePath(s2,steps)];
 }
 
-function drawPill(parent,cx,cy,text,opts,bounds){
-  const fontSize=opts.fontSize||11.5;
-  const padX=opts.padX||8,h=opts.h||20;
-  const estW=Math.max(46,text.length*(fontSize*0.58)+padX*2);
-  const minX=bounds?bounds.minX:22,maxX=bounds?bounds.maxX:1018;
-  const minY=bounds?bounds.minY:76,maxY=bounds?bounds.maxY:368;
-  const x=Math.max(minX,Math.min(maxX-estW,cx-estW/2));
-  const y=Math.max(minY,Math.min(maxY-h,cy-h/2));
-  const g=createEl(parent,'g',{'data-hl-label':opts.id||''});
-  createEl(g,'rect',{
-    x:fmt(x),y:fmt(y),width:fmt(estW),height:h,rx:6,
-    fill:opts.bg||'rgba(15,23,42,0.92)',
-    stroke:opts.border||'#475569','stroke-width':1.1
-  });
-  createEl(g,'text',{
-    x:fmt(x+estW/2),y:fmt(y+h*0.7),'text-anchor':'middle',
-    'font-size':fontSize,'font-weight':700,fill:opts.fill||'#f8fafc'
-  },text);
-}
+/* Persistent SVG DOM builder: creates galaxy buttons once per layout mode so
+   mouse clicks, touch taps, and keyboard focus never break during animation. */
+function ensureScene(svg,compact,onSelect,onBackgroundClick){
+  const mode=compact?'compact':'desktop';
+  if(svg._hlScene&&svg._hlScene.mode===mode)return svg._hlScene;
 
-function toScreen(properXY,compact=false){
-  const ox=compact?COMPACT_ORIGIN_X:ORIGIN_X;
-  const oy=compact?COMPACT_ORIGIN_Y:ORIGIN_Y;
-  const scale=compact?COMPACT_MPC_TO_PX:MPC_TO_PX;
-  return [ox+properXY[0]*scale,oy-properXY[1]*scale];
-}
-
-function render(svg,state){
-  const {H,d,a=1,observerId='A',showVelField=true,compact=false}=state;
-  const frame=observerFrame(H,observerId,a);
-  const targ=targetRelative(H,d,observerId,a);
-  const stretch=illustrativePhotonStretch(a,SCALE_EMIT);
-
-  const vw=compact?420:1040;
-  const vh=compact?488:500;
-  const scX=compact?8:14,scY=compact?112:72,scW=compact?404:1012,scH=compact?248:316;
-  const ox=compact?COMPACT_ORIGIN_X:ORIGIN_X;
-  const oy=compact?COMPACT_ORIGIN_Y:ORIGIN_Y;
-  const mpcPx=compact?COMPACT_MPC_TO_PX:MPC_TO_PX;
-  const velScale=compact?COMPACT_VEL_PX_PER_KMS:VEL_PX_PER_KMS;
-  const pillBounds={minX:scX+6,maxX:scX+scW-6,minY:scY+4,maxY:scY+scH-4};
-
+  const {vw,vh,sc,cx,cy}=layoutCfg(compact);
   svg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
   svg.replaceChildren();
 
-  /* Deep-space background */
   const defs=createEl(svg,'defs',{});
-  const grad=createEl(defs,'radialGradient',{id:'hlSpaceBg',cx:'42%',cy:'50%',r:'68%'});
-  createEl(grad,'stop',{offset:'0%','stop-color':'#101b2e'});
+  const grad=createEl(defs,'radialGradient',{id:'hlSpaceBg',cx:'50%',cy:'50%',r:'68%'});
+  createEl(grad,'stop',{offset:'0%','stop-color':'#111d33'});
   createEl(grad,'stop',{offset:'65%','stop-color':'#09101d'});
   createEl(grad,'stop',{offset:'100%','stop-color':'#050912'});
   const clip=createEl(defs,'clipPath',{id:'hlSpaceClip'});
-  createEl(clip,'rect',{x:scX,y:scY,width:scW,height:scH,rx:8});
+  createEl(clip,'rect',{x:sc.x,y:sc.y,width:sc.w,height:sc.h,rx:8});
 
-  createEl(svg,'rect',{x:0,y:0,width:vw,height:vh,rx:10,fill:'url(#hlSpaceBg)'});
+  const bgRect=createEl(svg,'rect',{x:0,y:0,width:vw,height:vh,rx:10,fill:'url(#hlSpaceBg)'});
+  bgRect.addEventListener('click',()=>{if(onBackgroundClick)onBackgroundClick();});
 
   const root=createEl(svg,'g',{
-    'data-hl-mode':'2d-expanding',
-    'data-hl-layout':compact?'compact':'desktop',
-    'data-hl-observer':frame.observerId,
-    'data-hl-h0':String(H),
-    'data-hl-target-chi-a':String(d),
-    'data-hl-d0':targ.d0.toFixed(4),
-    'data-hl-d-proper':targ.dProper.toFixed(4),
-    'data-hl-scale-a':a.toFixed(2),
-    'data-hl-photon-ratio':stretch.ratio.toFixed(4),
-    'data-hl-recovered-h':frame.recoveredH.toFixed(6),
-    'data-hl-vel-field':String(Boolean(showVelField)),
-    'data-hl-vel-scale':String(velScale)
+    'data-hl-mode':'2d-animated-expanding',
+    'data-hl-layout':mode,
+    'data-hl-h0':String(H0)
   });
 
   const scene=createEl(root,'g',{'clip-path':'url(#hlSpaceClip)'});
+  const sceneBg=createEl(scene,'rect',{x:sc.x,y:sc.y,width:sc.w,height:sc.h,fill:'transparent'});
+  sceneBg.addEventListener('click',()=>{if(onBackgroundClick)onBackgroundClick();});
 
-  /* Subtle background stars */
   for(const [sx,sy,sr] of BG_STARS){
-    const bx=compact?scX+((sx/1040)*scW):sx;
-    const by=compact?scY+(((sy-72)/316)*scH):sy;
-    if(by>=scY&&by<=scY+scH){
-      createEl(scene,'circle',{cx:fmt(bx),cy:fmt(by),r:sr,fill:'#cbd5e1','fill-opacity':'0.28'});
+    const bx=compact?sc.x+(sx/DESKTOP_VW)*sc.w:sx;
+    const by=compact?sc.y+((sy-DESKTOP_SC.y)/DESKTOP_SC.h)*sc.h:sy;
+    if(by>=sc.y&&by<=sc.y+sc.h){
+      createEl(scene,'circle',{cx:fmt1(bx),cy:fmt1(by),r:sr,fill:'#cbd5e1','fill-opacity':'0.26','pointer-events':'none'});
     }
   }
 
-  /* 1. Expanding comoving coordinate grid (fixed 50 Mpc comoving spacing; visual spacing = 50 * a Mpc) */
-  const gridG=createEl(scene,'g',{'data-hl-comoving-grid':'true','data-hl-grid-proper-step':(GRID_STEP_MPC*a).toFixed(2)});
-  for(let k=-8;k<=12;k++){
-    const px=ox+k*GRID_STEP_MPC*a*mpcPx;
-    if(px>=scX&&px<=scX+scW){
-      createEl(gridG,'line',{
-        x1:fmt(px),y1:scY,x2:fmt(px),y2:scY+scH,
-        stroke:k===0?'rgba(148,163,184,0.34)':'rgba(148,163,184,0.16)',
-        'stroke-width':k===0?1.2:0.9,
-        'stroke-dasharray':k===0?'':'4 4'
-      });
-    }
-  }
-  for(let k=-5;k<=5;k++){
-    const py=oy-k*GRID_STEP_MPC*a*mpcPx;
-    if(py>=scY&&py<=scY+scH){
-      createEl(gridG,'line',{
-        x1:scX,y1:fmt(py),x2:scX+scW,y2:fmt(py),
-        stroke:k===0?'rgba(148,163,184,0.34)':'rgba(148,163,184,0.16)',
-        'stroke-width':k===0?1.2:0.9,
-        'stroke-dasharray':k===0?'':'4 4'
-      });
-    }
-  }
+  const gridG=createEl(scene,'g',{'data-hl-comoving-grid':'true','pointer-events':'none'});
+  const wavesG=createEl(scene,'g',{'data-hl-waves':'true','pointer-events':'none'});
+  const arrowsG=createEl(scene,'g',{'data-hl-arrows':'true','pointer-events':'none'});
+  const signalG=createEl(scene,'g',{'data-hl-signal-layer':'true','pointer-events':'none'});
 
-  /* 2. Comoving galaxies + consistent-scale present-day recession velocity arrows v0 = H0 * (r_i0 - r_O0) */
-  const labelQueue=[];
-  for(const entry of frame.entries){
-    const [sx,sy]=toScreen(entry.proper,compact);
-    if(showVelField&&!entry.isObserver&&entry.d0>1e-9){
-      const vxPx=entry.vel0[0]*velScale;
-      const vyPx=-entry.vel0[1]*velScale;
-      const tx=sx+vxPx,ty=sy+vyPx;
-      const isRef=(entry.id==='A'||entry.id==='B');
-      const vg=createEl(scene,'g',{
-        'data-hl-vel-galaxy':entry.id,
-        'data-hl-vel-observer':frame.observerId,
-        'data-hl-vel-speed':entry.speed0.toFixed(3),
-        'data-hl-vel-px':Math.hypot(vxPx,vyPx).toFixed(3)
-      });
-      drawArrow2D(vg,sx,sy,tx,ty,{
-        color:speedColor(entry.speed0),
-        width:isRef?(compact?2.2:2.6):(compact?1.5:1.9),
-        head:isRef?(compact?6.5:8):(compact?5.2:6.5),
-        halo:true,
-        opacity:0.92
-      });
-    }
+  /* Central fixed observer */
+  const obsG=createEl(scene,'g',{'data-hl-observer':'true','pointer-events':'none'});
+  const rRing=compact?10:12,rDot=compact?4:4.8,rTick=compact?14:16,rIn=compact?6.5:8;
+  createEl(obsG,'circle',{cx:fmt1(cx),cy:fmt1(cy),r:rRing,fill:'rgba(45,212,191,0.18)',stroke:'#2dd4bf','stroke-width':2});
+  createEl(obsG,'circle',{cx:fmt1(cx),cy:fmt1(cy),r:rDot,fill:'#2dd4bf'});
+  createEl(obsG,'line',{x1:fmt1(cx-rTick),y1:fmt1(cy),x2:fmt1(cx-rIn),y2:fmt1(cy),stroke:'#2dd4bf','stroke-width':1.5});
+  createEl(obsG,'line',{x1:fmt1(cx+rIn),y1:fmt1(cy),x2:fmt1(cx+rTick),y2:fmt1(cy),stroke:'#2dd4bf','stroke-width':1.5});
+  createEl(obsG,'line',{x1:fmt1(cx),y1:fmt1(cy-rTick),x2:fmt1(cx),y2:fmt1(cy-rIn),stroke:'#2dd4bf','stroke-width':1.5});
+  createEl(obsG,'line',{x1:fmt1(cx),y1:fmt1(cy+rIn),x2:fmt1(cx),y2:fmt1(cy+rTick),stroke:'#2dd4bf','stroke-width':1.5});
+  const obsPillW=compact?62:68,obsPillH=compact?18:19;
+  const obsLblG=createEl(obsG,'g',{'data-hl-label':'observer'});
+  createEl(obsLblG,'rect',{x:fmt1(cx-obsPillW/2),y:fmt1(cy+14),width:obsPillW,height:obsPillH,rx:5,fill:'rgba(15,23,42,0.92)',stroke:'#2dd4bf','stroke-width':1});
+  createEl(obsLblG,'text',{x:fmt1(cx),y:fmt1(cy+14+obsPillH*0.72),'text-anchor':'middle','font-size':compact?10.5:11,'font-weight':700,fill:'#5eead4'},'Observer');
 
-    const gg=createEl(scene,'g',{
-      'data-hl-galaxy':entry.id,
-      'data-hl-comoving':`${entry.comoving[0]},${entry.comoving[1]}`,
-      'data-hl-proper':`${entry.proper[0].toFixed(2)},${entry.proper[1].toFixed(2)}`
+  /* Persistent wave + arrow + galaxy node pools */
+  const waveNodes={};
+  const arrowNodes={};
+  const galaxyNodes={};
+  const galaxiesG=createEl(scene,'g',{'data-hl-galaxies':'true'});
+
+  for(const g of GALAXIES){
+    const wg=createEl(wavesG,'g',{'data-hl-wave':g.id});
+    const wGlow=createEl(wg,'path',{fill:'none',stroke:'rgba(251,191,36,0.22)','stroke-width':6,'stroke-linecap':'round',visibility:'hidden'});
+    const wSeg0=createEl(wg,'path',{fill:'none',stroke:'#38bdf8','stroke-width':1.5,'stroke-linecap':'round'});
+    const wSeg1=createEl(wg,'path',{fill:'none',stroke:'#fbbf24','stroke-width':1.5,'stroke-linecap':'round'});
+    const wSeg2=createEl(wg,'path',{fill:'none',stroke:'#fb7185','stroke-width':1.5,'stroke-linecap':'round'});
+    waveNodes[g.id]={group:wg,glow:wGlow,segs:[wSeg0,wSeg1,wSeg2]};
+
+    const ag=createEl(arrowsG,'g',{'data-hl-vel-galaxy':g.id});
+    const aLine=createEl(ag,'line',{stroke:'#93c5fd','stroke-width':1.6,'stroke-linecap':'round'});
+    const aHead=createEl(ag,'polygon',{fill:'#93c5fd'});
+    arrowNodes[g.id]={group:ag,line:aLine,head:aHead};
+
+    const gg=createEl(galaxiesG,'g',{
+      class:'hl-galaxy-node',
+      'data-hl-galaxy':g.id,
+      'data-hl-d0':String(g.d0),
+      'data-hl-comoving':`${g.comoving[0].toFixed(2)},${g.comoving[1].toFixed(2)}`,
+      role:'button',
+      tabindex:'0',
+      'aria-pressed':'false',
+      'aria-label':`Galaxy ${g.id}, present-day distance ${g.d0} Mpc, click to inspect`,
+      style:'cursor:pointer'
     });
-    if(entry.isObserver){
-      gg.setAttribute('data-hl-observer-active',entry.id);
-      const rRing=compact?10:12,rDot=compact?4.2:4.8,rTick=compact?13.5:16,rIn=compact?6.5:8;
-      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:rRing,fill:'rgba(45,212,191,0.18)',stroke:'#2dd4bf','stroke-width':2.0});
-      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:rDot,fill:'#2dd4bf'});
-      createEl(gg,'line',{x1:fmt(sx-rTick),y1:fmt(sy),x2:fmt(sx-rIn),y2:fmt(sy),stroke:'#2dd4bf','stroke-width':1.5});
-      createEl(gg,'line',{x1:fmt(sx+rIn),y1:fmt(sy),x2:fmt(sx+rTick),y2:fmt(sy),stroke:'#2dd4bf','stroke-width':1.5});
-      createEl(gg,'line',{x1:fmt(sx),y1:fmt(sy-rTick),x2:fmt(sx),y2:fmt(sy-rIn),stroke:'#2dd4bf','stroke-width':1.5});
-      createEl(gg,'line',{x1:fmt(sx),y1:fmt(sy+rIn),x2:fmt(sx),y2:fmt(sy+rTick),stroke:'#2dd4bf','stroke-width':1.5});
-      labelQueue.push({
-        id:'obs-'+entry.id,
-        cx:sx,
-        cy:compact?(entry.id==='B'?sy-28:sy-24):sy-26,
-        text:compact?entry.label:entry.label+' (observer)',
-        fontSize:compact?12.5:11.5,
-        h:compact?22:20,
-        fill:'#5eead4',border:'#2dd4bf'
-      });
-    }else if(entry.id==='A'||entry.id==='B'){
-      gg.setAttribute('data-hl-observer-ref',entry.id);
-      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:compact?7.8:9.2,fill:'rgba(148,163,184,0.16)',stroke:'#cbd5e1','stroke-width':1.4,'stroke-dasharray':'3 2'});
-      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:compact?3.8:4.4,fill:'#e2e8f0'});
-      labelQueue.push({
-        id:'ref-'+entry.id,
-        cx:sx,
-        cy:compact?(entry.id==='B'?sy-28:sy-22):sy-22,
-        text:entry.label,
-        fontSize:compact?12.5:11.5,
-        h:compact?22:20,
-        fill:'#e2e8f0',border:'#64748b'
-      });
-    }else{
-      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:compact?5.8:7.5,fill:'rgba(147,197,253,0.14)'});
-      createEl(gg,'circle',{cx:fmt(sx),cy:fmt(sy),r:compact?3.4:4.4,fill:'#dbeafe',stroke:'#0f172a','stroke-width':0.9});
-    }
+    const hit=createEl(gg,'circle',{class:'hl-hit',cx:0,cy:0,r:sc.hitR,fill:'transparent','data-hl-hit':g.id});
+    const selRing=createEl(gg,'circle',{cx:0,cy:0,r:compact?11.5:13.5,fill:'rgba(251,191,36,0.20)',stroke:'#fbbf24','stroke-width':2.2,visibility:'hidden'});
+    const halo=createEl(gg,'circle',{cx:0,cy:0,r:compact?7.2:8.5,fill:'rgba(147,197,253,0.18)'});
+    const core=createEl(gg,'circle',{cx:0,cy:0,r:compact?4.0:4.8,fill:'#e0f2fe',stroke:'#0f172a','stroke-width':1});
+    const lblBg=createEl(gg,'rect',{x:-15,y:-(compact?23:25),width:30,height:compact?15:16,rx:4,fill:'rgba(15,23,42,0.88)',stroke:'#475569','stroke-width':0.9,'pointer-events':'none'});
+    const lblTxt=createEl(gg,'text',{x:0,y:-(compact?12.2:13.5),'text-anchor':'middle','font-size':compact?10:10.5,'font-weight':700,fill:'#e2e8f0','pointer-events':'none'},g.id);
+
+    gg.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      if(onSelect)onSelect(g.id);
+    });
+    gg.addEventListener('keydown',ev=>{
+      if(ev.key==='Enter'||ev.key===' '){
+        ev.preventDefault();
+        ev.stopPropagation();
+        if(onSelect)onSelect(g.id);
+      }
+    });
+    galaxyNodes[g.id]={group:gg,hit,selRing,halo,core,lblBg,lblTxt};
   }
 
-  /* 3. Selected nearby target galaxy at fixed comoving coordinate (d, 0), evaluated in the active observer frame */
-  const [obsX,obsY]=toScreen(targ.observerProper,compact);
-  const [targX,targY]=toScreen(targ.proper,compact);
-  const targVxPx=targ.vel0[0]*velScale;
-  const targVyPx=-targ.vel0[1]*velScale;
-  const targVelLenPx=Math.hypot(targVxPx,targVyPx);
-  const tg=createEl(scene,'g',{
-    'data-hl-target':'true',
-    'data-hl-target-observer':frame.observerId,
-    'data-hl-target-comoving':`${targ.comoving[0]},${targ.comoving[1]}`,
-    'data-hl-target-d0':targ.d0.toFixed(4),
-    'data-hl-target-d-proper':targ.dProper.toFixed(4),
-    'data-hl-target-v0':targ.speed0.toFixed(3),
-    'data-hl-target-z':targ.z0.toFixed(6),
-    'data-hl-target-ha':targ.lambda.toFixed(4),
-    'data-hl-target-vel-px':targVelLenPx.toFixed(3)
-  });
-  createEl(tg,'line',{
-    x1:fmt(obsX),y1:fmt(obsY),x2:fmt(targX),y2:fmt(targY),
-    stroke:'#f59e0b','stroke-width':compact?1.9:2.1,'stroke-dasharray':'6 4',
-    'data-hl-target-ray':'true'
-  });
-  const tagArrow=createEl(tg,'g',{'data-hl-target-arrow':'true'});
-  drawArrow2D(tagArrow,targX,targY,targX+targVxPx,targY+targVyPx,{
-    color:'#fbbf24',width:compact?2.4:2.8,head:compact?7:8.5,halo:true
-  });
-  createEl(tg,'circle',{cx:fmt(targX),cy:fmt(targY),r:compact?8.5:10,fill:'rgba(245,158,11,0.22)',stroke:'#fbbf24','stroke-width':2});
-  const dr=compact?4.8:5.5;
-  createEl(tg,'polygon',{
-    points:`${fmt(targX)},${fmt(targY-dr)} ${fmt(targX+dr)},${fmt(targY)} ${fmt(targX)},${fmt(targY+dr)} ${fmt(targX-dr)},${fmt(targY)}`,
-    fill:'#f59e0b',stroke:'#fef3c7','stroke-width':1
-  });
-  labelQueue.push({
-    id:'target',
-    cx:targX,
-    cy:targY+(compact?26:28),
-    text:compact?`Target (${fmtVal(targ.d0)} Mpc)`:`Target: d₀ = ${fmtVal(targ.d0)} Mpc · d(a) = ${fmtVal(targ.dProper)} Mpc`,
-    fontSize:compact?12.5:11.5,
-    h:compact?22:20,
-    fill:'#fde68a',border:'#d97706'
-  });
-
-  for(const lbl of labelQueue){
-    drawPill(scene,lbl.cx,lbl.cy,lbl.text,lbl,pillBounds);
-  }
-
-  /* 4. HUD Cards + 5. Illustrative Photon Band + 6. Bottom Legend */
-  const obsShort=frame.observerId==='A'?'Obs A':'Obs B';
+  /* Persistent HUD & Legend */
+  let hudL1,hudL2,hudR1,hudR2,legTxt;
   if(compact){
-    const hudL=createEl(root,'g',{'data-hl-frame-hud':'true'});
-    createEl(hudL,'rect',{x:8,y:8,width:404,height:46,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1.1});
-    createEl(hudL,'text',{x:18,y:26,'font-size':13.5,'font-weight':700,fill:'#5eead4'},
-      (frame.observerId==='A'?'Observer A (Home)':'Observer B (Shifted)')+' · H₀ = '+fmtVal(frame.recoveredH)+' km/s/Mpc');
-    createEl(hudL,'text',{x:18,y:45,'font-size':12,fill:'#e2e8f0'},
-      'Recovered present-day slope is invariant');
+    const hL=createEl(root,'g',{'data-hl-frame-hud':'true'});
+    createEl(hL,'rect',{x:8,y:6,width:404,height:32,rx:7,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1});
+    hudL1=createEl(hL,'text',{x:16,y:26,'font-size':12,'font-weight':700,fill:'#5eead4'},'');
 
-    const hudR=createEl(root,'g',{'data-hl-target-hud':'true'});
-    createEl(hudR,'rect',{x:8,y:60,width:404,height:46,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1.1});
-    createEl(hudR,'text',{x:18,y:78,'font-size':13,'font-weight':700,fill:'#fde68a'},
-      'Target ('+obsShort+'): d₀ = '+fmtVal(targ.d0)+' · d(a) = '+fmtVal(targ.dProper)+' Mpc');
-    createEl(hudR,'text',{x:18,y:97,'font-size':12,fill:'#e2e8f0'},
-      'v₀ = '+fmtVal(targ.speed0)+' km/s · z ≈ '+fmtVal(targ.z0)+' · Hα = '+fmtVal(targ.lambda)+' nm');
-
-    const phG=createEl(root,'g',{'data-hl-photon-demo':'true','data-hl-photon-ratio':stretch.ratio.toFixed(4)});
-    createEl(phG,'rect',{x:8,y:366,width:404,height:74,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1.1});
-    createEl(phG,'text',{x:18,y:384,'font-size':13,'font-weight':700,fill:'#93c5fd'},
-      'Photon stretch ('+SCALE_EMIT.toFixed(2)+' -> '+a.toFixed(2)+'): λ/λ_emit = '+stretch.ratio.toFixed(2)+'×');
-    createEl(phG,'text',{x:18,y:401,'font-size':11.5,fill:'#cbd5e1'},
-      'Separate from target (z ≈ '+fmtVal(targ.z0)+'); local c invariant');
-
-    const waveX0=20,waveW=380,waveY=423,baseLamPx=24;
-    const curLamPx=baseLamPx*stretch.ratio;
-    let refPath=`M ${waveX0} ${waveY}`;
-    for(let px=0;px<=waveW;px+=3){
-      const y=waveY-8*Math.sin((2*Math.PI*px)/baseLamPx);
-      refPath+=` L ${(waveX0+px).toFixed(1)} ${y.toFixed(1)}`;
-    }
-    createEl(phG,'path',{d:refPath,fill:'none',stroke:'#64748b','stroke-width':1.2,'stroke-dasharray':'3 3','data-hl-photon-ref':'true'});
-    let curPath=`M ${waveX0} ${waveY}`;
-    for(let px=0;px<=waveW;px+=3){
-      const y=waveY-9.5*Math.sin((2*Math.PI*px)/curLamPx);
-      curPath+=` L ${(waveX0+px).toFixed(1)} ${y.toFixed(1)}`;
-    }
-    const waveCol=stretch.ratio>1.15?'#fb7185':stretch.ratio>1.02?'#fbbf24':'#38bdf8';
-    createEl(phG,'path',{d:curPath,fill:'none',stroke:waveCol,'stroke-width':2.4,'data-hl-photon-wave':'true','data-hl-wave-px':curLamPx.toFixed(3)});
+    const hR=createEl(root,'g',{'data-hl-status-hud':'true'});
+    createEl(hR,'rect',{x:8,y:41,width:404,height:30,rx:7,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1});
+    hudR1=createEl(hR,'text',{x:16,y:60,'font-size':11.5,'font-weight':600,fill:'#fde68a'},'');
+    hudL2=null;hudR2=null;
 
     const leg=createEl(root,'g',{'data-hl-legend':'true'});
-    createEl(leg,'rect',{x:8,y:446,width:404,height:34,rx:7,fill:'rgba(15,23,42,0.88)',stroke:'#1e293b','stroke-width':1});
-    createEl(leg,'circle',{cx:22,cy:463,r:5,fill:'rgba(45,212,191,0.2)',stroke:'#2dd4bf','stroke-width':1.6});
-    createEl(leg,'circle',{cx:22,cy:463,r:2,fill:'#2dd4bf'});
-    createEl(leg,'text',{x:32,y:467,'font-size':11.5,'font-weight':600,fill:'#e2e8f0'},'Observer');
-    createEl(leg,'polygon',{points:'102,458 107,463 102,468 97,463',fill:'#f59e0b',stroke:'#fef3c7','stroke-width':0.9});
-    createEl(leg,'text',{x:112,y:467,'font-size':11.5,'font-weight':600,fill:'#fde68a'},'Target');
-    drawArrow2D(leg,164,463,186,463,{color:'#38bdf8',width:1.8,head:5.5});
-    createEl(leg,'text',{x:192,y:467,'font-size':11.5,'font-weight':600,fill:'#e2e8f0'},'v₀ = H₀Δr₀');
-    createEl(leg,'text',{x:402,y:467,'text-anchor':'end','font-size':11.5,fill:'#cbd5e1'},
-      'Grid: '+GRID_STEP_MPC+'->'+(GRID_STEP_MPC*a).toFixed(0)+' Mpc');
+    createEl(leg,'rect',{x:8,y:438,width:404,height:54,rx:7,fill:'rgba(15,23,42,0.92)',stroke:'#1e293b','stroke-width':1});
+    legTxt=createEl(leg,'text',{x:16,y:458,'font-size':11,'font-weight':600,fill:'#cbd5e1'},'Wave stretch amplified for visibility · Local c invariant');
+    createEl(leg,'text',{x:16,y:478,'font-size':10.5,fill:'#94a3b8'},'Not to physical scale · Tap any galaxy to inspect');
   }else{
-    const hudL=createEl(root,'g',{'data-hl-frame-hud':'true'});
-    createEl(hudL,'rect',{x:16,y:12,width:376,height:52,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#334155','stroke-width':1.1});
-    const frameTitle=frame.observerId==='A'?'Reference frame: Observer A (Home)':'Reference frame: Observer B (Shifted)';
-    createEl(hudL,'text',{x:28,y:32,'font-size':12.5,'font-weight':700,fill:'#5eead4'},frameTitle);
-    createEl(hudL,'text',{x:28,y:51,'font-size':11.5,fill:'#e2e8f0'},'Recovered present-day slope: H₀ = '+fmtVal(frame.recoveredH)+' km/s/Mpc (invariant)');
+    const hL=createEl(root,'g',{'data-hl-frame-hud':'true'});
+    createEl(hL,'rect',{x:14,y:10,width:460,height:44,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1});
+    hudL1=createEl(hL,'text',{x:26,y:28,'font-size':12.5,'font-weight':700,fill:'#5eead4'},'');
+    hudL2=createEl(hL,'text',{x:26,y:45,'font-size':11,fill:'#cbd5e1'},'');
 
-    const hudR=createEl(root,'g',{'data-hl-target-hud':'true'});
-    createEl(hudR,'rect',{x:546,y:12,width:478,height:52,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#334155','stroke-width':1.1});
-    createEl(hudR,'text',{x:558,y:32,'font-size':12,'font-weight':700,fill:'#fde68a'},
-      'Target from '+obsShort+': d₀ = '+fmtVal(targ.d0)+' Mpc · d(a) = '+fmtVal(targ.dProper)+' Mpc (a = '+a.toFixed(2)+')');
-    createEl(hudR,'text',{x:558,y:51,'font-size':11.5,fill:'#e2e8f0'},
-      'Present-day v₀ = '+fmtVal(targ.speed0)+' km/s · Low-z approx: z ≈ '+fmtVal(targ.z0)+' · Hα = '+fmtVal(targ.lambda)+' nm');
-
-    const phG=createEl(root,'g',{'data-hl-photon-demo':'true','data-hl-photon-ratio':stretch.ratio.toFixed(4)});
-    createEl(phG,'rect',{x:16,y:394,width:1008,height:54,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1.1});
-    createEl(phG,'text',{x:28,y:413,'font-size':11.5,'font-weight':700,fill:'#93c5fd'},
-      'Illustrative photon stretch (a_emit = '+SCALE_EMIT.toFixed(2)+' -> a = '+a.toFixed(2)+'): λ / λ_emit = '+stretch.ratio.toFixed(2)+'×');
-    createEl(phG,'text',{x:28,y:433,'font-size':11,fill:'#cbd5e1'},
-      'Separate from selected target in '+obsShort+' (z ≈ '+fmtVal(targ.z0)+'); local light speed c is invariant.');
-
-    const waveX0=644,waveW=364,waveY=421,baseLamPx=26;
-    const curLamPx=baseLamPx*stretch.ratio;
-    let refPath=`M ${waveX0} ${waveY}`;
-    for(let px=0;px<=waveW;px+=3){
-      const y=waveY-10*Math.sin((2*Math.PI*px)/baseLamPx);
-      refPath+=` L ${(waveX0+px).toFixed(1)} ${y.toFixed(1)}`;
-    }
-    createEl(phG,'path',{d:refPath,fill:'none',stroke:'#64748b','stroke-width':1.2,'stroke-dasharray':'3 3','data-hl-photon-ref':'true'});
-    let curPath=`M ${waveX0} ${waveY}`;
-    for(let px=0;px<=waveW;px+=3){
-      const y=waveY-12*Math.sin((2*Math.PI*px)/curLamPx);
-      curPath+=` L ${(waveX0+px).toFixed(1)} ${y.toFixed(1)}`;
-    }
-    const waveCol=stretch.ratio>1.15?'#fb7185':stretch.ratio>1.02?'#fbbf24':'#38bdf8';
-    createEl(phG,'path',{d:curPath,fill:'none',stroke:waveCol,'stroke-width':2.4,'data-hl-photon-wave':'true','data-hl-wave-px':curLamPx.toFixed(3)});
+    const hR=createEl(root,'g',{'data-hl-status-hud':'true'});
+    createEl(hR,'rect',{x:490,y:10,width:536,height:44,rx:8,fill:'rgba(15,23,42,0.94)',stroke:'#334155','stroke-width':1});
+    hudR1=createEl(hR,'text',{x:502,y:28,'font-size':12.5,'font-weight':700,fill:'#fde68a'},'');
+    hudR2=createEl(hR,'text',{x:502,y:45,'font-size':11,fill:'#cbd5e1'},'');
 
     const leg=createEl(root,'g',{'data-hl-legend':'true'});
-    createEl(leg,'rect',{x:16,y:456,width:1008,height:34,rx:7,fill:'rgba(15,23,42,0.88)',stroke:'#1e293b','stroke-width':1});
-    createEl(leg,'circle',{cx:32,cy:473,r:5.5,fill:'rgba(45,212,191,0.2)',stroke:'#2dd4bf','stroke-width':1.8});
-    createEl(leg,'circle',{cx:32,cy:473,r:2.3,fill:'#2dd4bf'});
-    createEl(leg,'text',{x:44,y:477,'font-size':11,'font-weight':600,fill:'#e2e8f0'},'Active observer');
+    createEl(leg,'rect',{x:14,y:466,width:1012,height:42,rx:8,fill:'rgba(15,23,42,0.92)',stroke:'#1e293b','stroke-width':1});
+    createEl(leg,'circle',{cx:30,cy:487,r:5,fill:'rgba(45,212,191,0.2)',stroke:'#2dd4bf','stroke-width':1.6});
+    createEl(leg,'circle',{cx:30,cy:487,r:2,fill:'#2dd4bf'});
+    createEl(leg,'text',{x:41,y:491,'font-size':11.5,'font-weight':600,fill:'#e2e8f0'},'Observer');
+    createEl(leg,'circle',{cx:114,cy:487,r:5,fill:'#fbbf24',stroke:'#fef3c7','stroke-width':1});
+    createEl(leg,'text',{x:125,y:491,'font-size':11.5,'font-weight':600,fill:'#fde68a'},'Selected galaxy');
+    createEl(leg,'circle',{cx:236,cy:487,r:4.5,fill:'#e0f2fe','fill-opacity':'0.5'});
+    createEl(leg,'text',{x:246,y:491,'font-size':11.5,fill:'#cbd5e1'},'Unselected');
+    legTxt=createEl(leg,'text',{x:1014,y:491,'text-anchor':'end','font-size':11.2,fill:'#cbd5e1'},
+      'Crest stretch visually amplified · Local light speed c invariant · Not to physical scale');
+  }
 
-    createEl(leg,'polygon',{points:'162,468 167,473 162,478 157,473',fill:'#f59e0b',stroke:'#fef3c7','stroke-width':0.9});
-    createEl(leg,'text',{x:174,y:477,'font-size':11,'font-weight':600,fill:'#fde68a'},'Selected target');
+  svg._hlScene={mode,root,scene,gridG,wavesG,arrowsG,signalG,waveNodes,arrowNodes,galaxyNodes,hudL1,hudL2,hudR1,hudR2,legTxt,lastGridA:-1};
+  return svg._hlScene;
+}
 
-    drawArrow2D(leg,286,473,314,473,{color:'#38bdf8',width:2,head:6});
-    createEl(leg,'text',{x:322,y:477,'font-size':11,'font-weight':600,fill:'#e2e8f0'},'Present-day v₀ = H₀ Δr₀ (uniform scale)');
+function updateArrow(node,x1,y1,x2,y2,color,width,opacity){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  if(len<2){
+    node.group.setAttribute('visibility','hidden');
+    return;
+  }
+  node.group.setAttribute('visibility','visible');
+  node.group.setAttribute('opacity',String(opacity));
+  node.line.setAttribute('x1',fmt1(x1));
+  node.line.setAttribute('y1',fmt1(y1));
+  node.line.setAttribute('x2',fmt1(x2));
+  node.line.setAttribute('y2',fmt1(y2));
+  node.line.setAttribute('stroke',color);
+  node.line.setAttribute('stroke-width',String(width));
+  const ang=Math.atan2(dy,dx),head=width>2?7.5:5.5;
+  const p1x=x2-head*Math.cos(ang-0.44),p1y=y2-head*Math.sin(ang-0.44);
+  const p2x=x2-head*Math.cos(ang+0.44),p2y=y2-head*Math.sin(ang+0.44);
+  node.head.setAttribute('points',`${fmt1(x2)},${fmt1(y2)} ${fmt1(p1x)},${fmt1(p1y)} ${fmt1(p2x)},${fmt1(p2y)}`);
+  node.head.setAttribute('fill',color);
+}
 
-    createEl(leg,'text',{x:1012,y:477,'text-anchor':'end','font-size':11,fill:'#cbd5e1'},
-      'Grid: '+GRID_STEP_MPC+' Mpc comoving = '+(GRID_STEP_MPC*a).toFixed(1)+' Mpc proper · No special centre');
+function render(svg,state){
+  const {
+    t=0,
+    playing=false,
+    endpointReached=false,
+    selectedId=null,
+    showWaves=true,
+    signal=null,
+    compact=false,
+    onSelect=null,
+    onBackgroundClick=null
+  }=state;
+
+  const a=scaleFactor(t);
+  const {sc,cx,cy}=layoutCfg(compact);
+  const s=ensureScene(svg,compact,onSelect,onBackgroundClick);
+
+  s.root.setAttribute('data-hl-t',t.toFixed(4));
+  s.root.setAttribute('data-hl-scale-a',a.toFixed(4));
+  s.root.setAttribute('data-hl-playing',String(Boolean(playing)));
+  s.root.setAttribute('data-hl-endpoint',String(Boolean(endpointReached)));
+  s.root.setAttribute('data-hl-selected-id',selectedId||'');
+  s.root.setAttribute('data-hl-show-waves',String(Boolean(showWaves)));
+  s.root.setAttribute('data-hl-has-signal',String(Boolean(signal)));
+
+  /* 1. Comoving grid (rebuilt only when a changes meaningfully) */
+  if(Math.abs(s.lastGridA-a)>1e-4){
+    s.lastGridA=a;
+    s.gridG.replaceChildren();
+    s.gridG.setAttribute('data-hl-grid-proper-step',(GRID_STEP_MPC*a).toFixed(2));
+    const stepPx=GRID_STEP_MPC*a*sc.scale;
+    const maxKx=Math.ceil((sc.w/2)/stepPx)+1;
+    const maxKy=Math.ceil((sc.h/2)/stepPx)+1;
+    for(let k=-maxKx;k<=maxKx;k++){
+      const px=cx+k*stepPx;
+      if(px>=sc.x&&px<=sc.x+sc.w){
+        createEl(s.gridG,'line',{
+          x1:fmt1(px),y1:sc.y,x2:fmt1(px),y2:sc.y+sc.h,
+          stroke:k===0?'rgba(148,163,184,0.30)':'rgba(148,163,184,0.14)',
+          'stroke-width':k===0?1.1:0.85,
+          'stroke-dasharray':k===0?'':'4 4'
+        });
+      }
+    }
+    for(let k=-maxKy;k<=maxKy;k++){
+      const py=cy-k*stepPx;
+      if(py>=sc.y&&py<=sc.y+sc.h){
+        createEl(s.gridG,'line',{
+          x1:sc.x,y1:fmt1(py),x2:sc.x+sc.w,y2:fmt1(py),
+          stroke:k===0?'rgba(148,163,184,0.30)':'rgba(148,163,184,0.14)',
+          'stroke-width':k===0?1.1:0.85,
+          'stroke-dasharray':k===0?'':'4 4'
+        });
+      }
+    }
+  }
+
+  /* 2. Galaxies, velocity arrows, and in-flight stretching light waves */
+  const hasSelection=Boolean(selectedId&&getGalaxy(selectedId));
+  for(const g of GALAXIES){
+    const isSel=g.id===selectedId;
+    const [gx,gy]=toScreen(g.comoving,a,compact);
+    const v0=H0*g.d0;
+    const opacity=isSel?1.0:(hasSelection?0.34:0.54);
+
+    /* Galaxy node */
+    const gn=s.galaxyNodes[g.id];
+    gn.group.setAttribute('transform',`translate(${fmt1(gx)},${fmt1(gy)})`);
+    gn.group.setAttribute('opacity',opacity.toFixed(2));
+    gn.group.setAttribute('data-hl-selected',String(isSel));
+    gn.group.setAttribute('data-hl-opacity',opacity.toFixed(2));
+    gn.group.setAttribute('data-hl-proper',`${(a*g.comoving[0]).toFixed(2)},${(a*g.comoving[1]).toFixed(2)}`);
+    gn.group.setAttribute('aria-pressed',String(isSel));
+    gn.selRing.setAttribute('visibility',isSel?'visible':'hidden');
+    gn.core.setAttribute('fill',isSel?'#fbbf24':'#e0f2fe');
+    gn.lblBg.setAttribute('stroke',isSel?'#fbbf24':'#475569');
+    gn.lblTxt.setAttribute('fill',isSel?'#fde68a':'#e2e8f0');
+
+    /* Distance-proportional recession velocity arrow (radial outward) */
+    const ux=Math.cos(g.angleRad),uy=-Math.sin(g.angleRad);
+    const arrowLen=v0*sc.velScale;
+    const startOff=isSel?(compact?12:14):(compact?7:8.5);
+    const ax1=gx+ux*startOff,ay1=gy+uy*startOff;
+    const ax2=ax1+ux*arrowLen,ay2=ay1+uy*arrowLen;
+    updateArrow(
+      s.arrowNodes[g.id],
+      ax1,ay1,ax2,ay2,
+      isSel?'#fbbf24':'#60a5fa',
+      isSel?(compact?2.1:2.4):(compact?1.2:1.5),
+      isSel?0.96:(hasSelection?0.24:0.44)
+    );
+    s.arrowNodes[g.id].group.setAttribute('data-hl-vel-speed',v0.toFixed(1));
+    s.arrowNodes[g.id].group.setAttribute('data-hl-vel-px',arrowLen.toFixed(2));
+
+    /* In-flight light wave propagating from galaxy toward observer */
+    const wn=s.waveNodes[g.id];
+    if(showWaves){
+      wn.group.setAttribute('visibility','visible');
+      const waveOp=isSel?0.96:(hasSelection?0.11:0.20);
+      wn.group.setAttribute('opacity',waveOp.toFixed(2));
+      const amp=isSel?(compact?5.2:6.4):(compact?2.4:3.2);
+      const [p0,p1,p2]=buildWavePaths(gx,gy,cx,cy,g.d0,t,amp,compact);
+      wn.segs[0].setAttribute('d',p0);
+      wn.segs[1].setAttribute('d',p1);
+      wn.segs[2].setAttribute('d',p2);
+      const sw=isSel?(compact?2.0:2.3):(compact?1.0:1.25);
+      for(const seg of wn.segs)seg.setAttribute('stroke-width',String(sw));
+      if(isSel){
+        wn.glow.setAttribute('visibility','visible');
+        wn.glow.setAttribute('d',`${p0} ${p1} ${p2}`);
+      }else{
+        wn.glow.setAttribute('visibility','hidden');
+      }
+    }else{
+      wn.group.setAttribute('visibility','hidden');
+    }
+  }
+
+  /* 3. Tracked individual light signal packet */
+  s.signalG.replaceChildren();
+  let activeSig=null;
+  if(signal&&getGalaxy(signal.galaxyId)){
+    const sg=getGalaxy(signal.galaxyId);
+    activeSig=signalState(sg.d0,signal.launchT,t);
+    const ux=Math.cos(sg.angleRad),uy=-Math.sin(sg.angleRad);
+    const [gx,gy]=toScreen(sg.comoving,a,compact);
+    const px=cx+activeSig.properRadius*sc.scale*ux;
+    const py=cy+activeSig.properRadius*sc.scale*uy;
+
+    const pktG=createEl(s.signalG,'g',{
+      'data-hl-signal-packet':sg.id,
+      'data-hl-signal-progress':activeSig.progress.toFixed(4),
+      'data-hl-signal-stretch':activeSig.physicalRatio.toFixed(4),
+      'data-hl-signal-arrived':String(activeSig.arrived)
+    });
+    if(activeSig.arrived){
+      createEl(pktG,'circle',{cx:fmt1(cx),cy:fmt1(cy),r:compact?16:20,fill:'none',stroke:'#fb7185','stroke-width':2.5,'stroke-dasharray':'4 3'});
+      createEl(pktG,'circle',{cx:fmt1(cx),cy:fmt1(cy),r:compact?6:7,fill:'rgba(251,113,133,0.45)'});
+    }else{
+      /* Render 3 stretched wave crests centred at packet position */
+      const halfSpan=Math.min(compact?18:24,activeSig.spacingPx*1.35);
+      const nx=-uy,ny=ux;
+      const inUx=-ux,inUy=-uy;
+      let dStr='';
+      const segs=28;
+      for(let i=0;i<=segs;i++){
+        const u=(i/segs)*2-1;
+        const along=u*halfSpan;
+        const env=Math.cos(u*Math.PI/2);
+        const w=(compact?7.5:9.5)*env*Math.sin((2*Math.PI*along)/activeSig.spacingPx);
+        const x=px+inUx*along+nx*w;
+        const y=py+inUy*along+ny*w;
+        dStr+=(i===0?'M ':' L ')+`${fmt1(x)} ${fmt1(y)}`;
+      }
+      createEl(pktG,'circle',{cx:fmt1(px),cy:fmt1(py),r:compact?11:13,fill:'rgba(251,113,133,0.22)',stroke:'#fda4af','stroke-width':1.4});
+      createEl(pktG,'path',{d:dStr,fill:'none',stroke:'#ffffff','stroke-width':compact?2.4:2.8,'stroke-linecap':'round'});
+      /* Small guide line from emitting galaxy to packet */
+      createEl(pktG,'line',{x1:fmt1(gx),y1:fmt1(gy),x2:fmt1(px),y2:fmt1(py),stroke:'rgba(253,164,175,0.45)','stroke-width':1.2,'stroke-dasharray':'3 3'});
+    }
+  }
+
+  /* 4. Update HUD text */
+  const selG=selectedId?getGalaxy(selectedId):null;
+  const statusTag=endpointReached?'Endpoint reached (a = 1.55)':(playing?'Expanding':'Paused');
+  if(compact){
+    s.hudL1.textContent=`H₀ = 70 km/s/Mpc · a = ${a.toFixed(2)} · ${statusTag}`;
+    if(activeSig&&signal){
+      s.hudR1.textContent=activeSig.arrived
+        ? `Signal (${signal.galaxyId}) arrived · stretch ${activeSig.physicalRatio.toFixed(2)}× (c invariant)`
+        : `Signal (${signal.galaxyId}): ${Math.round(activeSig.progress*100)}% · stretch ${activeSig.physicalRatio.toFixed(2)}×`;
+    }else if(selG){
+      s.hudR1.textContent=`Selected ${selG.id}: d₀ = ${selG.d0} Mpc · d(a) = ${fmtVal(a*selG.d0)} Mpc`;
+    }else{
+      s.hudR1.textContent='Overview: tap any galaxy to inspect measurements';
+    }
+  }else{
+    s.hudL1.textContent=`Fixed present-day H₀ = 70 km/s/Mpc · Scale factor a = ${a.toFixed(2)} (${statusTag})`;
+    s.hudL2.textContent=`Comoving grid: ${GRID_STEP_MPC} Mpc fixed · Proper grid: ${(GRID_STEP_MPC*a).toFixed(1)} Mpc · H(t) decreases as a grows`;
+    if(activeSig&&signal){
+      s.hudR1.textContent=activeSig.arrived
+        ? `Tracked light signal from ${signal.galaxyId} arrived at Observer`
+        : `Following light signal from ${signal.galaxyId}: ${Math.round(activeSig.progress*100)}% to Observer`;
+      s.hudR2.textContent=`In-flight animation stretch a/a_emit = ${activeSig.physicalRatio.toFixed(2)}× · Local speed c invariant`;
+    }else if(selG){
+      const m=galaxyMetrics(selG.id,a);
+      s.hudR1.textContent=`Selected ${selG.id}: d₀ = ${m.d0} Mpc · Present-day v₀ = ${fmtVal(m.v0)} km/s`;
+      s.hudR2.textContent=`Proper d(a) = ${fmtVal(m.dProper)} Mpc · Low-z approx: z ≈ ${fmtVal(m.z)} · Hα = ${fmtVal(m.lambdaObs)} nm`;
+    }else{
+      s.hudR1.textContent='Overview: all 12 galaxies visible (click or tap any galaxy)';
+      s.hudR2.textContent='More distant galaxies recede faster; light crests stretch in expanding space';
+    }
   }
 }
 
 window.OSCHubble2D=Object.freeze({
-  GALAXIES,
-  SCALE_MIN,
+  H0,
+  C_KMS,
+  HA_REST_NM,
+  F_EMIT_THZ,
+  SCALE_START,
   SCALE_MAX,
-  SCALE_EMIT,
+  DURATION_S,
+  A_DOT,
+  C_VIS_MPC_PER_S,
+  VISUAL_STRETCH_GAIN,
+  BASE_CREST_PX,
   GRID_STEP_MPC,
-  MPC_TO_PX,
-  VEL_PX_PER_KMS,
-  ORIGIN_X,
-  ORIGIN_Y,
-  COMPACT_MPC_TO_PX,
-  COMPACT_VEL_PX_PER_KMS,
-  COMPACT_ORIGIN_X,
-  COMPACT_ORIGIN_Y,
+  DESKTOP_VW,
+  DESKTOP_VH,
+  DESKTOP_SC,
+  COMPACT_VW,
+  COMPACT_VH,
+  COMPACT_SC,
+  GALAXIES,
+  getGalaxy,
+  scaleFactor,
+  hubbleRateAnim,
   properDistance,
-  illustrativePhotonStretch,
-  targetRelative,
-  observerFrame,
+  coastingRedshift,
+  galaxyMetrics,
+  waveCrestStretch,
+  signalState,
+  createPlaybackLoop,
   toScreen,
   render
 });

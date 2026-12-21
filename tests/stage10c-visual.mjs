@@ -395,16 +395,9 @@ try {
 
   // 16. hubble-law.html
   await page.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
-  await verifyCueA11y('hubble-law', 'showRedshiftCue');
-  await setRange('H', 70);
-  await setRange('scaleA', 1);
-  for (const d of [50, 100, 200]) {
-    await setRange('d', d);
-    await page.click('#measure');
-  }
-  const hFit = Number(await page.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
-  assert.ok(Math.abs(hFit - 70) < 1e-6, `hubble-law: zero-noise OLS fit must recover 70, got ${hFit}`);
-  assert.equal(await page.locator('[data-ha-obs]').count(), 1);
+  await page.locator('[data-hl-galaxy="G12"]').click();
+  assert.equal(await page.locator('[data-hl-graph-selected="G12"]').count(), 1);
+  assert.match(await page.locator('#mZ').innerText(), /0\.0700/);
   await snapAllViewports('hubble-law');
 
   // === EXPLICIT REDUCED-MOTION VERIFICATION (8 animated / time-dependent Stage 10C labs) ===

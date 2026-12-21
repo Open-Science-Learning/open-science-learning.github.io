@@ -474,17 +474,17 @@ try{
    await astro.setViewportSize({width,height:900});
    await astro.goto(base+name+'.html',{waitUntil:'domcontentloaded'});
    await astro.locator('.osc-nav').waitFor();
-   assert.ok((await astro.locator('.challenge').innerText()).includes(name==='hubble-law'?'special spatial centre':'quadruple luminosity'));
+   assert.ok((await astro.locator('.challenge').innerText()).includes(name==='hubble-law'?'Follow light signal':'quadruple luminosity'));
    await astro.evaluate(name=>{
     const set=(id,v)=>{const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},click=id=>document.getElementById(id).click(),near=(a,b,tol=1e-8)=>{if(Math.abs(a-b)>tol)throw Error(name+' '+a+' != '+b)};
     if(name==='hubble-law'){
-     if(document.getElementById('noise'))throw Error('hubble-law #noise must be removed');
-     set('H',70);set('scaleA',1);click('reset');
-     for(const d of [50,100,200]){set('d',d);click('measure')}
-     near(points.length,3);for(const [i,v] of [3500,7000,14000].entries())near(points[i][1],v);
-     near((points[2][1]-points[0][1])/(points[2][0]-points[0][0]),70);
-     set('scaleA',1.35);near(points.length,3);near(points[1][0],100);near(points[1][1],7000);
-     set('H',80);near(points.length,0);set('H',70);set('scaleA',1);for(const d of [50,100,200]){set('d',d);click('measure')}
+     if(document.getElementById('noise')||document.getElementById('H'))throw Error('hubble-law #noise and #H sliders must be removed');
+     document.querySelector('[data-hl-galaxy="G1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+     if(!document.getElementById('mV0').textContent.includes('5950'))throw Error('hubble-law G1 v0 mismatch');
+     document.querySelector('[data-hl-galaxy="G12"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+     if(!document.getElementById('mV0').textContent.includes('21000')&&!document.getElementById('mV0').textContent.includes('2.100'))throw Error('hubble-law G12 v0 mismatch');
+     click('reset');
+     const st=window._hubbleTestState();near(st.a,1,1e-9);if(st.selectedId!=='G12')throw Error('reset must preserve selection');
     }else{
      const disks=()=>{const star=document.querySelector('#labScene circle[clip-path="url(#starWindow)"]');const sun=[...document.querySelectorAll('#labScene circle')].find(e=>Number(e.getAttribute('cx'))===415);if(!star||!sun)throw Error('missing disks');return [Number(star.getAttribute('r')),Number(sun.getAttribute('r'))]};
      set('t',5000);set('l',1);const [r0,s0]=disks();
