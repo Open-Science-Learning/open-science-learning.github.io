@@ -97,6 +97,84 @@ No scientific or visual assertion was weakened. Every test update corresponds di
     - `/potential-divider.html`: `12,033 B`, SHA-256 prefix `33a5af1dee5e` (exact match).
     - `/resistivity.html`: `13,057 B`, SHA-256 prefix `3a0b880cf567` (exact match).
 
-## 7. Stage 15 Batch 15A Closure Status & Batch 15B Gate
-- **Batch 15A status:** Implemented, squash-merged, and production-verified via PR `#74` (`b93c9a9267236e9d0bb71597cf8dab8d2a5737eb`), awaiting formal closure review and merge authorisation via this docs-only closure PR.
-- **Batch 15B–15I & Stage 12 gate:** Batches 15B (`hubble-law.html` multi-gate workstream) through 15I and deferred Stage 12 remain strictly gated and unauthorised until Batch 15A is formally closed.
+## 7. Stage 15 Batch 15A Closure Status
+- **Batch 15A status:** **Formally closed** on `main` via implementation PR [#74](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/74) (`b93c9a9267236e9d0bb71597cf8dab8d2a5737eb`) and docs-only closure PR [#75](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/75) (`4f17dc34d099c04208d675214172c66fab927efb`).
+
+---
+
+## 8. Stage 15 Batch 15B (`hubble-law.html`): Baseline, Approved Design & Scope
+- **Pre-Batch 15B `main` HEAD:** `4f17dc34d099c04208d675214172c66fab927efb` (Stage 15 Batch 15A formally closed via PR [#75](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/75)).
+- **Stage 15 Batch 15B implementation PR & merge commit:** PR [#76](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/76) (`stage-15/batch-15b`, remote branch deleted), squash-merged into `main` at **`a2d5c0ff5c98c7012639473f8dc5744796d943aa`** (squashed from independently reviewed HEAD `f6c93af13f2c805c2748266d7e6387697bd20dcd`).
+- **Batch 15B scope (12 files changed):**
+  - Production files (3): `hubble-law.html` (redesigned), `hubble-law-2d.js` (new `window.OSCHubble2D` renderer), `hubble-law-3d.js` (retired via `git rm`).
+  - Migrated regression suites (9): `tests/science-browser.mjs`, `tests/stage4h-audit.mjs`, `tests/browser-checks.mjs`, `tests/stage10c-visual.mjs`, `tests/stage11-models.mjs`, `tests/stage11-visual.mjs`, `tests/stage14a-browser.mjs`, `tests/stage14b-browser.mjs`, `tests/stage14c-browser.mjs`.
+  - Preserved boundaries: `lab-3d.js` and the other 6 3D laboratories remain untouched; all five deliberate design boundaries (`transformers.html`, `pet-scanning.html`, `first-law.html`, `uncertainties.html`/`.js`, zero autoscaling) remain untouched.
+- **Approved Batch 15B design-gate decisions:**
+  1. **Option A 2D dark-space architecture:** Replace Hubble's 3D projection with a full-width dark 2D expanding-space view (`#spaceViz`, `hubble-law-2d.js`) placed above controls and above the full-width present-day Hubble graph (`#graphViz`).
+  2. **Event-driven scale factor (`#scaleA`):** Add `#scaleA` (`0.70` to `1.40`, step `0.05`, default `1.00` = present day) with zero idle `requestAnimationFrame`. Keep comoving coordinates fixed while proper distance scales as `d(a) = a * d0`.
+  3. **Strict separation of `a` from the present-day Hubble plot:** Keep `#graphViz` strictly on present-day measurements (`v0 = H0 * d0`) on the fixed non-autoscaling `0 to 300 Mpc` / `0 to 30,000 km/s` domain; changing `a` does not move plotted points or alter the fitted OLS slope; explicitly disclose `v(t) = H(t) * d(t)` at arbitrary cosmic time rather than claiming `v = H0 * d(a)`.
+  4. **Observer-frame invariance (`Observer A` and `Observer B`):** Keep all galaxies (including the selected target at fixed comoving coordinate `(χ_A, 0)`) at fixed comoving positions; recalculate relative distance `d0 = |r_i - r_O|`, present-day recession velocity `v0 = H0 * (r_i - r_O)` at exact uniform vector scale without foreshortening or silent clipping, low-`z` redshift `z ≈ v0 / c`, and H-alpha shift `656.47 * (1 + z) nm` relative to the active observer; keep recorded graph measurements strictly separate per observer frame (`framePoints = { A: [], B: [] }`) so both frames independently recover the same `H0`.
+  5. **Two distinct redshift demonstrations:** Separate the selected nearby galaxy's low-`z` H-alpha shift from the illustrative expanding-space photon wavelength stretch (`a_emit = 0.70 -> a`, `λ / λ_emit = a / a_emit`), noting invariant local light speed `c`.
+  6. **Controls and cues:** Remove `#noise` and random scatter (retaining optional `peculiarVelocity = 0` default in `OSCModels.hubbleValues`); retain `#showRedshiftCue` (default unchecked) toggling the H-alpha spectrum strip and through-origin OLS slope.
+
+## 9. Batch 15B Findings Register (9-Field Schema)
+
+| Field | `F15B-1` | `F15B-2` | `F15B-3` |
+| --- | --- | --- | --- |
+| **1. Lab & component** | `hubble-law.html` & `hubble-law-2d.js` (selected target, `#result`, `#graphViz`, H-alpha strip) | `hubble-law-2d.js` (selected-target velocity arrow) | `hubble-law.html` & `hubble-law-2d.js` (`#spaceViz` and `#graphViz` at `390 px`) |
+| **2. Problem** | Initial PR `#76` kept the selected target anchored to Observer A `(0, 0)` when switching to Observer B, leaving target velocity, redshift, H-alpha, and `#result` unchanged across frames and risking cross-frame mixing of graph points. | Initial PR `#76` clamped the target arrow endpoint with `Math.min(1018, targX + targVelPx)`, silently shortening the `H0 = 90, d = 300, a = 1.40` arrow (`108.0 px` expected) by ~29% at the right boundary. | At `390 px`, fixed desktop viewBoxes (`1040 x 500` and `920 x 400`) shrank internal HUD text, labels, axis ticks, and annotations to uncomfortable mobile reading sizes. |
+| **3. Classification** | Scientific & Pedagogical | Scientific & Technical | Pedagogical & Technical (Visual) |
+| **4. Reproduction** | Switch `Observer A` -> `Observer B` on `hubble-law.html` at `53a4a113` and inspect target ray, arrow, HUD, H-alpha strip, and `#result`. | Set `H0 = 90`, `d = 300`, `a = 1.40` at `53a4a113` and measure rendered target arrow length in `#spaceViz`. | Inspect `hubble-law-2d-390.png` from Artifact `17462207164` (`28948227`). |
+| **5. Supporting evidence** | Independent source & visual review (`E1-SOURCE`, `E4-VISUAL`). | Independent source review (`E1-SOURCE`). | Independent direct screenshot inspection (`E4-VISUAL`, Artifact `17462207164`). |
+| **6. Proposed correction** | Add `OSCHubble2D.targetRelative(H, targetX, observerId, a)` with fixed target comoving coordinate `(χ_A, 0)`, relocate Observer B to `(80, 64)` so all relative target values fit `0 to 300 Mpc`, update ray/arrow/HUD/readout/H-alpha strip to active observer, and store recorded graph measurements separately per observer frame. | Remove `Math.min(1018, ...)` clamp and adjust 2D framing (`ORIGIN_X = 400`, `ORIGIN_Y = 230`, `MPC_TO_PX = 1.15`, `VEL_PX_PER_KMS = 0.0040`) so worst-case `108.0 px` arrow ends cleanly at `x = 991.0 <= 1018`. | Add compact mobile viewBox layouts (`<= 560 px`) for `#spaceViz` (`420 x 488`, uniform `COMPACT_VEL_PX_PER_KMS = 0.0018`) and `#graphViz` (`420 x 286/374`) with readable stacked HUD cards, concise axis labels, and two-line H-alpha header while keeping desktop/tablet unchanged. |
+| **7. Acceptance criteria** | Target comoving coordinate stays fixed while `d0`, `v0`, `z`, `Hα`, `#result`, and H-alpha strip update to active observer; Frame A and Frame B measurements stay separate and each independently recovers `H0`. | Rendered target arrow at `H0 = 90, d = 300, a = 1.40` equals `108.0 px` (within `0.35 px`) and stays inside `#spaceViz` bounds (`x2 <= 1020`). | At `390 px`, `#spaceViz` and `#graphViz` switch to `compact`, rendered SVG HUD/tick/axis-title text heights are `>= 9.0 CSS px`, zero overlap/clipping/overflow, and `768 / 1440 px` remain `desktop`. |
+| **8. Verification method** | `E1-SOURCE`, `tests/stage11-models.mjs` (`E2-AUTO`), `tests/stage11-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage11-models.mjs` (`E2-AUTO`), `tests/stage11-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage11-models.mjs` (`E2-AUTO`), `tests/stage11-visual.mjs` & `tests/stage14b-browser.mjs` (`E3-BROWSER`), `E4-VISUAL` (Artifact `17464741160`), `E6-PROD`. |
+| **9. Final disposition** | `Resolved; deployed to production` (PR `#76`, merge `a2d5c0ff`, Run `#50866600723` 3/3) | `Resolved; deployed to production` (PR `#76`, merge `a2d5c0ff`, Run `#50866600723` 3/3) | `Resolved; deployed to production` (PR `#76`, merge `a2d5c0ff`, Run `#50866600723` 3/3) |
+
+## 10. Test-Contract Migration Notes (Batch 15B)
+
+No scientific or visual assertion was weakened. Every test update corresponds directly to retiring Hubble's 3D camera view and adopting the approved Option A 2D expanding-space architecture:
+
+| Changed Policy / Contract | Affected Test File & Assertion | Action | Replacement Check & Rationale |
+| --- | --- | --- | --- |
+| `#noise` slider removed and replaced by `#scaleA` | `tests/science-browser.mjs`, `tests/stage4h-audit.mjs` | `Migrated` | Updated Hubble control checks from `#noise` to `#scaleA` and retained exact `H0 * d` velocity, redshift, and measurement verification. |
+| Hubble retired from 3D camera/orbit canvas suite (`#viz3d` -> `#spaceViz`) | `tests/browser-checks.mjs`, `tests/stage10c-visual.mjs`, `tests/stage14a-browser.mjs`, `tests/stage14b-browser.mjs`, `tests/stage14c-browser.mjs` | `Migrated` | Removed Hubble from the 7-lab 3D camera/touch suite (leaving the other 6 3D labs covered under unchanged assertions) and added 2D `#spaceViz` overlap, clipping, and responsive layout checks across `1440 / 768 / 390 px`. |
+| `OSCHubble3D` replaced by `OSCHubble2D` (`targetRelative`, `observerFrame`, `properDistance`, `illustrativePhotonStretch`) | `tests/stage11-models.mjs` | `Migrated & Extended` | Verified deterministic 2D galaxy population, Observer A/B invariance, comoving invariance, `d(a) = a * d0`, photon stretch `a / 0.70`, observer-relative target (`F15B-1`), and unclipped desktop & compact arrow-tip bounds across the full parameter space (`50,928` total assertions). |
+| Hubble 3D visual suite replaced by 2D expanding-space & responsive suite | `tests/stage11-visual.mjs` | `Migrated & Extended` | Added 5 2D Hubble screenshot cases (`default-1440`, `obsB-1440`, `expanded-cue-1440`, `768`, `390`) with assertions for Observer B target updates, per-observer measurement separation, `H = 90, d = 300, a = 1.40` unclipped `108.0 px` arrow (`F15B-2`), scale-factor independence of present-day graph points, and `>= 9.0 CSS px` mobile SVG text legibility (`F15B-3`). |
+
+## 11. Batch 15B Screenshot Lifecycle & Visual Inspection (`E4-VISUAL`)
+
+| Lifecycle Stage | Status | Record |
+| --- | --- | --- |
+| **1. Generated** | Complete | 5 Hubble 2D PNGs (`default-1440`, `obsB-1440`, `expanded-cue-1440`, `768`, `390`) generated across iterative Chromium runs (`#50834948678`, `#50845338410`, `#50858032293`) and regenerated on the final reviewed HEAD `f6c93af13f2c805c2748266d7e6387697bd20dcd` in Run `#50862034103` (Job `156986143855`). |
+| **2. Available** | Complete | Final Chromium Artifact `17464741160` (`stage11-screenshots-chromium`, `16,303,145` bytes) downloaded and extracted locally. |
+| **3. Inspected** | Complete (5/5 final Hubble PNGs) | All **5/5** final Hubble PNGs from Artifact `17464741160` (`hubble-law-2d-390.png`, `hubble-law-2d-768.png`, `hubble-law-2d-default-1440.png`, `hubble-law-2d-obsB-1440.png`, `hubble-law-2d-expanded-cue-1440.png`) were directly opened and visually inspected (and independently re-opened during final PR review). Other non-Hubble screenshots in Artifact `17464741160` were verified by CI assertions and not individually opened. |
+| **4. Findings Recorded** | Complete | Earlier passes caught and resolved initial `Target`/`Obs B` pill overlap and photon-label spacing (`53a4a113`), `F15B-1` observer-relative target & `F15B-2` upper-boundary arrow scaling (`28948227`), and `F15B-3` mobile legibility (`f6c93af1`). Final 5/5 inspection confirmed readable stacked HUDs, graph axes/ticks, and H-alpha header at `390 px`, clean Observer B ray/arrow re-anchoring, and unchanged clean `768 / 1440 px` layouts with zero overlap, clipping, or horizontal overflow. |
+
+## 12. Batch 15B Verification Evidence, Post-Merge Record & Limitations
+- **`E1-SOURCE`:** Verified across `hubble-law.html`, `hubble-law-2d.js`, removal of `hubble-law-3d.js`, and all 9 migrated test files. `lab-3d.js`, the other 6 3D labs, and all five deliberate design boundaries remain untouched.
+- **`E2-AUTO`:** Local and CI direct model suites passed: `tests/science-models.mjs` (**1,059/1,059**), `tests/stage8b-models.mjs` (passed), `tests/stage10c-models.mjs` (**7,655/7,655**), and `tests/stage11-models.mjs` (**50,928/50,928**).
+- **`E3-BROWSER` (Pre-Merge PR `#76` & Post-Merge `main` Three-Engine CI):**
+  - **Pre-merge final PR `#76` HEAD (`f6c93af13f2c805c2748266d7e6387697bd20dcd`):** `Laboratory regression checks` ([Run #50862034103](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50862034103)) passed **3/3 on attempt 1**:
+    - `browser (chromium)`: Job `156986143855` (`success`; Artifact `stage11-screenshots-chromium` `17464741160`).
+    - `browser (firefox)`: Job `156986143099` (`success`).
+    - `browser (webkit)`: Job `156986143589` (`success`).
+  - **Post-merge `main` (`a2d5c0ff5c98c7012639473f8dc5744796d943aa`):** `Laboratory regression checks` ([Run #50866600723](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50866600723)) passed **3/3 on attempt 1**:
+    - `browser (chromium)`: Job `157002211718` (`success`).
+    - `browser (firefox)`: Job `157002211377` (`success`).
+    - `browser (webkit)`: Job `157002211661` (`success`).
+  - **Separate non-blocking historical CI qualifications:** Historical Stage 3 paired comparison workflows `Stage 3 paired performance comparison` ([Run #50866600610](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50866600610)) and `Stage 3D paired stability comparison` ([Run #50866600789](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50866600789)) failed on `a2d5c0ff`, matching the documented non-blocking historical qualifications retained from Stages 11, 13, 14, and Batch 15A.
+- **`E4-VISUAL`:** Complete for all 5/5 final Hubble screenshots in Artifact `17464741160` (all 5 directly opened and inspected; other screenshots in the artifact were verified by CI assertions and not individually opened).
+- **`E5-DEVICE`:** **Not performed (physical touch/mobile hardware unavailable in this environment).** Responsive checks in CI are browser emulation (`E3-BROWSER`) and are not reported as physical-device verification.
+- **`E6-PROD` (Deployment & Live Production Verification on `a2d5c0ff5c98c7012639473f8dc5744796d943aa`):**
+  - **GitHub Pages build and deployment:** [Run #50866598372](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50866598372) succeeded on attempt 1.
+  - **Production verification workflow:** [Run #50866600965](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50866600965) succeeded (`verify` Job `157002211834`) on attempt 1.
+  - **Live HTTP & SHA-256 verification (`https://open-science-learning.github.io/` vs. `main` `a2d5c0ff5c98c7012639473f8dc5744796d943aa`):**
+    - `/hubble-law.html`: HTTP `200`, `23,027 B`, SHA-256 `126a85cd66b5065e06ce5a0c74ee80a18d485437c5f075d3aa361ad369994c73` (exact byte-for-byte match).
+    - `/hubble-law-2d.js`: HTTP `200`, `24,130 B`, SHA-256 `1d5553daf4ec0dab77aa9b82637a27a241958a81b8083441f68cf768deaf91d3` (exact byte-for-byte match).
+    - `/hubble-law-3d.js`: HTTP `404` (confirmed retired from live production).
+
+## 13. Stage 15 Batch 15B Closure Status & Batch 15C Gate
+- **Batch 15A status:** Formally closed (`b93c9a92` / PR `#74`, closure PR `#75` `4f17dc34`).
+- **Batch 15B status:** Implemented, squash-merged, and production-verified via PR `#76` (`a2d5c0ff5c98c7012639473f8dc5744796d943aa`), awaiting formal closure review and merge authorisation via this docs-only closure PR.
+- **Batch 15C-15I & Stage 12 gate:** Batches 15C through 15I and deferred Stage 12 remain strictly gated and unauthorised until Batch 15B is formally closed and Batch 15C is explicitly authorised.
