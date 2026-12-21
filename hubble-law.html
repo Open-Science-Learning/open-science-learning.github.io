@@ -166,9 +166,10 @@ function renderGraph(compact){
     if(isSel){
       c.setAttribute('stroke','#173b40');
       c.setAttribute('stroke-width','1.8');
-      const lx=Math.min(gx+gw-(compact?76:96),Math.max(gx+6,X(g.d0)+8));
-      const ly=Math.max(gy+16,Y(v0)-10);
-      el('text',{x:lx,y:ly,'font-size':compact?12:12.5,'font-weight':700,fill:'#9a4b12','data-hl-graph-selected':g.id},`${g.id}: (${g.d0}, ${v0})`);
+      const anchorEnd=g.d0>=110;
+      const lx=anchorEnd?Math.max(gx+(compact?104:118),X(g.d0)-10):Math.min(gx+gw-(compact?96:110),X(g.d0)+10);
+      const ly=anchorEnd?Math.max(gy+18,Y(v0)-14):Math.min(gy+gh-8,Y(v0)+18);
+      el('text',{x:lx,y:ly,'text-anchor':anchorEnd?'end':'start','font-size':compact?12:12.5,'font-weight':700,fill:'#9a4b12','data-hl-graph-selected':g.id},`${g.id}: (${g.d0}, ${v0})`);
     }
   }
 }

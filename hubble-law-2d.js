@@ -620,7 +620,7 @@ function render(svg,state){
 
   /* 4. Update HUD text */
   const selG=selectedId?getGalaxy(selectedId):null;
-  const statusTag=endpointReached?'Endpoint reached (a = 1.55)':(playing?'Expanding':'Paused');
+  const statusTag=endpointReached?'Endpoint':(playing?'Expanding':'Paused');
   if(compact){
     s.hudL1.textContent=`H₀ = 70 km/s/Mpc · a = ${a.toFixed(2)} · ${statusTag}`;
     if(activeSig&&signal){
@@ -633,7 +633,7 @@ function render(svg,state){
       s.hudR1.textContent='Overview: tap any galaxy to inspect measurements';
     }
   }else{
-    s.hudL1.textContent=`Fixed present-day H₀ = 70 km/s/Mpc · Scale factor a = ${a.toFixed(2)} (${statusTag})`;
+    s.hudL1.textContent=`H₀ = 70 km/s/Mpc (fixed) · Scale factor a = ${a.toFixed(2)} (${statusTag})`;
     s.hudL2.textContent=`Comoving grid: ${GRID_STEP_MPC} Mpc fixed · Proper grid: ${(GRID_STEP_MPC*a).toFixed(1)} Mpc · H(t) decreases as a grows`;
     if(activeSig&&signal){
       s.hudR1.textContent=activeSig.arrived
