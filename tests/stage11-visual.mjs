@@ -798,7 +798,13 @@ try {
   await hlPage.locator('[data-hl-galaxy="G6"]').click();
   await hlPage.evaluate(() => window._hubbleSetTimeForTest(0));
   for (const vp of VIEWPORTS) {
+    const expectCompactPre = vp.width <= 560;
     await hlPage.setViewportSize({ width: vp.width, height: vp.height });
+    await hlPage.waitForFunction(
+      exp => document.querySelector('#spaceViz [data-hl-layout]')?.getAttribute('data-hl-layout') === exp,
+      expectCompactPre ? 'compact' : 'desktop',
+      { timeout: 2000 }
+    );
     await hlPage.waitForTimeout(50);
     const lay = await hlPage.evaluate(() => {
       const spaceRoot = document.querySelector('#spaceViz [data-hl-layout]');
