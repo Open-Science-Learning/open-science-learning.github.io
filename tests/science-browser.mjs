@@ -138,6 +138,7 @@ for(const name of [...coverage].sort()){
    const result=await page.evaluate(({id,value})=>{const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('input',{bubbles:true}));return {value:Number(e.value),text:document.querySelector('main .tool')?.innerText||''}},{id:c.id,value:randomValue});
    assert.ok(Number.isFinite(result.value),name+' '+c.id+' seeded random input finite');
    assert.ok(!/\bNaN\b/.test(result.text),name+' '+c.id+' seeded random input produced NaN');
+   await page.evaluate(({id,value})=>{const e=document.getElementById(id);e.value=String(value);e.dispatchEvent(new Event('input',{bubbles:true}));},{id:c.id,value:c.value});
    count++;
  }
 }
