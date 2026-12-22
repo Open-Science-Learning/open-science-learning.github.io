@@ -230,9 +230,9 @@ try {
   assert.equal(await page.locator('[data-sensor-graph="ldr"]').count(), 1, 'potential-divider: dual-sensor shows LDR graph');
   const pdSvgText = await page.locator('#viz').textContent();
   assert.ok(pdSvgText.includes('LDR') && pdSvgText.includes('NTC thermistor') && !/\bldr\b/.test(pdSvgText), 'potential-divider: proper-case SVG labels');
-  await snap('potential-divider-sensors', 1440, 'potential-divider-sensors');
-  await snap('potential-divider-sensors', 768, 'potential-divider-sensors');
-  await snap('potential-divider-sensors', 390, 'potential-divider-sensors');
+  await snap('potential-divider-sensors', 1440, 'potential-divider');
+  await snap('potential-divider-sensors', 768, 'potential-divider');
+  await snap('potential-divider-sensors', 390, 'potential-divider');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.selectOption('#a', 'fixed');
   await page.selectOption('#b', 'fixed');

@@ -43,7 +43,7 @@
 }
 @media(max-width:520px){
   .pd-controls{grid-template-columns:1fr}
-  #viz text[font-size="14"]{font-size:18px}
+  #viz text[font-size="14"]{font-size:15.5px}
 }
 </style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Potential divider</h1><p>Configure either branch as a resistor, LDR, or NTC thermistor and compare how the supply voltage splits as V<sub>s</sub> = V<sub>1</sub> + V<sub>2</sub>.</p>
 <div class="pd-workspace">
@@ -249,9 +249,9 @@ function draw(){
   text(375,108,'V₁ = '+fmtV(v1)+' V');
   text(375,198,compNames[kindB]+' · '+fmt(b)+' kΩ');
   text(375,218,'V₂ = '+fmtV(out)+' V');
-  line(340,145,570,145);dot(340,145,5);line(570,145,570,180);line(570,220,570,256);line(340,256,570,256);
-  el('circle',{cx:570,cy:200,r:20,fill:'white',stroke:'#245b60','stroke-width':2});
-  text(564,205,'V');
+  line(340,145,592,145);dot(340,145,5);line(592,145,592,180);line(592,220,592,256);line(340,256,592,256);
+  el('circle',{cx:592,cy:200,r:20,fill:'white',stroke:'#245b60','stroke-width':2});
+  text(586,205,'V');
   text(340,292,'Output V₂ = '+fmtV(out)+' V (Vs = V₁ + V₂)','middle');
 
   if(showShare){

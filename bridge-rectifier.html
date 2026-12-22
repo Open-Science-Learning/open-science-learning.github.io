@@ -124,9 +124,9 @@ function draw(){
   path('M264 310q8 -15 16 0t16 0','#245b60',2);
   // Load resistor with explicit + / - polarity and downward I_load label
   el('rect',{x:610,y:130,width:20,height:50,fill:'#d4e9e5',stroke:out?'#147d78':'#245b60','stroke-width':2});
-  el('text',{x:620,y:102,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#173b40'},'Load');
-  el('text',{x:620,y:123,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#147d78','data-load-polarity':'pos'},'+');
-  el('text',{x:620,y:197,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#456269','data-load-polarity':'neg'},'−');
+  el('text',{x:638,y:104,'text-anchor':'start','font-size':13,'font-weight':700,fill:'#173b40'},'Load');
+  el('text',{x:603,y:124,'text-anchor':'end','font-size':14,'font-weight':700,fill:'#147d78','data-load-polarity':'pos'},'+');
+  el('text',{x:603,y:195,'text-anchor':'end','font-size':15,'font-weight':700,fill:'#456269','data-load-polarity':'neg'},'−');
   if(out){
     el('text',{x:664,y:152,'font-size':12,'font-weight':700,fill:'#147d78','data-load-current':'down'},'I_load');
     el('text',{x:664,y:167,'font-size':10.5,'font-weight':600,fill:'#173b40'},'(down)');
@@ -155,7 +155,7 @@ function draw(){
     el('rect',{x:10,y:6,width:302,height:24,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'dead','data-switching-state':'dead'});
     el('text',{x:161,y:22,'text-anchor':'middle','font-size':10.8,'font-weight':700,fill:'#9a4b12'},'Dead zone (|v| ≤ 1.4 V): switching D1+D4 ↔ D2+D3');
   }
-  el('text',{x:14,y:340,'font-size':11.5,'font-weight':600,fill:'#456269'},'Arrows show conventional current (+ to −)');
+  el('text',{x:14,y:344,'font-size':11,'font-weight':600,fill:'#456269'},'Conventional current (+ to −)');
   el('text',{x:545,y:340,'font-size':13.5,'font-weight':700,fill:'#173b40'},'Vout = '+fmt(out)+' V');
   // Live graph
   graph(85,390,590,155,0,1440,-20,20,'Phase (°)','Voltage (V)',[[x=>n('v')*Math.sin(x*Math.PI/180),'#789b96'],[x=>Math.max(0,Math.abs(n('v')*Math.sin(x*Math.PI/180))-drop),'#d18a27']]);
