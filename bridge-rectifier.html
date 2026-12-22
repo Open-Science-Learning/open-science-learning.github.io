@@ -26,13 +26,13 @@
   #labScene .graph-y-tick { transform: translateX(33px); text-anchor: end; }
   #labScene .graph-x-title { transform: translate(35px, 15px); text-anchor: middle; }
 }
-</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Bridge rectifier</h1><p>Follow the conducting diode pair and conventional current through the load during each AC half-cycle.</p><div class="lab-workspace"><div class="lab-apparatus"><p class="lab-heading">APPARATUS &amp; CONTROLS</p><svg id="viz" viewBox="0 0 720 355" style="width:100%;display:block;background:#eef5f4;border-radius:10px" aria-label="Bridge rectifier"><g id="labScene"></g></svg><label for="diodeModel">Diode model</label><select id="diodeModel" style="width:100%;padding:8px;font:inherit;margin:4px 0 8px"><option value="silicon" selected>Real silicon (0.7 V/diode, 1.4 V drop)</option><option value="ideal">Ideal diodes (0 V drop)</option></select><label for="v">AC peak voltage <output id="vo"></output></label><input id="v" type="range" min="2" max="20" step="0.5" value="8" data-unit="V"><label for="p">Phase across four cycles <output id="po"></output></label><input id="p" type="range" min="0" max="1440" step="1" value="90" data-unit="°"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px"><button id="run" aria-pressed="false">Play</button><button id="slower">− Slower</button><button id="faster">+ Faster</button><button id="backstep">← Step 5°</button><button id="step">Step 5° →</button></div><p id="speed" style="font-size:14px;color:#456269" aria-live="polite"></p><div class="cue-row" style="margin:6px 0 6px"><label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px"><input type="checkbox" id="showPath"> Highlight active current path &amp; threshold</label></div><p class="result" id="result"></p></div><div class="lab-graphs"><p class="lab-heading">LIVE GRAPH</p><svg viewBox="0 355 720 255" role="img" aria-label="Experimental graph"><use href="#labScene"/></svg></div></div><p class="challenge">Challenge: Predict which diode pair conducts at 90° and 270°. Use the phase control to compare these positions and 0°. Check whether the load current reverses or becomes zero.</p><details class="science-explanation">
+</style><header><a class="brand" href="./"><strong>OPEN SCIENCE / LEARNING</strong></a><nav><a href="./#tools">Explore tools</a><a href="./#about">About</a></nav></header><main class="tool-page"><a class="back" href="./#tools">← All interactive tools</a><section class="tool"><div class="eyebrow">Electricity</div><h1>Bridge rectifier</h1><p>Follow the conducting diode pair and conventional current around the closed circuit during each AC half-cycle.</p><div class="lab-workspace"><div class="lab-apparatus"><p class="lab-heading">APPARATUS &amp; CONTROLS</p><svg id="viz" viewBox="0 0 720 355" style="width:100%;display:block;background:#eef5f4;border-radius:10px" aria-label="Bridge rectifier"><g id="labScene"></g></svg><label for="diodeModel">Diode model</label><select id="diodeModel" style="width:100%;padding:8px;font:inherit;margin:4px 0 8px"><option value="silicon" selected>Real silicon (0.7 V/diode, 1.4 V drop)</option><option value="ideal">Ideal diodes (0 V drop)</option></select><label for="v">AC peak voltage <output id="vo"></output></label><input id="v" type="range" min="2" max="20" step="0.5" value="8" data-unit="V"><label for="p">Phase across four cycles <output id="po"></output></label><input id="p" type="range" min="0" max="1440" step="1" value="90" data-unit="°"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px"><button id="run" aria-pressed="false">Play</button><button id="slower">− Slower</button><button id="faster">+ Faster</button><button id="backstep">← Step 5°</button><button id="step">Step 5° →</button></div><p id="speed" style="font-size:14px;color:#456269" aria-live="polite"></p><div class="cue-row" style="margin:6px 0 6px"><label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px"><input type="checkbox" id="showPath"> Show graph threshold &amp; phase markers</label></div><p class="result" id="result"></p></div><div class="lab-graphs"><p class="lab-heading">LIVE GRAPH</p><svg viewBox="0 355 720 255" role="img" aria-label="Experimental graph"><use href="#labScene"/></svg></div></div><p class="challenge">Challenge: Predict which diode pair conducts at 90° and 270°. Use the phase control to compare these positions and 0°. Check whether the load current reverses or becomes zero.</p><details class="science-explanation">
   <summary>Explain the science</summary>
   <div class="science-explanation-body">
-<p>The four diodes form two paths through the load. One pair conducts on the positive half-cycle and the other on the negative half-cycle, so the current through the load keeps the same direction.</p>
-<p>In the real silicon model, each conducting diode has a forward drop of 0.7 V. Because two diodes conduct in series, the input magnitude must exceed 1.4 V before the load sees a voltage. In the ideal diode model, the forward drop is 0 V, so the output equals the full input magnitude at every instant except the exact zero crossings where no diode pair conducts.</p>
+<p>The four diodes form two closed paths through the load. During the positive half-cycle (AC A positive, AC B negative), D1 and D4 conduct along AC A -> D1 -> Load -> D4 -> AC B. During the negative half-cycle (AC B positive, AC A negative), D2 and D3 conduct along AC B -> D2 -> Load -> D3 -> AC A. In both half-cycles, conventional current enters the positive top terminal of the load and flows downward to the negative bottom terminal.</p>
+<p>In the real silicon model, each conducting diode has a forward drop of 0.7 V. Because two diodes conduct in series, the input magnitude must exceed 1.4 V before the load sees a voltage, leaving a brief dead zone around each zero crossing as the conducting pair switches between D1 + D4 and D2 + D3. In the ideal diode model, the forward drop is 0 V, so the conducting pair switches right at each exact zero crossing.</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mo>max</mo><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><msub><mi>V</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></math></p>
-<p>With no smoothing capacitor, the output falls to zero at each input zero crossing (or across a small dead zone when the silicon drop is active). There are two output pulses per input cycle. Animation playback speed is for visual inspection and is not the physical AC frequency.</p>
+<p>With no smoothing capacitor, the output falls to zero at each input zero crossing (or across the silicon dead zone). There are two output pulses per input cycle. Animation playback speed is for visual inspection and is not the physical AC frequency.</p>
   </div>
 </details></section>
 <nav class="related-labs" aria-labelledby="related-labs-heading">
@@ -43,48 +43,185 @@
 </ul>
 </nav>
 </main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-format.js"></script><script src="lab-svg.js"></script><script src="lab-models.js"></script><script>
-const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('viz');const {el,line,text,rect,graph}=window.OSCSvg.create(NS,()=>$('labScene'));const result=window.OSCUtils.setResult;function update(){$('labScene').replaceChildren();window.OSCUtils.updateRangeLabels();draw()}document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',update);e.addEventListener('change',update)});const fmt=scientificDisplay3;function path(d,color='#245b60',w=2){return el('path',{d,fill:'none',stroke:color,'stroke-width':w})}function arrow(x,y,X,Y,color='#147d78',seg=''){let g=el('g',seg?{'data-arrow-seg':seg,'data-dir':Math.round(X-x)+','+Math.round(Y-y)}:{});let ln=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':2.5,'stroke-linecap':'round'});g.append(ln(x,y,X,Y));let a=Math.atan2(Y-y,X-x);g.append(ln(X,Y,X-9*Math.cos(a-.45),Y-9*Math.sin(a-.45)));g.append(ln(X,Y,X-9*Math.cos(a+.45),Y-9*Math.sin(a+.45)));return g}function animate(fn){let last=performance.now();function tick(now){let dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;fn(dt);requestAnimationFrame(tick)}requestAnimationFrame(tick)}let run=false;function diode(x,y,X,Y,on,label){let a=Math.atan2(Y-y,X-x),mx=(x+X)/2,my=(y+Y)/2,color=on?'#d18a27':'#789b96';line(x,y,X,Y,color,on?4:2);let ux=Math.cos(a),uy=Math.sin(a),vx=-uy,vy=ux;el('polygon',{points:(mx-10*ux+10*vx)+','+(my-10*uy+10*vy)+' '+(mx-10*ux-10*vx)+','+(my-10*uy-10*vy)+' '+(mx+9*ux)+','+(my+9*uy),fill:'#eef5f4',stroke:color,'stroke-width':2});line(mx+10*ux-12*vx,my+10*uy-12*vy,mx+10*ux+12*vx,my+10*uy+12*vy,color,3);text(mx+18*vx,my+18*vy,label)}function draw(){const ideal=$('diodeModel')&&$('diodeModel').value==='ideal',drop=ideal?0:1.4;let {v,out,pos,neg}=window.OSCModels.bridge(n('v'),n('p'),drop);diode(140,155,320,45,pos,'D1');diode(500,155,320,45,neg,'D2');diode(320,265,140,155,neg,'D3');diode(320,265,500,155,pos,'D4');path('M140 155H55V310H500V155');el('circle',{cx:280,cy:310,r:23,fill:'white',stroke:'#245b60','stroke-width':2});path('M264 310q8 -15 16 0t16 0');path('M320 45H620V130M620 180V265H320');el('rect',{x:610,y:130,width:20,height:50,fill:'#d4e9e5',stroke:'#245b60','stroke-width':2});if(out)arrow(650,115,650,195,'#d18a27','load-main');text(638,105,'Load');text(330,35,'+');text(330,280,'−');text(95,143,'AC A');text(505,143,'AC B');text(450,335,'Vout = '+fmt(out)+' V');graph(85,390,590,155,0,1440,-20,20,'Phase (°)','Voltage (V)',[[x=>n('v')*Math.sin(x*Math.PI/180),'#789b96'],[x=>Math.max(0,Math.abs(n('v')*Math.sin(x*Math.PI/180))-drop),'#d18a27']]);line(85+590*n('p')/1440,390,85+590*n('p')/1440,545,'#245b60');
-if($('showPath')&&$('showPath').checked){
+const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('viz');
+const {el,line,text,rect,graph}=window.OSCSvg.create(NS,()=>$('labScene'));
+const result=window.OSCUtils.setResult;
+function update(){$('labScene').replaceChildren();window.OSCUtils.updateRangeLabels();draw()}
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',update);e.addEventListener('change',update)});
+const fmt=scientificDisplay3;
+function path(d,color='#245b60',w=2){return el('path',{d,fill:'none',stroke:color,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'})}
+function arrow(x,y,X,Y,color='#147d78',seg=''){
+  const g=el('g',seg?{'data-arrow-seg':seg,'data-dir':Math.round(X-x)+','+Math.round(Y-y)}:{});
+  const ln=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':2.5,'stroke-linecap':'round'});
+  g.append(ln(x,y,X,Y));
+  const a=Math.atan2(Y-y,X-x);
+  g.append(ln(X,Y,X-9*Math.cos(a-.45),Y-9*Math.sin(a-.45)));
+  g.append(ln(X,Y,X-9*Math.cos(a+.45),Y-9*Math.sin(a+.45)));
+  return g;
+}
+function diode(x,y,X,Y,on,label){
+  const a=Math.atan2(Y-y,X-x),mx=(x+X)/2,my=(y+Y)/2;
+  const color=on?'#d18a27':'#8ea8a3';
+  const g=el('g',{'data-diode':label,'data-conducting':String(Boolean(on)),opacity:on?'1':'0.62'});
+  const ln=(x1,y1,x2,y2,w)=>el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':w,'stroke-linecap':'round'});
+  g.append(ln(x,y,X,Y,on?4:2));
+  const ux=Math.cos(a),uy=Math.sin(a),vx=-uy,vy=ux;
+  g.append(el('polygon',{
+    points:(mx-10*ux+10*vx)+','+(my-10*uy+10*vy)+' '+(mx-10*ux-10*vx)+','+(my-10*uy-10*vy)+' '+(mx+9*ux)+','+(my+9*uy),
+    fill:on?'#fff5e4':'#eef5f4',stroke:color,'stroke-width':2.2
+  }));
+  g.append(ln(mx+10*ux-12*vx,my+10*uy-12*vy,mx+10*ux+12*vx,my+10*uy+12*vy,3));
+  g.append(el('text',{x:mx+19*vx,y:my+19*vy+4,'text-anchor':'middle','font-size':13,'font-weight':on?700:600,fill:on?'#7a4608':'#5b767b'},label));
+  return g;
+}
+function polarityBadge(x,y,label,sign,attr){
+  const isPos=sign==='+',isNeg=sign==='−';
+  const fill=isPos?'#e6f4f1':isNeg?'#eef3f4':'#fdf3e3';
+  const stroke=isPos?'#147d78':isNeg?'#789b96':'#b56b25';
+  const fg=isPos?'#0f5c58':isNeg?'#456269':'#9a4b12';
+  const g=el('g',{'data-ac-polarity':attr,'data-sign':sign});
+  g.append(el('rect',{x:x-34,y:y-13,width:68,height:20,rx:10,fill,stroke,'stroke-width':1.2}));
+  g.append(el('text',{x,y:y+1,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:fg},label+' ('+sign+')'));
+  return g;
+}
+function draw(){
+  const ideal=$('diodeModel')&&$('diodeModel').value==='ideal',drop=ideal?0:1.4;
+  const {v,out,pos,neg}=window.OSCModels.bridge(n('v'),n('p'),drop);
+  // Base circuit wires
+  path('M140 155H55V310H500V155','#53787d',2.2);
+  path('M320 45H620V130M620 180V265H320','#53787d',2.2);
+  // Always-visible closed conventional-current loop when conducting
   if(pos){
     path('M257 310H55V155H140L320 45H620V130M620 180V265H320L500 155V310H303','#147d78',4.5).setAttribute('data-active-path','pos');
+    arrow(195,310,135,310,'#147d78','pos-source-out');
     arrow(55,255,55,205,'#147d78','pos-left');
     arrow(195,121,255,85,'#147d78','pos-d1');
     arrow(440,45,500,45,'#147d78','pos-top');
-    arrow(650,115,650,195,'#147d78','pos-load');
+    arrow(654,115,654,195,'#147d78','pos-load');
     arrow(500,265,440,265,'#147d78','pos-bottom');
     arrow(385,225,445,189,'#147d78','pos-d4');
     arrow(500,205,500,255,'#147d78','pos-right');
     arrow(430,310,370,310,'#147d78','pos-return');
-    el('rect',{x:12,y:6,width:302,height:22,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.2});
-    el('text',{x:163,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#173b40'},'Active loop: AC A -> D1 -> Load -> D4 -> AC B');
   }else if(neg){
     path('M303 310H500V155L320 45H620V130M620 180V265H320L140 155H55V310H257','#147d78',4.5).setAttribute('data-active-path','neg');
+    arrow(370,310,430,310,'#147d78','neg-source-out');
     arrow(500,255,500,205,'#147d78','neg-right');
     arrow(445,121,385,85,'#147d78','neg-d2');
     arrow(440,45,500,45,'#147d78','neg-top');
-    arrow(650,115,650,195,'#147d78','neg-load');
+    arrow(654,115,654,195,'#147d78','neg-load');
     arrow(500,265,440,265,'#147d78','neg-bottom');
     arrow(255,225,195,189,'#147d78','neg-d3');
     arrow(55,205,55,255,'#147d78','neg-left');
     arrow(130,310,190,310,'#147d78','neg-return');
-    el('rect',{x:12,y:6,width:302,height:22,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.2});
-    el('text',{x:163,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#173b40'},'Active loop: AC B -> D2 -> Load -> D3 -> AC A');
-  }else if(ideal){
-    el('rect',{x:12,y:6,width:296,height:22,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'zero'});
-    el('text',{x:160,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#9a4b12'},'Zero crossing (v = 0 V): no diode pair conducts');
+  }
+  // Diodes drawn above wires so conducting pair stands out cleanly
+  diode(140,155,320,45,pos,'D1');
+  diode(500,155,320,45,neg,'D2');
+  diode(320,265,140,155,neg,'D3');
+  diode(320,265,500,155,pos,'D4');
+  // AC source
+  el('circle',{cx:280,cy:310,r:23,fill:'white',stroke:out?'#147d78':'#245b60','stroke-width':2.2});
+  path('M264 310q8 -15 16 0t16 0','#245b60',2);
+  // Load resistor with explicit + / - polarity and downward I_load label
+  el('rect',{x:610,y:130,width:20,height:50,fill:'#d4e9e5',stroke:out?'#147d78':'#245b60','stroke-width':2});
+  el('text',{x:638,y:104,'text-anchor':'start','font-size':13,'font-weight':700,fill:'#173b40'},'Load');
+  el('text',{x:603,y:124,'text-anchor':'end','font-size':14,'font-weight':700,fill:'#147d78','data-load-polarity':'pos'},'+');
+  el('text',{x:603,y:195,'text-anchor':'end','font-size':15,'font-weight':700,fill:'#456269','data-load-polarity':'neg'},'−');
+  if(out){
+    el('text',{x:664,y:152,'font-size':12,'font-weight':700,fill:'#147d78','data-load-current':'down'},'I_load');
+    el('text',{x:664,y:167,'font-size':10.5,'font-weight':600,fill:'#173b40'},'(down)');
   }else{
-    el('rect',{x:12,y:6,width:270,height:22,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'dead'});
-    el('text',{x:147,y:21,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#9a4b12'},'Dead zone (|v| <= 1.4 V): all diodes off');
+    el('text',{x:642,y:159,'font-size':11.5,'font-weight':700,fill:'#9a4b12','data-load-current':'zero'},'I_load = 0');
   }
-  const yGraph=val=>390+155*(20-val)/40;
-  const px=85+590*n('p')/1440;
-  if(!ideal){
-    const yPos=yGraph(1.4),yNeg=yGraph(-1.4);
-    el('line',{x1:85,y1:yPos,x2:675,y2:yPos,stroke:'#9a4b12','stroke-width':1.2,'stroke-dasharray':'4 4','data-threshold':'pos'});
-    el('line',{x1:85,y1:yNeg,x2:675,y2:yNeg,stroke:'#9a4b12','stroke-width':1.2,'stroke-dasharray':'4 4','data-threshold':'neg'});
-    el('text',{x:672,y:yPos-4,'text-anchor':'end','font-size':10.5,fill:'#9a4b12'},'+1.4 V threshold');
+  // Bridge DC output bus polarity
+  el('text',{x:320,y:34,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#147d78'},'+');
+  el('text',{x:320,y:283,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#456269'},'−');
+  // Live AC A / AC B polarity markers
+  const signA=v>0?'+':v<0?'−':'0 V';
+  const signB=v>0?'−':v<0?'+':'0 V';
+  polarityBadge(96,134,'AC A',signA,'A');
+  polarityBadge(544,134,'AC B',signB,'B');
+  // Always-visible conducting-pair & zero-crossing switching status banner
+  if(pos){
+    el('rect',{x:10,y:6,width:302,height:24,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.3,'data-switching-state':'pos'});
+    el('text',{x:161,y:22,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#0f5c58'},'D1 + D4 on: AC A → D1 → Load → D4 → AC B');
+  }else if(neg){
+    el('rect',{x:10,y:6,width:302,height:24,rx:6,fill:'#e6f4f1',stroke:'#147d78','stroke-width':1.3,'data-switching-state':'neg'});
+    el('text',{x:161,y:22,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#0f5c58'},'D2 + D3 on: AC B → D2 → Load → D3 → AC A');
+  }else if(ideal){
+    el('rect',{x:10,y:6,width:302,height:24,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'zero','data-switching-state':'zero'});
+    el('text',{x:161,y:22,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#9a4b12'},'Zero crossing (0 V): switching D1+D4 ↔ D2+D3');
+  }else{
+    el('rect',{x:10,y:6,width:302,height:24,rx:6,fill:'#fdf3e3',stroke:'#b56b25','stroke-width':1.3,'data-active-path':'dead','data-switching-state':'dead'});
+    el('text',{x:161,y:22,'text-anchor':'middle','font-size':10.8,'font-weight':700,fill:'#9a4b12'},'Dead zone (|v| ≤ 1.4 V): switching D1+D4 ↔ D2+D3');
   }
-  el('circle',{cx:px,cy:yGraph(v),r:4.5,fill:'#789b96',stroke:'#ffffff','stroke-width':1.5,'data-phase-marker':'in'});
-  el('circle',{cx:px,cy:yGraph(out),r:5,fill:'#d18a27',stroke:'#ffffff','stroke-width':1.5,'data-phase-marker':'out'});
+  el('text',{x:14,y:344,'font-size':11,'font-weight':600,fill:'#456269'},'Conventional current (+ to −)');
+  el('text',{x:545,y:340,'font-size':13.5,'font-weight':700,fill:'#173b40'},'Vout = '+fmt(out)+' V');
+  // Live graph
+  graph(85,390,590,155,0,1440,-20,20,'Phase (°)','Voltage (V)',[[x=>n('v')*Math.sin(x*Math.PI/180),'#789b96'],[x=>Math.max(0,Math.abs(n('v')*Math.sin(x*Math.PI/180))-drop),'#d18a27']]);
+  line(85+590*n('p')/1440,390,85+590*n('p')/1440,545,'#245b60');
+  // Optional graph threshold & phase markers (#showPath)
+  if($('showPath')&&$('showPath').checked){
+    const yGraph=val=>390+155*(20-val)/40;
+    const px=85+590*n('p')/1440;
+    if(!ideal){
+      const yPos=yGraph(1.4),yNeg=yGraph(-1.4);
+      el('line',{x1:85,y1:yPos,x2:675,y2:yPos,stroke:'#9a4b12','stroke-width':1.2,'stroke-dasharray':'4 4','data-threshold':'pos'});
+      el('line',{x1:85,y1:yNeg,x2:675,y2:yNeg,stroke:'#9a4b12','stroke-width':1.2,'stroke-dasharray':'4 4','data-threshold':'neg'});
+      el('text',{x:672,y:yPos-4,'text-anchor':'end','font-size':10.5,fill:'#9a4b12'},'+1.4 V threshold');
+    }
+    el('circle',{cx:px,cy:yGraph(v),r:4.5,fill:'#789b96',stroke:'#ffffff','stroke-width':1.5,'data-phase-marker':'in'});
+    el('circle',{cx:px,cy:yGraph(out),r:5,fill:'#d18a27',stroke:'#ffffff','stroke-width':1.5,'data-phase-marker':'out'});
+  }
+  result('Cycle '+Math.min(4,Math.floor(n('p')/360)+1)+' of 4 · Model: '+(ideal?'Ideal (0 V drop)':'Silicon (1.4 V drop)')+' · Input: '+fmt(v)+' V · Load: '+fmt(out)+' V · '+(pos?'D1 + D4 conducting (I_load down)':neg?'D2 + D3 conducting (I_load down)':ideal?'Zero crossing (off): switching pairs':'Dead zone (All diodes off): switching pairs'));
 }
-result('Cycle '+Math.min(4,Math.floor(n('p')/360)+1)+' of 4 · Model: '+(ideal?'Ideal (0 V drop)':'Silicon (1.4 V drop)')+' · Input: '+fmt(v)+' V · Load: '+fmt(out)+' V · '+(pos?'D1 + D4 conducting':neg?'D2 + D3 conducting':ideal?'Zero crossing (off)':'All diodes off'))}const periods=[2,4,8,16,32,64];let speedIndex=2,acc=0,phase=n('p');function sync(){let period=periods[speedIndex];$('run').textContent=run?'Pause':'Play';$('run').setAttribute('aria-pressed',String(run));$('slower').disabled=speedIndex===periods.length-1;$('faster').disabled=speedIndex===0;$('speed').textContent='Playback: '+period+' seconds per cycle ('+period*4+' seconds for four cycles)';}let advancingPhase=false;function setPhase(value){advancingPhase=true;try{const control=$('p');control.value=value;control.dispatchEvent(new Event('input',{bubbles:true}));}finally{advancingPhase=false;}}function pause(){run=false;sync()}$('run').onclick=()=>{run=!run;sync()};$('slower').onclick=()=>{speedIndex=Math.min(periods.length-1,speedIndex+1);sync()};$('faster').onclick=()=>{speedIndex=Math.max(0,speedIndex-1);sync()};function step(d){pause();phase=(n('p')+d+1440)%1440;setPhase(phase)}$('step').onclick=()=>step(5);$('backstep').onclick=()=>step(-5);$('p').addEventListener('input',()=>{if(!advancingPhase){phase=n('p');pause()}});animate(dt=>{if(run){phase=(phase+dt*360/periods[speedIndex])%1440;acc+=dt;if(acc>=.025){acc=0;setPhase(Math.floor(phase))}}});sync();update();</script><script src="lab-common.js" defer></script></html>
+const periods=[2,4,8,16,32,64];
+let speedIndex=2,acc=0,phase=n('p'),run=false,rafId=null,lastTime=0;
+function tick(now){
+  if(!run){rafId=null;return;}
+  const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000));
+  lastTime=now;
+  phase=(phase+dt*360/periods[speedIndex])%1440;
+  acc+=dt;
+  if(acc>=.025){acc=0;setPhase(Math.floor(phase));}
+  if(run){rafId=window.requestAnimationFrame(tick);}
+}
+function startLoop(){
+  if(rafId===null){
+    lastTime=performance.now();
+    rafId=window.requestAnimationFrame(tick);
+  }
+}
+function stopLoop(){
+  if(rafId!==null){
+    window.cancelAnimationFrame(rafId);
+    rafId=null;
+  }
+}
+function sync(){
+  const period=periods[speedIndex];
+  $('run').textContent=run?'Pause':'Play';
+  $('run').setAttribute('aria-pressed',String(run));
+  $('slower').disabled=speedIndex===periods.length-1;
+  $('faster').disabled=speedIndex===0;
+  $('speed').textContent='Playback: '+period+' seconds per cycle ('+period*4+' seconds for four cycles)';
+}
+let advancingPhase=false;
+function setPhase(value){
+  advancingPhase=true;
+  try{
+    const control=$('p');
+    control.value=value;
+    control.dispatchEvent(new Event('input',{bubbles:true}));
+  }finally{advancingPhase=false;}
+}
+function pause(){run=false;stopLoop();sync();}
+$('run').onclick=()=>{run=!run;if(run)startLoop();else stopLoop();sync();};
+$('slower').onclick=()=>{speedIndex=Math.min(periods.length-1,speedIndex+1);sync();};
+$('faster').onclick=()=>{speedIndex=Math.max(0,speedIndex-1);sync();};
+function step(d){pause();phase=(n('p')+d+1440)%1440;setPhase(phase);}
+$('step').onclick=()=>step(5);
+$('backstep').onclick=()=>step(-5);
+$('p').addEventListener('input',()=>{if(!advancingPhase){phase=n('p');pause();}});
+sync();update();
+</script><script src="lab-common.js" defer></script></html>
