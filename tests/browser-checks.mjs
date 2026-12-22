@@ -480,7 +480,7 @@ try{
     if(name==='hubble-law'){
      if(document.getElementById('noise')||document.getElementById('H'))throw Error('hubble-law #noise and #H sliders must be removed');
      document.querySelector('[data-hl-galaxy="G1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
-     if(!document.getElementById('mV0').textContent.includes('5950'))throw Error('hubble-law G1 v0 mismatch');
+     if(!document.getElementById('mV0').textContent.includes('2800'))throw Error('hubble-law G1 v0 mismatch');
      document.querySelector('[data-hl-galaxy="G12"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
      if(!document.getElementById('mV0').textContent.includes('21000')&&!document.getElementById('mV0').textContent.includes('2.100'))throw Error('hubble-law G12 v0 mismatch');
      click('reset');

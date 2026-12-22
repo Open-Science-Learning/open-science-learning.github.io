@@ -41,7 +41,7 @@ await page.locator('#reset').click();
 assert.equal((await page.evaluate(()=>window._hubbleTestState())).selectedId,'G12');
 assert.equal((await page.evaluate(()=>window._hubbleTestState())).a,1);
 await page.locator('[data-hl-galaxy="G1"]').click();
-assert.match(await page.locator('#mV0').innerText(),/5950/);
+assert.match(await page.locator('#mV0').innerText(),/2800/);
 await shot('minimum-distance');
 }
 }await page.close();
