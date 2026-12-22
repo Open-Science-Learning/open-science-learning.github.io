@@ -173,7 +173,7 @@ function draw(){
     el('circle',{cx:px,cy:yGraph(v),r:4.5,fill:'#789b96',stroke:'#ffffff','stroke-width':1.5,'data-phase-marker':'in'});
     el('circle',{cx:px,cy:yGraph(out),r:5,fill:'#d18a27',stroke:'#ffffff','stroke-width':1.5,'data-phase-marker':'out'});
   }
-  result('Cycle '+Math.min(4,Math.floor(n('p')/360)+1)+' of 4 · Model: '+(ideal?'Ideal (0 V drop)':'Silicon (1.4 V drop)')+' · Input: '+fmt(v)+' V · Load: '+fmt(out)+' V · '+(pos?'D1 + D4 conducting (I_load down)':neg?'D2 + D3 conducting (I_load down)':ideal?'Zero crossing: switching pairs (All diodes off)':'Dead zone: switching pairs (All diodes off)'));
+  result('Cycle '+Math.min(4,Math.floor(n('p')/360)+1)+' of 4 · Model: '+(ideal?'Ideal (0 V drop)':'Silicon (1.4 V drop)')+' · Input: '+fmt(v)+' V · Load: '+fmt(out)+' V · '+(pos?'D1 + D4 conducting (I_load down)':neg?'D2 + D3 conducting (I_load down)':ideal?'Zero crossing (off): switching pairs':'Dead zone (All diodes off): switching pairs'));
 }
 const periods=[2,4,8,16,32,64];
 let speedIndex=2,acc=0,phase=n('p'),run=false,rafId=null,lastTime=0;
