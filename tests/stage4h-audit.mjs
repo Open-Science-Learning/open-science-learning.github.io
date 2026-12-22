@@ -33,7 +33,7 @@ assert.ok(sceneTexts.some(t=>t.startsWith('R / R☉ = ')&&t!=='R / R☉ = 1'),'S
 assert.ok(sceneTexts.includes('RADIUS (R / R☉)'),'Meter heading uses RADIUS (R / R☉)');
 assert.ok(sceneTexts.some(t=>/R \/ R☉$/.test(t)&&!t.startsWith('R / R☉')&&!t.startsWith('RADIUS')),'Scale bar labelled in R / R☉');
 const resText=await page.locator('#result').textContent();
-assert.match(resText,/Radius:\s*[\d.\s×eE+-]+m\s*\(R \/ R☉ =/);
+assert.match(resText,/Radius:\s*[\d.\s×⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺eE+-]+m\s*\(R \/ R☉ =/);
 await set('t',2500);await set('l',100);[a,b]=await radii();near(a/b,reference(2500,100));near(b,16);assert.match(await page.locator('#labScene').textContent(),/Star extends beyond view/);await shot('cool-luminous-clipped');
 for(let i=0;i<3;i++)await page.locator('#zoomOut').click();[a,b]=await radii();near(b,2);near(a/b,reference(2500,100));assert.ok(await page.locator('#zoomOut').isDisabled());assert.equal(await page.locator('#zoomScale').textContent(),'Display zoom: 0.125× (visual only)');await shot('zoomed-out');
 await set('t',15000);await set('l',.1);[a,b]=await radii();near(a/b,reference(15000,.1));for(let i=0;i<6;i++)await page.locator('#zoomIn').click();[a,b]=await radii();near(b,100);near(a/b,reference(15000,.1));assert.ok(await page.locator('#zoomIn').isDisabled());assert.equal(await page.locator('#zoomScale').textContent(),'Display zoom: 6.25× (visual only)');await shot('hot-faint-zoomed');
