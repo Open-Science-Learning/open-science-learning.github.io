@@ -1,7 +1,8 @@
 /* Pure scientific models; units and formulas retained from laboratory pages. */
 (()=>{
 function resistance(kind,r,light,temp){return kind==='ldr'?10*(100/light)**.7:kind==='ntc'?10*Math.exp(3950*(1/(temp+273.15)-1/298.15)):r}
-function model(f,R,L,C,V,kind){let omega=2*Math.PI*f,XL=kind.includes('L')?omega*L:0,XC=kind.includes('C')?1/(omega*C):0,Z=Math.hypot(R,XL-XC),I=V/Z,phi=Math.atan2(XL-XC,R);return {omega,XL,XC,Z,I,phi,VR:I*R,VL:I*XL,VC:I*XC,f0:1/(2*Math.PI*Math.sqrt(L*C)),P:I*I*R}}
+function model(f,R,L,C,V,kind){let omega=2*Math.PI*f,hasR=kind.includes('R'),Reff=hasR?R:0,XL=kind.includes('L')?omega*L:0,XC=kind.includes('C')?1/(omega*C):0,Z=Math.hypot(Reff,XL-XC),I=V/Z,phi=Math.atan2(XL-XC,Reff),pf=Reff/Z;return {omega,Reff,XL,XC,Z,I,phi,pf,VR:I*Reff,VL:I*XL,VC:I*XC,f0:1/(2*Math.PI*Math.sqrt(L*C)),P:I*I*Reff}}
+function acRlcInstantaneous(m,tSec,V,kind){let hasR=kind.includes('R'),hasL=kind.includes('L'),hasC=kind.includes('C'),wt=m.omega*tSec,theta=wt-m.phi,vs=Math.SQRT2*V*Math.sin(wt),i=Math.SQRT2*m.I*Math.sin(theta),vR=hasR?Math.SQRT2*m.VR*Math.sin(theta):0,vL=hasL?Math.SQRT2*m.VL*Math.cos(theta):0,vC=hasC?-Math.SQRT2*m.VC*Math.cos(theta):0;return {tSec,vs,i,vR,vL,vC,kvlSum:vR+vL+vC}}
 function slitIntensity(y,d,a,l,L){let q=Math.sin(Math.atan(y/1000/L)),b=Math.PI*a*q/l;return (Math.abs(b)<1e-9?1:Math.sin(b)/b)**2*Math.cos(Math.PI*d*q/l)**2}
 function bridge(amplitude,phase,forwardDrop=1.4){let v=amplitude*Math.sin(phase*Math.PI/180);if(Math.abs(v)<1e-12)v=0;let d=Math.max(0,Number(forwardDrop)||0),out=Math.max(0,Math.abs(v)-d),pos=v>d,neg=v<-d;return {v,out,pos,neg}}
 function collision1D(a,b,u,v,e){let p=a*u+b*v;return {a,b,u,v,x:(p-b*e*(u-v))/(a+b),y:(p+a*e*(u-v))/(a+b),p}}
@@ -31,5 +32,5 @@ function potentiometer(v,e,x){let d=v*x/100-e,I=d*100;return {d,I}}
 function adiabaticTemperature(T,V,next){return T*(V/next)**(2/3)}
 function hubbleValues(H,d,peculiarVelocity=0){const c=299792.458,haRest=656.47,v=H*d,z=v/c,lambda=haRest*(1+z),vMeasured=v+peculiarVelocity,zMeasured=vMeasured/c,lambdaMeasured=haRest*(1+zMeasured);return {H,d,v,z,lambda,peculiarVelocity,vMeasured,zMeasured,lambdaMeasured,c,haRest}}
 function hubbleOlsSlope(points){let sdv=0,sdd=0;for(const [di,vi] of points){sdv+=di*vi;sdd+=di*di}return sdd>0?sdv/sdd:0}
-window.OSCModels=Object.freeze({resistance,acRlc:model,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders,rcTau,rcVoltage,electricValue,electricField3D,inducedVoltage,inductionValues,magneticValues,polarization,rmsSpeed,potentiometer,adiabaticTemperature,hubbleValues,hubbleOlsSlope});
+window.OSCModels=Object.freeze({resistance,acRlc:model,acRlcInstantaneous,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders,rcTau,rcVoltage,electricValue,electricField3D,inducedVoltage,inductionValues,magneticValues,polarization,rmsSpeed,potentiometer,adiabaticTemperature,hubbleValues,hubbleOlsSlope});
 })();

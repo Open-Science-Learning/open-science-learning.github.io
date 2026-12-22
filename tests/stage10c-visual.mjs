@@ -273,15 +273,95 @@ try {
   assert.ok(await page.locator('[data-tau-t]').count() >= 1);
   await snapAllViewports('capacitor-rc');
 
-  // 6. ac-rlc.html
+  // 6. ac-rlc.html (Stage 15 Batch 15D: 6 configs, trace toggles, KVL, RMS warning, ideal disclosure)
   await page.goto(BASE + 'ac-rlc.html', { waitUntil: 'domcontentloaded' });
   assert.equal(await page.locator('#phasorViz').isHidden(), true);
   await verifyCueA11y('ac-rlc', 'showPhasors', { svgId: 'phasorViz' });
   assert.equal(await page.locator('[data-phasor="Vs"]').count(), 1);
   assert.equal(await page.locator('[data-impedance-angle]').count(), 1);
+  // Default RLC: all 4 voltage traces checked and rendered, RMS warning visible, ideal disclosure hidden
+  for (const id of ['showVs', 'showVR', 'showVL', 'showVC']) {
+    assert.equal(await page.locator('#' + id).isChecked(), true, `ac-rlc: #${id} starts checked`);
+    assert.equal(await page.locator('#' + id).isDisabled(), false, `ac-rlc: #${id} enabled in RLC`);
+  }
+  for (const tr of ['Vs', 'VR', 'VL', 'VC', 'I']) {
+    assert.equal(await page.locator(`[data-trace="${tr}"]`).count(), 1, `ac-rlc: default trace ${tr} rendered`);
+  }
+  assert.equal(await page.locator('#rmsWarning').isVisible(), true, 'ac-rlc: RMS warning visible in RLC');
+  assert.equal(await page.locator('#idealNote').isHidden(), true, 'ac-rlc: ideal disclosure hidden in RLC');
   await snap('ac-rlc', 1440, 'ac-rlc');
   await snap('ac-rlc', 768, 'ac-rlc');
+  // Readout stability + signed instantaneous KVL across multiple cursor positions (including zero crossings and peaks)
+  await page.locator('#pause').click();
+  const resultBefore = await page.locator('#result').textContent();
+  const seenVs = new Set();
+  for (const ph of [0, Math.PI / 4, Math.PI / 2, Math.PI, 1.5 * Math.PI, 2.7 * Math.PI]) {
+    await page.evaluate(pVal => { phase = pVal; moveCursors(); }, ph);
+    assert.equal(await page.locator('#result').textContent(), resultBefore, 'ac-rlc: #result must remain unchanged when cursor advances');
+    const vsVal = Number(await page.locator('#instantKvl').getAttribute('data-instant-vs'));
+    const kvlVal = Number(await page.locator('#instantKvl').getAttribute('data-instant-kvl'));
+    assert.ok(Number.isFinite(vsVal) && Number.isFinite(kvlVal), 'ac-rlc: finite instantaneous cursor values');
+    assert.ok(Math.abs(kvlVal - vsVal) < 1e-4, `ac-rlc: KVL mismatch at phase=${ph}: ${kvlVal} vs ${vsVal}`);
+    seenVs.add(vsVal.toFixed(3));
+  }
+  assert.ok(seenVs.size >= 4, 'ac-rlc: instantaneous readout must update as cursor moves');
+  // Independent trace toggles: hide/restore each trace while instantaneous readout stays populated
+  for (const [id, tr] of [['showVs', 'Vs'], ['showVR', 'VR'], ['showVL', 'VL'], ['showVC', 'VC']]) {
+    await page.locator('#' + id).uncheck();
+    assert.equal(await page.locator(`[data-trace="${tr}"]`).count(), 0, `ac-rlc: unchecking #${id} hides ${tr} trace`);
+    assert.ok((await page.locator(`[data-instant="${tr}"]`).textContent()).trim().length > 0, `ac-rlc: instantaneous readout for ${tr} remains populated when trace hidden`);
+    await page.locator('#' + id).check();
+    assert.equal(await page.locator(`[data-trace="${tr}"]`).count(), 1, `ac-rlc: re-checking #${id} restores ${tr} trace`);
+  }
+  // All-hidden state: notice on voltage graph only; current trace, axes, and cursor remain functional
+  for (const id of ['showVs', 'showVR', 'showVL', 'showVC']) await page.locator('#' + id).uncheck();
+  assert.equal(await page.locator('[data-voltage-traces-hidden="true"]').count(), 1, 'ac-rlc: all-hidden notice must appear');
+  assert.equal(await page.locator('[data-trace="I"]').count(), 1, 'ac-rlc: current trace remains active when voltage traces hidden');
+  await snap('ac-rlc-hidden-traces', 390, 'ac-rlc');
+  // Preserve unchecked state across mode switches
+  await page.locator('#showVs').check();
+  await page.locator('#showVL').check();
+  await page.locator('#showVC').check();
+  // #showVR remains unchecked; switch to L (where #showVR is disabled) and back to RLC
+  await setSelect('kind', 'L');
+  assert.equal(await page.locator('#showVR').isDisabled(), true, 'ac-rlc: #showVR disabled in pure L');
+  assert.equal(await page.locator('#showVC').isDisabled(), true, 'ac-rlc: #showVC disabled in pure L');
+  assert.equal(await page.locator('#showVL').isDisabled(), false, 'ac-rlc: #showVL enabled in pure L');
+  assert.equal(await page.locator('#showVR').isChecked(), false, 'ac-rlc: #showVR retains unchecked state in pure L');
+  assert.equal(await page.locator('#idealNote').isVisible(), true, 'ac-rlc: ideal disclosure visible in pure L');
+  assert.equal(await page.locator('#rmsWarning').isHidden(), true, 'ac-rlc: RMS warning hidden in pure L');
+  assert.equal(await page.locator('[data-phasor="VR"]').count(), 0, 'ac-rlc: VR phasor omitted in pure L');
+  assert.ok((await page.locator('#idealNote').textContent()).toLowerCase().includes('winding resistance'), 'ac-rlc: ideal disclosure mentions winding resistance');
+  assert.ok((await page.locator('#calc').textContent()).includes('Power factor = 0'), 'ac-rlc: pure L power factor = 0');
+  assert.ok((await page.locator('#calc').textContent()).includes('Mean power = 0 W'), 'ac-rlc: pure L mean power = 0 W');
+  await snap('ac-rlc-L', 1440, 'ac-rlc');
+  // Pure C mode
+  await setSelect('kind', 'C');
+  assert.equal(await page.locator('#showVR').isDisabled(), true, 'ac-rlc: #showVR disabled in pure C');
+  assert.equal(await page.locator('#showVL').isDisabled(), true, 'ac-rlc: #showVL disabled in pure C');
+  assert.equal(await page.locator('#showVC').isDisabled(), false, 'ac-rlc: #showVC enabled in pure C');
+  assert.equal(await page.locator('#idealNote').isVisible(), true, 'ac-rlc: ideal disclosure visible in pure C');
+  assert.equal(await page.locator('#rmsWarning').isHidden(), true, 'ac-rlc: RMS warning hidden in pure C');
+  assert.ok((await page.locator('#idealNote').textContent()).includes('−90°'), 'ac-rlc: pure C ideal disclosure shows -90 deg');
+  await snap('ac-rlc-C', 768, 'ac-rlc');
+  // Verify RMS warning & ideal disclosure visibility for R, RL, RC, and near-resonance RLC
+  await setSelect('kind', 'R');
+  assert.equal(await page.locator('#rmsWarning').isHidden(), true, 'ac-rlc: RMS warning hidden in R');
+  assert.equal(await page.locator('#idealNote').isHidden(), true, 'ac-rlc: ideal disclosure hidden in R');
+  for (const mk of ['RL', 'RC']) {
+    await setSelect('kind', mk);
+    assert.equal(await page.locator('#rmsWarning').isVisible(), true, `ac-rlc: RMS warning visible in ${mk}`);
+    assert.equal(await page.locator('#idealNote').isHidden(), true, `ac-rlc: ideal disclosure hidden in ${mk}`);
+  }
+  await setSelect('kind', 'RLC');
+  assert.equal(await page.locator('#showVR').isChecked(), false, 'ac-rlc: #showVR preserved unchecked after returning to RLC');
+  await page.locator('#showVR').check();
+  await setRange('f', 50.3);
+  await setRange('r', 10);
+  assert.ok((await page.locator('#rmsWarning').textContent()).includes('Near resonance'), 'ac-rlc: near-resonance reactive voltage note appears');
   // Trigger explicit phasor overflow against manual #scopeV (10 V limit, 20 V RMS source)
+  await setRange('r', 50);
+  await setRange('f', 50);
   await setSelect('scopeV', '10');
   await setRange('v', 20);
   assert.equal(await page.locator('[data-phasor-overflow="true"]').count(), 1, 'ac-rlc: phasor overflow banner must appear when peak exceeds scopeV');
