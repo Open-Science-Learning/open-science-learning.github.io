@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 const engine=process.env.PW_BROWSER||'chromium',browser=await ({chromium,firefox,webkit}[engine]).launch(),dir='stage4h-screenshots/'+engine;
 await mkdir(dir,{recursive:true});
 const evidence=[],near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b);
-try{for(const [viewportName,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
+try{for(const [viewportName,viewport] of [['desktop',{width:1440,height:1000}],['tablet',{width:768,height:1024}],['mobile',{width:390,height:844}]]){
 const page=await browser.newPage({viewport,reducedMotion:'reduce'});
 await page.addInitScript(()=>{let seed=12345;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)});
 for(const lab of ['stellar-radius','hubble-law']){
@@ -25,9 +25,18 @@ if(lab==='stellar-radius'){
 const radii=()=>page.evaluate(()=>{const star=document.querySelector('circle[clip-path="url(#starWindow)"]');const sun=[...document.querySelectorAll('#labScene circle')].find(e=>e.getAttribute('cx')==='415'&&e.getAttribute('cy')==='145');return [Number(star.getAttribute('r')),Number(sun.getAttribute('r'))]});
 const reference=(T,L)=>Math.sqrt(L*3.828e26/(4*Math.PI*5.670374419e-8))/T**2/6.957e8;
 let [a,b]=await radii();near(a/b,reference(5800,1));near(b,16);
+assert.equal(await page.locator('#zoomScale').textContent(),'Display zoom: 1× (visual only)');
+assert.doesNotMatch(await page.locator('main').innerText(),/diagram units/i);
+const sceneTexts=await page.locator('#labScene text').allTextContents();
+assert.ok(sceneTexts.includes('R / R☉ = 1'),'Sun reference must read exactly R / R☉ = 1');
+assert.ok(sceneTexts.some(t=>t.startsWith('R / R☉ = ')&&t!=='R / R☉ = 1'),'Selected star displays dimensionless R / R☉');
+assert.ok(sceneTexts.includes('RADIUS (R / R☉)'),'Meter heading uses RADIUS (R / R☉)');
+assert.ok(sceneTexts.some(t=>/R \/ R☉$/.test(t)&&!t.startsWith('R / R☉')&&!t.startsWith('RADIUS')),'Scale bar labelled in R / R☉');
+const resText=await page.locator('#result').textContent();
+assert.match(resText,/Radius:\s*[\d.\s×⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺eE+-]+m\s*\(R \/ R☉ =/);
 await set('t',2500);await set('l',100);[a,b]=await radii();near(a/b,reference(2500,100));near(b,16);assert.match(await page.locator('#labScene').textContent(),/Star extends beyond view/);await shot('cool-luminous-clipped');
-for(let i=0;i<3;i++)await page.locator('#zoomOut').click();[a,b]=await radii();near(b,2);near(a/b,reference(2500,100));assert.ok(await page.locator('#zoomOut').isDisabled());await shot('zoomed-out');
-await set('t',15000);await set('l',.1);[a,b]=await radii();near(a/b,reference(15000,.1));for(let i=0;i<6;i++)await page.locator('#zoomIn').click();[a,b]=await radii();near(b,100);near(a/b,reference(15000,.1));assert.ok(await page.locator('#zoomIn').isDisabled());await shot('hot-faint-zoomed');
+for(let i=0;i<3;i++)await page.locator('#zoomOut').click();[a,b]=await radii();near(b,2);near(a/b,reference(2500,100));assert.ok(await page.locator('#zoomOut').isDisabled());assert.equal(await page.locator('#zoomScale').textContent(),'Display zoom: 0.125× (visual only)');await shot('zoomed-out');
+await set('t',15000);await set('l',.1);[a,b]=await radii();near(a/b,reference(15000,.1));for(let i=0;i<6;i++)await page.locator('#zoomIn').click();[a,b]=await radii();near(b,100);near(a/b,reference(15000,.1));assert.ok(await page.locator('#zoomIn').isDisabled());assert.equal(await page.locator('#zoomScale').textContent(),'Display zoom: 6.25× (visual only)');await shot('hot-faint-zoomed');
 }
 if(lab==='hubble-law'){
 assert.equal(await page.locator('#H').count(),0);
@@ -46,5 +55,5 @@ await shot('minimum-distance');
 }
 }await page.close();
 }}finally{await browser.close()}
-assert.equal(evidence.length,16);
+assert.equal(evidence.length,24);
 await writeFile(dir+'/evidence.json',JSON.stringify({revision:process.env.GITHUB_SHA||null,engine,scientific:'passed',visualGeometry:'passed',semanticVisualReview:'pending',evidence},null,2));
