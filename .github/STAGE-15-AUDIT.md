@@ -274,10 +274,11 @@ During independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c
   - **`E6-PROD` (Deployment & Live Production Verification on `627715473ac9f42a7273acd1859708ae7465d4c0`):**
     - **GitHub Pages build and deployment:** [Run #50947892919](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50947892919) succeeded on attempt 1.
     - **Production verification workflow:** [Run #50947895117](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/50947895117) succeeded on attempt 1.
-    - **Live HTTP & SHA-256 verification (`https://open-science-learning.github.io/` vs. `main` `627715473ac9f42a7273acd1859708ae7465d4c0`):**
-      - `/hubble-law.html`: HTTP `200`, `26,822 B`, SHA-256 `2752a4d1479824923e869c6c922d583b1f6e7d8fc949c1bcbed48630fadd66fa` (exact byte-for-byte match).
-      - `/hubble-law-2d.js`: HTTP `200`, `32,126 B`, SHA-256 `23668e05c8092cb9a4de7e76d60910dea007e40cb85bc9a19ce03452262119bf` (exact byte-for-byte match).
+    - **Live HTTP & SHA-256 verification (`https://open-science-learning.github.io/` vs. `git show 627715473ac9f42a7273acd1859708ae7465d4c0:<file>`):**
+      - `/hubble-law.html`: HTTP `200`, `26,822` UTF-8 bytes (`26,694` decoded Unicode characters; `89` non-ASCII symbols add `128` UTF-8 bytes), SHA-256 `2752a4d1479824923e869c6c922d583b1f6e7d8fc949c1bcbed48630fadd66fa` (exact byte-for-byte match).
+      - `/hubble-law-2d.js`: HTTP `200`, `32,126` UTF-8 bytes (`32,082` decoded Unicode characters; `36` non-ASCII symbols add `44` UTF-8 bytes), SHA-256 `23668e05c8092cb9a4de7e76d60910dea007e40cb85bc9a19ce03452262119bf` (exact byte-for-byte match).
       - `/hubble-law-3d.js`: HTTP `404` (confirmed retired from live production).
+      - **Measurement reconciliation note:** An earlier informal post-merge summary for PR `#78` reported the decoded Unicode string lengths (`26,694` and `32,082` characters) under a "bytes" label. Direct raw-byte verification (`curl` + `sha256sum` / `len(bytes)` vs. `git show 627715473ac9f42a7273acd1859708ae7465d4c0`) confirms the deployed files never changed; the authoritative raw UTF-8 octet sizes are `26,822 B` and `32,126 B` with the exact SHA-256 digests above.
 
 ## 14. Stage 15 Batch 15B Status & Batch 15C Gate
 - **Batch 15A status:** Formally closed (`b93c9a92` / PR `#74`, closure PR `#75` `4f17dc34`).
