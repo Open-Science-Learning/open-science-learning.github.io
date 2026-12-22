@@ -317,7 +317,7 @@ try {
   for (const id of ['showVs', 'showVR', 'showVL', 'showVC']) await page.locator('#' + id).uncheck();
   assert.equal(await page.locator('[data-voltage-traces-hidden="true"]').count(), 1, 'ac-rlc: all-hidden notice must appear');
   assert.equal(await page.locator('[data-trace="I"]').count(), 1, 'ac-rlc: current trace remains active when voltage traces hidden');
-  await snap('ac-rlc-hidden-traces', 390, 'ac-rlc-hidden-traces');
+  await snap('ac-rlc', 390, 'ac-rlc-hidden-traces');
   // Preserve unchecked state across mode switches
   await page.locator('#showVs').check();
   await page.locator('#showVL').check();
@@ -334,7 +334,7 @@ try {
   assert.ok((await page.locator('#idealNote').textContent()).toLowerCase().includes('winding resistance'), 'ac-rlc: ideal disclosure mentions winding resistance');
   assert.ok((await page.locator('#calc').textContent()).includes('Power factor = 0'), 'ac-rlc: pure L power factor = 0');
   assert.ok((await page.locator('#calc').textContent()).includes('Mean power = 0 W'), 'ac-rlc: pure L mean power = 0 W');
-  await snap('ac-rlc-L', 1440, 'ac-rlc-L');
+  await snap('ac-rlc', 1440, 'ac-rlc-L');
   // Pure C mode
   await setSelect('kind', 'C');
   assert.equal(await page.locator('#showVR').isDisabled(), true, 'ac-rlc: #showVR disabled in pure C');
@@ -343,7 +343,7 @@ try {
   assert.equal(await page.locator('#idealNote').isVisible(), true, 'ac-rlc: ideal disclosure visible in pure C');
   assert.equal(await page.locator('#rmsWarning').isHidden(), true, 'ac-rlc: RMS warning hidden in pure C');
   assert.ok((await page.locator('#idealNote').textContent()).includes('−90°'), 'ac-rlc: pure C ideal disclosure shows -90 deg');
-  await snap('ac-rlc-C', 768, 'ac-rlc-C');
+  await snap('ac-rlc', 768, 'ac-rlc-C');
   // Verify RMS warning & ideal disclosure visibility for R, RL, RC, and near-resonance RLC
   await setSelect('kind', 'R');
   assert.equal(await page.locator('#rmsWarning').isHidden(), true, 'ac-rlc: RMS warning hidden in R');
