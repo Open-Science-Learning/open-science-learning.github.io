@@ -643,7 +643,7 @@ try {
   await mfRmCtx.close();
 
 
-  /* === Stage 11.3 / Batch 15B: hubble-law.html (2D dark expanding-space view & observer-frame invariance) === */
+  /* === Stage 11.3 / Batch 15B (F15B-4): hubble-law.html (animated expanding universe, wave stretching & galaxy selection) === */
   const hlViewports = new Set();
   const hlCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const hlPage = await hlCtx.newPage();
@@ -655,225 +655,205 @@ try {
   await hlPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
   await hlPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   assert.equal(await hlPage.locator('meta[name="viewport"]').getAttribute('content'), 'width=device-width,initial-scale=1', 'hubble-law pinch-to-zoom intact');
+  assert.equal(await hlPage.locator('#H').count(), 0, 'hubble-law variable #H slider must be removed');
   assert.equal(await hlPage.locator('#noise').count(), 0, 'hubble-law #noise slider must be removed');
   assert.equal(await hlPage.locator('#viz3d').count(), 0, 'hubble-law 3D camera SVG must be retired');
-  checks += 3;
+  checks += 4;
 
-  const readHubbleSvg = () => hlPage.evaluate(() => {
-    const root = document.querySelector('#spaceViz [data-hl-mode]');
-    const galaxies = {};
-    for (const g of document.querySelectorAll('#spaceViz [data-hl-galaxy]')) {
-      const id = g.getAttribute('data-hl-galaxy');
-      const circles = [...g.querySelectorAll('circle')];
-      const dot = circles[circles.length - 1];
-      galaxies[id] = {
-        cx: Number(dot.getAttribute('cx')),
-        cy: Number(dot.getAttribute('cy')),
-        r: Number(dot.getAttribute('r')),
-        comoving: g.getAttribute('data-hl-comoving'),
-        proper: g.getAttribute('data-hl-proper')
-      };
-    }
-    const vels = {};
-    for (const v of document.querySelectorAll('#spaceViz [data-hl-vel-galaxy]')) {
-      const id = v.getAttribute('data-hl-vel-galaxy');
-      const lines = [...v.querySelectorAll('line')];
-      const arrowLine = lines[lines.length - 1];
-      vels[id] = {
-        x1: Number(arrowLine.getAttribute('x1')),
-        y1: Number(arrowLine.getAttribute('y1')),
-        x2: Number(arrowLine.getAttribute('x2')),
-        y2: Number(arrowLine.getAttribute('y2')),
-        speed: Number(v.getAttribute('data-hl-vel-speed')),
-        px: Number(v.getAttribute('data-hl-vel-px')),
-        observer: v.getAttribute('data-hl-vel-observer')
-      };
-    }
-    const tEl = document.querySelector('#spaceViz [data-hl-target]');
-    const tCircle = tEl?.querySelector('circle');
-    const tArrowLines = [...(tEl?.querySelectorAll('[data-hl-target-arrow] line') || [])];
-    const tArrowLine = tArrowLines[tArrowLines.length - 1];
-    const tRay = tEl?.querySelector('[data-hl-target-ray]');
+  /* 1. Default auto-play at a = 1.00, monotonic advance, all 12 galaxies visible and subdued in overview */
+  const initSt = await hlPage.evaluate(() => window._hubbleTestState());
+  assert.equal(initSt.playing, true, 'hubble-law must start playing automatically under normal motion');
+  assert.equal(initSt.selectedId, null, 'Default state must be unselected overview');
+  await hlPage.waitForTimeout(220);
+  const afterSt = await hlPage.evaluate(() => window._hubbleTestState());
+  assert.ok(afterSt.a > initSt.a, `Scale factor must advance monotonically during playback (${initSt.a} -> ${afterSt.a})`);
+  const overviewInfo = await hlPage.evaluate(() => {
+    const nodes = [...document.querySelectorAll('#spaceViz [data-hl-galaxy]')];
+    const waves = [...document.querySelectorAll('#spaceViz [data-hl-wave]')];
     const spaceRect = document.getElementById('spaceViz').getBoundingClientRect();
     const graphRect = document.getElementById('graphViz').getBoundingClientRect();
     return {
-      mode: root?.getAttribute('data-hl-mode'),
-      observer: root?.getAttribute('data-hl-observer'),
-      recoveredH: Number(root?.getAttribute('data-hl-recovered-h')),
-      scaleA: Number(root?.getAttribute('data-hl-scale-a')),
-      d0: Number(root?.getAttribute('data-hl-d0')),
-      dProper: Number(root?.getAttribute('data-hl-d-proper')),
-      photonRatio: Number(root?.getAttribute('data-hl-photon-ratio')),
-      velScale: Number(root?.getAttribute('data-hl-vel-scale')),
-      galaxies,
-      vels,
-      target: tCircle ? {
-        cx: Number(tCircle.getAttribute('cx')),
-        cy: Number(tCircle.getAttribute('cy')),
-        comoving: tEl.getAttribute('data-hl-target-comoving'),
-        observer: tEl.getAttribute('data-hl-target-observer'),
-        d0: Number(tEl.getAttribute('data-hl-target-d0')),
-        dProper: Number(tEl.getAttribute('data-hl-target-d-proper')),
-        v0: Number(tEl.getAttribute('data-hl-target-v0')),
-        z: Number(tEl.getAttribute('data-hl-target-z')),
-        ha: Number(tEl.getAttribute('data-hl-target-ha')),
-        velPx: Number(tEl.getAttribute('data-hl-target-vel-px')),
-        ray: tRay ? { x1: Number(tRay.getAttribute('x1')), y1: Number(tRay.getAttribute('y1')), x2: Number(tRay.getAttribute('x2')), y2: Number(tRay.getAttribute('y2')) } : null,
-        arrow: tArrowLine ? { x1: Number(tArrowLine.getAttribute('x1')), y1: Number(tArrowLine.getAttribute('y1')), x2: Number(tArrowLine.getAttribute('x2')), y2: Number(tArrowLine.getAttribute('y2')) } : null
-      } : null,
+      galaxyCount: nodes.length,
+      waveCount: waves.length,
+      opacities: nodes.map(n => Number(n.getAttribute('data-hl-opacity'))),
       spaceAboveGraph: spaceRect.bottom <= graphRect.top + 2,
-      result: document.getElementById('result').textContent
+      clearDisabled: document.getElementById('clearSelection').disabled
     };
   });
-
-  const hlA = await readHubbleSvg();
-  assert.equal(hlA.mode, '2d-expanding', 'hubble-law primary view must be 2d-expanding');
-  assert.equal(hlA.observer, 'A', 'Default reference observer must be A');
-  assert.equal(hlA.spaceAboveGraph, true, 'Dark expanding-space view must sit above the live graph');
-  assert.ok(Math.abs(hlA.recoveredH - 70) < 1e-6, `Frame A must recover H0=70, got ${hlA.recoveredH}`);
-  assert.equal(Object.keys(hlA.galaxies).length, 24, 'All 24 comoving galaxies must render');
-  assert.equal(Object.keys(hlA.vels).length, 23, '23 non-observer galaxies must have velocity arrows');
-  assert.equal(hlA.vels.A, undefined, 'Active observer A must have zero velocity arrow');
-  assert.ok(hlA.vels.B && hlA.vels.B.speed > 0, 'Observer B must have a nonzero velocity arrow in Frame A');
-  /* Uniform background dot radius + uniform vector scale without foreshortening */
-  for (const [id, g] of Object.entries(hlA.galaxies)) {
-    if (id !== 'A' && id !== 'B') assert.equal(g.r, 4.4, `Background galaxy ${id} must use uniform dot radius 4.4`);
-  }
-  for (const [id, v] of Object.entries(hlA.vels)) {
-    const renderedLen = Math.hypot(v.x2 - v.x1, v.y2 - v.y1);
-    assert.ok(Math.abs(renderedLen - v.speed * hlA.velScale) < 0.35, `Uniform vector scale failed for ${id}: rendered=${renderedLen.toFixed(2)} expected=${(v.speed * hlA.velScale).toFixed(2)}`);
-  }
-  checks += 10;
+  assert.equal(overviewInfo.galaxyCount, 12, 'All 12 galaxies must render simultaneously');
+  assert.equal(overviewInfo.waveCount, 12, 'All 12 light waves must render');
+  assert.ok(overviewInfo.opacities.every(op => op > 0.3 && op < 0.8), 'Overview galaxies must be semi-transparent and subdued');
+  assert.equal(overviewInfo.spaceAboveGraph, true, 'Animated space view must sit above present-day graph');
+  assert.equal(overviewInfo.clearDisabled, true, 'Overview clear button must be disabled in overview');
+  checks += 8;
 
   if (SAVE_SHOTS) {
-    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-default-1440.png', fullPage: true, animations: 'disabled' });
+    await hlPage.evaluate(() => window._hubbleSetTimeForTest(2.5));
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-overview-1440.png', fullPage: true, animations: 'disabled' });
   }
 
-  /* Switch to Observer B: fixed comoving coordinates, identical H0, target updates relative to Obs B (F15B-1) */
-  await hlPage.locator('#obsB').click();
-  const hlB = await readHubbleSvg();
-  assert.equal(hlB.observer, 'B', 'Observer switch must activate Observer B');
-  assert.ok(Math.abs(hlB.recoveredH - 70) < 1e-6, `Frame B must recover identical H0=70, got ${hlB.recoveredH}`);
-  assert.equal(hlB.target.comoving, hlA.target.comoving, 'Target comoving position must stay fixed when switching Observer A -> B');
-  assert.ok(Math.abs(hlB.target.cx - hlA.target.cx) < 0.05 && Math.abs(hlB.target.cy - hlA.target.cy) < 0.05, 'Target screen position must NOT move when switching observers');
-  const expB_d0 = Math.hypot(100 - 80, 0 - 64);
-  const expB_v0 = 70 * expB_d0;
-  const expB_z = expB_v0 / 299792.458;
-  const expB_ha = 656.47 * (1 + expB_z);
-  assert.ok(Math.abs(hlB.target.d0 - expB_d0) < 1e-2, `Target relative d0 in Frame B must equal ${expB_d0.toFixed(2)}, got ${hlB.target.d0}`);
-  assert.ok(Math.abs(hlB.target.v0 - expB_v0) < 0.5, `Target relative v0 in Frame B must equal ${expB_v0.toFixed(1)}, got ${hlB.target.v0}`);
-  assert.ok(Math.abs(hlB.target.z - expB_z) < 1e-4, `Target relative z in Frame B must equal ${expB_z.toFixed(5)}, got ${hlB.target.z}`);
-  assert.ok(Math.abs(hlB.target.ha - expB_ha) < 0.05, `Target relative H-alpha in Frame B must equal ${expB_ha.toFixed(2)}, got ${hlB.target.ha}`);
-  assert.notEqual(hlB.result, hlA.result, 'Switching Observer A -> B must update #result to Observer B target values');
-  assert.match(hlB.result, /Observer B/, '#result must explicitly identify Observer B');
-  /* Target ray must originate at Observer B and target velocity arrow must point radially away from B at exact uniform scale */
-  assert.ok(Math.abs(hlB.target.ray.x1 - hlB.galaxies.B.cx) < 0.2 && Math.abs(hlB.target.ray.y1 - hlB.galaxies.B.cy) < 0.2, 'Target dashed ray must originate from active Observer B');
-  const tRx = hlB.target.cx - hlB.galaxies.B.cx, tRy = hlB.target.cy - hlB.galaxies.B.cy;
-  const tVx = hlB.target.arrow.x2 - hlB.target.arrow.x1, tVy = hlB.target.arrow.y2 - hlB.target.arrow.y1;
-  const tCos = (tRx * tVx + tRy * tVy) / (Math.hypot(tRx, tRy) * Math.hypot(tVx, tVy));
-  assert.ok(tCos > 0.995, `Target velocity arrow in Frame B must point radially away from B (cos=${tCos.toFixed(4)})`);
-  assert.ok(Math.abs(Math.hypot(tVx, tVy) - hlB.target.v0 * hlB.velScale) < 0.35, 'Target velocity arrow in Frame B must follow exact uniform scale');
-  assert.equal(hlB.vels.B, undefined, 'Active observer B must have zero velocity arrow');
-  assert.ok(hlB.vels.A && hlB.vels.A.speed > 0, 'Galaxy A must recede from Observer B in Frame B');
-  for (const id of Object.keys(hlA.galaxies)) {
-    assert.equal(hlB.galaxies[id].comoving, hlA.galaxies[id].comoving, `Galaxy ${id} comoving position must stay fixed`);
-    assert.ok(Math.abs(hlB.galaxies[id].cx - hlA.galaxies[id].cx) < 0.05 && Math.abs(hlB.galaxies[id].cy - hlA.galaxies[id].cy) < 0.05,
-      `Galaxy ${id} screen position must NOT move when switching observers`);
-  }
-  const obsBPos = hlB.galaxies.B;
-  for (const [id, v] of Object.entries(hlB.vels)) {
-    const rx = v.x1 - obsBPos.cx, ry = v.y1 - obsBPos.cy;
-    const vx = v.x2 - v.x1, vy = v.y2 - v.y1;
-    const cos = (rx * vx + ry * vy) / (Math.hypot(rx, ry) * Math.hypot(vx, vy));
-    assert.ok(cos > 0.995, `2D velocity arrow for ${id} in Frame B must point radially away from B (cos=${cos.toFixed(4)})`);
-    const renderedLen = Math.hypot(vx, vy);
-    assert.ok(Math.abs(renderedLen - v.speed * hlB.velScale) < 0.35, `Uniform vector scale in Frame B failed for ${id}`);
-  }
+  /* 2. Mouse click selection + keyboard transfer (Enter & Space) + persistence during playback & reset */
+  await hlPage.locator('[data-hl-galaxy="G1"]').click();
+  const selG1 = await hlPage.evaluate(() => ({
+    st: window._hubbleTestState(),
+    g1Op: Number(document.querySelector('[data-hl-galaxy="G1"]').getAttribute('data-hl-opacity')),
+    g2Op: Number(document.querySelector('[data-hl-galaxy="G2"]').getAttribute('data-hl-opacity')),
+    mD0: document.getElementById('mD0').textContent,
+    mV0: document.getElementById('mV0').textContent,
+    mFEmit: document.getElementById('mFEmit').textContent,
+    mFObs: document.getElementById('mFObs').textContent,
+    mDeltaF: document.getElementById('mDeltaF').textContent,
+    mZ: document.getElementById('mZ').textContent,
+    mLamEmit: document.getElementById('mLamEmit').textContent,
+    mLamObs: document.getElementById('mLamObs').textContent,
+    formula: document.getElementById('redshiftFormula').textContent
+  }));
+  assert.equal(selG1.st.selectedId, 'G1', 'Clicking G1 must select G1');
+  assert.equal(selG1.st.playing, true, 'Selecting a galaxy must not pause playback');
+  assert.equal(selG1.g1Op, 1.0, 'Selected galaxy must be fully opaque');
+  assert.ok(selG1.g2Op > 0.2 && selG1.g2Op < 0.5, 'Unselected galaxies must remain visible but subdued');
+  assert.equal(selG1.mD0, '40 Mpc');
+  assert.match(selG1.mV0, /2800/);
+  assert.match(selG1.mFEmit, /456\.67 THz/);
+  assert.match(selG1.mDeltaF, /^-/);
+  assert.equal(selG1.mLamEmit, '656.47 nm');
+  assert.match(selG1.formula, /z = \(f_emit \/ f_obs\) - 1/);
   checks += 10;
 
-  if (SAVE_SHOTS) {
-    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-obsB-1440.png', fullPage: true, animations: 'disabled' });
-  }
-
-  /* Observer round trip A -> B -> A must restore identical SVG geometry */
-  await hlPage.locator('#obsA').click();
-  const hlA2 = await readHubbleSvg();
-  assert.deepEqual(hlA2.vels, hlA.vels, 'Observer round trip A -> B -> A must restore identical velocity-arrow geometry');
-  assert.deepEqual(hlA2.galaxies, hlA.galaxies, 'Observer round trip A -> B -> A must preserve identical galaxy geometry');
+  /* Keyboard selection transfer via Enter and Space */
+  await hlPage.locator('[data-hl-galaxy="G6"]').focus();
+  await hlPage.keyboard.press('Enter');
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).selectedId, 'G6', 'Enter key must transfer selection to G6');
+  await hlPage.locator('[data-hl-galaxy="G12"]').focus();
+  await hlPage.keyboard.press('Space');
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).selectedId, 'G12', 'Space key must transfer selection to G12');
   checks += 2;
 
-  /* Present-day measurements + #showRedshiftCue + scale-factor a independence from present-day graph points & OLS slope */
-  for (const d of [50, 100, 200]) {
-    await hlPage.locator('#d').evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, d);
-    await hlPage.locator('#measure').click();
-  }
-  assert.equal(await hlPage.locator('#showRedshiftCue').isChecked(), false, '#showRedshiftCue must default unchecked');
-  assert.equal(await hlPage.locator('[data-ha-obs]').count(), 0, 'H-alpha strip must be hidden when cue unchecked');
-  await hlPage.locator('#showRedshiftCue').check();
-  assert.equal(await hlPage.locator('[data-ha-obs]').count(), 1, 'H-alpha spectrum strip must render once when checked');
-  assert.equal(await hlPage.locator('[data-hubble-fit]').count(), 1, 'OLS fit line must render once');
-  const fitBefore = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
-  assert.ok(Math.abs(fitBefore - 70) < 1e-6, `Present-day OLS fit must recover 70, got ${fitBefore}`);
-  const haObsA = Number(await hlPage.locator('[data-ha-obs]').getAttribute('data-ha-nm'));
-  const pointsBefore = await hlPage.evaluate(() => points.map(pt => [...pt]));
-
-  /* Verify per-observer measurement separation + H-alpha strip update + identical H0 recovery in Observer B */
-  await hlPage.locator('#obsB').click();
-  assert.equal(await hlPage.evaluate(() => points.length), 0, 'Switching to Observer B must NOT silently mix Observer A graph points');
-  const haObsB = Number(await hlPage.locator('[data-ha-obs]').getAttribute('data-ha-nm'));
-  assert.ok(Math.abs(haObsB - haObsA) > 1.0, `H-alpha spectrum strip must update when switching Observer A (${haObsA}) -> B (${haObsB})`);
-  for (const dVal of [50, 150, 250]) {
-    await hlPage.locator('#d').evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, dVal);
-    await hlPage.locator('#measure').click();
-  }
-  const fitObsB = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
-  assert.ok(Math.abs(fitObsB - 70) < 1e-6, `Observer B independent OLS fit must recover identical H0=70, got ${fitObsB}`);
-  await hlPage.locator('#obsA').click();
-  assert.deepEqual(await hlPage.evaluate(() => points.map(pt => [...pt])), pointsBefore, 'Switching back to Observer A must preserve Observer A measurements');
-  checks += 5;
-
-  /* F15B-2 upper-boundary regression check: H=90, d=300, a=1.40 -> exact 108.0 px unclipped target velocity arrow */
-  await hlPage.locator('#H').evaluate(el => { el.value = '90'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await hlPage.locator('#d').evaluate(el => { el.value = '300'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await hlPage.locator('#scaleA').evaluate(el => { el.value = '1.40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  const hlBound = await readHubbleSvg();
-  const boundLen = Math.hypot(hlBound.target.arrow.x2 - hlBound.target.arrow.x1, hlBound.target.arrow.y2 - hlBound.target.arrow.y1);
-  assert.ok(Math.abs(boundLen - 27000 * hlBound.velScale) < 0.35, `Upper-boundary target arrow (H=90, d=300, a=1.40) must preserve exact uniform scale 108.0 px, got ${boundLen.toFixed(2)} px`);
-  assert.ok(hlBound.target.arrow.x2 <= 1020, `Upper-boundary target arrow tip x2=${hlBound.target.arrow.x2} must remain inside #spaceViz bounds`);
+  /* Measurement panel & present-day graph points remain strictly stationary while animation runs */
+  const graphPtsBefore = await hlPage.evaluate(() => [...document.querySelectorAll('[data-hl-graph-point]')].map(c => [c.getAttribute('cx'), c.getAttribute('cy')]));
+  const panelBefore = await hlPage.evaluate(() => ['mD0', 'mV0', 'mFEmit', 'mFObs', 'mDeltaF', 'mZ', 'mLamEmit', 'mLamObs'].map(id => document.getElementById(id).textContent));
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(8.0));
+  const graphPtsAfter = await hlPage.evaluate(() => [...document.querySelectorAll('[data-hl-graph-point]')].map(c => [c.getAttribute('cx'), c.getAttribute('cy')]));
+  const panelAfter = await hlPage.evaluate(() => ['mD0', 'mV0', 'mFEmit', 'mFObs', 'mDeltaF', 'mZ', 'mLamEmit', 'mLamObs'].map(id => document.getElementById(id).textContent));
+  assert.deepEqual(graphPtsAfter, graphPtsBefore, 'Present-day graph points must stay stationary as scale factor a changes');
+  assert.deepEqual(panelAfter, panelBefore, 'Present-day measurement panel values must stay stable while animation runs');
   checks += 2;
 
-  /* Restore H=70, re-measure 50/100/200 at a=1.00, then expand a -> 1.40 and confirm graph points & OLS fit stay invariant */
-  await hlPage.locator('#H').evaluate(el => { el.value = '70'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await hlPage.locator('#scaleA').evaluate(el => { el.value = '1.00'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  for (const dVal of [50, 100, 200]) {
-    await hlPage.locator('#d').evaluate((el, v) => { el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }, dVal);
-    await hlPage.locator('#measure').click();
-  }
-  const pointsAt70 = await hlPage.evaluate(() => points.map(pt => [...pt]));
-  await hlPage.locator('#d').evaluate(el => { el.value = '300'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await hlPage.locator('#scaleA').evaluate(el => { el.value = '1.40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  const hlExp = await readHubbleSvg();
-  assert.ok(Math.abs(hlExp.dProper - 420) < 1e-3, `Proper distance at chi=300, a=1.40 must be 420 Mpc, got ${hlExp.dProper}`);
-  assert.ok(Math.abs(hlExp.photonRatio - 2.0) < 1e-3, `Illustrative photon stretch at a=1.40 (a_emit=0.70) must be 2.0x, got ${hlExp.photonRatio}`);
-  assert.ok(hlExp.target.cx > 20 && hlExp.target.cx < 1020, 'Target at d=300, a=1.40 must stay inside #spaceViz bounds');
-  assert.deepEqual(await hlPage.evaluate(() => points.map(pt => [...pt])), pointsAt70, 'Changing scale factor a must NOT move existing present-day graph points');
-  const fitAfter = Number(await hlPage.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
-  assert.ok(Math.abs(fitAfter - 70) < 1e-9, 'Changing scale factor a must NOT alter fitted present-day OLS slope');
-  checks += 10;
+  /* 3. Show/hide waves checkbox + Follow light signal control */
+  await hlPage.locator('#showWaves').uncheck();
+  const wavesHidden = await hlPage.evaluate(() => [...document.querySelectorAll('[data-hl-wave]')].every(w => w.getAttribute('visibility') === 'hidden'));
+  assert.equal(wavesHidden, true, 'Unchecking #showWaves must hide all light waves');
+  await hlPage.locator('#showWaves').check();
+  const wavesVisible = await hlPage.evaluate(() => [...document.querySelectorAll('[data-hl-wave]')].every(w => w.getAttribute('visibility') === 'visible'));
+  assert.equal(wavesVisible, true, 'Checking #showWaves must restore all light waves');
+
+  await hlPage.locator('#reset').click();
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).selectedId, 'G12', 'Reset must preserve selected galaxy');
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).a, 1.0, 'Reset must restore a = 1.00');
+  await hlPage.locator('#followSignal').click();
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(2.0));
+  const sigEarly = await hlPage.evaluate(() => {
+    const pkt = document.querySelector('[data-hl-signal-packet]');
+    const br = document.querySelector('[data-hl-crest-bracket="true"]');
+    return pkt && br ? {
+      id: pkt.getAttribute('data-hl-signal-packet'),
+      progress: Number(pkt.getAttribute('data-hl-signal-progress')),
+      stretch: Number(pkt.getAttribute('data-hl-signal-stretch')),
+      bracketPx: Number(br.getAttribute('data-hl-bracket-px')),
+      bracketRatio: Number(br.getAttribute('data-hl-bracket-ratio')),
+      arrived: pkt.getAttribute('data-hl-signal-arrived') === 'true'
+    } : null;
+  });
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(6.5));
+  const sigMid = await hlPage.evaluate(() => {
+    const pkt = document.querySelector('[data-hl-signal-packet]');
+    const br = document.querySelector('[data-hl-crest-bracket="true"]');
+    return pkt && br ? {
+      id: pkt.getAttribute('data-hl-signal-packet'),
+      progress: Number(pkt.getAttribute('data-hl-signal-progress')),
+      stretch: Number(pkt.getAttribute('data-hl-signal-stretch')),
+      bracketPx: Number(br.getAttribute('data-hl-bracket-px')),
+      bracketRatio: Number(br.getAttribute('data-hl-bracket-ratio')),
+      arrived: pkt.getAttribute('data-hl-signal-arrived') === 'true'
+    } : null;
+  });
+  assert.ok(sigEarly && sigMid && sigMid.id === 'G12' && sigMid.progress > 0.35 && sigMid.progress < 0.8 && sigMid.stretch > 1.1 && !sigMid.arrived, `Tracked signal mid-flight check failed: ${JSON.stringify(sigMid)}`);
+  assert.ok(sigMid.bracketPx > sigEarly.bracketPx && sigMid.bracketRatio > sigEarly.bracketRatio, `Live crest-spacing bracket must widen as signal propagates (${JSON.stringify(sigEarly)} -> ${JSON.stringify(sigMid)})`);
+  checks += 6;
 
   if (SAVE_SHOTS) {
-    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-expanded-cue-1440.png', fullPage: true, animations: 'disabled' });
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-selected-signal-1440.png', fullPage: true, animations: 'disabled' });
   }
 
-  /* 3/3 viewport coverage (1440, 768, 390) + F15B-3 mobile legibility verification */
+  /* 3b. Late-launched signal regression check (F15B-4-R3): launching G12 at t=12s restarts cleanly at a=1.00 and finishes before endpoint */
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(12.0));
+  await hlPage.locator('#followSignal').click();
+  const lateLaunch = await hlPage.evaluate(() => ({
+    st: window._hubbleTestState(),
+    readout: document.getElementById('animReadout').textContent
+  }));
+  assert.ok(lateLaunch.st.t < 1.0 && lateLaunch.st.a < 1.05, `Late-launched G12 signal must restart from a=1.00 (got t=${lateLaunch.st.t}, a=${lateLaunch.st.a})`);
+  assert.equal(lateLaunch.st.signal?.restartedForSignal, true, 'Late-launched G12 signal must set restartedForSignal flag');
+  assert.match(lateLaunch.readout, /Restarted from a = 1\.00/i, 'Late-launched signal must display explicit restart indication');
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(13.5));
+  const lateArr = await hlPage.evaluate(() => document.querySelector('[data-hl-signal-packet]')?.getAttribute('data-hl-signal-arrived'));
+  assert.equal(lateArr, 'true', 'Restarted late-launched G12 signal must arrive cleanly before the 16s endpoint');
+  checks += 4;
+
+  /* 4. Monotonic expansion endpoint auto-pause + zero idle rAF + Play from endpoint restarts at a = 1.00 with selection preserved */
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(16.0));
+  const endSt = await hlPage.evaluate(() => window._hubbleTestState());
+  assert.equal(endSt.a, 1.55, 'Endpoint must stop at a = 1.55');
+  assert.equal(endSt.playing, false, 'Playback must pause automatically at expansion endpoint');
+  assert.equal(endSt.endpointReached, true, 'Endpoint flag must be true at a = 1.55');
+  assert.equal(endSt.rafScheduled, false, 'Zero idle rAF must be scheduled at endpoint');
+  if (SAVE_SHOTS) {
+    await hlPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-endpoint-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await hlPage.locator('#playPause').click();
+  const restartSt = await hlPage.evaluate(() => window._hubbleTestState());
+  assert.equal(restartSt.playing, true, 'Play from endpoint must restart playback');
+  assert.ok(restartSt.a < 1.15, `Play from endpoint must restart near a = 1.00 (got ${restartSt.a})`);
+  assert.equal(restartSt.selectedId, 'G12', 'Restarting from endpoint must preserve selection');
+  /* Pause & verify zero idle rAF */
+  await hlPage.locator('#playPause').click();
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).rafScheduled, false, 'Pausing must cancel pending rAF');
+  /* Clicking active galaxy again or clicking Overview clears selection */
+  await hlPage.locator('[data-hl-galaxy="G12"]').click();
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).selectedId, null, 'Clicking active galaxy again must return to overview');
+  await hlPage.locator('[data-hl-galaxy="G6"]').click();
+  await hlPage.locator('#clearSelection').click();
+  assert.equal((await hlPage.evaluate(() => window._hubbleTestState())).selectedId, null, 'Overview button must clear selection');
+  checks += 10;
+
+  /* 5. 3/3 viewport coverage (1440, 768, 390), 44px non-overlapping mobile hit targets & compact layout */
+  await hlPage.locator('[data-hl-galaxy="G6"]').click();
+  await hlPage.evaluate(() => window._hubbleSetTimeForTest(0));
   for (const vp of VIEWPORTS) {
+    const expectCompactPre = vp.width <= 560;
     await hlPage.setViewportSize({ width: vp.width, height: vp.height });
-    await hlPage.waitForTimeout(40);
+    await hlPage.waitForFunction(
+      exp => document.querySelector('#spaceViz [data-hl-layout]')?.getAttribute('data-hl-layout') === exp,
+      expectCompactPre ? 'compact' : 'desktop',
+      { timeout: 2000 }
+    );
+    await hlPage.waitForTimeout(50);
     const lay = await hlPage.evaluate(() => {
       const spaceRoot = document.querySelector('#spaceViz [data-hl-layout]');
       const spaceHudText = document.querySelector('#spaceViz [data-hl-frame-hud] text');
       const graphTick = document.querySelector('#graphViz .graph-y-tick');
       const graphXTitle = document.querySelector('#graphViz .graph-x-title');
+      const hits = [...document.querySelectorAll('#spaceViz [data-hl-hit]')].map(c => {
+        const r = c.getBoundingClientRect();
+        return { id: c.getAttribute('data-hl-hit'), w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      });
+      let minSep = Infinity, minPair = '';
+      for (let i = 0; i < hits.length; i++) {
+        for (let j = i + 1; j < hits.length; j++) {
+          const d = Math.hypot(hits[i].cx - hits[j].cx, hits[i].cy - hits[j].cy);
+          if (d < minSep) { minSep = d; minPair = `${hits[i].id}-${hits[j].id}`; }
+        }
+      }
       return {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
@@ -883,7 +863,11 @@ try {
         graphLayout: document.getElementById('graphViz')?.getAttribute('data-hl-graph-layout'),
         spaceHudPx: spaceHudText ? spaceHudText.getBoundingClientRect().height : 0,
         graphTickPx: graphTick ? graphTick.getBoundingClientRect().height : 0,
-        graphTitlePx: graphXTitle ? graphXTitle.getBoundingClientRect().height : 0
+        graphTitlePx: graphXTitle ? graphXTitle.getBoundingClientRect().height : 0,
+        minHitW: Math.min(...hits.map(h => h.w)),
+        minHitH: Math.min(...hits.map(h => h.h)),
+        minSep,
+        minPair
       };
     });
     assert.ok(lay.scrollWidth <= lay.innerWidth + 1, `hubble-law overflow at ${vp.width}px: ${lay.scrollWidth} > ${lay.innerWidth}`);
@@ -891,13 +875,15 @@ try {
     const expectCompact = vp.width <= 560;
     assert.equal(lay.spaceLayout, expectCompact ? 'compact' : 'desktop', `hubble-law #spaceViz layout mismatch at ${vp.width}px`);
     assert.equal(lay.graphLayout, expectCompact ? 'compact' : 'desktop', `hubble-law #graphViz layout mismatch at ${vp.width}px`);
+    assert.ok(lay.minHitW >= 43.5 && lay.minHitH >= 43.5, `Galaxy hit targets must be >= 44px at ${vp.width}px (got ${lay.minHitW.toFixed(1)}x${lay.minHitH.toFixed(1)})`);
+    assert.ok(lay.minSep >= 43.5, `Galaxy hit-target separation too tight at ${vp.width}px (${lay.minPair}: ${lay.minSep.toFixed(1)}px)`);
     if (expectCompact) {
       assert.ok(lay.spaceHudPx >= 9.0, `Mobile #spaceViz HUD text too small at ${vp.width}px: ${lay.spaceHudPx.toFixed(1)}px`);
       assert.ok(lay.graphTickPx >= 9.0, `Mobile #graphViz tick text too small at ${vp.width}px: ${lay.graphTickPx.toFixed(1)}px`);
       assert.ok(lay.graphTitlePx >= 9.0, `Mobile #graphViz axis title too small at ${vp.width}px: ${lay.graphTitlePx.toFixed(1)}px`);
     }
     hlViewports.add(vp.width);
-    checks += expectCompact ? 7 : 4;
+    checks += expectCompact ? 9 : 6;
     if (SAVE_SHOTS && vp.width !== 1440) {
       await hlPage.screenshot({ path: `stage11-screenshots/hubble-law-2d-${vp.tag}.png`, fullPage: true, animations: 'disabled' });
     }
@@ -907,8 +893,21 @@ try {
   checks += 2;
   await hlCtx.close();
 
-  /* Strictly 0 rAF calls on hubble-law.html under reduced-motion */
-  const hlRmCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  /* 6. Touch-tap galaxy selection on mobile touch context */
+  const hlTouchCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const hlTouchPage = await hlTouchCtx.newPage();
+  await hlTouchPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await hlTouchPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
+  await hlTouchPage.locator('.osc-nav').waitFor({ timeout: 5000 });
+  await hlTouchPage.locator('#playPause').tap();
+  const g8Box = await hlTouchPage.locator('[data-hl-hit="G8"]').boundingBox();
+  await hlTouchPage.touchscreen.tap(g8Box.x + g8Box.width / 2, g8Box.y + g8Box.height / 2);
+  assert.equal((await hlTouchPage.evaluate(() => window._hubbleTestState())).selectedId, 'G8', 'Touch tap on mobile must select G8');
+  checks++;
+  await hlTouchCtx.close();
+
+  /* 7. Reduced-motion: starts paused at a = 1.00 with strictly 0 idle rAF calls; user can still click Play */
+  const hlRmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   await hlRmCtx.addInitScript(() => {
     window.__rafCount = 0;
     const orig = window.requestAnimationFrame.bind(window);
@@ -919,12 +918,19 @@ try {
   await hlRmPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
   await hlRmPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   await hlRmPage.waitForTimeout(300);
-  assert.equal(await hlRmPage.evaluate(() => window.__rafCount), 0, 'hubble-law.html must issue 0 rAF calls when idle');
-  checks++;
+  assert.equal(await hlRmPage.evaluate(() => window.__rafCount), 0, 'hubble-law.html must issue 0 rAF calls on load under reduced-motion');
+  const rmSt = await hlRmPage.evaluate(() => window._hubbleTestState());
+  assert.equal(rmSt.playing, false, 'Reduced-motion must start paused');
+  assert.equal(rmSt.a, 1.0, 'Reduced-motion must start at a = 1.00');
+  if (SAVE_SHOTS) {
+    await hlRmPage.screenshot({ path: 'stage11-screenshots/hubble-law-2d-reduced-motion-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await hlRmPage.locator('#playPause').click();
+  assert.equal((await hlRmPage.evaluate(() => window._hubbleTestState())).playing, true, 'User must be able to explicitly activate Play under reduced-motion');
+  checks += 4;
   await hlRmCtx.close();
 
-  
-  /* === Stage 11.4: induction.html === */
+    /* === Stage 11.4: induction.html === */
   const indCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const indPage = await indCtx.newPage();
   const indErrors = [];

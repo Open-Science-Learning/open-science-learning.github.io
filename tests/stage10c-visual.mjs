@@ -54,9 +54,9 @@ async function snapAllViewports(name, labKey = name) {
 
 // Explicit keyboard navigation, focus retention, and screen-reader semantics check
 // Leaves the cue checkbox checked at the end so downstream assertions inspect the active state.
-async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
+async function verifyCueA11y(labKey, cueId, { svgId = null, defaultChecked = false } = {}) {
   const loc = page.locator(`#${cueId}`);
-  assert.equal(await loc.isChecked(), false, `${labKey}: #${cueId} must start unchecked by default`);
+  assert.equal(await loc.isChecked(), defaultChecked, `${labKey}: #${cueId} must start ${defaultChecked ? 'checked' : 'unchecked'} by default`);
 
   // Verify accessible label and keyboard reachability
   const meta = await loc.evaluate(el => {
@@ -83,12 +83,19 @@ async function verifyCueA11y(labKey, cueId, { svgId = null } = {}) {
     cueId,
     `${labKey}: #${cueId} must accept keyboard focus`
   );
-  await page.keyboard.press('Space');
-  assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} ON`);
-  await page.keyboard.press('Space');
-  assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
-  await page.keyboard.press('Space');
-  assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  if (defaultChecked) {
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  } else {
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} ON`);
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), false, `${labKey}: Space must toggle #${cueId} OFF`);
+    await page.keyboard.press('Space');
+    assert.equal(await loc.isChecked(), true, `${labKey}: Space must toggle #${cueId} back ON`);
+  }
   assert.equal(
     await page.evaluate(() => document.activeElement && document.activeElement.id),
     cueId,
@@ -395,16 +402,10 @@ try {
 
   // 16. hubble-law.html
   await page.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
-  await verifyCueA11y('hubble-law', 'showRedshiftCue');
-  await setRange('H', 70);
-  await setRange('scaleA', 1);
-  for (const d of [50, 100, 200]) {
-    await setRange('d', d);
-    await page.click('#measure');
-  }
-  const hFit = Number(await page.locator('[data-hubble-fit]').getAttribute('data-hubble-fit'));
-  assert.ok(Math.abs(hFit - 70) < 1e-6, `hubble-law: zero-noise OLS fit must recover 70, got ${hFit}`);
-  assert.equal(await page.locator('[data-ha-obs]').count(), 1);
+  await verifyCueA11y('hubble-law', 'showWaves', { defaultChecked: true });
+  await page.locator('[data-hl-galaxy="G12"]').click();
+  assert.equal(await page.locator('[data-hl-graph-selected="G12"]').count(), 1);
+  assert.match(await page.locator('#mZ').innerText(), /0\.0700/);
   await snapAllViewports('hubble-law');
 
   // === EXPLICIT REDUCED-MOTION VERIFICATION (8 animated / time-dependent Stage 10C labs) ===

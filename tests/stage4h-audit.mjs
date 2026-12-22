@@ -30,10 +30,19 @@ for(let i=0;i<3;i++)await page.locator('#zoomOut').click();[a,b]=await radii();n
 await set('t',15000);await set('l',.1);[a,b]=await radii();near(a/b,reference(15000,.1));for(let i=0;i<6;i++)await page.locator('#zoomIn').click();[a,b]=await radii();near(b,100);near(a/b,reference(15000,.1));assert.ok(await page.locator('#zoomIn').isDisabled());await shot('hot-faint-zoomed');
 }
 if(lab==='hubble-law'){
-await set('H',70);await set('scaleA',1);for(const d of [10,100,300]){await set('d',d);await page.locator('#measure').click()}assert.deepEqual(await page.evaluate(()=>points),[[10,700],[100,7000],[300,21000]]);await shot('present-day');
-await set('scaleA',1.35);assert.deepEqual(await page.evaluate(()=>points),[[10,700],[100,7000],[300,21000]]);
-await set('H',90);assert.equal(await page.evaluate(()=>points.length),0);await set('d',300);await page.locator('#measure').click();assert.deepEqual(await page.evaluate(()=>points),[[300,27000]]);assert.match(await page.locator('#result').innerText(),/Redshift: 0\.0901/);await shot('expanded-scale');
-await page.locator('#reset').click();assert.equal(await page.evaluate(()=>points.length),0);await set('H',50);await set('d',10);await set('scaleA',1);await page.locator('#measure').click();assert.deepEqual(await page.evaluate(()=>points),[[10,500]]);await shot('minimum-distance');
+assert.equal(await page.locator('#H').count(),0);
+await shot('overview');
+await page.locator('[data-hl-galaxy="G12"]').click();
+assert.match(await page.locator('#mV0').innerText(),/21000|2\.100/);
+assert.match(await page.locator('#mZ').innerText(),/0\.0700/);
+await page.evaluate(()=>window._hubbleSetTimeForTest(10));
+await shot('selected-expanded');
+await page.locator('#reset').click();
+assert.equal((await page.evaluate(()=>window._hubbleTestState())).selectedId,'G12');
+assert.equal((await page.evaluate(()=>window._hubbleTestState())).a,1);
+await page.locator('[data-hl-galaxy="G1"]').click();
+assert.match(await page.locator('#mV0').innerText(),/2800/);
+await shot('minimum-distance');
 }
 }await page.close();
 }}finally{await browser.close()}

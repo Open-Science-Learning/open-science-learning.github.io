@@ -243,13 +243,13 @@ async function run() {
       }
       if (vp.tag === '1440') await snap(page, '#viz3d', 'induction-1440-stressed.png');
 
-      /* 5. Hubble's Law (Batch 15B 2D dark-space view): Observer B + expanded scale a = 1.40 around HUD, photon demo & legend */
+      /* 5. Hubble's Law (Batch 15B F15B-4 animated 2D view): selected G6 + expanded scale around HUD & legend */
       await page.goto(`${baseUrl}/hubble-law.html`, { waitUntil: 'networkidle' });
-      await page.click('#obsB');
-      await page.locator('#scaleA').evaluate(el => { el.value = '1.40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+      await page.locator('[data-hl-galaxy="G6"]').click();
+      await page.evaluate(() => window._hubbleSetTimeForTest(12));
       await page.waitForTimeout(40);
-      m = await measureBoxes(page, '#spaceViz', '[data-hl-label]', ['[data-hl-frame-hud]', '[data-hl-target-hud]', '[data-hl-photon-demo]', '[data-hl-legend]']);
-      check(m.badges.length === 3, `hubble-law ${vp.tag} preserves Obs A, Obs B, Target labels (got ${m.badges.length})`);
+      m = await measureBoxes(page, '#spaceViz', '[data-hl-label]', ['[data-hl-frame-hud]', '[data-hl-status-hud]', '[data-hl-legend]']);
+      check(m.badges.length === 1, `hubble-law ${vp.tag} preserves Observer label (got ${m.badges.length})`);
       check(m.pairOverlaps.length === 0, `hubble-law ${vp.tag} zero label overlap: ${m.pairOverlaps.join(',')}`);
       check(m.hudOverlaps.length === 0, `hubble-law ${vp.tag} zero HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `hubble-law ${vp.tag} zero clipped`);

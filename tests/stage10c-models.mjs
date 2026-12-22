@@ -39,7 +39,7 @@ const labSpecs = [
   ['gas-laws.html', 'id="showPvCurve"'],
   ['line-spectra.html', 'id="showEnergyCompare"'],
   ['nuclear-decay.html', 'id="showConservation"'],
-  ['hubble-law.html', 'id="showRedshiftCue"']
+  ['hubble-law.html', 'id="showWaves"']
 ];
 
 for (const [file, marker] of labSpecs) {
