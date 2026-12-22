@@ -156,7 +156,39 @@ try {
 
   // 3. potential-divider.html
   await page.goto(BASE + 'potential-divider.html', { waitUntil: 'domcontentloaded' });
+  // Compact adaptive viewBox without share bar, and hidden sensor graph for resistor-only
+  assert.equal(await page.locator('#viz').getAttribute('viewBox'), '0 0 680 315', 'potential-divider: compact viewBox when share bar off');
+  assert.equal(await page.locator('#sensorGraphsWrap').isHidden(), true, 'potential-divider: sensor graph hidden for resistor-only');
+  assert.equal(await page.locator('[data-sensor-graph]').count(), 0, 'potential-divider: zero sensor SVGs for resistor-only');
+  // Desktop side-by-side layout: circuit left, controls right
+  const pdDesktopBoxes = await page.evaluate(() => ({
+    circuit: document.querySelector('.pd-circuit-panel').getBoundingClientRect(),
+    controls: document.querySelector('.pd-controls-panel').getBoundingClientRect()
+  }));
+  assert.ok(pdDesktopBoxes.circuit.right <= pdDesktopBoxes.controls.left + 1, 'potential-divider: desktop circuit-left / controls-right');
   await verifyCueA11y('potential-divider', 'showShare');
+  assert.equal(await page.locator('#viz').getAttribute('viewBox'), '0 0 680 435', 'potential-divider: expanded viewBox when share bar on');
+  // Consistent 0.00 V formatting (4.00 V case) + preserved internal precision
+  await setRange('v', 6);
+  await setRange('r1', 10);
+  await setRange('r2', 20);
+  assert.equal((await page.locator('#vo').textContent()).trim(), '6.00 V', 'potential-divider: supply output formatted to 2 d.p.');
+  const pd4Text = await page.locator('#result').textContent();
+  assert.ok(/V₁: 2\.00 V/.test(pd4Text) && /V₂ \(Vout\): 4\.00 V/.test(pd4Text) && /Vs = V₁ \+ V₂: 6\.00 V/.test(pd4Text), 'potential-divider: 4.00 V formatted consistently in result');
+  const pd4Svg = await page.locator('#viz').textContent();
+  assert.ok(pd4Svg.includes('Vs = 6.00 V') && pd4Svg.includes('V₁ = 2.00 V') && pd4Svg.includes('V₂ = 4.00 V') && pd4Svg.includes('Output V₂ = 4.00 V'), 'potential-divider: 4.00 V formatted consistently in SVG');
+  // Unrounded internal precision check (10 V split 1:2 -> 3.333333 / 6.666667)
+  await setRange('v', 10);
+  await setRange('r1', 1);
+  await setRange('r2', 2);
+  const pdPrec = await page.evaluate(() => ({
+    v1: Number(document.querySelector('[data-share="v1"]').dataset.volts),
+    v2: Number(document.querySelector('[data-share="v2"]').dataset.volts),
+    res: document.getElementById('result').textContent
+  }));
+  assert.ok(Math.abs(pdPrec.v1 - 10 / 3) < 1e-5 && Math.abs(pdPrec.v2 - 20 / 3) < 1e-5, 'potential-divider: internal calculation precision preserved');
+  assert.ok(/V₁: 3\.33 V/.test(pdPrec.res) && /V₂ \(Vout\): 6\.67 V/.test(pdPrec.res), 'potential-divider: display rounded to 2 d.p.');
+  // Full 12.00 V Kirchhoff bar check
   await setRange('v', 12);
   await setRange('r1', 3);
   await setRange('r2', 9);
@@ -175,13 +207,36 @@ try {
   assert.equal(await page.locator('#a option').count(), 3, 'potential-divider: merged Resistor + LDR + NTC');
   assert.equal(await page.locator('#a option[value="variable"]').count(), 0, 'potential-divider: redundant variable option removed');
   const pdText = await page.locator('#result').textContent();
-  assert.ok(/V₁: 3 V/.test(pdText) && /V₂ \(Vout\): 9 V/.test(pdText) && /Vs = V₁ \+ V₂: 12 V/.test(pdText), 'potential-divider: always shows V1, V2, and sum');
+  assert.ok(/V₁: 3\.00 V/.test(pdText) && /V₂ \(Vout\): 9\.00 V/.test(pdText) && /Vs = V₁ \+ V₂: 12\.00 V/.test(pdText), 'potential-divider: always shows V1, V2, and sum to 2 d.p.');
+  // Automatic sensor graphs: NTC only -> LDR only -> Both NTC & LDR
+  await setRange('v', 6);
+  await setRange('r1', 10);
+  await setRange('r2', 10);
+  await page.selectOption('#a', 'fixed');
+  await page.selectOption('#b', 'ntc');
+  assert.equal(await page.locator('#sensorGraphsWrap').isVisible(), true, 'potential-divider: NTC graph shown automatically');
+  assert.equal(await page.locator('[data-sensor-graph="ntc"]').count(), 1, 'potential-divider: 1 NTC graph');
+  assert.equal(await page.locator('[data-sensor-graph="ldr"]').count(), 0, 'potential-divider: 0 LDR graphs when only NTC selected');
+  assert.equal(await page.locator('[data-op-label="ntc"]').textContent(), '(25 °C, 3.00 V)', 'potential-divider: NTC operating point formatted to 2 d.p.');
+  assert.ok((await page.locator('#sensorDisclosure').textContent()).includes('Illustrative divider model'), 'potential-divider: illustrative disclosure present');
+  await page.selectOption('#a', 'ldr');
+  await page.selectOption('#b', 'fixed');
+  assert.equal(await page.locator('[data-sensor-graph="ldr"]').count(), 1, 'potential-divider: 1 LDR graph');
+  assert.equal(await page.locator('[data-sensor-graph="ntc"]').count(), 0, 'potential-divider: 0 NTC graphs when only LDR selected');
+  assert.equal(await page.locator('[data-op-label="ldr"]').textContent(), '(100 lux, 3.00 V)', 'potential-divider: LDR operating point formatted to 2 d.p.');
   await page.selectOption('#a', 'ldr');
   await page.selectOption('#b', 'ntc');
+  assert.equal(await page.locator('[data-sensor-graph="ntc"]').count(), 1, 'potential-divider: dual-sensor shows NTC graph');
+  assert.equal(await page.locator('[data-sensor-graph="ldr"]').count(), 1, 'potential-divider: dual-sensor shows LDR graph');
   const pdSvgText = await page.locator('#viz').textContent();
   assert.ok(pdSvgText.includes('LDR') && pdSvgText.includes('NTC thermistor') && !/\bldr\b/.test(pdSvgText), 'potential-divider: proper-case SVG labels');
+  await snap('potential-divider-sensors', 1440, 'potential-divider-sensors');
+  await snap('potential-divider-sensors', 768, 'potential-divider-sensors');
+  await snap('potential-divider-sensors', 390, 'potential-divider-sensors');
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.selectOption('#a', 'fixed');
   await page.selectOption('#b', 'fixed');
+  assert.equal(await page.locator('#sensorGraphsWrap').isHidden(), true, 'potential-divider: sensor graph hides again when sensors removed');
   await snapAllViewports('potential-divider');
 
   // 4. potentiometer.html (all 3 tabs + hidden unknown never leaked)
@@ -235,6 +290,23 @@ try {
 
   // 7. bridge-rectifier.html
   await page.goto(BASE + 'bridge-rectifier.html', { waitUntil: 'domcontentloaded' });
+  // Closed conventional-current loop, AC polarity, load polarity/I_load, and pair status visible BEFORE #showPath
+  assert.equal(await page.locator('#showPath').isChecked(), false, 'bridge-rectifier: #showPath starts unchecked');
+  assert.equal(await page.locator('[data-active-path="pos"]').count(), 1, 'bridge-rectifier: active closed loop visible by default');
+  assert.equal(await page.locator('[data-switching-state="pos"]').count(), 1, 'bridge-rectifier: active diode pair visible by default');
+  assert.equal(await page.locator('[data-ac-polarity="A"]').getAttribute('data-sign'), '+', 'bridge-rectifier: AC A positive on positive half-cycle');
+  assert.equal(await page.locator('[data-ac-polarity="B"]').getAttribute('data-sign'), '−', 'bridge-rectifier: AC B negative on positive half-cycle');
+  assert.equal(await page.locator('[data-load-polarity="pos"]').count(), 1, 'bridge-rectifier: load + polarity visible');
+  assert.equal(await page.locator('[data-load-polarity="neg"]').count(), 1, 'bridge-rectifier: load - polarity visible');
+  assert.equal(await page.locator('[data-load-current="down"]').count(), 1, 'bridge-rectifier: downward I_load label visible');
+  assert.equal(await page.locator('[data-threshold]').count(), 0, 'bridge-rectifier: graph thresholds hidden until #showPath checked');
+  // Zero idle rAF when paused
+  assert.equal(await page.evaluate(() => rafId === null && run === false), true, 'bridge-rectifier: zero idle rAF when paused');
+  // Zero-crossing / dead-zone switching visible without #showPath
+  await setRange('p', 0);
+  assert.equal(await page.locator('[data-switching-state="dead"]').count(), 1, 'bridge-rectifier: dead-zone switching visible without #showPath');
+  assert.equal(await page.locator('[data-load-current="zero"]').count(), 1, 'bridge-rectifier: I_load = 0 shown in dead zone');
+  await setRange('p', 90);
   await verifyCueA11y('bridge-rectifier', 'showPath');
   assert.equal(await page.locator('[data-active-path="pos"]').count(), 1);
   assert.equal(await page.locator('[data-threshold="pos"]').count(), 1);
