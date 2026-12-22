@@ -118,12 +118,50 @@ near(M.rcVoltage(0, 10, 2.5, 2.5), 10 * (1 - Math.exp(-1)), 1e-12, 'RC fresh cha
 near(M.rcVoltage(4, 10, 2.5, 2.5), 4 + 6 * (1 - Math.exp(-1)), 1e-12, 'RC partial charge 1-tau');
 near(M.rcVoltage(6, 0, 2.5, 2.5), 6 * Math.exp(-1), 1e-12, 'RC discharge 1-tau = 36.79%');
 
-// AC RLC: phasor Pythagorean & phase angle identity across all 4 circuit types + resonance
-for (const kind of ['R', 'RL', 'RC', 'RLC']) {
+// AC RLC: model verification, phasor Pythagorean & phase angle identity, and instantaneous KVL across all 6 circuit types
+for (const kind of ['R', 'RL', 'RC', 'RLC', 'L', 'C']) {
   for (const f of [20, 50.329212, 200]) {
-    const m = M.acRlc(f, 40, 0.2, 50e-6, 12, kind);
-    near(Math.hypot(m.VR, m.VL - m.VC), 12, 1e-10, `ac-rlc phasor magnitude (${kind}, ${f}Hz)`);
+    const R = 40, L = 0.2, C = 50e-6, V = 12;
+    const m = M.acRlc(f, R, L, C, V, kind);
+    const hasR = kind.includes('R'), hasL = kind.includes('L'), hasC = kind.includes('C');
+    const Reff = hasR ? R : 0;
+    const w = 2 * Math.PI * f;
+    const XL = hasL ? w * L : 0;
+    const XC = hasC ? 1 / (w * C) : 0;
+    const Z = Math.hypot(Reff, XL - XC);
+    const I = V / Z;
+    const phi = Math.atan2(XL - XC, Reff);
+    near(m.Reff, Reff, 1e-12, `ac-rlc Reff (${kind}, ${f}Hz)`);
+    near(m.Z, Z, 1e-10, `ac-rlc Z (${kind}, ${f}Hz)`);
+    near(m.I, I, 1e-10, `ac-rlc I (${kind}, ${f}Hz)`);
+    near(m.phi, phi, 1e-12, `ac-rlc phi (${kind}, ${f}Hz)`);
+    near(m.pf, Reff / Z, 1e-12, `ac-rlc pf (${kind}, ${f}Hz)`);
+    near(m.VR, I * Reff, 1e-10, `ac-rlc VR (${kind}, ${f}Hz)`);
+    near(m.VL, I * XL, 1e-10, `ac-rlc VL (${kind}, ${f}Hz)`);
+    near(m.VC, I * XC, 1e-10, `ac-rlc VC (${kind}, ${f}Hz)`);
+    near(m.P, I * I * Reff, 1e-10, `ac-rlc P (${kind}, ${f}Hz)`);
+    if (kind === 'L') {
+      near(m.phi, Math.PI / 2, 1e-12, `ac-rlc pure L phi = +pi/2 (${f}Hz)`);
+      near(m.pf, 0, 1e-12, `ac-rlc pure L pf = 0 (${f}Hz)`);
+      near(m.P, 0, 1e-12, `ac-rlc pure L P = 0 (${f}Hz)`);
+      near(m.VR, 0, 1e-12, `ac-rlc pure L VR = 0 (${f}Hz)`);
+      near(m.VL, V, 1e-10, `ac-rlc pure L VL = V (${f}Hz)`);
+    }
+    if (kind === 'C') {
+      near(m.phi, -Math.PI / 2, 1e-12, `ac-rlc pure C phi = -pi/2 (${f}Hz)`);
+      near(m.pf, 0, 1e-12, `ac-rlc pure C pf = 0 (${f}Hz)`);
+      near(m.P, 0, 1e-12, `ac-rlc pure C P = 0 (${f}Hz)`);
+      near(m.VR, 0, 1e-12, `ac-rlc pure C VR = 0 (${f}Hz)`);
+      near(m.VC, V, 1e-10, `ac-rlc pure C VC = V (${f}Hz)`);
+    }
+    near(Math.hypot(m.VR, m.VL - m.VC), V, 1e-10, `ac-rlc phasor magnitude (${kind}, ${f}Hz)`);
     near(Math.atan2(m.VL - m.VC, m.VR), m.phi, 1e-10, `ac-rlc phasor angle (${kind}, ${f}Hz)`);
+    // Signed instantaneous KVL across multiple cycle positions (zero crossings, peaks, off-grid)
+    const T = 1 / f;
+    for (const frac of [0, 0.125, 0.25, 0.37, 0.5, 0.625, 0.75, 0.91]) {
+      const inst = M.acRlcInstantaneous(m, frac * T, V, kind);
+      near(inst.kvlSum, inst.vs, 1e-10, `ac-rlc KVL (${kind}, ${f}Hz, frac=${frac})`);
+    }
   }
 }
 

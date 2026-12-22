@@ -414,6 +414,50 @@ During independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c
     - `/stellar-life-cycle.html`: HTTP `200`, `33,327` UTF-8 bytes (`33,317` decoded Unicode characters), SHA-256 `05086022081c768db1a3a8a8cce5f7cb964278b72df5942ae91fd5a9cce7788f` (exact byte-for-byte match).
     - `/stellar-radius.html`: HTTP `200`, `14,965` UTF-8 bytes (`14,894` decoded Unicode characters), SHA-256 `8fff1fddfae45583c88e661a01609d21f4885c12a5597c8c1be2e93a5781bf0a` (exact byte-for-byte match).
 
-## 18. Stage 15 Batch 15C-2 Closure Record & Downstream Gates
-- **Batch 15C-2 status:** **Formally closed** upon merge of this docs-only closure PR, recording implementation PR [#82](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/82) (`a0fc65b7b228d32f6713c0483b221fc54e81de2f`, authorised HEAD `caf256881ab61bd2a5d003015d548ffdd4b55224`; post-merge Pages `#51024523450`, Production verification `#51024525891`, and 3-engine regression `#51024526180` all passed on attempt 1; live `E6-PROD` verified byte-identical; `E5-DEVICE` not performed). Together with Batch 15C-1 (PR `#80` / closure PR `#81`), this completes Batch 15C.
-- **Batches 15D-15I & Stage 12 gate:** Strictly gated and unauthorised; Batch 15D (`ac-rlc.html`) requires separate user authorisation before planning or implementation begins.
+## 18. Stage 15 Batch 15C-2 Closure Record
+- **Batch 15C-2 status:** **Formally closed** via docs-only PR [#83](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/83) (`ebaa2759c7a4c2785ffdca6c2601d160bd6166e1`, authorised HEAD `fbcefdcc99e6cb42a0cab943e24df132e3dd1279`; post-merge Pages `#51037766746`, Production verification `#51037769428`, and 3-engine regression `#51037769402` 3/3 attempt 1), recording implementation PR [#82](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/82) (`a0fc65b7b228d32f6713c0483b221fc54e81de2f`). Together with Batch 15C-1 (PR `#80` / closure PR `#81`), this completes Batch 15C.
+
+## 19. Stage 15 Batch 15D: AC RLC Circuit (`ac-rlc.html`)
+
+### Scope & Preserved Boundaries
+- **Authorised scope (strictly 6 files on `stage-15/batch-15d`):** `lab-models.js`, `ac-rlc.html`, `tests/stage10c-models.mjs`, `tests/stage10c-visual.mjs`, `.github/STAGE-15-AUDIT.md`, and `.github/ROADMAP.md`.
+- **Preserved boundaries:** `capacitor-rc.html`, all other 48 pages, shared 3D infrastructure, existing `#result` animation-stability contract (`tests/browser-checks.mjs`), numerical backward compatibility for `R`, `RL`, `RC`, and `RLC`, and all five deliberate design boundaries (`transformers.html`, `pet-scanning.html`, `first-law.html`, `uncertainties.html`/`.js`, zero autoscaling including `#scopeV`, `#scopeI`, `#scopeT`) remain untouched.
+
+### Batch 15D Findings Ledger (`F15D-1` to `F15D-5`)
+
+| Field | `F15D-1` | `F15D-2` | `F15D-3` | `F15D-4` | `F15D-5` |
+| --- | --- | --- | --- | --- | --- |
+| **1. Page / component** | `ac-rlc.html` & `lab-models.js` (`OSCModels.acRlc`) | `ac-rlc.html` (`#showVs`, `#showVR`, `#showVL`, `#showVC`, `#labScene`) | `ac-rlc.html` & `lab-models.js` (`OSCModels.acRlcInstantaneous`, `#calc`, `#phaseNote`) | `ac-rlc.html` (`#rmsWarning`) | `ac-rlc.html` (`#idealNote`, `Explain the science`) |
+| **2. Category** | Scientific model / Circuit configurations | Interactive graph controls / Accessibility | Scientific model / Instantaneous KVL & phase pedagogy | Pedagogical clarity / RMS phasor warning | Scientific honesty / Idealisation disclosure |
+| **3. Severity** | Medium | Medium | Medium | Medium | Medium |
+| **4. Observed issue** | `#kind` exposed only `RLC`, `RL`, `RC`, `R`, and `OSCModels.acRlc` always included `R` unconditionally, preventing pure-inductor (`L`) and pure-capacitor (`C`) exploration. | All active voltage traces rendered unconditionally with no per-trace visibility toggles. | Table showed only RMS and Peak values with no live signed instantaneous cursor values or KVL check, and `#phaseNote` did not clearly separate source-vs-current phase from individual component phase relations. | No live warning contrasted the arithmetic sum of component RMS voltages against the phasor sum `Vs = sqrt(VR^2 + (VL - VC)^2)` or explained reactive voltages exceeding `Vs` near resonance. | No dedicated disclosure explained the zero-resistance steady-state idealisation in pure-L and pure-C modes versus practical inductor/capacitor losses. |
+| **5. Supporting evidence** | Baseline source audit (`E1-SOURCE`) at `ebaa2759` and Batch 15D design review. | Baseline source audit (`E1-SOURCE`) at `ebaa2759` and Batch 15D design review. | Baseline source audit (`E1-SOURCE`) at `ebaa2759` and Batch 15D design review. | Baseline source audit (`E1-SOURCE`) at `ebaa2759` and Batch 15D design review. | Baseline source audit (`E1-SOURCE`) at `ebaa2759` and Batch 15D design review. |
+| **6. Proposed correction** | Use `Reff = kind.includes('R') ? R : 0` across `Z`, `phi`, `VR`, `P`, `pf`, schematic, phasor diagram, and normalised impedance; add `L` and `C` options to `#kind` while preserving numerical backward compatibility for `R`, `RL`, `RC`, `RLC` and keeping range inputs enabled. | Add 4 independent checkboxes (`#showVs`, `#showVR`, `#showVL`, `#showVC`) checked by default; disable absent-component toggles without resetting `.checked`; keep instantaneous readouts live when traces are hidden; show an all-hidden voltage-graph notice while keeping current trace, axes, grid, and cursor active; zero autoscaling. | Add `OSCModels.acRlcInstantaneous` and live signed cursor column + KVL sum in `#calc` updated on `moveCursors()` without altering `#result`; distinguish source-vs-current phase from individual component voltage phase relations in `#phaseNote`. | Show `#rmsWarning` for `RL`, `RC`, and `RLC` (hidden for `R`, `L`, `C`), contrasting arithmetic vs. phasor RMS sums and noting near-resonance reactive voltages exceeding `Vs` when `VL > Vs` or `VC > Vs`. | Show `#idealNote` for `L` and `C` (hidden for `R`, `RL`, `RC`, `RLC`), explaining `R_eff = 0`, ideal sinusoidal steady state (`±90°`, `cos phi = 0`, `P = 0 W`), and how inductor winding resistance/core losses and capacitor ESR/leakage move practical phase shifts away from `±90°`. |
+| **7. Acceptance criteria** | All 6 configs match exact `Z`, `I`, `phi`, `pf`, `VR`, `VL`, `VC`, `P`; `L` gives `+90°`, `0 W`; `C` gives `-90°`, `0 W`; schematic/phasors omit `R`/`VR` when `!hasR`. | Independent hide/restore per checkbox; absent-component disabling preserves `.checked`; instantaneous cells stay populated; all-hidden notice appears on voltage graph only while current trace stays active. | `vR + vL + vC = vs` holds at multiple cursor positions (including zero crossings and peaks) for all 6 configs; cursor ticks update `#calc` while `#result` stays strictly unchanged. | `#rmsWarning` visible for `RL`, `RC`, `RLC` (with near-resonance note when reactive RMS exceeds `Vs`) and hidden for `R`, `L`, `C`. | `#idealNote` visible for `L` and `C` with accurate winding resistance/core losses and ESR/leakage wording, and hidden for `R`, `RL`, `RC`, `RLC`. |
+| **8. Verification method** | `E1-SOURCE`, `tests/stage10c-models.mjs` (`E2-AUTO`), `tests/stage10c-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage10c-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage10c-models.mjs` (`E2-AUTO`), `tests/stage10c-visual.mjs` & `tests/browser-checks.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage10c-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. | `E1-SOURCE`, `tests/stage10c-visual.mjs` (`E3-BROWSER`), `E4-VISUAL`, `E6-PROD`. |
+| **9. Final disposition** | `Implemented; awaiting CI & independent review` | `Implemented; awaiting CI & independent review` | `Implemented; awaiting CI & independent review` | `Implemented; awaiting CI & independent review` | `Implemented; awaiting CI & independent review` |
+
+### Test-Contract Migration Notes (Batch 15D)
+
+| Changed Policy / Contract | Affected Test File & Assertion | Action | Replacement Check & Rationale |
+| --- | --- | --- | --- |
+| `OSCModels.acRlc` extended with `Reff`/`pf` for `L` and `C`, plus `OSCModels.acRlcInstantaneous` | `tests/stage10c-models.mjs` | `Extended` | Retained all existing `R`, `RL`, `RC`, `RLC` checks; added `L` and `C` impedance/current/phase/power/power-factor checks and multi-point KVL assertions across all 6 configurations (`7,655 -> 8,003` assertions). |
+| `ac-rlc.html` adds 6 configurations, independent trace toggles, signed cursor KVL, RMS warning, and ideal disclosure | `tests/stage10c-visual.mjs` | `Extended` | Retained all existing `#phasorViz`, a11y, and phasor-overflow assertions; added 6-mode checks, trace-toggle hide/restore/preserve/all-hidden checks, `#result` stability + live KVL checks across 6 cursor phases, and 3-viewport visual captures (`ac-rlc`, `ac-rlc-L`, `ac-rlc-C`, `ac-rlc-hidden-traces`). |
+
+### Batch 15D Screenshot Lifecycle & Visual Inspection (`E4-VISUAL`)
+
+| Lifecycle Stage | Status | Record |
+| --- | --- | --- |
+| **1. Generated** | Pending CI | Pending three-engine `Laboratory regression checks` on `stage-15/batch-15d`. |
+| **2. Available** | Pending CI | Pending Chromium `stage10c-screenshots-chromium` artifact upload. |
+| **3. Inspected** | Pending CI | Direct inspection of desktop (`1440 px`), tablet (`768 px`), and mobile (`390 px`) PNGs pending artifact download. |
+| **4. Findings Recorded** | Pending CI | Will be updated after direct visual inspection prior to review sign-off. |
+
+### Batch 15D Verification Evidence & Downstream Gates
+- **`E1-SOURCE`:** Verified across `lab-models.js`, `ac-rlc.html`, `tests/stage10c-models.mjs`, and `tests/stage10c-visual.mjs`. `capacitor-rc.html`, shared 3D infrastructure, and all five deliberate design boundaries remain untouched.
+- **`E2-AUTO`:** Local direct suites passed: `tests/science-models.mjs` (**1,059/1,059**), `tests/stage7g-models.mjs` (**56/56**), `tests/stage8b-models.mjs` (passed), `tests/stage10c-models.mjs` (**8,003/8,003**), and `tests/seo-checks.py` (`SEO-1, 2, 4, 5, 6`).
+- **`E3-BROWSER`:** Pending three-engine `Laboratory regression checks` on PR.
+- **`E4-VISUAL`:** Pending artifact download and direct inspection.
+- **`E5-DEVICE`:** **Not performed (physical touch/mobile hardware unavailable in this environment).**
+- **`E6-PROD`:** Pending merge authorisation, deployment, and live production verification.
+- **Batches 15E-15I & Stage 12 gate:** Strictly gated and unauthorised; merge, deployment, Batch 15D formal closure, and Batch 15E (`motors-generators.html`) all require separate user authorisation.
