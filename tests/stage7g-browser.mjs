@@ -150,7 +150,7 @@ try {
   assert.equal(await rmPage.locator('#playPause').isDisabled(), true, 'Play disabled under prefers-reduced-motion: reduce');
   assert.equal(await rmPage.locator('#stageSvg').getAttribute('aria-disabled'), 'true', '#stageSvg marked aria-disabled under reduced motion');
   assert.equal(await rmPage.locator('#stageSvg').evaluate(el => getComputedStyle(el).cursor), 'default', '#stageSvg uses default cursor under reduced motion');
-  await rmPage.locator('#stageSvg').click();
+  await rmPage.locator('#stageSvg').click({ force: true });
   await rmPage.locator('#stageSvg').focus();
   await rmPage.keyboard.press('Enter');
   await rmPage.keyboard.press('Space');
