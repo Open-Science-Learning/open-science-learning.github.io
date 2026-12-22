@@ -331,7 +331,7 @@ try {
   assert.equal(await page.locator('#idealNote').isVisible(), true, 'ac-rlc: ideal disclosure visible in pure L');
   assert.equal(await page.locator('#rmsWarning').isHidden(), true, 'ac-rlc: RMS warning hidden in pure L');
   assert.equal(await page.locator('[data-phasor="VR"]').count(), 0, 'ac-rlc: VR phasor omitted in pure L');
-  assert.ok((await page.locator('#idealNote').textContent()).includes('winding resistance'), 'ac-rlc: ideal disclosure mentions winding resistance');
+  assert.ok((await page.locator('#idealNote').textContent()).toLowerCase().includes('winding resistance'), 'ac-rlc: ideal disclosure mentions winding resistance');
   assert.ok((await page.locator('#calc').textContent()).includes('Power factor = 0'), 'ac-rlc: pure L power factor = 0');
   assert.ok((await page.locator('#calc').textContent()).includes('Mean power = 0 W'), 'ac-rlc: pure L mean power = 0 W');
   await snap('ac-rlc-L', 1440, 'ac-rlc-L');
