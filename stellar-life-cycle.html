@@ -28,10 +28,11 @@
 .slc-actions{display:flex;flex-wrap:wrap;gap:6px}
 .slc-btn{background:#fff;color:#173b40;border:1px solid #8ea8a3;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation}
 .slc-btn:hover{background:#e1efec}
-.slc-btn:focus-visible,.slc-mass-control select:focus-visible,.slc-scrubber:focus-visible,.slc-tick:focus-visible{outline:3px solid #147d78;outline-offset:2px}
+.slc-btn:focus-visible,.slc-mass-control select:focus-visible,.slc-scrubber:focus-visible,.slc-tick:focus-visible,.slc-stage-svg:focus-visible{outline:3px solid #147d78;outline-offset:2px}
 .slc-btn.active,.slc-btn[aria-pressed="true"]{background:#147d78;color:#fff;border-color:#147d78}
 .slc-btn:disabled{opacity:.45;cursor:not-allowed}
-.slc-stage-svg{display:block;width:100%;height:auto;border-radius:10px;background:#0f1c24;color:#f0f6fa}
+.slc-stage-svg{display:block;width:100%;height:auto;border-radius:10px;background:#0f1c24;color:#f0f6fa;cursor:pointer;touch-action:manipulation}
+.slc-stage-svg[aria-disabled="true"]{cursor:default}
 .slc-duration-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #d5e1df;border-radius:10px;padding:10px 14px;margin-top:10px}
 .slc-stage-now{font-size:18px;font-weight:700;color:#173b40;margin:0}
 .slc-duration-pill{font-size:14px;font-weight:600;color:#173b40;background:#e4f1ee;border:1px solid #b5d2cc;border-radius:999px;padding:4px 12px}
@@ -82,11 +83,11 @@
         </div>
       </div>
 
-      <svg id="stageSvg" class="slc-stage-svg" viewBox="0 0 820 320" role="img" aria-label="Animated illustration of a star evolving from birth to death"></svg>
+      <svg id="stageSvg" class="slc-stage-svg" viewBox="0 0 820 320" role="button" tabindex="0" aria-pressed="false" aria-label="Play or pause stellar life cycle animation"></svg>
 
       <div class="slc-duration-bar" aria-live="polite">
         <h2 id="stageTitle" class="slc-stage-now">Interstellar cloud</h2>
-        <span id="stageDuration" class="slc-duration-pill">Roughly lasts: A few million years</span>
+        <span id="stageDuration" class="slc-duration-pill">Typical duration: A few million years</span>
       </div>
 
       <div class="slc-timeline-wrap">
@@ -114,7 +115,7 @@
         <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mtext>gravity</mtext></msub><mo>=</mo><msub><mi>F</mi><mtext>outward</mtext></msub></mrow></math></p>
         <p>All stars eventually run out of hydrogen fuel in their centre. Once most of the central hydrogen has been converted to helium, the balance changes: less massive stars expand to form <strong>red giants</strong>, while more massive stars expand to form <strong>red supergiants</strong>.</p>
         <p>A red giant from a less massive star sheds its outer layers to form a <strong>planetary nebula</strong> with a hot <strong>white dwarf</strong> star left at its centre. A red supergiant ends much more violently, exploding as a <strong>supernova</strong> that forms a nebula containing hydrogen and new heavier elements while leaving a <strong>neutron star</strong> or a <strong>black hole</strong> at its centre. Over time, the nebula from a supernova may collapse to form new stars with orbiting planets.</p>
-        <p>Note: The animation compresses billions of years into seconds so every transition is easy to watch; rough physical durations for each stage are labelled beneath the view. Star sizes and colours are illustrative.</p>
+        <p>Note: The animation compresses billions of years into seconds so every transition is easy to watch; typical physical durations for each stage are labelled beneath the view. Star sizes and colours are illustrative.</p>
       </div>
     </details>
   </section>
@@ -198,6 +199,7 @@
     btn.textContent = 'Play animation';
     btn.setAttribute('aria-pressed', 'false');
     btn.classList.remove('active');
+    $('stageSvg').setAttribute('aria-pressed', 'false');
   }
 
   function startPlayback() {
@@ -212,9 +214,16 @@
     btn.textContent = 'Pause';
     btn.setAttribute('aria-pressed', 'true');
     btn.classList.add('active');
+    $('stageSvg').setAttribute('aria-pressed', 'true');
     if (rafId === null) {
       rafId = window.requestAnimationFrame(tick);
     }
+  }
+
+  function togglePlayback() {
+    if (reducedMotion) return;
+    if (playing) stopPlayback();
+    else startPlayback();
   }
 
   function tick(now) {
@@ -456,7 +465,7 @@
     // Top-left stage pill badge & bottom canvas label
     svg.appendChild(svgEl('rect', { x: 16, y: 14, width: 225, height: 30, rx: 15, fill: 'rgba(20,125,120,0.9)' }));
     svg.appendChild(svgEl('text', { x: 128, y: 34, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 13, 'font-weight': 700 }, sample.track.shortLabel + '  |  ' + sample.activeStage.label));
-    svg.appendChild(svgEl('text', { x: cx, y: 294, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, sample.activeStage.label + '  (roughly ' + sample.activeStage.duration.toLowerCase() + ')'));
+    svg.appendChild(svgEl('text', { x: cx, y: 294, 'text-anchor': 'middle', fill: '#d6ebf5', 'font-size': 15, 'font-weight': 700 }, sample.activeStage.label + '  (typical duration: ' + sample.activeStage.duration.toLowerCase() + ')'));
   }
 
   function rebuildTicks(track) {
@@ -487,7 +496,7 @@
     const scrubber = $('scrubber');
     scrubber.setAttribute('aria-valuemax', String(sample.maxProgress));
     scrubber.setAttribute('aria-valuenow', sample.progress.toFixed(2));
-    scrubber.setAttribute('aria-valuetext', st.label + ', roughly ' + st.duration);
+    scrubber.setAttribute('aria-valuetext', st.label + ', typical duration: ' + st.duration);
 
     if (lastRenderedActiveIdx !== sample.activeIndex) {
       lastRenderedActiveIdx = sample.activeIndex;
@@ -500,10 +509,10 @@
         badge.textContent = 'Projected future';
         titleEl.appendChild(badge);
       }
-      $('stageDuration').textContent = 'Roughly lasts: ' + st.duration;
+      $('stageDuration').textContent = 'Typical duration: ' + st.duration;
       $('stageSummary').textContent = st.summary;
       $('stageKey').textContent = 'Key idea: ' + st.keyIdea;
-      $('result').textContent = sample.track.label + ' | ' + st.label + ' (Roughly lasts: ' + st.duration + ')';
+      $('result').textContent = sample.track.label + ' | ' + st.label + ' (Typical duration: ' + st.duration + ')';
 
       document.querySelectorAll('#stageTicks .slc-tick').forEach((btn, idx) => {
         btn.classList.toggle('active', idx === sample.activeIndex);
@@ -528,9 +537,15 @@
     if (!reducedMotion) startPlayback();
   });
 
-  $('playPause').addEventListener('click', () => {
-    if (playing) stopPlayback();
-    else startPlayback();
+  $('playPause').addEventListener('click', togglePlayback);
+
+  $('stageSvg').addEventListener('click', togglePlayback);
+  $('stageSvg').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      if (e.repeat || reducedMotion) return;
+      togglePlayback();
+    }
   });
 
   $('restartBtn').addEventListener('click', () => {
@@ -591,7 +606,10 @@
   if (reducedMotion) {
     $('playPause').disabled = true;
     $('playPause').title = 'Animation playback disabled under reduced-motion preference';
+    $('stageSvg').setAttribute('aria-disabled', 'true');
   }
+
+  window._slcTestState = () => ({ playing, rafId, progress, reducedMotion });
 
   // Initial setup
   setMass(1);
