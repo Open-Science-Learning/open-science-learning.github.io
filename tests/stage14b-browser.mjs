@@ -172,7 +172,7 @@ async function run() {
       await page.goto(`${baseUrl}/magnetic-force.html`, { waitUntil: 'networkidle' });
       await page.check('#showElectrons');
       await page.waitForTimeout(80);
-      let m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '.mf3d-hud']);
+      let m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '.mf3d-hud']);
       check(m.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} default detects RHR inset as obstacle`);
       check(m.badges.length >= 5, `magnetic-force ${vp.tag} default+electrons has >=5 backed labels (got ${m.badges.length})`);
       check(m.pairOverlaps.length === 0, `magnetic-force ${vp.tag} default zero badge overlap: ${m.pairOverlaps.join(',')}`);
@@ -185,7 +185,7 @@ async function run() {
       /* Extreme custom orbit (dx=+180, dy=-80) */
       await orbitSvg(page, '#viz3d', 180, -80);
       await orbitSvg(page, '#viz3d', -60, 40);
-      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '.mf3d-hud']);
+      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '.mf3d-hud']);
       check(m.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} extreme orbit detects RHR inset as obstacle`);
       check(m.badges.length >= 5, `magnetic-force ${vp.tag} extreme orbit keeps all labels`);
       check(m.pairOverlaps.length === 0, `magnetic-force ${vp.tag} extreme orbit zero badge overlap: ${m.pairOverlaps.join(',')}`);
@@ -209,7 +209,7 @@ async function run() {
         el.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.waitForTimeout(80);
-      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-zero-status]', '.mf3d-hud']);
+      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '[data-mf-zero-status]', '.mf3d-hud']);
       check(m.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} zero-force detects RHR inset as obstacle`);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} zero-force state zero HUD overlap: ${m.hudOverlaps.join(',')}`);
 
@@ -257,10 +257,11 @@ async function run() {
               `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° force sign matches (got ${stateMeta.force})`
             );
             const hudList = expectSign === 0
-              ? ['[data-mf-rhr-indicator]', '[data-mf-zero-status]', '.mf3d-hud']
-              : ['[data-mf-rhr-indicator]', '.mf3d-hud'];
+              ? ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '[data-mf-zero-status]', '.mf3d-hud']
+              : ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '.mf3d-hud'];
             const sw = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', hudList);
             check(sw.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° detects RHR inset`);
+            check(sw.hudSelectorsMatched.includes('[data-mf-balance-display]'), `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° detects balance display obstacle`);
             check(sw.pairOverlaps.length === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero badge overlap: ${sw.pairOverlaps.join(',')}`);
             check(sw.hudOverlaps.length === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero HUD overlap: ${sw.hudOverlaps.join(',')}`);
             check(sw.clipped.length === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero clipped: ${sw.clipped.join(',')}`);
