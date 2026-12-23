@@ -693,7 +693,7 @@
       const rRing = 18;
       const axC = rx + 16, ayC = ry - 15;
       const bxC = rx - 16, byC = ry + 17;
-      parts.push(svgText(rx, 107, 'Separate slip rings (axial)', 'middle', 10.2, 700, '#173b40'));
+      parts.push(svgText(rx, 107, 'Separate slip rings (axial)', 'middle', 9.8, 700, '#173b40'));
       /* Dashed shaft axis showing axial separation so neither brush crosses the other ring */
       parts.push(svgLine(axC, ayC, bxC, byC, '#7c9296', 2, 'stroke-dasharray="3 2"'));
       parts.push(`<circle cx="${axC}" cy="${ayC}" r="${rRing}" fill="none" stroke="${COL_POS}" stroke-width="4.5" data-mg2d-ring="A"/>`);
@@ -705,7 +705,7 @@
       parts.push(svgText(axC + rRing + 8.5, ayC - 10, '+', 'middle', 11.5, 700, COL_POS));
       parts.push(`<rect x="${bxC - rRing - 15}" y="${byC - 6.5}" width="13" height="13" rx="2" fill="${COL_NEG}" data-mg2d-brush="neg"/>`);
       parts.push(svgText(bxC - rRing - 8.5, byC - 10, '−', 'middle', 11.5, 700, COL_NEG));
-      parts.push(svgText(rx, 217, 'Ring A -> (+)  |  Ring B -> (−)', 'middle', 9.6, 600, '#355259'));
+      parts.push(svgText(rx, 217, 'A → (+) · B → (−)', 'middle', 9.5, 600, '#355259'));
       /* External leads routed cleanly from each brush without crossing either ring */
       parts.push(`<polyline points="${axC + rRing + 15},${ayC} 540,${ayC} 540,128 ${termX},128" fill="none" stroke="${COL_POS}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="top"/>`);
       parts.push(`<polyline points="${bxC - rRing - 15},${byC} 398,${byC} 398,244 540,244 540,214 ${termX},214" fill="none" stroke="${COL_NEG}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
@@ -725,7 +725,7 @@
       parts.push(svgText(rx - 35, ry - 11, leftSign, 'middle', 11.5, 700, leftCol));
       parts.push(`<rect x="${rx + 28}" y="${ry - 7}" width="14" height="14" rx="2" fill="${rightCol}" data-mg2d-brush="${rightSign === '+' ? 'pos' : 'neg'}"/>`);
       parts.push(svgText(rx + 35, ry - 11, rightSign, 'middle', 11.5, 700, rightCol));
-      parts.push(svgText(rx, 214, state.contact === 0 ? 'Gaps at brushes (open)' : 'Halves A & B swap each 180°', 'middle', 10, 600, '#355259'));
+      parts.push(svgText(rx, 214, state.contact === 0 ? 'Gaps at brushes (open)' : 'A & B swap every 180°', 'middle', 9.5, 600, '#355259'));
 
       topTerminalSign = rightSign;
       botTerminalSign = leftSign;
