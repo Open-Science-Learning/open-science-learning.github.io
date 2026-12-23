@@ -537,8 +537,8 @@ During independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c
 
 ## 23. Stage 15 Batch 15F Implementation & Verification Record (`induction.html`, `magnetic-force.html`)
 - **Authorised branch & base:** `stage-15/batch-15f` branched from `main` (`5df2294c6fa96d3d4ee097d972a6c1e976f6a6a0`).
-- **Batch 15F walkthrough:** [Batch 15F walkthrough](https://studio.youtube.com/video/CgTGcHucpGg/edit).
-- **Strict 6-file boundary:** `induction.html`, `magnetic-force.html`, `tests/stage14a-browser.mjs`, `tests/stage14b-browser.mjs`, `.github/STAGE-15-AUDIT.md`, and `.github/ROADMAP.md`. Protected and out-of-scope files (`magnetic-force-3d.js`, `induction-3d.js`, `lab-3d.js`, `lab-models.js`, and all five deliberate design boundaries) remain untouched.
+- **User-authorised Electric Field walkthrough addition:** Added `.video-walkthrough` section to `electric-field.html` using the same privacy-enhanced embed (`https://www.youtube-nocookie.com/embed/CgTGcHucpGg`), lazy-loading, `strict-origin-when-cross-origin`, and external fallback link (`https://www.youtube.com/watch?v=CgTGcHucpGg`) rules as `first-law.html`.
+- **Authorised 7-file boundary:** `induction.html`, `magnetic-force.html`, `electric-field.html`, `tests/stage14a-browser.mjs`, `tests/stage14b-browser.mjs`, `.github/STAGE-15-AUDIT.md`, and `.github/ROADMAP.md`. Protected and out-of-scope files (`magnetic-force-3d.js`, `induction-3d.js`, `lab-3d.js`, `lab-models.js`, and all five deliberate design boundaries) remain untouched.
 - **No physics model changes:** All Faraday/Lenz (`OSCModels.inducedVoltage`, `OSCModels.inductionValues`) and motor-effect (`OSCModels.magneticValues`) equations remain unchanged.
 
 ### Batch 15F Findings & Dispositions
@@ -550,7 +550,7 @@ During independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c
 | `F15F-4` | `magnetic-force.html`, `tests/stage14b-browser.mjs` | Added contrast-backed rounded pill labels (`data-mf2d-label`) for `Wire force`, `Reaction`, and `θ = ...°` in the 2D schematic (`#front` and `#top`) with viewBox bounds clamping and WCAG AA (`>= 4.5:1`) foreground colors; added a 42-state 3D sweep (`0°, 30°, 60°, 90°, 120°, 150°, 180°` x `I = +2, -2 A` x `iso, front, top` presets) across `1440`, `768`, and `390 px` verifying actual rendered camera/angle/force-sign changes, RHR obstacle detection, zero badge/HUD overlap, zero clipping, zero leader crossings, and `>= 4.5:1` badge contrast, plus 2D backed-label bounds/contrast checks. | Implemented; verified in pre-merge CI & E4-VISUAL; pending merge review |
 
 ### Batch 15F Verification Evidence & Limitations (Pre-Merge)
-- **`E1-SOURCE`:** Verified strictly within the 6 authorised files; `magnetic-force-3d.js`, `induction-3d.js`, `lab-3d.js`, and `lab-models.js` untouched.
+- **`E1-SOURCE`:** Verified strictly within the 7 authorised files (6 Batch 15F files plus user-authorised `electric-field.html` walkthrough embed); `magnetic-force-3d.js`, `induction-3d.js`, `lab-3d.js`, and `lab-models.js` untouched.
 - **`E2-AUTO`:** Local suites passed (`tests/science-models.mjs`, `tests/stage11-models.mjs`, `tests/stage14a-models.mjs`, `tests/stage14b-models.mjs`, `tests/seo-social.mjs`, `tests/seo-navigation.mjs`, `tests/seo-checks.py`, and a 42-state Node geometry/contrast simulation of `magnetic-force-3d.js` showing `0` collisions, `0` crossings, and WCAG AA `>= 4.5:1` contrast).
 - **`E3-BROWSER`:** Pre-merge `Laboratory regression checks` passed **3/3 on attempt 1** on PR [#89](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/89):
   - `5f16d57f06136aedcf846f42ccf33c4d72b4b75e` ([Run #51290907546](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51290907546)): `browser (chromium)` `158441608381`, `browser (firefox)` `158441607616`, `browser (webkit)` `158441608351` (`stage14a-browser`: `122` assertions; `stage14b-browser`: `1,233` assertions per engine).
