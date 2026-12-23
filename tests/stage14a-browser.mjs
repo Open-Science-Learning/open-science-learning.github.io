@@ -377,6 +377,7 @@ async function run() {
     m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: false, pointerId: 700, clientX: m.x, clientY: m.y }));
     svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 700, clientX: m.x + 70, clientY: m.y }));
     const secRejected = Math.abs(readPos() - p0) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 700, clientX: m.x + 70, clientY: m.y }));
 
     m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 701, clientX: m.x, clientY: m.y }));
     svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 701, clientX: m.x + 70, clientY: m.y }));
@@ -409,6 +410,7 @@ async function run() {
     const pAfterClear = readPos();
     svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 704, clientX: m.x + 70, clientY: m.y }));
     const clearStopped = Math.abs(readPos() - pAfterClear) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 704, clientX: m.x + 70, clientY: m.y }));
 
     // Mode switch 3D -> 2D -> 3D cancels 3D magnet drag
     m = getMagCenter();
@@ -418,6 +420,7 @@ async function run() {
     const pAfterMode = readPos();
     svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 705, clientX: m.x + 70, clientY: m.y }));
     const modeSwitchStopped = Math.abs(readPos() - pAfterMode) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 705, clientX: m.x + 70, clientY: m.y }));
 
     // Orbit controller still works cleanly on background after cancelled magnet drags
     const sr = svg.getBoundingClientRect();
