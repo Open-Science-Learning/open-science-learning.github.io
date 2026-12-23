@@ -236,7 +236,7 @@
     const drawList = [];
     const push = (depth, svgStr) => drawList.push({ depth, svg: svgStr });
 
-    function addQuad(p0, p1, p2, p3, fill, stroke = 'none', sw = 1, opacity = 1) {
+    function addQuad(p0, p1, p2, p3, fill, stroke = 'none', sw = 1, opacity = 1, extra = '') {
       const q0 = trackPt(proj(...p0));
       const q1 = trackPt(proj(...p1));
       const q2 = trackPt(proj(...p2));
@@ -244,7 +244,8 @@
       const depth = (q0.depth + q1.depth + q2.depth + q3.depth) * 0.25;
       const op = opacity < 1 ? ` fill-opacity="${opacity}"` : '';
       const pts = `${q0.x.toFixed(1)},${q0.y.toFixed(1)} ${q1.x.toFixed(1)},${q1.y.toFixed(1)} ${q2.x.toFixed(1)},${q2.y.toFixed(1)} ${q3.x.toFixed(1)},${q3.y.toFixed(1)}`;
-      push(depth, `<polygon points="${pts}" fill="${fill}"${op} stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`);
+      const ex = extra ? ' ' + extra : '';
+      push(depth, `<polygon points="${pts}" fill="${fill}"${op} stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"${ex}/>`);
     }
 
     function addLine3D(p0, p1, stroke, sw = 3.4, extra = '') {
@@ -259,7 +260,7 @@
       push((q0.depth + q1.depth) * 0.5 - 0.04, svgArrow(q0.x, q0.y, q1.x, q1.y, colour, sw));
     }
 
-    function addBox3D(x0, x1, y0, y1, z0, z1, fills, stroke = '#738e93') {
+    function addBox3D(x0, x1, y0, y1, z0, z1, fills, stroke = '#738e93', extra = '') {
       const c = [
         [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
         [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]
@@ -274,7 +275,7 @@
       ];
       for (const f of faces) {
         if (D.dot(f.n, cam.w) <= -0.02) continue;
-        addQuad(f.pts[0], f.pts[1], f.pts[2], f.pts[3], f.fill, stroke, 1);
+        addQuad(f.pts[0], f.pts[1], f.pts[2], f.pts[3], f.fill, stroke, 1, 1, extra);
       }
     }
 
@@ -370,7 +371,7 @@
               '</g>';
             push(q0.depth - 0.12, markerSvg);
           } else {
-            const flen = Math.min(44, 24 + 8 * Math.sqrt(mag));
+            const flen = Math.min(44, 26 + 8 * Math.sqrt(mag));
             const q0 = trackPt(proj(cx3, cy3, -103));
             const q1 = trackPt(proj(cx3, cy3 + sign * flen, -103));
             const labelDx = q1.x < ORIGIN_X ? -7 : 7;
@@ -413,10 +414,10 @@
 
       addBox3D(rOut, rOut + 15, -6.5, 6.5, 55, 67, {
         front: COL_POS, back: '#7f1616', top: '#e04848', bottom: '#7f1616', right: COL_POS, left: COL_POS
-      }, '#5a1010');
+      }, '#5a1010', 'data-mg-brush-block="pos"');
       addBox3D(-rOut - 15, -rOut, -6.5, 6.5, 99, 111, {
         front: COL_NEG, back: '#101214', top: '#4a5257', bottom: '#101214', right: COL_NEG, left: COL_NEG
-      }, '#0a0c0d');
+      }, '#0a0c0d', 'data-mg-brush-block="neg"');
 
       topWireStart = trackPt(proj(rOut + 15, 0, 61));
       botWireStart = trackPt(proj(-rOut - 15, 0, 105));
@@ -454,10 +455,10 @@
 
       addBox3D(-rOut - 16, -rOut, -7.5, 7.5, zC0 + 5, zC1 - 5, {
         front: leftCol, back: '#101214', top: leftSign === '+' ? '#e04848' : '#4a5257', bottom: '#101214', right: leftCol, left: leftCol
-      }, '#1a1f22');
+      }, '#1a1f22', `data-mg-brush-block="${leftSign === '+' ? 'pos' : 'neg'}"`);
       addBox3D(rOut, rOut + 16, -7.5, 7.5, zC0 + 5, zC1 - 5, {
         front: rightCol, back: '#101214', top: rightSign === '+' ? '#e04848' : '#4a5257', bottom: '#101214', right: rightCol, left: rightCol
-      }, '#1a1f22');
+      }, '#1a1f22', `data-mg-brush-block="${rightSign === '+' ? 'pos' : 'neg'}"`);
 
       topWireStart = trackPt(proj(rOut + 16, 0, (zC0 + zC1) * 0.5));
       botWireStart = trackPt(proj(-rOut - 16, 0, (zC0 + zC1) * 0.5));
@@ -509,7 +510,7 @@
       leaderColor: a.col,
       fontSize: 11.5,
       fontWeight: 700,
-      groupAttrs: { 'data-mg-label': a.id }
+      groupAttrs: { 'data-mg-label': a.id, 'data-mg-anchor-x': a.pt.x.toFixed(1), 'data-mg-anchor-y': a.pt.y.toFixed(1) }
     }));
     const ann = D.annotationMarkup(placedBadges, {
       shape: 'circle',
@@ -673,7 +674,7 @@
         vecSvg +
         `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="11.5" fill="#ffffff" stroke="${col}" stroke-width="2.4"/>` +
         symbolSvg +
-        svgText(lx, ly + 4, name, 'middle', 11.5, 700, col) +
+        svgText(lx, ly + 4, name, 'middle', 11.5, 700, col, `data-mg2d-side-label="${name}"`) +
         '</g>'
       );
     }

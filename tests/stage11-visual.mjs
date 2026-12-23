@@ -2081,10 +2081,32 @@ try {
           if (v && /NaN|Infinity/i.test(v)) invalidCoords.push(`${el.tagName}.${attr}=${v}`);
         }
       }
+      const brushAnchorErrors = [];
+      for (const kind of ['pos', 'neg']) {
+        const lblEl = svg.querySelector(`[data-mg-label="brush-${kind}"]`);
+        const polys = [...svg.querySelectorAll(`[data-mg-brush-block="${kind}"]`)];
+        if (!lblEl || polys.length === 0) {
+          brushAnchorErrors.push(`missing-${kind}`);
+          continue;
+        }
+        const ax = Number(lblEl.getAttribute('data-mg-anchor-x'));
+        const ay = Number(lblEl.getAttribute('data-mg-anchor-y'));
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of polys) {
+          const b = p.getBBox();
+          if (b.x < minX) minX = b.x;
+          if (b.x + b.width > maxX) maxX = b.x + b.width;
+          if (b.y < minY) minY = b.y;
+          if (b.y + b.height > maxY) maxY = b.y + b.height;
+        }
+        if (!(ax >= minX - 1.0 && ax <= maxX + 1.0 && ay >= minY - 1.0 && ay <= maxY + 1.0)) {
+          brushAnchorErrors.push(`brush-${kind}(${ax},${ay}) outside [${minX.toFixed(1)},${maxX.toFixed(1)}]x[${minY.toFixed(1)},${maxY.toFixed(1)}]`);
+        }
+      }
       return {
         app, header, footer, circuit, labels,
         labelPairOverlaps, labelAppOverlaps, labelLeadOverlaps,
-        topErr, botErr, invalidCoords,
+        topErr, botErr, invalidCoords, brushAnchorErrors,
         appHitsCircuit: overlap(app, circuit),
         appHitsHeader: overlap(app, header),
         appHitsFooter: overlap(app, footer),
@@ -2103,7 +2125,8 @@ try {
     assert.equal(geom.appHitsHeader, false, `[${tag}] Apparatus must not obscure header text`);
     assert.equal(geom.appHitsFooter, false, `[${tag}] Apparatus must not obscure footer text`);
     assert.deepEqual(geom.labelHitsProtected, [], `[${tag}] Labels must not obscure circuit card/header/footer: ${geom.labelHitsProtected.join(', ')}`);
-    checks += 11;
+    assert.deepEqual(geom.brushAnchorErrors, [], `[${tag}] Brush anchors must fall on visible brush blocks: ${geom.brushAnchorErrors.join('; ')}`);
+    checks += 12;
   }
 
   /* 1. Default 3D state, ARIA attributes, touch-action scoping, and initial visual geometry */
@@ -2134,6 +2157,25 @@ try {
   }
   checks += 8;
   await assertMgVisualGeometry('3d-iso-default');
+  const measure3dForceArrows = async tag => {
+    const lens = await mgPage.evaluate(() => {
+      const svg = document.getElementById('rings');
+      return ['A', 'B'].map(side => {
+        const g = svg.querySelector(`[data-mg-force="${side}"][data-mg-force-view="arrow"]`);
+        const ln = g && g.querySelector('line');
+        const pl = g && g.querySelector('polygon');
+        if (!ln || !pl) return { side, len: 0 };
+        const x1 = Number(ln.getAttribute('x1')), y1 = Number(ln.getAttribute('y1'));
+        const [x2, y2] = pl.getAttribute('points').trim().split(/\s+/)[0].split(',').map(Number);
+        return { side, len: Math.hypot(x2 - x1, y2 - y1) };
+      });
+    });
+    for (const item of lens) {
+      assert.ok(item.len >= 18 && item.len <= 26, `[${tag}] Default 3D force arrow side ${item.side} length must be 18-26 px, got ${item.len.toFixed(2)} px`);
+      checks++;
+    }
+  };
+  await measure3dForceArrows('3d-iso-default');
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-default-1440.png', fullPage: true, animations: 'disabled' });
   }
@@ -2157,6 +2199,7 @@ try {
   await mgPage.locator('#camEnd').click();
   assert.equal(await mgPage.locator('#camEnd').getAttribute('aria-pressed'), 'true');
   await assertMgVisualGeometry('3d-endon');
+  await measure3dForceArrows('3d-endon');
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-endon-1440.png', fullPage: true, animations: 'disabled' });
   }
