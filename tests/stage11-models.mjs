@@ -1074,9 +1074,80 @@ assert.ok(!/label,a,svg\{touch-action:manipulation\}/.test(mgHtml), 'motors-gene
 assert.ok(mgHtml.includes('#rings.s7-3d-active{touch-action:pinch-zoom'), 'motors-generators.html must scope touch-action:pinch-zoom to #rings.s7-3d-active');
 checks += 9;
 
-for (const id of ['rings', 'view3d', 'view2d', 'mg3dCamGroup', 'camIso', 'camEnd', 'camTop', 'reset-view', 'rings-kb-hint', 'play', 'nudge', 'playback', 'waveforms', 'machine-status', 'angle', 'field', 'turns', 'coil-area', 'current', 'polarity', 'omega']) {
+for (const id of ['rings', 'view3d', 'view2d', 'mg3dCamGroup', 'camIso', 'camEnd', 'camTop', 'camContacts', 'reset-view', 'rings-kb-hint', 'play', 'nudge', 'playback', 'waveforms', 'machine-status', 'angle', 'field', 'turns', 'coil-area', 'current', 'polarity', 'omega']) {
   assert.ok(mgHtml.includes(`id="${id}"`), `motors-generators.html must contain id="${id}"`);
   checks++;
+}
+
+/* 27. Stage 15 Batch 15E: Contacts preset, 3D Top-view Lorentz force markers, WCAG contrast, 2D F-vs-A/B clearance, 2D AC non-crossing brushes, DC generator fixed reference brushes */
+const mgCamContacts = MG3D.buildCamera({ preset: 'contacts' });
+near(mgCamContacts.target[0], 0, 1e-12, 'Contacts preset target[0] = 0');
+near(mgCamContacts.target[1], 0, 1e-12, 'Contacts preset target[1] = 0');
+near(mgCamContacts.target[2], 0.72, 1e-12, 'Contacts preset target[2] = 0.72');
+near(D.len(mgCamContacts.right), 1, 1e-12, 'Contacts preset |right| = 1');
+near(D.len(mgCamContacts.up), 1, 1e-12, 'Contacts preset |up| = 1');
+near(D.len(mgCamContacts.w), 1, 1e-12, 'Contacts preset |w| = 1');
+checks += 6;
+
+/* COL_OPEN WCAG AA contrast check (>= 4.5:1 on #ffffff) */
+const colOpenMatch = mg3dJs.match(/const COL_OPEN = '(#[0-9a-fA-F]{6})'/);
+assert.ok(colOpenMatch, 'motors-generators-3d.js must declare COL_OPEN hex color');
+const hexLum = h => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const colOpenContrast = (1.05) / (hexLum(colOpenMatch[1]) + 0.05);
+assert.ok(colOpenContrast >= 4.5, `COL_OPEN (${colOpenMatch[1]}) contrast on #ffffff must be >= 4.5:1, got ${colOpenContrast.toFixed(2)}`);
+checks += 2;
+
+/* 3D Top-view Lorentz force dot/cross markers for forward and reversed polarity */
+for (const pol of [1, -1]) {
+  const st = S7B.machine('motor', 90, 0.5, 20, 0.01, 2, pol);
+  const fakeSvg = { innerHTML: '' };
+  MG3D.render3D(fakeSvg, { mode: 'motor', state: st, field: 0.5, turns: 20, area: 0.01, phase: 90, currentVal: 2, polarity: pol, omega: pol }, { preset: 'top' });
+  const expectA = pol === 1 ? 'data-mg-force="A" data-mg-force-dir="down" data-mg-force-view="top-marker" data-mg-force-symbol="in"' : 'data-mg-force="A" data-mg-force-dir="up" data-mg-force-view="top-marker" data-mg-force-symbol="out"';
+  const expectB = pol === 1 ? 'data-mg-force="B" data-mg-force-dir="up" data-mg-force-view="top-marker" data-mg-force-symbol="out"' : 'data-mg-force="B" data-mg-force-dir="down" data-mg-force-view="top-marker" data-mg-force-symbol="in"';
+  assert.ok(fakeSvg.innerHTML.includes(expectA), `Top-view side A Lorentz marker mismatch for pol=${pol}`);
+  assert.ok(fakeSvg.innerHTML.includes(expectB), `Top-view side B Lorentz marker mismatch for pol=${pol}`);
+  checks += 2;
+}
+
+/* DC generator fixed reference brushes (left +, right -) for both omega > 0 and omega < 0 */
+for (const om of [10, -10]) {
+  const stDc = S7B.machine('dc', 270, 0.5, 20, 0.01, 2, om);
+  const svg3 = { innerHTML: '' };
+  MG3D.render3D(svg3, { mode: 'dc', state: stDc, field: 0.5, turns: 20, area: 0.01, phase: 270, currentVal: 2, polarity: 1, omega: om }, { preset: 'iso' });
+  assert.ok(svg3.innerHTML.includes('Brush (+) touches coil end B'), `DC 3D omega=${om} must keep left + brush fixed on coil end B at 270°`);
+  const svg2 = { innerHTML: '' };
+  MG3D.render2D(svg2, { mode: 'dc', state: stDc, field: 0.5, turns: 20, area: 0.01, phase: 270, currentVal: 2, polarity: 1, omega: om });
+  assert.ok(svg2.innerHTML.includes('Brush (+) touches coil end B'), `DC 2D omega=${om} must keep left + brush fixed on coil end B at 270°`);
+  assert.ok(svg2.innerHTML.includes('data-mg2d-comm-label="A"') && svg2.innerHTML.includes('data-mg2d-comm-label="B"'), 'DC 2D must label rotating commutator halves A and B');
+  checks += 3;
+}
+
+/* 1,512-case 3D callout sweep (3 modes x 6 angles x 12 yaws x 7 pitches) + 18 contacts preset checks */
+const mgSweepYaws = Array.from({ length: 12 }, (_, i) => -Math.PI + (i + 1) * Math.PI / 6);
+const mgSweepPitches = [-1.25, -0.75, -0.25, 0.08, 0.24, 0.9, Math.PI / 2];
+for (const mName of ['motor', 'ac', 'dc']) {
+  for (const ph of [0, 45, 90, 135, 180, 270]) {
+    const om = mName === 'motor' ? 1 : 10;
+    const st = S7B.machine(mName, ph, 0.5, 20, 0.01, 2, om);
+    const cached = { mode: mName, state: st, field: 0.5, turns: 20, area: 0.01, phase: ph, currentVal: 2, polarity: 1, omega: om };
+    for (const yw of mgSweepYaws) {
+      for (const pt of mgSweepPitches) {
+        const fakeSvg = { innerHTML: '' };
+        MG3D.render3D(fakeSvg, cached, { preset: 'custom', yaw: yw, pitch: pt });
+        assert.ok(fakeSvg.innerHTML.includes('data-mg-leader-crossings="0"'), `3D leader crossing at ${mName} ${ph}°`);
+        assert.ok(fakeSvg.innerHTML.includes('data-mg-col-overflow="false"'), `3D col overflow at ${mName} ${ph}°`);
+      }
+    }
+    const fakeC = { innerHTML: '' };
+    const outC = MG3D.render3D(fakeC, cached, { preset: 'contacts' });
+    assert.ok(fakeC.innerHTML.includes('data-mg-leader-crossings="0"') && fakeC.innerHTML.includes('data-mg-col-overflow="false"'), `Contacts view callouts clean for ${mName} ${ph}°`);
+    assert.ok(outC.bounds.minX > 48 && outC.bounds.maxX < 474, `Contacts view apparatus bounds clear of label columns for ${mName} ${ph}°`);
+    checks += 2;
+  }
 }
 
 console.log(`PASS stage11-models: ${checks} assertions passed.`);

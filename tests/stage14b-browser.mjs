@@ -212,6 +212,25 @@ async function run() {
       check(mgCheck.haloPaths === 6, `motors-generators ${vp.tag} all 6 leaders have white contrast halos`);
       if (vp.tag === '1440' || vp.tag === '390') await snap(page, '#rings', `motors-generators-${vp.tag}-stressed.png`);
 
+      /* Batch 15E: multi-angle (0°, 90°, 180°) extreme-orbit label checks */
+      for (const deg of ['0', '90', '180']) {
+        await page.locator('#angle').fill(deg);
+        await page.locator('#angle').dispatchEvent('input');
+        const angRes = await page.evaluate(() => {
+          const leaders = document.querySelector('#rings [data-mg-leaders]');
+          const labels = document.querySelectorAll('#rings [data-mg-label]').length;
+          return {
+            crossings: Number(leaders?.getAttribute('data-mg-leader-crossings') ?? -1),
+            overflow: leaders?.getAttribute('data-mg-col-overflow'),
+            labels
+          };
+        });
+        check(angRes.labels === 6 && angRes.crossings === 0 && angRes.overflow === 'false',
+          `motors-generators ${vp.tag} angle=${deg}° extreme orbit preserves 6 labels, 0 crossings (got ${angRes.crossings}), no overflow`);
+      }
+      await page.locator('#angle').fill('45');
+      await page.locator('#angle').dispatchEvent('input');
+
       /* Second distinct extreme orbit + AC and DC generator modes */
       await orbitSvg(page, '#rings', -220, 75);
       for (const tabSel of ['#tab-ac', '#tab-dc']) {

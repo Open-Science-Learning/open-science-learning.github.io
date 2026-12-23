@@ -5,15 +5,19 @@
 
   const COL_POS = '#c62828';
   const COL_NEG = '#1e2326';
-  const COL_OPEN = '#7c8e8a';
+  const COL_OPEN = '#536764';
   const COL_FIELD = '#147d78';
   const COL_FORCE = '#1458a6';
   const COL_VEL = '#8f4b09';
 
+  const DEFAULT_TARGET = Object.freeze([0, 0, 0]);
+  const CONTACTS_TARGET = Object.freeze([0, 0, 0.72]);
+
   const PRESETS = Object.freeze({
-    iso: Object.freeze({ yaw: -0.76, pitch: 0.24, distance: 11.4, focal: 700, label: '3/4 view' }),
-    end: Object.freeze({ yaw: 0, pitch: 0.08, distance: 11.4, focal: 700, label: 'End-on view' }),
-    top: Object.freeze({ yaw: 0, pitch: Math.PI / 2, distance: 11.6, focal: 700, label: 'Top view' })
+    iso: Object.freeze({ yaw: -0.76, pitch: 0.24, distance: 11.4, focal: 700, target: DEFAULT_TARGET, label: '3/4 view' }),
+    end: Object.freeze({ yaw: 0, pitch: 0.08, distance: 11.4, focal: 700, target: DEFAULT_TARGET, label: 'End-on view' }),
+    top: Object.freeze({ yaw: 0, pitch: Math.PI / 2, distance: 11.6, focal: 700, target: DEFAULT_TARGET, label: 'Top view' }),
+    contacts: Object.freeze({ yaw: -0.58, pitch: 0.22, distance: 6.2, focal: 700, target: CONTACTS_TARGET, label: 'Contacts view' })
   });
 
   const ORIGIN_X = 258;
@@ -46,6 +50,10 @@
     const yaw = wrapYaw(Number.isFinite(state.yaw) ? state.yaw : base.yaw);
     const distance = Number.isFinite(state.distance) ? state.distance : base.distance;
     const focal = Number.isFinite(state.focal) ? state.focal : base.focal;
+    const rawTarget = Array.isArray(state.target) && state.target.length === 3 && state.target.every(Number.isFinite)
+      ? state.target
+      : (base.target || DEFAULT_TARGET);
+    const target = [rawTarget[0], rawTarget[1], rawTarget[2]];
     if (pitch > 1.25) {
       const cyaw = Math.cos(yaw);
       const syaw = Math.sin(yaw);
@@ -62,7 +70,7 @@
         focal,
         cx: ORIGIN_X,
         cy: ORIGIN_Y,
-        target: [0, 0, 0],
+        target,
         minDepth: 0.5,
         right,
         up,
@@ -76,7 +84,7 @@
       focal,
       cx: ORIGIN_X,
       cy: ORIGIN_Y,
-      target: [0, 0, 0],
+      target,
       minDepth: 0.5
     });
   }
@@ -129,7 +137,7 @@
       rightCol = COL_POS;
       description = 'Brush (+) touches coil end A · Brush (−) touches B';
     } else {
-      leftSign = mode === 'motor' ? (polarity > 0 ? '−' : '+') : (omega < 0 ? '−' : '+');
+      leftSign = mode === 'motor' ? (polarity > 0 ? '−' : '+') : '+';
       rightSign = leftSign === '+' ? '−' : '+';
       leftCol = leftSign === '+' ? COL_POS : COL_NEG;
       rightCol = rightSign === '+' ? COL_POS : COL_NEG;
@@ -331,20 +339,48 @@
     addLine3D([xA, yA, zBack], [xA, yA, zFront], colA, 5.5);
     addLine3D([xB, yB, zBack], [xB, yB, zFront], colB, 5.5);
 
-    for (const [cx3, cy3, sign, col] of [
-      [xA, yA, signA, colA],
-      [xB, yB, signB, colB]
+    const isTopForceView = Math.abs(cam.pitch) > 1.35;
+    for (const [cx3, cy3, sign, col, sideName] of [
+      [xA, yA, signA, colA, 'A'],
+      [xB, yB, signB, colB, 'B']
     ]) {
       if (sign !== 0) {
         const z1 = sign > 0 ? -122 : -82;
         const z2 = sign > 0 ? -82 : -122;
         addArrow3D([cx3, cy3, z1], [cx3, cy3, z2], col, 2.5);
       }
-      if (mode === 'motor') {
+      if (mode === 'motor' && sign !== 0) {
         const mag = Math.abs(state.coilCurrent) * field * turns * Math.sqrt(area);
         if (mag > 0) {
-          const flen = Math.min(30, 14 + 5 * Math.sqrt(mag));
-          addArrow3D([cx3, cy3, -103], [cx3, cy3 + sign * flen, -103], COL_FORCE, 2.4);
+          const dirLabel = sign > 0 ? 'up' : 'down';
+          if (isTopForceView) {
+            /* Looking down from +y: +y Lorentz force points out of viewing plane (dot), -y points into viewing plane (cross). */
+            const symKind = sign > 0 ? 'out' : 'in';
+            const q0 = trackPt(proj(cx3, cy3, -103));
+            const labelDx = q0.x < ORIGIN_X ? -13 : 13;
+            const anchor = q0.x < ORIGIN_X ? 'end' : 'start';
+            const innerSym = sign > 0
+              ? `<circle cx="${q0.x.toFixed(1)}" cy="${q0.y.toFixed(1)}" r="2.8" fill="${COL_FORCE}"/>`
+              : svgLine(q0.x - 4, q0.y - 4, q0.x + 4, q0.y + 4, COL_FORCE, 1.9) +
+                svgLine(q0.x - 4, q0.y + 4, q0.x + 4, q0.y - 4, COL_FORCE, 1.9);
+            const markerSvg = `<g data-mg-force="${sideName}" data-mg-force-dir="${dirLabel}" data-mg-force-view="top-marker" data-mg-force-symbol="${symKind}">` +
+              `<circle cx="${q0.x.toFixed(1)}" cy="${q0.y.toFixed(1)}" r="7.5" fill="#ffffff" stroke="${COL_FORCE}" stroke-width="2"/>` +
+              innerSym +
+              svgText(q0.x + labelDx, q0.y + 3.5, 'F', anchor, 10.5, 700, COL_FORCE, 'paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"') +
+              '</g>';
+            push(q0.depth - 0.12, markerSvg);
+          } else {
+            const flen = Math.min(44, 24 + 8 * Math.sqrt(mag));
+            const q0 = trackPt(proj(cx3, cy3, -103));
+            const q1 = trackPt(proj(cx3, cy3 + sign * flen, -103));
+            const labelDx = q1.x < ORIGIN_X ? -7 : 7;
+            const anchor = q1.x < ORIGIN_X ? 'end' : 'start';
+            const arrowSvg = `<g data-mg-force="${sideName}" data-mg-force-dir="${dirLabel}" data-mg-force-view="arrow">` +
+              svgArrow(q0.x, q0.y, q1.x, q1.y, COL_FORCE, 2.6, 8) +
+              svgText(q1.x + labelDx, q1.y + 3.5, 'F', anchor, 10.5, 700, COL_FORCE, 'paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"') +
+              '</g>';
+            push((q0.depth + q1.depth) * 0.5 - 0.08, arrowSvg);
+          }
         }
       }
     }
@@ -384,8 +420,8 @@
 
       topWireStart = trackPt(proj(rOut + 15, 0, 61));
       botWireStart = trackPt(proj(-rOut - 15, 0, 105));
-      brushPos3D = [rOut + 24, 18, 61];
-      brushNeg3D = [-rOut - 24, -18, 105];
+      brushPos3D = [rOut + 7.5, 6.5, 61];
+      brushNeg3D = [-rOut - 7.5, -6.5, 105];
 
       const cA2 = proj(0, 0, 61);
       const cB2 = proj(0, 0, 105);
@@ -429,8 +465,8 @@
       botTerminalSign = leftSign;
       topWireCol = rightCol;
       botWireCol = leftCol;
-      brushPos3D = rightSign === '+' ? [rOut + 26, 20, (zC0 + zC1) * 0.5] : [-rOut - 26, -20, (zC0 + zC1) * 0.5];
-      brushNeg3D = rightSign === '+' ? [-rOut - 26, -20, (zC0 + zC1) * 0.5] : [rOut + 26, 20, (zC0 + zC1) * 0.5];
+      brushPos3D = rightSign === '+' ? [rOut + 8, 7.5, (zC0 + zC1) * 0.5] : [-rOut - 8, 7.5, (zC0 + zC1) * 0.5];
+      brushNeg3D = rightSign === '+' ? [-rOut - 8, -7.5, (zC0 + zC1) * 0.5] : [rOut + 8, -7.5, (zC0 + zC1) * 0.5];
     }
 
     /* Painter's sort: largest depth (farthest from camera) first */
@@ -498,11 +534,13 @@
         ? '3D DC motor: coil in magnetic field, split-ring commutator and DC supply'
         : '3D DC generator: coil in magnetic field, split-ring commutator and terminals';
 
-    const causalNote = mode === 'ac'
-      ? 'Each slip ring keeps its brush on one coil end; arrows show induced EMF direction (open-circuit)'
-      : mode === 'motor'
-        ? 'Split ring swaps + (red) and − (black) brushes every half turn without twisting leads'
-        : 'Split ring swaps + (red) and − (black) brushes every half turn; arrows show induced EMF (open-circuit)';
+    const legendNote = mode === 'motor'
+      ? (isTopForceView
+          ? 'Arrows: B field (N to S) · I current along coil · F magnetic force (⊙ out/up, ⊗ in/down)'
+          : 'Arrows: B field (N to S) · I current along coil · F magnetic force (blue)')
+      : mode === 'ac'
+        ? 'Arrows: B field (N to S) · E open-circuit induced EMF along coil (fixed − left, + right brushes)'
+        : 'Arrows: B field (N to S) · E open-circuit induced EMF along coil (fixed + left, − right brushes)';
 
     const defs = '<defs>' +
       '<linearGradient id="mg-n-front" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5dbc0"/><stop offset="100%" stop-color="#e3bc8d"/></linearGradient>' +
@@ -512,7 +550,7 @@
       '</defs>';
 
     svg.innerHTML = defs +
-      `<g data-mg-mode="3d" data-mg-preset="${camState.preset || 'iso'}" data-cam-yaw="${cam.yaw.toFixed(6)}" data-cam-pitch="${cam.pitch.toFixed(6)}" data-mg-brush-top="${topWireStart.x.toFixed(1)},${topWireStart.y.toFixed(1)}" data-mg-brush-bottom="${botWireStart.x.toFixed(1)},${botWireStart.y.toFixed(1)}">` +
+      `<g data-mg-mode="3d" data-mg-preset="${camState.preset || 'iso'}" data-cam-yaw="${cam.yaw.toFixed(6)}" data-cam-pitch="${cam.pitch.toFixed(6)}" data-cam-target="${cam.target.map(v => v.toFixed(2)).join(',')}" data-mg-brush-top="${topWireStart.x.toFixed(1)},${topWireStart.y.toFixed(1)}" data-mg-brush-bottom="${botWireStart.x.toFixed(1)},${botWireStart.y.toFixed(1)}">` +
       `<g data-mg-header="true">${svgText(350, 22, title, 'middle', 13, 700, '#173b40')}</g>` +
       `<g data-mg-leads="true">${wireTop}${wireBot}</g>` +
       `<g data-mg-apparatus="true">${sorted.map(item => item.svg).join('')}</g>` +
@@ -520,9 +558,9 @@
       `<g data-mg-leaders="true" data-mg-leader-crossings="${ann.descriptors.crossings.count}" data-mg-col-overflow="${colLayout.overflow}">${ann.leadersSvg}</g>` +
       `<g data-mg-labels="true">${ann.badgesSvg}</g>` +
       rightCircuit +
-      `<g data-mg-footer="true">` +
-      svgText(350, 306, description, 'middle', 12.5, 600, '#173b40') +
-      svgText(350, 330, causalNote, 'middle', 11.5, 400, '#355259') +
+      `<g data-mg-footer="true" data-mg-legend="true">` +
+      svgText(350, 306, description, 'middle', 12.2, 600, '#173b40') +
+      svgText(350, 330, legendNote, 'middle', 11.0, 400, '#355259') +
       '</g></g>';
 
     return { cam, description, bounds };
@@ -604,10 +642,16 @@
       /* Mode-specific vectors: F for motor, v for generators */
       let vecSvg = '';
       if (mode === 'motor' && forceLen > 0 && sign !== 0) {
-        /* Screen y is inverted relative to world +y, so +y force goes upward (-dy) */
-        const dy = -sign * forceLen;
-        vecSvg = svgArrow(sx, sy, sx, sy + dy, COL_FORCE, 2.5, 7, `data-mg2d-vector="force" data-mg2d-side="${name}"`);
-        vecSvg += svgText(sx + 10, sy + dy * 0.65, 'F', 'start', 10.5, 700, COL_FORCE);
+        /* Screen y is inverted relative to world +y, so +y force goes upward (-dy); start outside r=11.5 coil rim */
+        const dirY = -sign;
+        const yStart = sy + dirY * 11.5;
+        const yEnd = yStart + dirY * forceLen;
+        const onRightHalf = sx >= cx;
+        const fLabelX = onRightHalf ? sx - 12 : sx + 12;
+        const fAnchor = onRightHalf ? 'end' : 'start';
+        const fLabelY = yStart + dirY * (forceLen * 0.78) + 3.5;
+        vecSvg = svgArrow(sx, yStart, sx, yEnd, COL_FORCE, 2.5, 7, `data-mg2d-vector="force" data-mg2d-side="${name}"`);
+        vecSvg += svgText(fLabelX, fLabelY, 'F', fAnchor, 10.5, 700, COL_FORCE, `data-mg2d-force-label="${name}"`);
       } else if (mode !== 'motor' && velLen > 0) {
         /* World tangent of A for +omega is (-cos theta, -sin theta); in screen coords (-cos theta, +sin theta) */
         const mult = (isSideA ? 1 : -1) * velSign;
@@ -646,31 +690,42 @@
 
     parts.push('<rect x="406" y="92" width="124" height="136" rx="8" fill="#f7faf9" stroke="#c9dcd8" stroke-width="1.3"/>');
     if (mode === 'ac') {
-      parts.push(svgText(rx, 108, 'Coaxial slip rings', 'middle', 10.5, 700, '#173b40'));
-      parts.push(`<circle cx="${rx}" cy="${ry}" r="28" fill="none" stroke="${COL_POS}" stroke-width="5" data-mg2d-ring="A"/>`);
-      parts.push(`<circle cx="${rx}" cy="${ry}" r="16" fill="none" stroke="${COL_NEG}" stroke-width="5" data-mg2d-ring="B"/>`);
-      /* Stationary + brush on outer ring A (right), - brush on inner ring B (left) */
-      parts.push(`<rect x="${rx + 29}" y="${ry - 7}" width="14" height="14" rx="2" fill="${COL_POS}"/>`);
-      parts.push(svgText(rx + 36, ry - 11, '+', 'middle', 11.5, 700, COL_POS));
-      parts.push(`<rect x="${rx - 30}" y="${ry - 7}" width="14" height="14" rx="2" fill="${COL_NEG}"/>`);
-      parts.push(svgText(rx - 23, ry - 11, '−', 'middle', 11.5, 700, COL_NEG));
-      parts.push(svgText(rx, 214, 'A -> (+)  |  B -> (−)', 'middle', 10, 600, '#355259'));
-      /* External leads */
-      parts.push(`<polyline points="${rx + 43},${ry} 540,${ry} 540,128 ${termX},128" fill="none" stroke="${COL_POS}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="top"/>`);
-      parts.push(`<polyline points="${rx - 30},${ry} 398,${ry} 398,244 540,244 540,214 ${termX},214" fill="none" stroke="${COL_NEG}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
-      /* Note: the two visible slip-ring circles above already satisfy #rings circle[fill=none] === 2;
-         add an explicit marker attribute and keep no extra circle[fill=none] outside them! */
+      const rRing = 18;
+      const axC = rx + 16, ayC = ry - 15;
+      const bxC = rx - 16, byC = ry + 17;
+      parts.push(svgText(rx, 107, 'Separate slip rings (axial)', 'middle', 10.2, 700, '#173b40'));
+      /* Dashed shaft axis showing axial separation so neither brush crosses the other ring */
+      parts.push(svgLine(axC, ayC, bxC, byC, '#7c9296', 2, 'stroke-dasharray="3 2"'));
+      parts.push(`<circle cx="${axC}" cy="${ayC}" r="${rRing}" fill="none" stroke="${COL_POS}" stroke-width="4.5" data-mg2d-ring="A"/>`);
+      parts.push(`<circle cx="${bxC}" cy="${byC}" r="${rRing}" fill="none" stroke="${COL_NEG}" stroke-width="4.5" data-mg2d-ring="B"/>`);
+      parts.push(svgText(axC, ayC + 3.5, 'A', 'middle', 10.5, 700, COL_POS, 'data-mg2d-ring-label="A"'));
+      parts.push(svgText(bxC, byC + 3.5, 'B', 'middle', 10.5, 700, COL_NEG, 'data-mg2d-ring-label="B"'));
+      /* Stationary + brush touching ONLY Ring A (right), - brush touching ONLY Ring B (left) */
+      parts.push(`<rect x="${axC + rRing + 2}" y="${ayC - 6.5}" width="13" height="13" rx="2" fill="${COL_POS}" data-mg2d-brush="pos"/>`);
+      parts.push(svgText(axC + rRing + 8.5, ayC - 10, '+', 'middle', 11.5, 700, COL_POS));
+      parts.push(`<rect x="${bxC - rRing - 15}" y="${byC - 6.5}" width="13" height="13" rx="2" fill="${COL_NEG}" data-mg2d-brush="neg"/>`);
+      parts.push(svgText(bxC - rRing - 8.5, byC - 10, '−', 'middle', 11.5, 700, COL_NEG));
+      parts.push(svgText(rx, 217, 'Ring A -> (+)  |  Ring B -> (−)', 'middle', 9.6, 600, '#355259'));
+      /* External leads routed cleanly from each brush without crossing either ring */
+      parts.push(`<polyline points="${axC + rRing + 15},${ayC} 540,${ayC} 540,128 ${termX},128" fill="none" stroke="${COL_POS}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="top"/>`);
+      parts.push(`<polyline points="${bxC - rRing - 15},${byC} 398,${byC} 398,244 540,244 540,214 ${termX},214" fill="none" stroke="${COL_NEG}" stroke-width="2.5" stroke-linejoin="round" data-mg-lead="bottom"/>`);
+      /* Exactly two circle[fill=none] elements (Ring A and Ring B) preserve Stage 7B & Stage 11 contracts. */
     } else {
       parts.push(svgText(rx, 108, 'Split-ring commutator', 'middle', 10.5, 700, '#173b40'));
       const centerA = 90 + phase;
       const gapHalf = 10;
       parts.push(`<path d="${arcPath(rx, ry, 25, centerA - 90 + gapHalf, centerA + 90 - gapHalf)}" fill="none" stroke="${colA}" stroke-width="6.5" stroke-linecap="butt" data-mg2d-commutator="A"/>`);
       parts.push(`<path d="${arcPath(rx, ry, 25, centerA + 90 + gapHalf, centerA + 270 - gapHalf)}" fill="none" stroke="${colB}" stroke-width="6.5" stroke-linecap="butt" data-mg2d-commutator="B"/>`);
-      parts.push(`<rect x="${rx - 42}" y="${ry - 7}" width="14" height="14" rx="2" fill="${leftCol}"/>`);
+      /* Rotating A and B commutator-half markings (distinct from stationary + and - brushes) */
+      const aRad2 = centerA * Math.PI / 180;
+      const bRad2 = (centerA + 180) * Math.PI / 180;
+      parts.push(svgText(rx + 14.5 * Math.cos(aRad2), ry - 14.5 * Math.sin(aRad2) + 3.5, 'A', 'middle', 10, 700, colA, 'data-mg2d-comm-label="A"'));
+      parts.push(svgText(rx + 14.5 * Math.cos(bRad2), ry - 14.5 * Math.sin(bRad2) + 3.5, 'B', 'middle', 10, 700, colB, 'data-mg2d-comm-label="B"'));
+      parts.push(`<rect x="${rx - 42}" y="${ry - 7}" width="14" height="14" rx="2" fill="${leftCol}" data-mg2d-brush="${leftSign === '+' ? 'pos' : 'neg'}"/>`);
       parts.push(svgText(rx - 35, ry - 11, leftSign, 'middle', 11.5, 700, leftCol));
-      parts.push(`<rect x="${rx + 28}" y="${ry - 7}" width="14" height="14" rx="2" fill="${rightCol}"/>`);
+      parts.push(`<rect x="${rx + 28}" y="${ry - 7}" width="14" height="14" rx="2" fill="${rightCol}" data-mg2d-brush="${rightSign === '+' ? 'pos' : 'neg'}"/>`);
       parts.push(svgText(rx + 35, ry - 11, rightSign, 'middle', 11.5, 700, rightCol));
-      parts.push(svgText(rx, 214, state.contact === 0 ? 'Gaps at brushes (open)' : 'Halves swap each 180°', 'middle', 10, 600, '#355259'));
+      parts.push(svgText(rx, 214, state.contact === 0 ? 'Gaps at brushes (open)' : 'Halves A & B swap each 180°', 'middle', 10, 600, '#355259'));
 
       topTerminalSign = rightSign;
       botTerminalSign = leftSign;
