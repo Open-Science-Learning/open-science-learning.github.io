@@ -1252,7 +1252,7 @@ for (const pol of [1, -1]) {
   }
 }
 assert.equal(active2dAnglesChecked, 716, '2D motor sweep must verify all 358 active angles for both polarities (716 cases)');
-assert.ok(min2dForceClearance >= 16, `Minimum 2D F-vs-A/B center clearance across 0°-359° must be >= 16 px, got ${min2dForceClearance.toFixed(2)} px`);
+assert.ok(min2dForceClearance >= 18, `Minimum 2D F-vs-A/B center clearance across 0°-359° must be >= 18 px, got ${min2dForceClearance.toFixed(2)} px`);
 checks += 2;
 
 console.log(`PASS stage11-models: ${checks} assertions passed.`);
