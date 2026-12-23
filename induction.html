@@ -123,9 +123,32 @@ function move(next,now,v){next=clamp(next,-2,2);if(Math.abs(next-x)<1e-7)return;
 function stop(now){velocity=0;emf=0;if(recording)sample(now,0,true);draw()}
 function local(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse()).x}
 function local3d(e){let p=viz3d.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(viz3d.getScreenCTM().inverse())}
-mag.addEventListener('pointerdown',e=>{active=false;frozen=false;drag=true;grab=local(e)-(360+120*x);manualSamples=[[performance.now(),x]];mag.setPointerCapture(e.pointerId);mag.style.cursor='grabbing';stop(simNow);e.preventDefault()});
-mag.addEventListener('pointermove',e=>{if(!drag)return;let now=performance.now(),next=clamp((local(e)-grab-360)/120,-2,2);manualSamples.push([now,next]);while(manualSamples.length>2&&now-manualSamples[0][0]>100)manualSamples.shift();let old=manualSamples[0],dt=Math.max(.008,(now-old[0])/1000);move(next,simNow,(next-old[1])/dt)});
-function release(){if(!drag)return;drag=false;manualSamples=[];mag.style.cursor='grab';stop(simNow)}
+let drag2dPid=null;
+mag.addEventListener('pointerdown',e=>{
+  if(mode3d||drag)return;
+  if(e.isPrimary===false)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  active=false;frozen=false;drag=true;drag2dPid=e.pointerId;grab=local(e)-(360+120*x);
+  manualSamples=[[performance.now(),x]];
+  if(mag.setPointerCapture){try{mag.setPointerCapture(e.pointerId)}catch(_){}}
+  mag.style.cursor='grabbing';stop(simNow);e.preventDefault();
+});
+mag.addEventListener('pointermove',e=>{
+  if(!drag||drag3dMagnet||e.pointerId!==drag2dPid)return;
+  let now=performance.now(),next=clamp((local(e)-grab-360)/120,-2,2);
+  manualSamples.push([now,next]);
+  while(manualSamples.length>2&&now-manualSamples[0][0]>100)manualSamples.shift();
+  let old=manualSamples[0],dt=Math.max(.008,(now-old[0])/1000);
+  move(next,simNow,(next-old[1])/dt);
+});
+function release(e){
+  if(!drag||drag3dMagnet)return;
+  if(e&&e.pointerId!==undefined&&e.pointerId!==drag2dPid)return;
+  const pid=drag2dPid;
+  drag=false;drag2dPid=null;manualSamples=[];mag.style.cursor='grab';
+  if(pid!==null&&mag.releasePointerCapture){try{mag.releasePointerCapture(pid)}catch(_){}}
+  stop(simNow);
+}
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])mag.addEventListener(ev,release);
 mag.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();active=false;let dx=e.key==='ArrowLeft'?-.05:.05,now=performance.now(),next=clamp(x+dx,-2,2);simNow+=100;move(next,simNow,(next-x)/.1);});
 
@@ -188,7 +211,20 @@ viz3d.addEventListener('keydown',e=>{
   if((e.shiftKey&&e.key==='ArrowDown')||e.key==='s'||e.key==='S'){e.preventDefault();camPreset='custom';camPitch=clamp(camPitch-step,-1.15,1.15);syncViewButtons();draw3d();return;}
 });
 
-$('view3d').onclick=()=>{if(!mode3d){mode3d=true;syncViewButtons();draw3d();}};
+function cancelInteractions(){
+  if(indOrbit)indOrbit.cancel();
+  if(drag3dMagnet){
+    const pid=drag3dMagPid;
+    drag3dMagnet=false;drag3dMagPid=null;drag=false;manualSamples=[];viz3d.style.cursor='grab';
+    if(pid!==null&&viz3d.releasePointerCapture){try{viz3d.releasePointerCapture(pid)}catch(_){}}
+  }
+  if(drag){
+    const pid=drag2dPid;
+    drag=false;drag2dPid=null;manualSamples=[];mag.style.cursor='grab';
+    if(pid!==null&&mag.releasePointerCapture){try{mag.releasePointerCapture(pid)}catch(_){}}
+  }
+}
+$('view3d').onclick=()=>{if(!mode3d){release();mode3d=true;syncViewButtons();draw3d();}};
 $('view2d').onclick=()=>{if(mode3d){if(indOrbit)indOrbit.cancel();release3d();mode3d=false;syncViewButtons();}};
 $('camIso').onclick=()=>applyPreset('iso');
 $('camSide').onclick=()=>applyPreset('side');
@@ -197,9 +233,9 @@ $('camReset').onclick=()=>applyPreset('iso');
 $('showLenz').addEventListener('change',draw3d);
 
 $('run').onclick=()=>{if(active){active=false;stop(simNow);return}if(!n('speed')){stop(simNow);return}active=true;frozen=false;lastFrame=performance.now();draw()};
-$('pos').addEventListener('input',()=>{active=false;drag=false;x=n('pos');startingX=x;stop(simNow)});
-for(let id of ['turns','strength','speed'])$(id).addEventListener('input',()=>{if(active||drag){active=false;drag=false;mag.style.cursor='grab';viz3d.style.cursor='grab';stop(simNow)}else draw()});
-function clearGraph(){active=false;drag=false;drag3dMagnet=false;mag.style.cursor='grab';viz3d.style.cursor='grab';recording=false;points=[];peak=0;velocity=emf=0;draw()}
+$('pos').addEventListener('input',()=>{active=false;cancelInteractions();x=n('pos');startingX=x;stop(simNow)});
+for(let id of ['turns','strength','speed'])$(id).addEventListener('input',()=>{if(active||drag){active=false;cancelInteractions();stop(simNow)}else draw()});
+function clearGraph(){active=false;cancelInteractions();recording=false;points=[];peak=0;velocity=emf=0;draw()}
 $('emfScale').addEventListener('change',draw);$('emfScale').addEventListener('input',draw);$('clearGraph').onclick=clearGraph;$('reset').onclick=()=>{x=startingX=-1;frozen=false;clearGraph()};$('restart').onclick=()=>{x=startingX;frozen=false;clearGraph();active=n('speed')!==0;lastFrame=performance.now();draw()};$('freeze').onclick=()=>{frozen=!frozen;lastFrame=performance.now();draw()};$('slower').onclick=()=>{rate=rates[Math.max(0,rates.indexOf(rate)-1)];draw()};$('faster').onclick=()=>{rate=rates[Math.min(rates.length-1,rates.indexOf(rate)+1)];draw()};
 function frame(now){let wall=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;if(!frozen||drag){let dt=wall*(drag?1:rate);simNow+=dt*1000;if(active&&!drag){let target=clamp(x+n('speed')*dt,-2,2);if(dt>0)move(target,simNow,(target-x)/dt);if((x>=2&&n('speed')>0)||(x<=-2&&n('speed')<0)||!n('speed')){active=false;stop(simNow)}}else if(velocity!==0&&simNow-lastMotion>110){stop(simNow)}else if(recording&&velocity===0&&simNow-lastSample>=100){sample(simNow,0);drawGraph()}}requestAnimationFrame(frame)}
 syncViewButtons();draw();requestAnimationFrame(frame);
