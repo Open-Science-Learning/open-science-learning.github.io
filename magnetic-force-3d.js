@@ -279,11 +279,19 @@ function render(svg,state){
   ].map(p=>D.project(p,cam));
   const dispCenter=D.project([0,-2.06,1.37],cam);
   const dispDepth=dispPts.reduce((s,p)=>s+p.depth,0)/4-0.02;
+  const dispXs=dispPts.map(p=>p.x),dispYs=dispPts.map(p=>p.y);
+  const dispBox={
+    x:Math.min(...dispXs)-4,
+    y:Math.min(Math.min(...dispYs),dispCenter.y-9)-4,
+    width:Math.max(...dispXs)-Math.min(...dispXs)+8,
+    height:Math.max(Math.max(...dispYs),dispCenter.y+8)-Math.min(Math.min(...dispYs),dispCenter.y-9)+8
+  };
   items.push({
     depth:dispDepth,
     draw(g){
-      createEl(g,'polygon',{points:polyPoints(dispPts),fill:'#173b40',stroke:'#0e2529','stroke-width':1.1});
-      createEl(g,'text',{
+      const dg=createEl(g,'g',{'data-mf-balance-display':'true'});
+      createEl(dg,'polygon',{points:polyPoints(dispPts),fill:'#173b40',stroke:'#0e2529','stroke-width':1.1});
+      createEl(dg,'text',{
         x:fmt(dispCenter.x),y:fmt(dispCenter.y+5),
         'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#ffffff',
         'data-mf-balance-readout':fmtVal(mass-zero)+' g'
@@ -495,7 +503,7 @@ function render(svg,state){
   for(const item of sorted)item.draw(scene);
 
   /* Collision-aware backed labels with hard HUD/inset obstacles and soft wire obstacle */
-  const hardObstacles=[{id:'rhr-inset',x:14,y:10,width:186,height:136}];
+  const hardObstacles=[{id:'rhr-inset',x:14,y:10,width:186,height:136},{id:'balance-display',x:dispBox.x,y:dispBox.y,width:dispBox.width,height:dispBox.height}];
   if(F===0)hardObstacles.push({id:'zero-force-banner',x:236,y:14,width:438,height:34});
   const wireMinX=Math.min(pWA.x,pWB.x)-10,wireMaxX=Math.max(pWA.x,pWB.x)+10;
   const wireMinY=Math.min(pWA.y,pWB.y)-12,wireMaxY=Math.max(pWA.y,pWB.y)+12;

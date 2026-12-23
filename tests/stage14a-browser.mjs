@@ -291,6 +291,228 @@ async function run() {
   });
   check(indOwn.ok && indOwn.posChanged && indOwn.presetPreserved, `induction: dragging magnet moves magnet without orbiting camera (${JSON.stringify(indOwn)})`);
 
+  /* 7b. Batch 15F (F15F-1): induction.html 2D #magnet and 3D #viz3d full pointer lifecycle */
+  await page.click('#view2d');
+  const ind2dLife = await page.evaluate(() => {
+    const mag = document.getElementById('magnet');
+    const posEl = document.getElementById('pos');
+    const r = mag.getBoundingClientRect();
+    const x0 = r.x + r.width / 2, y0 = r.y + r.height / 2;
+    const readPos = () => Number(posEl.value);
+
+    // Secondary pointer rejected
+    const p0 = readPos();
+    mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: false, pointerId: 600, clientX: x0, clientY: y0 }));
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 600, clientX: x0 + 80, clientY: y0 }));
+    const secRejected = Math.abs(readPos() - p0) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 600, clientX: x0 + 80, clientY: y0 }));
+
+    // Non-left mouse button rejected
+    mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 601, clientX: x0, clientY: y0 }));
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 601, clientX: x0 + 80, clientY: y0 }));
+    const rightBtnRejected = Math.abs(readPos() - p0) < 1e-6;
+
+    // Owning pointer moves; mismatched pointerId move/up ignored; pointercancel terminates
+    const pd = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 602, clientX: x0, clientY: y0 });
+    mag.dispatchEvent(pd);
+    const prevented = pd.defaultPrevented;
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 699, clientX: x0 + 90, clientY: y0 }));
+    const mismatchMoveIgnored = Math.abs(readPos() - p0) < 1e-6;
+    mag.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 699, clientX: x0 + 90, clientY: y0 }));
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 602, clientX: x0 + 60, clientY: y0 }));
+    const pAfterOwn = readPos();
+    const ownMoved = Math.abs(pAfterOwn - p0) > 0.05;
+    mag.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 602, clientX: x0 + 60, clientY: y0 }));
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 602, clientX: x0 + 130, clientY: y0 }));
+    const cancelStopped = Math.abs(readPos() - pAfterOwn) < 1e-6;
+
+    // lostpointercapture terminates drag
+    const r2 = mag.getBoundingClientRect();
+    const x2 = r2.x + r2.width / 2, y2 = r2.y + r2.height / 2;
+    mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2, clientY: y2 }));
+    const pBeforeLost = readPos();
+    mag.dispatchEvent(new PointerEvent('lostpointercapture', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2, clientY: y2 }));
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2 + 80, clientY: y2 }));
+    const lostCapStopped = Math.abs(readPos() - pBeforeLost) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2 + 80, clientY: y2 }));
+
+    // Reset cancels active 2D drag
+    mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 604, clientX: x2, clientY: y2 }));
+    document.getElementById('reset').click();
+    const pAfterReset = readPos();
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 604, clientX: x2 + 90, clientY: y2 }));
+    const resetStopped = Math.abs(readPos() - pAfterReset) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 604, clientX: x2 + 90, clientY: y2 }));
+
+    // Mode switch 2D -> 3D -> 2D clears stale 2D drag
+    const r3 = mag.getBoundingClientRect();
+    const x3 = r3.x + r3.width / 2, y3 = r3.y + r3.height / 2;
+    mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 605, clientX: x3, clientY: y3 }));
+    document.getElementById('view3d').click();
+    document.getElementById('view2d').click();
+    const pAfterMode = readPos();
+    mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 605, clientX: x3 + 90, clientY: y3 }));
+    const modeSwitchStopped = Math.abs(readPos() - pAfterMode) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 605, clientX: x3 + 90, clientY: y3 }));
+
+    return { secRejected, rightBtnRejected, prevented, mismatchMoveIgnored, ownMoved, cancelStopped, lostCapStopped, resetStopped, modeSwitchStopped };
+  });
+  check(
+    ind2dLife.secRejected && ind2dLife.rightBtnRejected && ind2dLife.prevented &&
+    ind2dLife.mismatchMoveIgnored && ind2dLife.ownMoved && ind2dLife.cancelStopped &&
+    ind2dLife.lostCapStopped && ind2dLife.resetStopped && ind2dLife.modeSwitchStopped,
+    `induction 2D #magnet full pointer lifecycle (${JSON.stringify(ind2dLife)})`
+  );
+
+  await page.click('#view3d');
+  const ind3dLife = await page.evaluate(() => {
+    const svg = document.getElementById('viz3d');
+    const posEl = document.getElementById('pos');
+    const readPos = () => Number(posEl.value);
+    const getMagCenter = () => {
+      const m = svg.querySelector('[data-ind-magnet="true"]');
+      const r = m.getBoundingClientRect();
+      return { el: m, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+
+    // Secondary pointer & non-left mouse button rejected on 3D magnet
+    let m = getMagCenter();
+    const p0 = readPos();
+    m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: false, pointerId: 700, clientX: m.x, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 700, clientX: m.x + 70, clientY: m.y }));
+    const secRejected = Math.abs(readPos() - p0) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 700, clientX: m.x + 70, clientY: m.y }));
+
+    m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 701, clientX: m.x, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 701, clientX: m.x + 70, clientY: m.y }));
+    const rightBtnRejected = Math.abs(readPos() - p0) < 1e-6;
+
+    // Owning pointer moves; mismatched ID ignored; pointercancel terminates
+    m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 702, clientX: m.x, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 799, clientX: m.x + 70, clientY: m.y }));
+    const mismatchMoveIgnored = Math.abs(readPos() - p0) < 1e-6;
+    svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 799, clientX: m.x + 70, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 702, clientX: m.x + 60, clientY: m.y }));
+    const pAfterOwn = readPos();
+    const ownMoved = Math.abs(pAfterOwn - p0) > 0.05;
+    svg.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 702, clientX: m.x + 60, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 702, clientX: m.x + 120, clientY: m.y }));
+    const cancelStopped = Math.abs(readPos() - pAfterOwn) < 1e-6;
+
+    // lostpointercapture terminates 3D magnet drag
+    m = getMagCenter();
+    const pBeforeLost = readPos();
+    m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('lostpointercapture', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x, clientY: m.y }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x + 70, clientY: m.y }));
+    const lostCapStopped = Math.abs(readPos() - pBeforeLost) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x + 70, clientY: m.y }));
+
+    // clearGraph / reset cancels 3D magnet drag and leaves orbit controller functional
+    m = getMagCenter();
+    m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 704, clientX: m.x, clientY: m.y }));
+    document.getElementById('clearGraph').click();
+    const pAfterClear = readPos();
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 704, clientX: m.x + 70, clientY: m.y }));
+    const clearStopped = Math.abs(readPos() - pAfterClear) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 704, clientX: m.x + 70, clientY: m.y }));
+
+    // Mode switch 3D -> 2D -> 3D cancels 3D magnet drag
+    m = getMagCenter();
+    m.el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 705, clientX: m.x, clientY: m.y }));
+    document.getElementById('view2d').click();
+    document.getElementById('view3d').click();
+    const pAfterMode = readPos();
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 705, clientX: m.x + 70, clientY: m.y }));
+    const modeSwitchStopped = Math.abs(readPos() - pAfterMode) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 705, clientX: m.x + 70, clientY: m.y }));
+
+    // Orbit controller still works cleanly on background after cancelled magnet drags
+    const sr = svg.getBoundingClientRect();
+    const bx = sr.x + sr.width * 0.88, by = sr.y + sr.height * 0.25;
+    svg.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 706, clientX: bx, clientY: by }));
+    svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 706, clientX: bx - 60, clientY: by + 20 }));
+    svg.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 706, clientX: bx - 60, clientY: by + 20 }));
+    const orbitStillWorks = document.getElementById('camIso').getAttribute('aria-pressed') === 'false';
+
+    return { secRejected, rightBtnRejected, mismatchMoveIgnored, ownMoved, cancelStopped, lostCapStopped, clearStopped, modeSwitchStopped, orbitStillWorks };
+  });
+  check(
+    ind3dLife.secRejected && ind3dLife.rightBtnRejected && ind3dLife.mismatchMoveIgnored &&
+    ind3dLife.ownMoved && ind3dLife.cancelStopped && ind3dLife.lostCapStopped &&
+    ind3dLife.clearStopped && ind3dLife.modeSwitchStopped && ind3dLife.orbitStillWorks,
+    `induction 3D #viz3d magnet drag lifecycle + orbit consistency (${JSON.stringify(ind3dLife)})`
+  );
+
+  /* 7c. Batch 15F (F15F-2): magnetic-force.html 2D #top pointer lifecycle and mode-switch cleanup */
+  await page.goto(`${BASE}/magnetic-force.html`, { waitUntil: 'networkidle' });
+  await page.click('#view2d');
+  const mf2dLife = await page.evaluate(() => {
+    const topEl = document.getElementById('top');
+    const aEl = document.getElementById('a');
+    const r = topEl.getBoundingClientRect();
+    const cx = r.x + r.width / 2, cy = r.y + r.height * (175 / 390);
+    const readA = () => Number(aEl.value);
+
+    // Secondary pointer & non-left mouse button rejected
+    const a0 = readA();
+    topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: false, pointerId: 800, clientX: cx + 70, clientY: cy + 25 }));
+    const secRejected = readA() === a0;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 800, clientX: cx + 70, clientY: cy + 25 }));
+
+    topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 801, clientX: cx + 70, clientY: cy + 25 }));
+    const rightBtnRejected = readA() === a0;
+
+    // Accepted pointerdown calls preventDefault; mismatched ID ignored; pointercancel terminates
+    const pd = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 802, clientX: cx + 70, clientY: cy + 40 });
+    topEl.dispatchEvent(pd);
+    const prevented = pd.defaultPrevented;
+    const aAfterDown = readA();
+    const downRotated = aAfterDown !== a0;
+    topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 899, clientX: cx - 70, clientY: cy + 40 }));
+    const mismatchMoveIgnored = readA() === aAfterDown;
+    topEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 899, clientX: cx - 70, clientY: cy + 40 }));
+    topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 802, clientX: cx - 60, clientY: cy + 40 }));
+    const aAfterOwn = readA();
+    const ownRotated = aAfterOwn !== aAfterDown;
+    topEl.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 802, clientX: cx - 60, clientY: cy + 40 }));
+    topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 802, clientX: cx + 80, clientY: cy + 10 }));
+    const cancelStopped = readA() === aAfterOwn;
+
+    // lostpointercapture terminates drag
+    topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx + 70, clientY: cy + 40 }));
+    const aBeforeLost = readA();
+    topEl.dispatchEvent(new PointerEvent('lostpointercapture', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx + 70, clientY: cy + 40 }));
+    topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx - 70, clientY: cy + 40 }));
+    const lostCapStopped = readA() === aBeforeLost;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx - 70, clientY: cy + 40 }));
+
+    // Reset cancels active 2D drag
+    topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 804, clientX: cx + 70, clientY: cy + 40 }));
+    document.getElementById('reset').click();
+    const aAfterReset = readA();
+    topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 804, clientX: cx - 70, clientY: cy + 40 }));
+    const resetStopped = readA() === aAfterReset;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 804, clientX: cx - 70, clientY: cy + 40 }));
+
+    // Mode switch 2D -> 3D -> 2D clears stale 2D drag
+    topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 805, clientX: cx + 70, clientY: cy + 40 }));
+    document.getElementById('view3d').click();
+    document.getElementById('view2d').click();
+    const aAfterMode = readA();
+    topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 805, clientX: cx - 70, clientY: cy + 40 }));
+    const modeSwitchStopped = readA() === aAfterMode;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 805, clientX: cx - 70, clientY: cy + 40 }));
+
+    return { secRejected, rightBtnRejected, prevented, downRotated, mismatchMoveIgnored, ownRotated, cancelStopped, lostCapStopped, resetStopped, modeSwitchStopped };
+  });
+  check(
+    mf2dLife.secRejected && mf2dLife.rightBtnRejected && mf2dLife.prevented &&
+    mf2dLife.downRotated && mf2dLife.mismatchMoveIgnored && mf2dLife.ownRotated &&
+    mf2dLife.cancelStopped && mf2dLife.lostCapStopped && mf2dLife.resetStopped && mf2dLife.modeSwitchStopped,
+    `magnetic-force 2D #top full pointer lifecycle (${JSON.stringify(mf2dLife)})`
+  );
+
   /* 8. Dual-drag ownership check on electric-field.html (charge drag must NOT orbit camera) */
   await page.goto(`${BASE}/electric-field.html`, { waitUntil: 'networkidle' });
   const efOwn = await page.evaluate(() => {

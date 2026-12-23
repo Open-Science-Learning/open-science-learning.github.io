@@ -101,7 +101,44 @@ async function measureBoxes(page, svgSel, badgeSel, hudSels = []) {
       b.left < sr.left - 2 || b.right > sr.right + 2 || b.top < sr.top - 2 || b.bottom > sr.bottom + 2
     ).map((b) => b.id);
     const annGroups = svg.querySelectorAll('[data-osc3d-annotations],[data-mf3d-annotations],[data-pol3d-annotations],[data-ind3d-annotations],[data-hl3d-annotations]').length;
-    return { badges, pairOverlaps, hudOverlaps, clipped, annGroups };
+    const hudSelectorsMatched = [...new Set(huds.map((h) => h.sel))];
+    const parseColor = (str) => {
+      if (!str) return null;
+      const s = str.trim();
+      if (s.startsWith('#')) {
+        const h = s.slice(1);
+        if (h.length === 3) return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16), 1];
+        if (h.length === 6) return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16), 1];
+      }
+      const m = s.match(/rgba?\((\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\)/);
+      if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+      return null;
+    };
+    const lum = ([r, g, b]) => {
+      const f = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const contrast = (fg, bg) => {
+      const l1 = lum(fg), l2 = lum(bg);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    let minContrast = Infinity;
+    let backedCount = 0;
+    for (const g of svg.querySelectorAll(badgeSel)) {
+      const rectEl = g.querySelector('rect');
+      const textEl = g.querySelector('text');
+      if (rectEl && textEl) {
+        backedCount++;
+        const fg = parseColor(textEl.getAttribute('fill') || getComputedStyle(textEl).fill);
+        const bg = parseColor(rectEl.getAttribute('fill') || getComputedStyle(rectEl).fill);
+        if (fg && bg) {
+          const a = bg[3];
+          const comp = [bg[0]*a + 232*(1-a), bg[1]*a + 242*(1-a), bg[2]*a + 238*(1-a)];
+          minContrast = Math.min(minContrast, contrast(fg, comp));
+        }
+      }
+    }
+    return { badges, pairOverlaps, hudOverlaps, clipped, annGroups, hudSelectorsMatched, backedCount, minContrast: Number.isFinite(minContrast) ? Number(minContrast.toFixed(2)) : null };
   }, { svgSel, badgeSel, hudSels });
 }
 
@@ -135,18 +172,21 @@ async function run() {
       await page.goto(`${baseUrl}/magnetic-force.html`, { waitUntil: 'networkidle' });
       await page.check('#showElectrons');
       await page.waitForTimeout(80);
-      let m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '.mf3d-hud']);
+      let m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '.mf3d-hud']);
+      check(m.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} default detects RHR inset as obstacle`);
       check(m.badges.length >= 5, `magnetic-force ${vp.tag} default+electrons has >=5 backed labels (got ${m.badges.length})`);
       check(m.pairOverlaps.length === 0, `magnetic-force ${vp.tag} default zero badge overlap: ${m.pairOverlaps.join(',')}`);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} default zero HUD overlap: ${m.hudOverlaps.join(',')}`);
       check(m.clipped.length === 0, `magnetic-force ${vp.tag} default zero clipped: ${m.clipped.join(',')}`);
+      check(m.minContrast !== null && m.minContrast >= 4.5, `magnetic-force ${vp.tag} default label contrast >= 4.5 (got ${m.minContrast})`);
       check(m.annGroups === 1, `magnetic-force ${vp.tag} single annotation group`);
       if (vp.tag === '1440') await snap(page, '#viz3d', 'magnetic-force-1440-default.png');
 
       /* Extreme custom orbit (dx=+180, dy=-80) */
       await orbitSvg(page, '#viz3d', 180, -80);
       await orbitSvg(page, '#viz3d', -60, 40);
-      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '.mf3d-hud']);
+      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '.mf3d-hud']);
+      check(m.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} extreme orbit detects RHR inset as obstacle`);
       check(m.badges.length >= 5, `magnetic-force ${vp.tag} extreme orbit keeps all labels`);
       check(m.pairOverlaps.length === 0, `magnetic-force ${vp.tag} extreme orbit zero badge overlap: ${m.pairOverlaps.join(',')}`);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} extreme orbit zero HUD overlap: ${m.hudOverlaps.join(',')}`);
@@ -169,8 +209,105 @@ async function run() {
         el.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.waitForTimeout(80);
-      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr]', '[data-mf-zero-status]', '.mf3d-hud']);
+      m = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '[data-mf-zero-status]', '.mf3d-hud']);
+      check(m.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} zero-force detects RHR inset as obstacle`);
       check(m.hudOverlaps.length === 0, `magnetic-force ${vp.tag} zero-force state zero HUD overlap: ${m.hudOverlaps.join(',')}`);
+
+      /* Batch 15F (F15F-4): representative-angle, reversed-current, multi-preset 3D sweep + 2D backed labels */
+      const mfPresets = [
+        { sel: '#camIso', yaw: -0.52, pitch: 0.34, key: 'iso' },
+        { sel: '#camFront', yaw: 0.0, pitch: 0.08, key: 'front' },
+        { sel: '#camTop', yaw: 0.0, pitch: 1.22, key: 'top' }
+      ];
+      const mfAngles = [0, 30, 60, 90, 120, 150, 180];
+      const mfCurrents = [2, -2];
+      let mfSweepStates = 0;
+      for (const preset of mfPresets) {
+        await page.click(preset.sel);
+        for (const curr of mfCurrents) {
+          await page.evaluate((v) => {
+            const el = document.getElementById('i');
+            el.value = String(v);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }, curr);
+          for (const ang of mfAngles) {
+            await page.evaluate((v) => {
+              const el = document.getElementById('a');
+              el.value = String(v);
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+            }, ang);
+            const stateMeta = await page.evaluate(() => {
+              const root = document.querySelector('#viz3d [data-mf-mode]');
+              const g = document.querySelector('#viz3d [data-mf3d-leaders]');
+              return {
+                yaw: Number(root?.getAttribute('data-cam-yaw') ?? NaN),
+                pitch: Number(root?.getAttribute('data-cam-pitch') ?? NaN),
+                angle: Number(root?.getAttribute('data-mf-angle') ?? NaN),
+                force: Number(root?.getAttribute('data-mf-force-value') ?? NaN),
+                crossings: Number(g?.getAttribute('data-osc3d-leader-crossings') ?? 0)
+              };
+            });
+            check(
+              Math.abs(stateMeta.yaw - preset.yaw) < 0.02 && Math.abs(stateMeta.pitch - preset.pitch) < 0.02 && stateMeta.angle === ang,
+              `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° renders requested preset and angle`
+            );
+            const expectSign = (ang === 0 || ang === 180) ? 0 : Math.sign(curr);
+            check(
+              Math.sign(stateMeta.force) === expectSign,
+              `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° force sign matches (got ${stateMeta.force})`
+            );
+            const hudList = expectSign === 0
+              ? ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '[data-mf-zero-status]', '.mf3d-hud']
+              : ['[data-mf-rhr-indicator]', '[data-mf-balance-display]', '.mf3d-hud'];
+            const sw = await measureBoxes(page, '#viz3d', '[data-mf3d-badges] > g', hudList);
+            check(sw.hudSelectorsMatched.includes('[data-mf-rhr-indicator]'), `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° detects RHR inset`);
+            check(sw.hudSelectorsMatched.includes('[data-mf-balance-display]'), `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° detects balance display obstacle`);
+            check(sw.pairOverlaps.length === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero badge overlap: ${sw.pairOverlaps.join(',')}`);
+            check(sw.hudOverlaps.length === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero HUD overlap: ${sw.hudOverlaps.join(',')}`);
+            check(sw.clipped.length === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero clipped: ${sw.clipped.join(',')}`);
+            check(sw.minContrast !== null && sw.minContrast >= 4.5, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° contrast >= 4.5 (got ${sw.minContrast})`);
+            check(stateMeta.crossings === 0, `magnetic-force ${vp.tag} ${preset.key} I=${curr} a=${ang}° zero leader crossings (got ${stateMeta.crossings})`);
+            mfSweepStates++;
+            if (preset.key === 'iso' && curr === 2 && ang === 30) {
+              await snap(page, '#viz3d', `magnetic-force-${vp.tag}-iso-30-pos.png`);
+            }
+            if (preset.key === 'top' && curr === -2 && ang === 120) {
+              await snap(page, '#viz3d', `magnetic-force-${vp.tag}-top-120-neg.png`);
+            }
+          }
+        }
+      }
+      check(mfSweepStates === 42, `magnetic-force ${vp.tag} swept all 42 preset x current x angle states (got ${mfSweepStates})`);
+
+      /* Batch 15F (F15F-4): 2D schematic backed labels readability, bounds, and contrast */
+      await page.click('#view2d');
+      for (const curr of [2, -2]) {
+        await page.evaluate((v) => {
+          const el = document.getElementById('i');
+          el.value = String(v);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }, curr);
+        for (const ang of [30, 90, 150]) {
+          await page.evaluate((v) => {
+            const el = document.getElementById('a');
+            el.value = String(v);
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }, ang);
+          const mFront = await measureBoxes(page, '#front', '[data-mf2d-label]', []);
+          const mTop = await measureBoxes(page, '#top', '[data-mf2d-label]', []);
+          check(mFront.badges.length === 2 && mFront.backedCount === 2, `magnetic-force 2D ${vp.tag} I=${curr} a=${ang}° #front renders 2 backed force labels`);
+          check(mFront.clipped.length === 0 && mFront.minContrast >= 4.5, `magnetic-force 2D ${vp.tag} I=${curr} a=${ang}° #front labels unclipped and contrast >= 4.5 (got ${mFront.minContrast})`);
+          check(mTop.badges.length === 1 && mTop.backedCount === 1, `magnetic-force 2D ${vp.tag} I=${curr} a=${ang}° #top renders backed theta label`);
+          check(mTop.clipped.length === 0 && mTop.minContrast >= 4.5, `magnetic-force 2D ${vp.tag} I=${curr} a=${ang}° #top theta label unclipped and contrast >= 4.5 (got ${mTop.minContrast})`);
+        }
+      }
+      await page.evaluate(() => {
+        const el = document.getElementById('a');
+        el.value = '60';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await snap(page, '#view2dWrap', `magnetic-force-${vp.tag}-2d-60-neg.png`);
+      await page.click('#view3d');
 
       /* 2. Polarization: 3 filters + extreme far-right orbit (Stage 14A Screen contrast case) */
       await page.goto(`${baseUrl}/polarization.html`, { waitUntil: 'networkidle' });
@@ -252,15 +389,15 @@ async function run() {
       /* 4. Induction: active Lenz overlay + positive-pitch orbit */
       await page.goto(`${baseUrl}/induction.html`, { waitUntil: 'networkidle' });
       await page.click('#restart');
-      await page.waitForTimeout(160);
+      await page.waitForSelector('#viz3d [data-ind-bind-label]', { state: 'attached', timeout: 2000 }).catch(() => {});
       await orbitSvg(page, '#viz3d', 80, -75);
-      m = await measureBoxes(page, '#viz3d', '[data-ind3d-annotations] [data-osc3d-badges] > g', ['[data-ind-hud-flux]', '[data-ind-hud-emf]', '[data-ind-status]']);
       const hasBind = await page.locator('#viz3d [data-ind-bind-label]').count();
-      if (hasBind > 0) {
-        check(m.hudOverlaps.length === 0, `induction ${vp.tag} B_ind label zero HUD overlap: ${m.hudOverlaps.join(',')}`);
-        check(m.clipped.length === 0, `induction ${vp.tag} B_ind label zero clipped`);
-      }
-      if (vp.tag === '1440') await snap(page, '#viz3d', 'induction-1440-stressed.png');
+      check(hasBind > 0, `induction ${vp.tag} active Lenz state must render B_ind label (got ${hasBind})`);
+      m = await measureBoxes(page, '#viz3d', '[data-ind3d-annotations] [data-osc3d-badges] > g', ['[data-ind-hud-flux]', '[data-ind-hud-emf]', '[data-ind-status]']);
+      check(m.hudOverlaps.length === 0, `induction ${vp.tag} B_ind label zero HUD overlap: ${m.hudOverlaps.join(',')}`);
+      check(m.clipped.length === 0, `induction ${vp.tag} B_ind label zero clipped`);
+      check(m.minContrast !== null && m.minContrast >= 4.5, `induction ${vp.tag} B_ind label contrast >= 4.5 (got ${m.minContrast})`);
+      await snap(page, '#viz3d', `induction-${vp.tag}-stressed.png`);
 
       /* 5. Hubble's Law (Batch 15B F15B-4 animated 2D view): selected G6 + expanded scale around HUD & legend */
       await page.goto(`${baseUrl}/hubble-law.html`, { waitUntil: 'networkidle' });
