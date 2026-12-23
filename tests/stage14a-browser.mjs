@@ -305,6 +305,7 @@ async function run() {
     mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: false, pointerId: 600, clientX: x0, clientY: y0 }));
     mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 600, clientX: x0 + 80, clientY: y0 }));
     const secRejected = Math.abs(readPos() - p0) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 600, clientX: x0 + 80, clientY: y0 }));
 
     // Non-left mouse button rejected
     mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 601, clientX: x0, clientY: y0 }));
@@ -333,6 +334,7 @@ async function run() {
     mag.dispatchEvent(new PointerEvent('lostpointercapture', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2, clientY: y2 }));
     mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2 + 80, clientY: y2 }));
     const lostCapStopped = Math.abs(readPos() - pBeforeLost) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 603, clientX: x2 + 80, clientY: y2 }));
 
     // Reset cancels active 2D drag
     mag.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 604, clientX: x2, clientY: y2 }));
@@ -340,6 +342,7 @@ async function run() {
     const pAfterReset = readPos();
     mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 604, clientX: x2 + 90, clientY: y2 }));
     const resetStopped = Math.abs(readPos() - pAfterReset) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 604, clientX: x2 + 90, clientY: y2 }));
 
     // Mode switch 2D -> 3D -> 2D clears stale 2D drag
     const r3 = mag.getBoundingClientRect();
@@ -350,6 +353,7 @@ async function run() {
     const pAfterMode = readPos();
     mag.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 605, clientX: x3 + 90, clientY: y3 }));
     const modeSwitchStopped = Math.abs(readPos() - pAfterMode) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 605, clientX: x3 + 90, clientY: y3 }));
 
     return { secRejected, rightBtnRejected, prevented, mismatchMoveIgnored, ownMoved, cancelStopped, lostCapStopped, resetStopped, modeSwitchStopped };
   });
@@ -402,6 +406,7 @@ async function run() {
     svg.dispatchEvent(new PointerEvent('lostpointercapture', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x, clientY: m.y }));
     svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x + 70, clientY: m.y }));
     const lostCapStopped = Math.abs(readPos() - pBeforeLost) < 1e-6;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 703, clientX: m.x + 70, clientY: m.y }));
 
     // clearGraph / reset cancels 3D magnet drag and leaves orbit controller functional
     m = getMagCenter();
@@ -453,6 +458,7 @@ async function run() {
     const a0 = readA();
     topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: false, pointerId: 800, clientX: cx + 70, clientY: cy + 25 }));
     const secRejected = readA() === a0;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: false, pointerId: 800, clientX: cx + 70, clientY: cy + 25 }));
 
     topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', button: 2, isPrimary: true, pointerId: 801, clientX: cx + 70, clientY: cy + 25 }));
     const rightBtnRejected = readA() === a0;
@@ -479,6 +485,7 @@ async function run() {
     topEl.dispatchEvent(new PointerEvent('lostpointercapture', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx + 70, clientY: cy + 40 }));
     topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx - 70, clientY: cy + 40 }));
     const lostCapStopped = readA() === aBeforeLost;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 803, clientX: cx - 70, clientY: cy + 40 }));
 
     // Reset cancels active 2D drag
     topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 804, clientX: cx + 70, clientY: cy + 40 }));
@@ -486,6 +493,7 @@ async function run() {
     const aAfterReset = readA();
     topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 804, clientX: cx - 70, clientY: cy + 40 }));
     const resetStopped = readA() === aAfterReset;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 804, clientX: cx - 70, clientY: cy + 40 }));
 
     // Mode switch 2D -> 3D -> 2D clears stale 2D drag
     topEl.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 805, clientX: cx + 70, clientY: cy + 40 }));
@@ -494,6 +502,7 @@ async function run() {
     const aAfterMode = readA();
     topEl.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 805, clientX: cx - 70, clientY: cy + 40 }));
     const modeSwitchStopped = readA() === aAfterMode;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, pointerId: 805, clientX: cx - 70, clientY: cy + 40 }));
 
     return { secRejected, rightBtnRejected, prevented, downRotated, mismatchMoveIgnored, ownRotated, cancelStopped, lostCapStopped, resetStopped, modeSwitchStopped };
   });
