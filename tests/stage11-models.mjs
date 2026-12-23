@@ -1074,9 +1074,185 @@ assert.ok(!/label,a,svg\{touch-action:manipulation\}/.test(mgHtml), 'motors-gene
 assert.ok(mgHtml.includes('#rings.s7-3d-active{touch-action:pinch-zoom'), 'motors-generators.html must scope touch-action:pinch-zoom to #rings.s7-3d-active');
 checks += 9;
 
-for (const id of ['rings', 'view3d', 'view2d', 'mg3dCamGroup', 'camIso', 'camEnd', 'camTop', 'reset-view', 'rings-kb-hint', 'play', 'nudge', 'playback', 'waveforms', 'machine-status', 'angle', 'field', 'turns', 'coil-area', 'current', 'polarity', 'omega']) {
+for (const id of ['rings', 'view3d', 'view2d', 'mg3dCamGroup', 'camIso', 'camEnd', 'camTop', 'camContacts', 'reset-view', 'rings-kb-hint', 'play', 'nudge', 'playback', 'waveforms', 'machine-status', 'angle', 'field', 'turns', 'coil-area', 'current', 'polarity', 'omega']) {
   assert.ok(mgHtml.includes(`id="${id}"`), `motors-generators.html must contain id="${id}"`);
   checks++;
 }
+
+/* 27. Stage 15 Batch 15E: Contacts preset, 3D Top-view Lorentz force markers, WCAG contrast, 2D F-vs-A/B clearance, 2D AC non-crossing brushes, DC generator fixed reference brushes */
+const mgCamContacts = MG3D.buildCamera({ preset: 'contacts' });
+near(mgCamContacts.target[0], 0, 1e-12, 'Contacts preset target[0] = 0');
+near(mgCamContacts.target[1], 0, 1e-12, 'Contacts preset target[1] = 0');
+near(mgCamContacts.target[2], 0.72, 1e-12, 'Contacts preset target[2] = 0.72');
+near(D.len(mgCamContacts.right), 1, 1e-12, 'Contacts preset |right| = 1');
+near(D.len(mgCamContacts.up), 1, 1e-12, 'Contacts preset |up| = 1');
+near(D.len(mgCamContacts.w), 1, 1e-12, 'Contacts preset |w| = 1');
+checks += 6;
+
+/* COL_OPEN WCAG AA contrast check (>= 4.5:1 on #ffffff) */
+const colOpenMatch = mg3dJs.match(/const COL_OPEN = '(#[0-9a-fA-F]{6})'/);
+assert.ok(colOpenMatch, 'motors-generators-3d.js must declare COL_OPEN hex color');
+const hexLum = h => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const colOpenContrast = (1.05) / (hexLum(colOpenMatch[1]) + 0.05);
+assert.ok(colOpenContrast >= 4.5, `COL_OPEN (${colOpenMatch[1]}) contrast on #ffffff must be >= 4.5:1, got ${colOpenContrast.toFixed(2)}`);
+checks += 2;
+
+/* 3D Top-view Lorentz force dot/cross markers for forward and reversed polarity */
+for (const pol of [1, -1]) {
+  const st = S7B.machine('motor', 90, 0.5, 20, 0.01, 2, pol);
+  const fakeSvg = { innerHTML: '' };
+  MG3D.render3D(fakeSvg, { mode: 'motor', state: st, field: 0.5, turns: 20, area: 0.01, phase: 90, currentVal: 2, polarity: pol, omega: pol }, { preset: 'top' });
+  const expectA = pol === 1 ? 'data-mg-force="A" data-mg-force-dir="down" data-mg-force-view="top-marker" data-mg-force-symbol="in"' : 'data-mg-force="A" data-mg-force-dir="up" data-mg-force-view="top-marker" data-mg-force-symbol="out"';
+  const expectB = pol === 1 ? 'data-mg-force="B" data-mg-force-dir="up" data-mg-force-view="top-marker" data-mg-force-symbol="out"' : 'data-mg-force="B" data-mg-force-dir="down" data-mg-force-view="top-marker" data-mg-force-symbol="in"';
+  assert.ok(fakeSvg.innerHTML.includes(expectA), `Top-view side A Lorentz marker mismatch for pol=${pol}`);
+  assert.ok(fakeSvg.innerHTML.includes(expectB), `Top-view side B Lorentz marker mismatch for pol=${pol}`);
+  checks += 2;
+}
+
+/* DC generator fixed reference brushes (left +, right -) for both omega > 0 and omega < 0 */
+for (const om of [10, -10]) {
+  const stDc = S7B.machine('dc', 270, 0.5, 20, 0.01, 2, om);
+  const svg3 = { innerHTML: '' };
+  MG3D.render3D(svg3, { mode: 'dc', state: stDc, field: 0.5, turns: 20, area: 0.01, phase: 270, currentVal: 2, polarity: 1, omega: om }, { preset: 'iso' });
+  assert.ok(svg3.innerHTML.includes('Brush (+) touches coil end B'), `DC 3D omega=${om} must keep left + brush fixed on coil end B at 270°`);
+  const svg2 = { innerHTML: '' };
+  MG3D.render2D(svg2, { mode: 'dc', state: stDc, field: 0.5, turns: 20, area: 0.01, phase: 270, currentVal: 2, polarity: 1, omega: om });
+  assert.ok(svg2.innerHTML.includes('Brush (+) touches coil end B'), `DC 2D omega=${om} must keep left + brush fixed on coil end B at 270°`);
+  assert.ok(svg2.innerHTML.includes('data-mg2d-comm-label="A"') && svg2.innerHTML.includes('data-mg2d-comm-label="B"'), 'DC 2D must label rotating commutator halves A and B');
+  checks += 3;
+}
+
+/* 1,512-case 3D callout sweep (3 modes x 6 angles x 12 yaws x 7 pitches) + 18 contacts preset checks */
+const mgSweepYaws = Array.from({ length: 12 }, (_, i) => -Math.PI + (i + 1) * Math.PI / 6);
+const mgSweepPitches = [-1.25, -0.75, -0.25, 0.08, 0.24, 0.9, Math.PI / 2];
+for (const mName of ['motor', 'ac', 'dc']) {
+  for (const ph of [0, 45, 90, 135, 180, 270]) {
+    const om = mName === 'motor' ? 1 : 10;
+    const st = S7B.machine(mName, ph, 0.5, 20, 0.01, 2, om);
+    const cached = { mode: mName, state: st, field: 0.5, turns: 20, area: 0.01, phase: ph, currentVal: 2, polarity: 1, omega: om };
+    for (const yw of mgSweepYaws) {
+      for (const pt of mgSweepPitches) {
+        const fakeSvg = { innerHTML: '' };
+        MG3D.render3D(fakeSvg, cached, { preset: 'custom', yaw: yw, pitch: pt });
+        assert.ok(fakeSvg.innerHTML.includes('data-mg-leader-crossings="0"'), `3D leader crossing at ${mName} ${ph}°`);
+        assert.ok(fakeSvg.innerHTML.includes('data-mg-col-overflow="false"'), `3D col overflow at ${mName} ${ph}°`);
+      }
+    }
+    const fakeC = { innerHTML: '' };
+    const outC = MG3D.render3D(fakeC, cached, { preset: 'contacts' });
+    assert.ok(fakeC.innerHTML.includes('data-mg-leader-crossings="0"') && fakeC.innerHTML.includes('data-mg-col-overflow="false"'), `Contacts view callouts clean for ${mName} ${ph}°`);
+    assert.ok(outC.bounds.minX > 48 && outC.bounds.maxX < 474, `Contacts view apparatus bounds clear of label columns for ${mName} ${ph}°`);
+    checks += 2;
+  }
+}
+
+
+/* F15E-1 regression: default DC motor 3D force-arrow projected length >= 18 px (within 18-26 px) in 3/4 and End-on views */
+const mgDefMotorSt = S7B.machine('motor', 45, 0.5, 20, 0.01, 2, 10);
+const mgDefMotorCached = { mode: 'motor', state: mgDefMotorSt, field: 0.5, turns: 20, area: 0.01, phase: 45, currentVal: 2, polarity: 1, omega: 10 };
+for (const presetName of ['iso', 'end']) {
+  const fakeSvg = { innerHTML: '' };
+  MG3D.render3D(fakeSvg, mgDefMotorCached, { preset: presetName });
+  const forceGroups = [...fakeSvg.innerHTML.matchAll(/<g data-mg-force="([AB])"[^>]*data-mg-force-view="arrow">.*?<\/g>/g)];
+  assert.equal(forceGroups.length, 2, `Default ${presetName} view must render 2 3D force arrows`);
+  for (const fg of forceGroups) {
+    const lineM = fg[0].match(/<line x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"/);
+    const polyM = fg[0].match(/<polygon points="([\d.-]+),([\d.-]+) /);
+    assert.ok(lineM && polyM, `3D force arrow ${fg[1]} in ${presetName} must include shaft line and arrowhead polygon`);
+    const projLen = Math.hypot(parseFloat(polyM[1]) - parseFloat(lineM[1]), parseFloat(polyM[2]) - parseFloat(lineM[2]));
+    assert.ok(projLen >= 18 && projLen <= 26, `Default ${presetName} side ${fg[1]} projected force arrow length must be 18-26 px, got ${projLen.toFixed(2)} px`);
+    checks += 2;
+  }
+  checks++;
+}
+
+/* F15E-2 regression: direct brush-anchor geometric assertion in all 3 modes (including motor reversed & DC omega < 0) across iso, end, top, and contacts presets */
+const brushCases = [
+  { mode: 'motor', phase: 45, polarity: 1, omega: 10 },
+  { mode: 'motor', phase: 45, polarity: -1, omega: -10 },
+  { mode: 'ac', phase: 90, polarity: 1, omega: 10 },
+  { mode: 'dc', phase: 270, polarity: 1, omega: 10 },
+  { mode: 'dc', phase: 270, polarity: 1, omega: -10 }
+];
+for (const bc of brushCases) {
+  const st = S7B.machine(bc.mode, bc.phase, 0.5, 20, 0.01, 2, bc.omega);
+  const cached = { mode: bc.mode, state: st, field: 0.5, turns: 20, area: 0.01, phase: bc.phase, currentVal: 2, polarity: bc.polarity, omega: bc.omega };
+  for (const presetName of ['iso', 'end', 'top', 'contacts']) {
+    const fakeSvg = { innerHTML: '' };
+    MG3D.render3D(fakeSvg, cached, { preset: presetName });
+    const leaderEnds = [...fakeSvg.innerHTML.matchAll(/<path d="M[\d.-]+ [\d.-]+ L([\d.-]+) ([\d.-]+)"[^>]*stroke-dasharray="3 2"/g)]
+      .map(m => [parseFloat(m[1]), parseFloat(m[2])]);
+    for (const kind of ['pos', 'neg']) {
+      const lblM = fakeSvg.innerHTML.match(new RegExp(`data-mg-label="brush-${kind}"[^>]*data-mg-anchor-x="([\\d.-]+)"[^>]*data-mg-anchor-y="([\\d.-]+)"`));
+      assert.ok(lblM, `Missing brush-${kind} anchor attributes for ${bc.mode} ${presetName}`);
+      const ax = parseFloat(lblM[1]), ay = parseFloat(lblM[2]);
+      const hasMatchingLeader = leaderEnds.some(([lx, ly]) => Math.hypot(lx - ax, ly - ay) <= 0.25);
+      assert.ok(hasMatchingLeader, `brush-${kind} leader must terminate at (${ax},${ay}) in ${bc.mode} ${presetName}`);
+      const polyMatches = [...fakeSvg.innerHTML.matchAll(new RegExp(`<polygon points="([^"]+)"[^>]*data-mg-brush-block="${kind}"`, 'g'))];
+      assert.ok(polyMatches.length >= 1, `Visible brush-${kind} block polygons must exist in ${bc.mode} ${presetName}`);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const pm of polyMatches) {
+        for (const pair of pm[1].trim().split(/\s+/)) {
+          const [px, py] = pair.split(',').map(Number);
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+      }
+      assert.ok(ax >= minX - 1.0 && ax <= maxX + 1.0 && ay >= minY - 1.0 && ay <= maxY + 1.0,
+        `brush-${kind} anchor (${ax},${ay}) outside visible brush block [${minX.toFixed(1)},${maxX.toFixed(1)}]x[${minY.toFixed(1)},${maxY.toFixed(1)}] in ${bc.mode} (pol=${bc.polarity}, om=${bc.omega}) ${presetName}`);
+      checks += 4;
+    }
+  }
+}
+
+/* F15E-5 regression: deterministic 0°-359° 2D force-label vs A/B side-label clearance sweep (forward & reversed polarity) */
+let min2dForceClearance = Infinity;
+let active2dAnglesChecked = 0;
+for (const pol of [1, -1]) {
+  for (let ang = 0; ang < 360; ang++) {
+    const st = S7B.machine('motor', ang, 0.5, 20, 0.01, 2, pol);
+    const svg2 = { innerHTML: '' };
+    MG3D.render2D(svg2, { mode: 'motor', state: st, field: 0.5, turns: 20, area: 0.01, phase: ang, currentVal: 2, polarity: pol, omega: pol });
+    const fLabels = [...svg2.innerHTML.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="(start|end|middle)"[^>]*data-mg2d-force-label="([AB])">F<\/text>/g)]
+      .map(m => {
+        const x = parseFloat(m[1]), y = parseFloat(m[2]), anc = m[3];
+        const cx = anc === 'start' ? x + 4 : anc === 'end' ? x - 4 : x;
+        const cy = y - 3.5;
+        return { side: m[4], cx, cy, x0: cx - 5, x1: cx + 5, y0: cy - 6, y1: cy + 6 };
+      });
+    const sLabels = [...svg2.innerHTML.matchAll(/<text x="([\d.-]+)" y="([\d.-]+)" text-anchor="middle"[^>]*data-mg2d-side-label="([AB])">[AB]<\/text>/g)]
+      .map(m => {
+        const cx = parseFloat(m[1]), cy = parseFloat(m[2]) - 4;
+        return { side: m[3], cx, cy, x0: cx - 5.5, x1: cx + 5.5, y0: cy - 6.5, y1: cy + 6.5 };
+      });
+    assert.equal(sLabels.length, 2, `2D motor at ${ang}° (pol=${pol}) must render 2 coil-side labels`);
+    if (ang === 0 || ang === 180) {
+      assert.equal(fLabels.length, 0, `2D motor dead-point ${ang}° (pol=${pol}) must omit inactive F labels`);
+    } else {
+      assert.equal(fLabels.length, 2, `2D motor active angle ${ang}° (pol=${pol}) must render 2 F labels`);
+      for (const fl of fLabels) {
+        for (const sl of sLabels) {
+          const dist = Math.hypot(fl.cx - sl.cx, fl.cy - sl.cy);
+          if (dist < min2dForceClearance) min2dForceClearance = dist;
+          const overlaps = fl.x0 < sl.x1 && fl.x1 > sl.x0 && fl.y0 < sl.y1 && fl.y1 > sl.y0;
+          assert.equal(overlaps, false, `2D F(${fl.side}) overlaps side(${sl.side}) at ${ang}° pol=${pol} (dist=${dist.toFixed(1)} px)`);
+        }
+      }
+      const fPairOverlap = fLabels[0].x0 < fLabels[1].x1 && fLabels[0].x1 > fLabels[1].x0 && fLabels[0].y0 < fLabels[1].y1 && fLabels[0].y1 > fLabels[1].y0;
+      assert.equal(fPairOverlap, false, `2D F(A) and F(B) overlap at ${ang}° pol=${pol}`);
+      active2dAnglesChecked++;
+    }
+    checks += 2;
+  }
+}
+assert.equal(active2dAnglesChecked, 716, '2D motor sweep must verify all 358 active angles for both polarities (716 cases)');
+assert.ok(min2dForceClearance >= 18, `Minimum 2D F-vs-A/B center clearance across 0°-359° must be >= 18 px, got ${min2dForceClearance.toFixed(2)} px`);
+checks += 2;
 
 console.log(`PASS stage11-models: ${checks} assertions passed.`);

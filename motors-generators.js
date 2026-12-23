@@ -7,6 +7,7 @@
 
   const DEFAULT_YAW = renderer.PRESETS.iso.yaw;
   const DEFAULT_PITCH = renderer.PRESETS.iso.pitch;
+  const DEFAULT_TARGET = renderer.PRESETS.iso.target || [0, 0, 0];
 
   let mode = 'motor';
   let viewMode = '3d';
@@ -19,7 +20,14 @@
   let curvesKey = '';
   let camYaw = DEFAULT_YAW;
   let camPitch = DEFAULT_PITCH;
+  let camTarget = [...DEFAULT_TARGET];
   let cachedState = null;
+
+  const captions = {
+    motor: 'DC motor: red (+) and black (−) show the DC supply polarity; the split-ring commutator swaps coil halves A and B between the stationary brushes every half turn. Reversing DC supply polarity swaps the supply brushes.',
+    ac: 'AC generator: stationary left (−, black) and right (+, red) brushes are fixed reference terminals on separate coaxial slip rings. Instantaneous terminal EMF alternates positive and negative while the reference brush colours stay fixed (open-circuit, no load current).',
+    dc: 'DC generator: stationary left (+, red) and right (−, black) brushes are fixed reference terminals on the split-ring commutator. For positive shaft speed ω, terminal EMF stays positive (+); reversing ω reverses the induced EMF to negative (−) while the reference brushes stay fixed (open-circuit, no load current).'
+  };
 
   const challenges = {
     motor: 'Drag the 3D view 360° or switch to 2D end-on view, then turn the coil past 180° to see side A and side B swap between the stationary red (+) and black (−) brushes. Set angle to 0° or 180° and press Play to test the zero-torque dead point.',
@@ -48,6 +56,7 @@
   const camIsoBtn = $('camIso');
   const camEndBtn = $('camEnd');
   const camTopBtn = $('camTop');
+  const camContactsBtn = $('camContacts');
   const kbHint = $('rings-kb-hint');
 
   function syncViewUI() {
@@ -60,6 +69,7 @@
     camIsoBtn.setAttribute('aria-pressed', activePreset === 'iso' ? 'true' : 'false');
     camEndBtn.setAttribute('aria-pressed', activePreset === 'end' ? 'true' : 'false');
     camTopBtn.setAttribute('aria-pressed', activePreset === 'top' ? 'true' : 'false');
+    if (camContactsBtn) camContactsBtn.setAttribute('aria-pressed', activePreset === 'contacts' ? 'true' : 'false');
 
     if (is3d) {
       ringsEl.classList.add('s7-3d-active');
@@ -93,7 +103,8 @@
       renderer.render3D(ringsEl, cachedState, {
         preset: activePreset,
         yaw: camYaw,
-        pitch: camPitch
+        pitch: camPitch,
+        target: camTarget
       });
     } else {
       renderer.render2D(ringsEl, cachedState);
@@ -190,6 +201,7 @@
     for (const id of ['angle', 'field', 'turns', 'coil-area', 'current']) text(id + '-value', $(id).value);
     text('omega-value', isMotor ? 'driven by torque' : $('omega').value);
     text('machine-challenge', challenges[mode]);
+    text('rings-caption', captions[mode]);
 
     ringsEl.dataset.torque = fmt(state.torque, 4);
     ringsEl.dataset.terminalEmf = state.contact && state.terminal !== null ? fmt(state.terminal, 4) : '0.0000';
@@ -284,6 +296,7 @@
           camIsoBtn.setAttribute('aria-pressed', 'false');
           camEndBtn.setAttribute('aria-pressed', 'false');
           camTopBtn.setAttribute('aria-pressed', 'false');
+          if (camContactsBtn) camContactsBtn.setAttribute('aria-pressed', 'false');
           renderApparatusOnly();
         }
       })
@@ -314,6 +327,7 @@
     } else if (e.key === 'Home') {
       camYaw = DEFAULT_YAW;
       camPitch = DEFAULT_PITCH;
+      camTarget = [...DEFAULT_TARGET];
       activePreset = 'iso';
     } else {
       handled = false;
@@ -332,6 +346,7 @@
     activePreset = presetKey in renderer.PRESETS ? presetKey : 'iso';
     camYaw = p.yaw;
     camPitch = p.pitch;
+    camTarget = [...(p.target || DEFAULT_TARGET)];
     viewMode = '3d';
     syncViewUI();
     renderApparatusOnly();
@@ -354,6 +369,7 @@
   camIsoBtn.onclick = () => applyPreset('iso');
   camEndBtn.onclick = () => applyPreset('end');
   camTopBtn.onclick = () => applyPreset('top');
+  if (camContactsBtn) camContactsBtn.onclick = () => applyPreset('contacts');
   $('reset-view').onclick = () => applyPreset('iso');
 
   $('play').onclick = () => {

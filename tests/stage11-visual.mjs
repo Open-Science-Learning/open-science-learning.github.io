@@ -2081,10 +2081,32 @@ try {
           if (v && /NaN|Infinity/i.test(v)) invalidCoords.push(`${el.tagName}.${attr}=${v}`);
         }
       }
+      const brushAnchorErrors = [];
+      for (const kind of ['pos', 'neg']) {
+        const lblEl = svg.querySelector(`[data-mg-label="brush-${kind}"]`);
+        const polys = [...svg.querySelectorAll(`[data-mg-brush-block="${kind}"]`)];
+        if (!lblEl || polys.length === 0) {
+          brushAnchorErrors.push(`missing-${kind}`);
+          continue;
+        }
+        const ax = Number(lblEl.getAttribute('data-mg-anchor-x'));
+        const ay = Number(lblEl.getAttribute('data-mg-anchor-y'));
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of polys) {
+          const b = p.getBBox();
+          if (b.x < minX) minX = b.x;
+          if (b.x + b.width > maxX) maxX = b.x + b.width;
+          if (b.y < minY) minY = b.y;
+          if (b.y + b.height > maxY) maxY = b.y + b.height;
+        }
+        if (!(ax >= minX - 1.0 && ax <= maxX + 1.0 && ay >= minY - 1.0 && ay <= maxY + 1.0)) {
+          brushAnchorErrors.push(`brush-${kind}(${ax},${ay}) outside [${minX.toFixed(1)},${maxX.toFixed(1)}]x[${minY.toFixed(1)},${maxY.toFixed(1)}]`);
+        }
+      }
       return {
         app, header, footer, circuit, labels,
         labelPairOverlaps, labelAppOverlaps, labelLeadOverlaps,
-        topErr, botErr, invalidCoords,
+        topErr, botErr, invalidCoords, brushAnchorErrors,
         appHitsCircuit: overlap(app, circuit),
         appHitsHeader: overlap(app, header),
         appHitsFooter: overlap(app, footer),
@@ -2103,7 +2125,8 @@ try {
     assert.equal(geom.appHitsHeader, false, `[${tag}] Apparatus must not obscure header text`);
     assert.equal(geom.appHitsFooter, false, `[${tag}] Apparatus must not obscure footer text`);
     assert.deepEqual(geom.labelHitsProtected, [], `[${tag}] Labels must not obscure circuit card/header/footer: ${geom.labelHitsProtected.join(', ')}`);
-    checks += 11;
+    assert.deepEqual(geom.brushAnchorErrors, [], `[${tag}] Brush anchors must fall on visible brush blocks: ${geom.brushAnchorErrors.join('; ')}`);
+    checks += 12;
   }
 
   /* 1. Default 3D state, ARIA attributes, touch-action scoping, and initial visual geometry */
@@ -2134,6 +2157,25 @@ try {
   }
   checks += 8;
   await assertMgVisualGeometry('3d-iso-default');
+  const measure3dForceArrows = async tag => {
+    const lens = await mgPage.evaluate(() => {
+      const svg = document.getElementById('rings');
+      return ['A', 'B'].map(side => {
+        const g = svg.querySelector(`[data-mg-force="${side}"][data-mg-force-view="arrow"]`);
+        const ln = g && g.querySelector('line');
+        const pl = g && g.querySelector('polygon');
+        if (!ln || !pl) return { side, len: 0 };
+        const x1 = Number(ln.getAttribute('x1')), y1 = Number(ln.getAttribute('y1'));
+        const [x2, y2] = pl.getAttribute('points').trim().split(/\s+/)[0].split(',').map(Number);
+        return { side, len: Math.hypot(x2 - x1, y2 - y1) };
+      });
+    });
+    for (const item of lens) {
+      assert.ok(item.len >= 18 && item.len <= 26, `[${tag}] Default 3D force arrow side ${item.side} length must be 18-26 px, got ${item.len.toFixed(2)} px`);
+      checks++;
+    }
+  };
+  await measure3dForceArrows('3d-iso-default');
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-default-1440.png', fullPage: true, animations: 'disabled' });
   }
@@ -2157,6 +2199,7 @@ try {
   await mgPage.locator('#camEnd').click();
   assert.equal(await mgPage.locator('#camEnd').getAttribute('aria-pressed'), 'true');
   await assertMgVisualGeometry('3d-endon');
+  await measure3dForceArrows('3d-endon');
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-endon-1440.png', fullPage: true, animations: 'disabled' });
   }
@@ -2166,9 +2209,34 @@ try {
   const mgTopPitch = await mgPage.evaluate(() => Number(document.querySelector('#rings [data-mg-mode]').getAttribute('data-cam-pitch')));
   assert.ok(Math.abs(mgTopPitch - Math.PI / 2) < 1e-4, `Top view must use exact pi/2 pitch, got ${mgTopPitch}`);
   await assertMgVisualGeometry('3d-top');
+  const topForceMarkers = await mgPage.evaluate(() => ({
+    aSym: document.querySelector('#rings [data-mg-force="A"]')?.getAttribute('data-mg-force-symbol'),
+    bSym: document.querySelector('#rings [data-mg-force="B"]')?.getAttribute('data-mg-force-symbol'),
+    aView: document.querySelector('#rings [data-mg-force="A"]')?.getAttribute('data-mg-force-view'),
+    legend: document.querySelector('#rings [data-mg-legend]')?.textContent || ''
+  }));
+  assert.equal(topForceMarkers.aView, 'top-marker', 'Top view must render explicit top-marker force cues');
+  assert.equal(topForceMarkers.aSym, 'in', 'Top view forward DC motor side A force must point into plane (⊗)');
+  assert.equal(topForceMarkers.bSym, 'out', 'Top view forward DC motor side B force must point out of plane (⊙)');
+  assert.match(topForceMarkers.legend, /⊙ out\/up/, 'Top-view legend must explain dot/cross force symbols without relying on colour alone');
+  checks += 4;
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-top-1440.png', fullPage: true, animations: 'disabled' });
   }
+
+  /* Batch 15E Contacts view preset (accessible name, pressed state, target=[0,0,0.72], geometry & screenshot) */
+  assert.equal((await mgPage.locator('#camContacts').textContent()).trim(), 'Contacts view', 'Contacts preset must have accessible name Contacts view');
+  await mgPage.locator('#camContacts').click();
+  assert.equal(await mgPage.locator('#camContacts').getAttribute('aria-pressed'), 'true', 'Contacts view must set aria-pressed=true');
+  assert.equal(await mgPage.locator('#camTop').getAttribute('aria-pressed'), 'false', 'Contacts view must clear previous preset aria-pressed');
+  const mgContactsTarget = await mgPage.evaluate(() => document.querySelector('#rings [data-mg-mode]')?.getAttribute('data-cam-target'));
+  assert.equal(mgContactsTarget, '0.00,0.00,0.72', `Contacts view must target [0,0,0.72], got ${mgContactsTarget}`);
+  await assertMgVisualGeometry('3d-contacts');
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-3d-contacts-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await mgPage.locator('#camTop').click();
+  checks += 4;
 
   /* Horizontal-only drag from Top View preserves exact pi/2 pitch; small vertical drag transitions smoothly */
   const mgBox = await mgPage.locator('#rings').boundingBox();
@@ -2330,6 +2398,25 @@ try {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-motor-1440.png', fullPage: true, animations: 'disabled' });
   }
 
+  /* Batch 15E: 2D motor at 145° (former worst-case F-to-B collision angle) must have zero F-to-A/B label overlap */
+  await mgPage.locator('#angle').fill('145');
+  await mgPage.locator('#angle').dispatchEvent('input');
+  const motor2d145 = await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    const overlap = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    const fBoxes = [...svg.querySelectorAll('[data-mg2d-force-label]')].map(el => el.getBBox());
+    const sideBoxes = [...svg.querySelectorAll('[data-mg2d-coil] > text:not([data-mg2d-force-label])')].map(el => el.getBBox());
+    let hits = 0;
+    for (const fb of fBoxes) for (const sb of sideBoxes) if (overlap(fb, sb)) hits++;
+    return { fCount: fBoxes.length, sideCount: sideBoxes.length, hits };
+  });
+  assert.equal(motor2d145.fCount, 2, '2D motor 145° must render 2 F labels');
+  assert.equal(motor2d145.hits, 0, `2D motor 145° F labels must not overlap A/B labels (got ${motor2d145.hits})`);
+  checks += 2;
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-motor-145-1440.png', fullPage: true, animations: 'disabled' });
+  }
+
   await mgPage.locator('#angle').fill('180');
   await mgPage.locator('#angle').dispatchEvent('input');
   const motor2d180 = await mgPage.evaluate(() => ({
@@ -2342,6 +2429,9 @@ try {
   assert.equal(motor2d180.symB, 'zero', '2D motor 180° dead point must clear side B symbol');
   assert.equal(motor2d180.forceCount, 0, '2D motor 180° dead point must omit force arrows');
   assert.match(motor2d180.txt, /Both brushes open/);
+  const deadCommLabels = await mgPage.evaluate(() => [...document.querySelectorAll('#rings [data-mg2d-comm-label]')].map(el => el.getAttribute('data-mg2d-comm-label')).sort());
+  assert.deepEqual(deadCommLabels, ['A', 'B'], '2D dead point must preserve rotating commutator A/B markings');
+  checks++;
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-deadpoint-1440.png', fullPage: true, animations: 'disabled' });
   }
@@ -2364,6 +2454,18 @@ try {
   assert.equal(ac2d90.forceCount, 0, '2D AC generator must not render motor force arrows');
   assert.equal(ac2d90.slipRingCount, 2, '2D AC generator must have exactly 2 circle[fill=none] slip rings');
   assert.match(ac2d90.txt, /No load current/i, '2D AC generator must indicate open-circuit (no load current)');
+  const acBrushSep = await mgPage.evaluate(() => {
+    const svg = document.getElementById('rings');
+    const ov = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    const rA = svg.querySelector('[data-mg2d-ring="A"]').getBBox();
+    const rB = svg.querySelector('[data-mg2d-ring="B"]').getBBox();
+    const bPos = svg.querySelector('[data-mg2d-brush="pos"]').getBBox();
+    const bNeg = svg.querySelector('[data-mg2d-brush="neg"]').getBBox();
+    return { negHitsA: ov(bNeg, rA), posHitsB: ov(bPos, rB) };
+  });
+  assert.equal(acBrushSep.negHitsA, false, '2D AC negative brush must not cross over slip ring A');
+  assert.equal(acBrushSep.posHitsB, false, '2D AC positive brush must not cross over slip ring B');
+  checks += 2;
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-ac-1440.png', fullPage: true, animations: 'disabled' });
   }
@@ -2385,6 +2487,24 @@ try {
   if (SAVE_SHOTS) {
     await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-dc-1440.png', fullPage: true, animations: 'disabled' });
   }
+
+  /* Batch 15E Option 1: DC generator omega < 0 reverses terminal EMF to -1.0000 while keeping stationary left (+, red) / right (-, black) brushes fixed */
+  await mgPage.locator('#omega').fill('-10');
+  await mgPage.locator('#omega').dispatchEvent('input');
+  const dc2dNeg = await mgPage.evaluate(() => ({
+    emf: document.getElementById('rings').getAttribute('data-terminal-emf'),
+    txt: document.getElementById('rings').textContent,
+    caption: document.getElementById('rings-caption').textContent
+  }));
+  assert.equal(dc2dNeg.emf, '-1.0000', 'DC generator omega=-10 at 270° must report -1.0000 V');
+  assert.match(dc2dNeg.txt, /Brush \(\+\) touches coil end B/, 'DC generator omega=-10 must keep stationary left + brush fixed');
+  assert.match(dc2dNeg.caption, /fixed reference terminals/i, 'DC generator caption must explain fixed reference terminals');
+  checks += 3;
+  if (SAVE_SHOTS) {
+    await mgPage.screenshot({ path: 'stage11-screenshots/motors-generators-2d-dc-neg-omega-1440.png', fullPage: true, animations: 'disabled' });
+  }
+  await mgPage.locator('#omega').fill('10');
+  await mgPage.locator('#omega').dispatchEvent('input');
   checks += 19;
 
   /* 4. Return to 3D DC motor, verify #play playback + pause stops rAF, and pointercancel/lostpointercapture */
