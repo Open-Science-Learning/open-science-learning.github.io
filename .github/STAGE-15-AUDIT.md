@@ -684,6 +684,21 @@ During independent closure review of PR `#77` (`df9ccef89257680b7e6b6ea707ff1f7c
 | `uncertainties.html` (boundary) | `https://open-science-learning.github.io/uncertainties.html` | `200` | `22,922` / `22,922` | `54a820c7672e0f3c9216ee27a41a68f3f8eddec5ae5c566d4b8ce973eadd0f2e` | `54a820c7672e0f3c9216ee27a41a68f3f8eddec5ae5c566d4b8ce973eadd0f2e` | Exact match |
 | `uncertainties.js` (boundary) | `https://open-science-learning.github.io/uncertainties.js` | `200` | `44,378` / `44,378` | `b387dee6ecae8a6b47a142ca7c7d35b7f2361850bf2cd9a67f20bf1ff7581b18` | `b387dee6ecae8a6b47a142ca7c7d35b7f2361850bf2cd9a67f20bf1ff7581b18` | Exact match |
 
+### Batch 15I Pre-Merge Verification Evidence (`E2-AUTO` & `E3-BROWSER`, addressing `F15I-1` and `F15I-2`)
+- **`E2-AUTO` (direct local execution against `stage-15/batch-15i`, identical source/test tree to `main` `09be6e03d0433157728a867259cf5f9af0024c30`):**
+  - `node tests/science-models.mjs`: passed (`1,059` direct scientific model assertions, `57,584` standing-wave envelope cases, `31` grating single-slit envelope assertions).
+  - `node tests/stage10b-models.mjs`: passed (`16` labs, `146` assertions).
+  - `node tests/stage10c-models.mjs`: passed (`16` labs verified, `8,003` assertions).
+  - `node tests/stage11-models.mjs`: passed (`53,265` assertions).
+  - `node tests/stage14a-models.mjs`: passed (`53` assertions).
+  - `node tests/stage14b-models.mjs`: passed (`89` assertions).
+  - `node tests/seo-social.mjs`: passed (exit code `0`; executed locally separately from CI's `tests/seo-checks.py` and `tests/seo-browser.mjs`).
+  - `node tests/seo-navigation.mjs`: passed (exit code `0`; executed locally separately from CI's `tests/seo-checks.py` and `tests/seo-browser.mjs`).
+  - `python3 tests/seo-checks.py` (against local static HTTP server on `http://127.0.0.1:8000/`): passed (exit code `0`; `16` negative fixtures rejected, `50` canonical indexable pages, `49` unique titles/descriptions, `199` crawlable edges, `0` broken links or orphans).
+- **`E3-BROWSER` (PR [#96](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/96) pre-merge `Laboratory regression checks`):**
+  - Initial PR #96 HEAD `33f533a2dc0e029e169e66277e21d9c75c63f7db`: [Run #51662220381](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51662220381) passed **3/3 on attempt 1** (`browser (chromium)` `159693992173` `success`, `browser (firefox)` `159693992470` `success`, `browser (webkit)` `159693992716` `success`; `0` failed, `0` cancelled, `0` skipped jobs).
+  - Adding this `F15I-1`/`F15I-2` documentation update produces a new docs-only commit on PR #96 whose fresh three-engine CI run is reported alongside the revised HEAD for final independent review.
+
 ### Limitations, Historical Qualifications & Conditional Closure Status
 - **`E5-DEVICE`:** **Not performed; no physical-device evidence was collected.** Headless CI browser emulation (`E3-BROWSER`) is not reported as physical-device verification.
 - **Historical Stage 3 paired comparison qualifications:** `Stage 3 paired performance comparison` ([Run #51657927403](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51657927403)) and `Stage 3D paired stability comparison` ([Run #51657927279](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51657927279)) remain separate, documented non-blocking historical failures on `09be6e03`.
