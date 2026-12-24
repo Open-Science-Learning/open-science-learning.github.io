@@ -218,8 +218,7 @@ try {
   await snap('double-slit', 1440);
   await page.locator('#showEnvelope').uncheck();
   assert.equal(await page.locator('[data-diffraction-envelope="true"]').count(), 0);
-  await page.locator('#perceptualGamma').uncheck();
-  assert.equal(await page.locator('#perceptualGamma').isChecked(), false);
+  assert.equal(await page.locator('#perceptualGamma').count(), 0);
 
   // 15. refraction.html — Retina DPR scaling + Fresnel-scaled reflected ray
   await page.goto(BASE + 'refraction.html', { waitUntil: 'domcontentloaded' });
