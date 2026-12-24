@@ -108,6 +108,28 @@ try {
   const s2 = defState.sOrders.find(o => o.m === 2);
   check(Math.abs(s0.relI - 1) < 1e-6, 'dg: central order m=0 has I_rel = 1');
   check(s0.opacity > s1.opacity && s1.opacity > s2.opacity, 'dg: screen opacity decreases monotonically with envelope-weighted intensity');
+  // F15G-6: verify proportionate rendered opacity (zero visibility floor) for strong orders m=0, 1, 2
+  const strongOp = await page.evaluate(() => {
+    const pick = m => {
+      const s = document.querySelector(`#viz [data-screen-order="${m}"]`);
+      const d = document.querySelector(`#setup [data-setup-order="${m}"]`);
+      const r = document.querySelector(`#setup [data-setup-ray="${m}"]`);
+      const t = document.querySelector(`#viz [data-screen-tick="${m}"]`);
+      return {
+        relI: Number(s.dataset.relIntensity),
+        screenOp: Number(s.getAttribute('stroke-opacity')),
+        dotOp: Number(d.getAttribute('fill-opacity')),
+        rayOp: Number(r.getAttribute('stroke-opacity')),
+        hasTick: Boolean(t)
+      };
+    };
+    return [0, 1, 2].map(pick);
+  });
+  for (let idx = 0; idx < strongOp.length; idx++) {
+    const o = strongOp[idx];
+    check(o.hasTick, `dg (F15G-6): neutral position tick exists for m=${idx}`);
+    check(Math.abs(o.screenOp - o.relI) < 1e-3 && Math.abs(o.dotOp - o.relI) < 1e-3 && Math.abs(o.rayOp - o.relI) < 1e-3, `dg (F15G-6): m=${idx} screen/setup opacities match relI proportionately (got ${o.screenOp}, ${o.dotOp}, ${o.rayOp} vs ${o.relI})`);
+  }
   await snap(page, 'diffraction-grating-1440');
 
   // Exact missing-order test: d = 1.50 um, a = 0.50 um (d/a = 3 integer), lambda = 500 nm
@@ -176,6 +198,22 @@ try {
   check(Math.abs(weakState.g3RelI - 0.0002775) < 1e-5 && Math.abs(weakState.s3RelI - 0.0002775) < 1e-5 && Math.abs(weakState.r3RelI - 0.0002775) < 1e-5, `dg (F15G-5): m=3 relative intensity is ~0.0002775 (got ${weakState.g3RelI})`);
   check(weakState.r3Cell === '0.0003' && !/missing/i.test(weakState.r3Cell), `dg (F15G-5): table displays nonzero formatted value for weak order (got "${weakState.r3Cell}")`);
   check(!/suppressed by envelope/i.test(weakState.result), `dg (F15G-5): result does not claim weak order is suppressed (${weakState.result})`);
+  // F15G-6: weak order rendered opacity must be proportionate to relI (~0.0003) with zero visibility floor, plus separate neutral tick
+  const weakOp = await page.evaluate(() => {
+    const s3 = document.querySelector('#viz [data-screen-order="3"]');
+    const t3 = document.querySelector('#viz [data-screen-tick="3"]');
+    const d3 = document.querySelector('#setup [data-setup-order="3"]');
+    const r3 = document.querySelector('#setup [data-setup-ray="3"]');
+    return {
+      s3Op: s3 ? Number(s3.getAttribute('stroke-opacity')) : null,
+      d3Op: d3 ? Number(d3.getAttribute('fill-opacity')) : null,
+      r3Op: r3 ? Number(r3.getAttribute('stroke-opacity')) : null,
+      hasTick: Boolean(t3)
+    };
+  });
+  check(weakOp.hasTick, 'dg (F15G-6): separate neutral position tick exists for weak order m=3');
+  check(Math.abs(weakOp.s3Op - weakState.s3RelI) < 1e-3 && weakOp.s3Op < 0.001, `dg (F15G-6): weak order screen stroke-opacity is proportionate with no floor (got ${weakOp.s3Op} vs ${weakState.s3RelI})`);
+  check(Math.abs(weakOp.d3Op - weakState.s3RelI) < 1e-3 && weakOp.d3Op < 0.001 && Math.abs(weakOp.r3Op - weakState.s3RelI) < 1e-3, `dg (F15G-6): weak order setup fill/ray opacity is proportionate with no floor (got ${weakOp.d3Op}, ${weakOp.r3Op})`);
   await snap(page, 'diffraction-grating-1440-weak-order');
 
   // Effective slit-width clamping test: d = 0.50 um, a = 0.80 um -> clamped to 0.50 um
