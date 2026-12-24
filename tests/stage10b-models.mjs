@@ -66,10 +66,17 @@ const checks = [
   ['interference.html', ['id="showProbe"', 'id="probeX"', 'y₁=', 'Math.abs(v)<1e-9?0:v']],
   ['standing-waves.html', ['id="showComponents"', 'id="waveForward"', 'id="waveBackward"', 's.fwdRe*a-s.fwdIm*b', 's.bwdRe*a-s.bwdIm*b']],
   ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)', '1-c1.R*c2.R', 'primary pass only', 'data-graph-marker', "'base-'+key", "'gel-'+key"]],
-  ['double-slit.html', ['id="showEnvelope"', 'id="perceptualGamma"', 'data-diffraction-envelope', '0.45']],
+  ['double-slit.html', ['id="showEnvelope"', 'data-diffraction-envelope']],
   ['refraction.html', ['devicePixelRatio', 'id="fresnelScale"', 'Fresnel: R =']],
   ['lenses.html', ['devicePixelRatio', 'id="showThirdRay"', '#6957a5']]
 ];
+
+// Batch 15H (F15H-1): confirm perceptualGamma control was removed from double-slit.html
+{
+  const dsSrc = fs.readFileSync('double-slit.html', 'utf8');
+  assert.ok(!dsSrc.includes('id="perceptualGamma"'), 'double-slit.html: #perceptualGamma must be absent after Batch 15H');
+  assertions++;
+}
 
 for (const [file, tokens] of checks) {
   const src = fs.readFileSync(file, 'utf8');

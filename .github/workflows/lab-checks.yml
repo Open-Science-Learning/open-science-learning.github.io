@@ -190,6 +190,18 @@ jobs:
           name: stage15g-screenshots-chromium
           path: stage15g-screenshots/
           if-no-files-found: ignore
+      - name: Stage 15H double-slit linear intensity and explanation checks
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+          STAGE15H_SHOT_DIR: stage15h-screenshots
+        run: node tests/stage15h-browser.mjs
+      - name: Upload Stage 15H screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage15h-screenshots-chromium
+          path: stage15h-screenshots/
+          if-no-files-found: ignore
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
