@@ -85,3 +85,44 @@ for(let ti=4;ti<=64;ti++)for(let fi=5;fi<=240;fi++)for(const left of [false,true
  const i=2*Number(left)+Number(right);maxima[i]=Math.max(maxima[i],peak);standingCases++;
 }
 console.log(JSON.stringify({suite:'standing-wave unclipped envelope',standingCases,maxima}));
+
+// Batch 15G: single-slit diffraction envelope I_rel(theta) = sinc^2(pi*a*sin(theta)/lambda)
+// Explicit units: a and lambda in the same length unit, theta in radians.
+let gratingEnvAssertions = 0;
+const nearEnv = (x, y, label) => {
+  if (!Number.isFinite(x) || Math.abs(x - y) > 1e-9 * Math.max(1, Math.abs(y))) {
+    throw Error('gratingEnvelope ' + label + ': ' + x + ' expected ' + y);
+  }
+  gratingEnvAssertions++;
+};
+const qg = window.OSCModels;
+nearEnv(qg.gratingEnvelope(400, 0, 550), 1, 'exact zero angle');
+nearEnv(qg.gratingEnvelope(400, 1e-12, 550), 1, 'tiny angle continuity');
+nearEnv(qg.gratingEnvelope(400, 1e-9, 550), 1 - ((Math.PI * 400 * Math.sin(1e-9) / 550) ** 2) / 3, 'Taylor limit');
+nearEnv(qg.gratingEnvelope(500, Math.PI / 2, 500), 0, 'analytical zero at a=lambda, 90 deg');
+nearEnv(qg.gratingEnvelope(1000, Math.PI / 6, 500), 0, 'analytical zero at sin(theta)=0.5');
+nearEnv(qg.gratingEnvelope(400, -0.4, 550), qg.gratingEnvelope(400, 0.4, 550), 'even symmetry');
+// Integer d/a = 3 (d = 1500 nm, a = 500 nm, lambda = 500 nm): m = +/-3 are exact missing orders; m = +/-1, +/-2 remain non-zero
+const intOrders = qg.diffractionOrders(1500, 500);
+for (const o of intOrders) {
+  const I = qg.gratingEnvelope(500, o.theta, 500);
+  if (Math.abs(o.m) === 3) nearEnv(I, 0, 'missing order m=' + o.m);
+  else if (o.m === 0) nearEnv(I, 1, 'central order m=0');
+  else {
+    const beta = Math.PI * o.m / 3;
+    nearEnv(I, (Math.sin(beta) / beta) ** 2, 'non-missing order m=' + o.m);
+    if (!(I > 0.1)) throw Error('Unexpected suppression at m=' + o.m + ': ' + I);
+    gratingEnvAssertions++;
+  }
+}
+// Non-integer d/a = 3.75 (d = 1500 nm, a = 400 nm, lambda = 550 nm): no visible order is falsely suppressed
+const nonIntOrders = qg.diffractionOrders(1500, 550);
+for (const o of nonIntOrders) {
+  const I = qg.gratingEnvelope(400, o.theta, 550);
+  const beta = Math.PI * 400 * Math.sin(o.theta) / 550;
+  const expected = Math.abs(beta) < 1e-8 ? 1 : (Math.sin(beta) / beta) ** 2;
+  nearEnv(I, expected, 'non-integer d/a order m=' + o.m);
+  if (!(I > 0.15)) throw Error('False suppression for non-integer d/a at m=' + o.m + ': ' + I);
+  gratingEnvAssertions++;
+}
+console.log(JSON.stringify({suite:'grating single-slit envelope',gratingEnvAssertions}));
