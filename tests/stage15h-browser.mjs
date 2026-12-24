@@ -124,10 +124,12 @@ try {
     check(Math.abs(actualL - gammaL) > 5, `ds (F15H-1): rendered lightness (${actualL}%) differs cleanly from gamma 0.45 (${gammaL.toFixed(1)}%)`);
   }
 
-  // 2. F15H-2: Explain the science content and collision-free alpha vs beta notation
-  check(init.sciHtml.includes('<mi>β</mi>') && init.sciHtml.includes('<mi>α</mi>') && init.sciHtml.includes('<mi>δ</mi>'), 'ds (F15H-2): MathML uses alpha (single-slit phase), beta (fringe spacing), and delta (two-slit phase)');
-  check(/path difference/i.test(init.sciText) && /constructive interference/i.test(init.sciText) && /destructive interference/i.test(init.sciText), 'ds (F15H-2): explains path difference, constructive and destructive interference');
-  check(/slit separation/i.test(init.sciText) && /slit width/i.test(init.sciText) && /textbooks/i.test(init.sciText), 'ds (F15H-2): distinguishes slit separation d vs slit width a and notes textbook D');
+  // 2. F15H-2 / Feedback 13.2: Explain the science keeps fringe-width equation and omits intensity equation & phase parameters
+  check(init.sciHtml.includes('display="block"') && init.sciHtml.includes('<mi>β</mi>'), 'ds (F15H-2): MathML display equation shows fringe width beta = lambda L / d');
+  check(!init.sciHtml.includes('<mi>α</mi>') && !init.sciHtml.includes('<mi>δ</mi>') && !/phase parameter/i.test(init.sciText), 'ds (F15H-2): omits phase parameters from Explain the science');
+  check(!init.sciHtml.includes('<msub><mi>I</mi><mn>0</mn></msub>') && !init.sciHtml.includes('<mo>cos</mo>'), 'ds (F15H-2): omits intensity equation from Explain the science');
+  check(/path difference/i.test(init.sciText) && /constructive interference/i.test(init.sciText) && /destructive interference/i.test(init.sciText) && /alternating bright and dark fringes/i.test(init.sciText), 'ds (F15H-2): explains path difference and alternating bright and dark fringes');
+  check(/slit separation/i.test(init.sciText) && /slit width/i.test(init.sciText) && /more diffraction/i.test(init.sciText) && /wider/i.test(init.sciText) && /textbooks/i.test(init.sciText), 'ds (F15H-2): distinguishes slit separation d vs slit width a, explains narrower slits causing more diffraction and a wider pattern, and notes textbook D');
 
   await snap(page, 'double-slit-1440');
 
