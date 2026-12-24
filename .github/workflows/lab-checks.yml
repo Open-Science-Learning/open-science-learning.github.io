@@ -178,6 +178,18 @@ jobs:
           name: stage14c-screenshots-chromium
           path: stage14c-screenshots/
           if-no-files-found: ignore
+      - name: Stage 15G optics envelope and lens ray diagram checks
+        env:
+          PW_BROWSER: ${{ matrix.browser }}
+          STAGE15G_SHOT_DIR: stage15g-screenshots
+        run: node tests/stage15g-browser.mjs
+      - name: Upload Stage 15G screenshots
+        if: always() && matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage15g-screenshots-chromium
+          path: stage15g-screenshots/
+          if-no-files-found: ignore
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}

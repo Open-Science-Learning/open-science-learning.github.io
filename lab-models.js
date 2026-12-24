@@ -19,6 +19,7 @@ function standingSamples(L,v,w,leftFree,rightFree){let kr=w/v,ki=-.035*kr;functi
 function travelingWave(x,lambda,phase){return .5*Math.sin(2*Math.PI*(x/lambda-phase))}
 function acousticCoefficients(z1,z2){let R=((z2-z1)/(z2+z1))**2,T=4*z1*z2/(z1+z2)**2;return {R,T}}
 function diffractionOrders(d,l){let N=Math.floor(d/l+1e-10),out=[];for(let m=-N;m<=N;m++){let q=m*l/d,theta=Math.asin(Math.max(-1,Math.min(1,q)));out.push({m,theta,deg:theta*180/Math.PI})}return out}
+function gratingEnvelope(a,theta,lambda){if(!(a>0)||!(lambda>0)||!Number.isFinite(theta))return NaN;const beta=Math.PI*a*Math.sin(theta)/lambda;if(Math.abs(beta)<1e-8)return 1-(beta*beta)/3;const s=Math.sin(beta)/beta;return s*s}
 function rcTau(r,c){return r*c/1000}
 function rcVoltage(vc,target,dt,tau){return target+(vc-target)*Math.exp(-dt/tau)}
 function electricValue(x,c,field,K){let z=0;for(let [p,q] of c){let d=x-p;if(Math.abs(d)<1e-10)return NaN;z+=K*(q*1e-9)*(field?Math.sign(d)/(d*d):1/Math.abs(d))}return z}
@@ -32,5 +33,5 @@ function potentiometer(v,e,x){let d=v*x/100-e,I=d*100;return {d,I}}
 function adiabaticTemperature(T,V,next){return T*(V/next)**(2/3)}
 function hubbleValues(H,d,peculiarVelocity=0){const c=299792.458,haRest=656.47,v=H*d,z=v/c,lambda=haRest*(1+z),vMeasured=v+peculiarVelocity,zMeasured=vMeasured/c,lambdaMeasured=haRest*(1+zMeasured);return {H,d,v,z,lambda,peculiarVelocity,vMeasured,zMeasured,lambdaMeasured,c,haRest}}
 function hubbleOlsSlope(points){let sdv=0,sdd=0;for(const [di,vi] of points){sdv+=di*vi;sdd+=di*di}return sdd>0?sdv/sdd:0}
-window.OSCModels=Object.freeze({resistance,acRlc:model,acRlcInstantaneous,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders,rcTau,rcVoltage,electricValue,electricField3D,inducedVoltage,inductionValues,magneticValues,polarization,rmsSpeed,potentiometer,adiabaticTemperature,hubbleValues,hubbleOlsSlope});
+window.OSCModels=Object.freeze({resistance,acRlc:model,acRlcInstantaneous,slitIntensity,bridge,collision1D,collision2D,dragAcceleration,dragStep,projectile,mechanicalEnergy,dampedDisplacement,drivenAmplitude,drivenLag,pendulumPeriod,standingSamples,travelingWave,acousticCoefficients,diffractionOrders,gratingEnvelope,rcTau,rcVoltage,electricValue,electricField3D,inducedVoltage,inductionValues,magneticValues,polarization,rmsSpeed,potentiometer,adiabaticTemperature,hubbleValues,hubbleOlsSlope});
 })();
