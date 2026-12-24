@@ -88,7 +88,7 @@ try{
    ['traveling wave','wave-explorer.html','intro']
  ]){
    await search.fill(query);
-   const tile=page.locator(`a.tile[href="${path}"]`);
+   const tile=page.locator(`a.tile[href="${path}"]:not([data-cross-listed])`);
    assert.ok(await tile.isVisible(),query);
    const actualLevel=await tile.getAttribute('data-level');
    assert.equal(actualLevel,suggestedLevel,query);
