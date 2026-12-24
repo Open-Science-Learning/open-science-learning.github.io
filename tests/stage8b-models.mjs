@@ -75,10 +75,10 @@ assert.match(peHtml, /Photons \(E = hf\)/);
 // 6. Uncertainties 10x finer stopwatch steps (no resolution floor applied)
 const uncHtml = fs.readFileSync('uncertainties.html', 'utf8');
 const uncJs = fs.readFileSync('uncertainties.js', 'utf8');
-assert.match(uncHtml, /Analogue stopwatch \(0\.02 s\)/);
+assert.match(uncHtml, /Analogue stopwatch \(0\.001 s\)/);
 assert.match(uncHtml, /Digital stopwatch \(fine, 0\.001 s\)/);
 assert.match(uncHtml, /Digital stopwatch \(coarse, 0\.05 s\)/);
-assert.match(uncJs, /leastCount:\s*0\.02/);
+assert.match(uncJs, /analogue:\s*\{[\s\S]*?leastCount:\s*0\.001/);
 assert.match(uncJs, /leastCount:\s*0\.001/);
 assert.match(uncJs, /leastCount:\s*0\.05/);
 

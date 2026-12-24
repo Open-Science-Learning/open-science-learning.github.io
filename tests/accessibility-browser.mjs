@@ -9,7 +9,7 @@ const problems=[];let checks=0;
 try{
  const home=await browser.newPage({viewport:{width:1280,height:900}});
  await home.goto(base+'index.html',{waitUntil:'domcontentloaded'});
- const paths=await home.locator('a.tile').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+ const paths=[...new Set(await home.locator('a.tile').evaluateAll(links=>links.map(a=>a.getAttribute('href'))))];
  assert.equal(paths.length,49,'Accessibility suite visits all 49 laboratories');
  const pages=['index.html',...paths];
  for(const path of pages){

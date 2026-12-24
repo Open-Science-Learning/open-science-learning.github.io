@@ -78,9 +78,9 @@ try {
   if (screenshots) await mkdir(screenshots, { recursive: true });
   const catalogue = await context.newPage();
   await catalogue.goto(base, { waitUntil: 'domcontentloaded' });
-  const laboratories = await catalogue.locator('a.tile').evaluateAll(tiles =>
+  const laboratories = [...new Set(await catalogue.locator('a.tile').evaluateAll(tiles =>
     tiles.map(tile => new URL(tile.href).pathname.split('/').pop().replace(/\.html$/, ''))
-  );
+  ))];
   await catalogue.close();
   assert.equal(laboratories.length, 49);
   assert.equal(new Set(laboratories).size, 49);

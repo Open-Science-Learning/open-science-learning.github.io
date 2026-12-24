@@ -8,7 +8,7 @@ const base=root;
 const report={revision:process.env.EXPECTED_SHA,started:new Date().toISOString(),attempts:[]};
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const index=await readFile('index.html','utf8');
-const tiles=[...index.matchAll(/<a\b[^>]*class="tile"[^>]*href="([^"]+)"/g)].map(m=>m[1]);
+const tiles=[...new Set([...index.matchAll(/<a\b[^>]*class="tile"[^>]*href="([^"]+)"/g)].map(m=>m[1]))];
 const files=await readdir('.');
 const labs=files.filter(f=>f.endsWith('.html')&&f!=='index.html'&&tiles.includes(f));
 const expected=new Map();

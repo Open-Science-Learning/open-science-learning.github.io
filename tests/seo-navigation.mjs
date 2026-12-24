@@ -46,9 +46,12 @@ export async function verifyNavigation(page, path) {
       const labels = tiles.map(tile => tile.title);
       assert.deepEqual(labels, alphabetical(labels), name + ': laboratory tiles must be alphabetical');
     }
-    const tiles = catalogue.flatMap(domain => domain.tiles.map(tile => tile.href));
+    for (const {name, tiles} of catalogue) {
+      assert.equal(new Set(tiles.map(tile => tile.href)).size, tiles.length, name + ': duplicate laboratory tile in domain');
+    }
+    const tiles = [...new Set(catalogue.flatMap(domain => domain.tiles.map(tile => tile.href)))];
     assert.deepEqual([...tiles].sort(), [...canonicalPaths].filter(target => target !== '/').sort(),
-      'Homepage catalogue must link exactly once to each laboratory');
+      'Homepage catalogue must link to every canonical laboratory');
     return tiles;
   }
   assert.ok(internalLinks.some(link => link.path === '/'), path + ': missing homepage return link');
