@@ -64,8 +64,9 @@ for(let o of all){
     el(s,'line',{x1:x,y1:19,x2:x,y2:96,stroke:'#94b8bd','stroke-width':'1.5','stroke-dasharray':'3,4','data-screen-order':String(o.m),'data-rel-intensity':o.relI.toFixed(6),'data-missing':'true'});
     el(s,'circle',{cx:x,cy:57,r:4,fill:'#152932',stroke:'#f5c451','stroke-width':'1.6'});
   }else{
-    el(s,'line',{x1:x,y1:17,x2:x,y2:98,stroke:c,'stroke-width':'7','stroke-opacity':(0.30*o.relI).toFixed(3)});
-    el(s,'line',{x1:x,y1:17,x2:x,y2:98,stroke:c,'stroke-width':'3.2','stroke-opacity':(0.15+0.85*o.relI).toFixed(3),'data-screen-order':String(o.m),'data-rel-intensity':o.relI.toFixed(6),'data-missing':'false'});
+    el(s,'line',{x1:x,y1:17,x2:x,y2:98,stroke:c,'stroke-width':'7','stroke-opacity':(0.30*o.relI).toFixed(4)});
+    el(s,'line',{x1:x,y1:17,x2:x,y2:98,stroke:c,'stroke-width':'3.2','stroke-opacity':o.relI.toFixed(4),'data-screen-order':String(o.m),'data-rel-intensity':o.relI.toFixed(6),'data-missing':'false'});
+    el(s,'line',{x1:x,y1:100,x2:x,y2:105,stroke:'#173b40','stroke-width':'1.2','data-screen-tick':String(o.m)});
   }
   if(o.m%orderStride===0)text(s,x,narrowOptics.matches?123:115,String(o.m),11);
 }
@@ -113,7 +114,7 @@ if(legDot)legDot.setAttribute('fill',c);
 
 let aSvg=$('setup');aSvg.replaceChildren();let cx=285,cy=175,R=145;box(aSvg,12,10,696,330,'#dceae7');box(aSvg,25,cy-21,78,42,'#245b60');box(aSvg,103,cy-9,8,18,c);text(aSvg,63,cy-31,'Laser');text(aSvg,63,cy+40,l+' nm');line(aSvg,111,cy,cx,cy,c,2);let pitch=6+(l-400)/300*9;for(let x=118;x<cx-9;x+=pitch)line(aSvg,x,cy-12,x,cy+12,c,1);box(aSvg,cx-5,cy-48,10,96,'#456269');let gap=5+d*5;for(let y=cy;y<cy+45;y+=gap){line(aSvg,cx-5,y,cx+5,y,c,2);if(y!==cy)line(aSvg,cx-5,2*cy-y,cx+5,2*cy-y,c,2)}text(aSvg,cx-20,105,'Grating',13,'end');text(aSvg,cx-20,248,'d = '+fmt(d)+' µm',12,'end');text(aSvg,cx-20,266,'a = '+effA.toFixed(2)+' µm',12,'end');
 el(aSvg,'path',{d:'M'+cx+' '+(cy-R)+' A'+R+' '+R+' 0 0 1 '+cx+' '+(cy+R),fill:'none',stroke:'#245b60','stroke-width':7});for(let j=-90;j<=90;j+=30){let t=j*Math.PI/180,x=cx+R*Math.cos(t),y=cy-R*Math.sin(t),xx=cx+(R+9)*Math.cos(t),yy=cy-(R+9)*Math.sin(t);line(aSvg,x,y,xx,yy,'#245b60',1.5);text(aSvg,cx+(R+24)*Math.cos(t),cy-(R+24)*Math.sin(t)+4,j+'°',11)}
-for(let o of all){let x=cx+R*Math.cos(o.theta),y=cy-R*Math.sin(o.theta);if(o.missing){el(aSvg,'line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#64748b','stroke-width':'1.1','stroke-dasharray':'4,4'});el(aSvg,'circle',{cx:x,cy:y,r:4,fill:'#dceae7',stroke:'#9a4b12','stroke-width':'1.4'})}else{el(aSvg,'line',{x1:cx,y1:cy,x2:x,y2:y,stroke:c,'stroke-width':'1.8','stroke-opacity':(0.25+0.75*o.relI).toFixed(3)});el(aSvg,'circle',{cx:x,cy:y,r:4,fill:c,'fill-opacity':(0.25+0.75*o.relI).toFixed(3),stroke:'#245b60','stroke-width':.6})}}text(aSvg,580,100,'Circular screen',15);text(aSvg,580,122,'Fixed radius',12);text(aSvg,580,152,'0°: straight through',12);text(aSvg,580,176,'±θ: symmetric orders',12);text(aSvg,580,206,'Coloured dots:',12);text(aSvg,580,223,'envelope-weighted maxima',12);
+for(let o of all){let x=cx+R*Math.cos(o.theta),y=cy-R*Math.sin(o.theta);if(o.missing){el(aSvg,'line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#64748b','stroke-width':'1.1','stroke-dasharray':'4,4'});el(aSvg,'circle',{cx:x,cy:y,r:4,fill:'#dceae7',stroke:'#9a4b12','stroke-width':'1.4'})}else{el(aSvg,'line',{x1:cx,y1:cy,x2:x,y2:y,stroke:c,'stroke-width':'1.8','stroke-opacity':o.relI.toFixed(4),'data-setup-ray':String(o.m)});el(aSvg,'circle',{cx:x,cy:y,r:4,fill:c,'fill-opacity':o.relI.toFixed(4),stroke:'#245b60','stroke-width':0.9,'data-setup-order':String(o.m),'data-rel-intensity':o.relI.toFixed(6)})}}text(aSvg,580,100,'Circular screen',15);text(aSvg,580,122,'Fixed radius',12);text(aSvg,580,152,'0°: straight through',12);text(aSvg,580,176,'±θ: symmetric orders',12);text(aSvg,580,206,'Coloured dots:',12);text(aSvg,580,223,'envelope-weighted maxima',12);
 const missingCount=all.filter(o=>o.missing).length;
 $('result').textContent='Grating density: '+fmt(1000/d)+' lines/mm · Maximum order: '+Math.max(...all.map(o=>o.m))+' · '+all.length+' principal maxima'+(missingCount?' ('+missingCount+' suppressed by envelope)':'');
 $('orders').replaceChildren();
