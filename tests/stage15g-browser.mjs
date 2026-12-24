@@ -150,6 +150,34 @@ try {
   check(/Maximum order: 3/.test(missState.result), 'dg: result keeps Maximum order contract');
   await snap(page, 'diffraction-grating-1440-missing');
 
+  // F15G-5 regression: near-zero nonzero order (d = 2.95 um, a = 1.00 um, lambda = 400 nm, m = ±3)
+  // sin(theta) = 1200/2950, beta = (60/59)*pi, I_rel ~= 0.0002775 -> MUST NOT be classified as missing
+  await setRange(page, 'd', 2.95);
+  await setRange(page, 'a', 1.0);
+  await setRange(page, 'l', 400);
+  const weakState = await page.evaluate(() => {
+    const g3 = document.querySelector('#graph [data-graph-order="3"]');
+    const gm3 = document.querySelector('#graph [data-graph-order="-3"]');
+    const s3 = document.querySelector('#viz [data-screen-order="3"]');
+    const r3 = document.querySelector('#orders tr[data-order-m="3"]');
+    return {
+      g3Missing: g3 ? g3.dataset.missing === 'true' : null,
+      gm3Missing: gm3 ? gm3.dataset.missing === 'true' : null,
+      s3Missing: s3 ? s3.dataset.missing === 'true' : null,
+      r3Missing: r3 ? r3.dataset.missing === 'true' : null,
+      g3RelI: g3 ? Number(g3.dataset.relIntensity) : null,
+      s3RelI: s3 ? Number(s3.dataset.relIntensity) : null,
+      r3RelI: r3 ? Number(r3.dataset.orderIntensity) : null,
+      r3Cell: r3 ? r3.children[2].textContent : '',
+      result: document.getElementById('result').textContent
+    };
+  });
+  check(weakState.g3Missing === false && weakState.gm3Missing === false && weakState.s3Missing === false && weakState.r3Missing === false, 'dg (F15G-5): d=2.95, a=1.00, lambda=400 m=±3 stays non-missing in graph, screen, and table');
+  check(Math.abs(weakState.g3RelI - 0.0002775) < 1e-5 && Math.abs(weakState.s3RelI - 0.0002775) < 1e-5 && Math.abs(weakState.r3RelI - 0.0002775) < 1e-5, `dg (F15G-5): m=3 relative intensity is ~0.0002775 (got ${weakState.g3RelI})`);
+  check(weakState.r3Cell === '0.0003' && !/missing/i.test(weakState.r3Cell), `dg (F15G-5): table displays nonzero formatted value for weak order (got "${weakState.r3Cell}")`);
+  check(!/suppressed by envelope/i.test(weakState.result), `dg (F15G-5): result does not claim weak order is suppressed (${weakState.result})`);
+  await snap(page, 'diffraction-grating-1440-weak-order');
+
   // Effective slit-width clamping test: d = 0.50 um, a = 0.80 um -> clamped to 0.50 um
   await setRange(page, 'd', 0.5);
   await setRange(page, 'a', 0.8);
@@ -189,6 +217,14 @@ try {
     check(overflow <= 2, `dg: no horizontal overflow at ${w}px (overflow=${overflow})`);
     await snap(page, `diffraction-grating-${tag}`);
   }
+  // Mobile 390px capture of F15G-5 weak nonzero order configuration
+  await setRange(page, 'd', 2.95);
+  await setRange(page, 'a', 1.0);
+  await setRange(page, 'l', 400);
+  await page.waitForTimeout(60);
+  const weakOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(weakOverflow <= 2, `dg (F15G-5): no horizontal overflow at 390px in weak-order state (overflow=${weakOverflow})`);
+  await snap(page, 'diffraction-grating-390-weak-order');
   await ctx.close();
 
   // =========================================================================

@@ -39,7 +39,8 @@
 </nav>
 </main><footer></footer><script src="lab-utils.js"></script><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="lab-models.js"></script><script>const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',fmt=x=>Number(x.toPrecision(4)).toString();function el(s,tag,a,t){let e=document.createElementNS(NS,tag);for(let k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;s.append(e);return e}function line(s,x,y,X,Y,c='#245b60',w=1.5){return el(s,'line',{x1:x,y1:y,x2:X,y2:Y,stroke:c,'stroke-width':w})}function text(s,x,y,t,size=13,anchor='middle'){return el(s,'text',{x,y,fill:'#173b40','font-size':size,'text-anchor':anchor},t)}function box(s,x,y,w,h,c){return el(s,'rect',{x,y,width:w,height:h,fill:c,rx:2})}function color(l){let r=0,g=0,b=0;if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;return 'rgb('+[r,g,b].map(v=>Math.round(255*v**.8)).join(',')+')'}const orders=window.OSCModels.diffractionOrders,env=window.OSCModels.gratingEnvelope;
 const narrowOptics=matchMedia('(max-width: 500px)');
-const MISSING_EPS=0.005;
+const MISSING_EPS=1e-9;
+const fmtRelI=v=>v>=0.005?v.toFixed(2):(v>=0.0001?v.toFixed(4):v.toExponential(2));
 function draw(){
 let d=n('d'),rawA=n('a'),effA=Math.min(rawA,d),clamped=rawA>d+1e-9,l=n('l'),c=color(l),dNm=d*1000,aNm=effA*1000;
 let showEnv=!$('showEnvelope')||$('showEnvelope').checked;
@@ -121,7 +122,7 @@ for(let o of all.filter(o=>o.m>=0)){
   tr.dataset.orderM=String(o.m);
   tr.dataset.orderIntensity=o.relI.toFixed(6);
   tr.dataset.missing=String(o.missing);
-  for(let val of [o.m,o.deg.toFixed(2)+'°',o.missing?'0.00 (missing)':o.relI.toFixed(2)]){
+  for(let val of [o.m,o.deg.toFixed(2)+'°',o.missing?'0.00 (missing)':fmtRelI(o.relI)]){
     let td=document.createElement('td');td.textContent=val;tr.append(td);
   }
   $('orders').append(tr);

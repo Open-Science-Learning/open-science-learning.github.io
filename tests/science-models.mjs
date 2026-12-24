@@ -125,4 +125,19 @@ for (const o of nonIntOrders) {
   if (!(I > 0.15)) throw Error('False suppression for non-integer d/a at m=' + o.m + ': ' + I);
   gratingEnvAssertions++;
 }
+// F15G-5: near-zero nonzero order (d = 2950 nm, a = 1000 nm, lambda = 400 nm, m = +/-3)
+// sin(theta) = 1200 / 2950, beta = (60 / 59) * pi, I_rel ~= 0.0002775126 (weak but strictly nonzero)
+{
+  const weakOrders = qg.diffractionOrders(2950, 400);
+  for (const mTarget of [-3, 3]) {
+    const om = weakOrders.find(o => o.m === mTarget);
+    if (!om) throw Error('Expected order m=' + mTarget + ' for d=2950, lambda=400');
+    const I = qg.gratingEnvelope(1000, om.theta, 400);
+    const beta = Math.PI * 1000 * Math.sin(om.theta) / 400;
+    const expected = (Math.sin(beta) / beta) ** 2;
+    nearEnv(I, expected, 'F15G-5 weak nonzero order m=' + mTarget);
+    if (!(Math.abs(I - 0.0002775) < 1e-6 && I > 1e-9)) throw Error('F15G-5 weak order out of bounds: ' + I);
+    gratingEnvAssertions++;
+  }
+}
 console.log(JSON.stringify({suite:'grating single-slit envelope',gratingEnvAssertions}));
