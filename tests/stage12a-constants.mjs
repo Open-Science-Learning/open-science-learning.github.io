@@ -87,22 +87,22 @@ ok(Math.abs(C.VALUES.HC_EV_NM - 1239.8419843320026) < 1e-12, 'HC_EV_NM numeric a
 // C_LIGHT (m/s)
 const petCmmPerPs = extractNumber('pet-scanning.js', /const C_MM_PER_PS = ([\d.eE+-]+);/, 'pet-scanning C_MM_PER_PS');
 ok(Object.is(petCmmPerPs * 1e9, C.VALUES.C_LIGHT), 'pet-scanning.js C_MM_PER_PS (mm/ps -> m/s) matches C_LIGHT');
-const s8bC = extractNumber('stage8b-models.js', /c = ([\d.eE+-]+) m\/s/, 'stage8b c provenance');
-ok(Object.is(s8bC, C.VALUES.C_LIGHT), 'stage8b-models.js c matches C_LIGHT');
+const s8bC = extractNumber('models/modern-physics.js', /c = ([\d.eE+-]+) m\/s/, 'modern-physics c provenance');
+ok(Object.is(s8bC, C.VALUES.C_LIGHT), 'models/modern-physics.js c matches C_LIGHT');
 
 // H_PLANCK (J*s) and E_CHARGE (C)
-const s8bH = extractNumber('stage8b-models.js', /h = ([\d.eE+-]+) J\*s/, 'stage8b h provenance');
-ok(Object.is(s8bH, C.VALUES.H_PLANCK), 'stage8b-models.js h matches H_PLANCK');
-const s8bE = extractNumber('stage8b-models.js', /e = ([\d.eE+-]+) C/, 'stage8b e provenance');
-ok(Object.is(s8bE, C.VALUES.E_CHARGE), 'stage8b-models.js e matches E_CHARGE');
+const s8bH = extractNumber('models/modern-physics.js', /h = ([\d.eE+-]+) J\*s/, 'modern-physics h provenance');
+ok(Object.is(s8bH, C.VALUES.H_PLANCK), 'models/modern-physics.js h matches H_PLANCK');
+const s8bE = extractNumber('models/modern-physics.js', /e = ([\d.eE+-]+) C/, 'modern-physics e provenance');
+ok(Object.is(s8bE, C.VALUES.E_CHARGE), 'models/modern-physics.js e matches E_CHARGE');
 
 // HC_EV_NM (1 keV*pm = 1 eV*nm)
-const s8bHc = extractNumber('stage8b-models.js', /const HC_KEV_PM = ([\d.eE+-]+);/, 'stage8b HC_KEV_PM');
-ok(Object.is(s8bHc, C.VALUES.HC_EV_NM), 'stage8b-models.js HC_KEV_PM (keV*pm = eV*nm) matches HC_EV_NM');
+const s8bHc = extractNumber('models/modern-physics.js', /const HC_KEV_PM = ([\d.eE+-]+);/, 'modern-physics HC_KEV_PM');
+ok(Object.is(s8bHc, C.VALUES.HC_EV_NM), 'models/modern-physics.js HC_KEV_PM (keV*pm = eV*nm) matches HC_EV_NM');
 
 // SIGMA_SB (W/(m^2*K^4))
-const s7cSigma = extractNumber('stage7c-models.js', /const STEFAN_BOLTZMANN = ([\d.eE+-]+);/, 'stage7c STEFAN_BOLTZMANN');
-ok(Object.is(s7cSigma, C.VALUES.SIGMA_SB), 'stage7c-models.js STEFAN_BOLTZMANN matches SIGMA_SB');
+const s7cSigma = extractNumber('models/thermal.js', /const STEFAN_BOLTZMANN = ([\d.eE+-]+);/, 'thermal STEFAN_BOLTZMANN');
+ok(Object.is(s7cSigma, C.VALUES.SIGMA_SB), 'models/thermal.js STEFAN_BOLTZMANN matches SIGMA_SB');
 const srSigma = extractNumber('stellar-radius.html', /4\*Math\.PI\*([\d.eE+-]+)\*T\*\*4/, 'stellar-radius sigma');
 ok(Object.is(srSigma, C.VALUES.SIGMA_SB), 'stellar-radius.html sigma matches SIGMA_SB');
 
@@ -133,7 +133,8 @@ const gConsumers = [
   ['motion-graphs.html', /,g=([\d.]+),k=/, 'motion-graphs.html g'],
   ['pendulum.html', /id="gravity"[^>]*value="([\d.]+)"/, 'pendulum.html default g'],
   ['projectile-motion.html', /<mn>([\d.]+)<\/mn>/, 'projectile-motion.html g'],
-  ['stage7b-models.js', /const weight = ([\d.]+) \* mass;/, 'stage7b-models.js g'],
+  ['models/mechanics.js', /const weight = ([\d.]+) \* mass;/, 'models/mechanics.js g'],
+  ['models/measurement.js', /function pendulumPeriod\(length, gravity = ([\d.]+)\)/, 'models/measurement.js g'],
   ['uncertainties.js', /const G_REF = ([\d.]+);/, 'uncertainties.js G_REF']
 ];
 for (const [file, regex, label] of gConsumers) {

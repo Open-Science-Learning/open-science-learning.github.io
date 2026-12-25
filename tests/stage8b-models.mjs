@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const sandbox = { window: {} };
-vm.runInNewContext(fs.readFileSync('stage8b-models.js', 'utf8'), sandbox, { filename: 'stage8b-models.js' });
-const m = sandbox.window.OSCStage8BModels;
+vm.runInNewContext(fs.readFileSync('models/modern-physics.js', 'utf8'), sandbox, { filename: 'models/modern-physics.js' });
+vm.runInNewContext(fs.readFileSync('models/astrophysics.js', 'utf8'), sandbox, { filename: 'models/astrophysics.js' });
+const m = { ...sandbox.window.OSCModernPhysics, ...sandbox.window.OSCAstrophysics };
 
 function near(a, b, eps = 1e-6, msg = '') {
   assert.ok(Math.abs(a - b) <= eps, `${msg}: expected ${b}, got ${a}`);
@@ -111,7 +112,7 @@ assert.match(xrHtml, /slabDepth/);
 assert.match(xrHtml, /beamDepth/);
 
 // 8. Zero visible em dashes across all modified Stage 8B files (excluding og/twitter image:alt)
-for (const file of ['stage8b-models.js', 'xray.html', 'photoelectric.html', 'stellar-radius.html', 'uncertainties.html', 'uncertainties.js', 'pet-scanning.js', 'pet-scanning.html', 'line-spectra.html', 'hubble-law.html']) {
+for (const file of ['models/modern-physics.js', 'models/astrophysics.js', 'xray.html', 'photoelectric.html', 'stellar-radius.html', 'uncertainties.html', 'uncertainties.js', 'pet-scanning.js', 'pet-scanning.html', 'line-spectra.html', 'hubble-law.html']) {
   const clean = fs.readFileSync(file, 'utf8').replace(/<meta[^>]*image:alt[^>]*>/g, '');
   assert.equal(clean.includes('\u2014'), false, `Visible em dash found in ${file}`);
 }

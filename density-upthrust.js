@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const { $, model, number, fmt, text, results, updateRange, setMaximum, drag, line, label, marker, arrow } = OSC7UI;
+  const { $, number, fmt, text, results, updateRange, setMaximum, drag, line, label, marker, arrow } = OSC7UI;
+  const model = window.OSCMechanics;
   const surface = 112;
   const pixelsPerMetre = 198;
   const forceArrowLengthAtWeight = 42;

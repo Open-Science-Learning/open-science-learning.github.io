@@ -1,5 +1,5 @@
-/* Stage 7B scientific models. Mechanical and electrical inputs use SI units. */
-(() => {
+/* Domain scientific models: Measurement, uncertainties, propagation, and pendulum analysis. */
+((root) => {
   'use strict';
 
   function quantise(value, increment) {
@@ -79,36 +79,6 @@
       nominal: { slope, intercept: meanY - slope * meanX },
       extremes: min <= max ? [line(min), line(max)] : null
     };
-  }
-
-  function buoyancy(area, height, objectDensity, fluidDensity, mode, requestedDepth) {
-    const volume = area * height;
-    const mass = volume * objectDensity;
-    const weight = 9.81 * mass;
-    const ratio = objectDensity / fluidDensity;
-    const depth = mode === 'free' ? height * Math.min(1, ratio) : Math.max(0, Math.min(height, requestedDepth));
-    const displaced = area * depth;
-    const upthrust = 9.81 * fluidDensity * displaced;
-    const imbalance = weight - upthrust;
-    const hold = mode === 'held' ? imbalance : 0;
-    const support = mode === 'free' && ratio > 1 ? imbalance : 0;
-    const equilibrium = ratio < 1 ? 'Floats' : ratio === 1 ? 'Neutrally buoyant when submerged' : 'Rests on the bottom';
-    return { volume, mass, weight, depth, displaced, upthrust, hold, support, equilibrium, fraction: depth / height };
-  }
-
-  function machine(mode, degrees, field, turns, area, current, omega) {
-    const phase = ((degrees % 360) + 360) % 360;
-    const theta = phase * Math.PI / 180;
-    const half = phase === 0 || phase === 180 ? 0 : phase < 180 ? 1 : -1;
-    const sine = half ? Math.sin(theta) : 0;
-    const direction = omega < 0 ? -1 : 1;
-    const flux = turns * field * area * Math.cos(theta);
-    const emf = turns * field * area * omega * sine;
-    const motor = mode === 'motor';
-    const contact = mode === 'ac' ? 1 : half;
-    const coilCurrent = motor ? -contact * direction * current : 0;
-    const torque = -turns * coilCurrent * field * area * sine;
-    return { flux, emf, terminal: motor ? null : contact * emf, torque, coilCurrent, contact };
   }
 
   function pendulumPeriod(length, gravity = 9.81) {
@@ -271,42 +241,26 @@
     };
   }
 
-  function motorStep(degrees, speed, field, turns, area, current, polarity, dt, inertia = 0.008, damping = 0.025) {
-    const dir = polarity < 0 ? -1 : 1;
-    let deg = ((degrees % 360) + 360) % 360;
-    let v = Number.isFinite(speed) ? speed : 0;
-    const initial = machine('motor', deg, field, turns, area, current, dir);
-    if (Math.abs(initial.torque) < 1e-12 && Math.abs(v) < 1e-9) {
-      return { degrees: deg, speed: 0, torque: 0, stalled: true };
-    }
-    const step = Math.max(0, Math.min(0.05, Number(dt) || 0));
-    const substeps = 4;
-    const h = step / substeps;
-    let lastTorque = initial.torque;
-    for (let i = 0; i < substeps; i++) {
-      const state = machine('motor', deg, field, turns, area, current, dir);
-      lastTorque = state.torque;
-      const alpha = (state.torque - damping * v) / inertia;
-      v += alpha * h;
-      deg = ((deg + v * h * 180 / Math.PI) % 360 + 360) % 360;
-    }
-    if ((current === 0 || field === 0) && Math.abs(v) < 0.02) v = 0;
-    return { degrees: deg, speed: v, torque: lastTorque, stalled: false };
-  }
+  const api = Object.freeze({
+    quantise,
+    measurements,
+    statistics,
+    propagation,
+    gradients,
+    pendulumPeriod,
+    pendulumGravity,
+    pendulumTrialPeriod,
+    pendulumSummary,
+    pendulumUncertainty,
+    pendulumStopwatchReading,
+    pendulumGraphFit
+  });
 
-  function generatorLoad(terminalEmf, resistance) {
-    if (resistance === null || resistance === undefined || !Number.isFinite(resistance) || resistance <= 0) {
-      return { mode: 'open', current: 0, power: 0, resistance: Infinity };
-    }
-    const emf = Number.isFinite(terminalEmf) ? terminalEmf : 0;
-    const current = emf / resistance;
-    return { mode: 'loaded', current, power: emf * current, resistance };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
   }
-
-  window.OSCStage7B = {
-    quantise, measurements, statistics, propagation, gradients, buoyancy, machine,
-    motorStep, generatorLoad,
-    pendulumPeriod, pendulumGravity, pendulumTrialPeriod, pendulumSummary,
-    pendulumUncertainty, pendulumStopwatchReading, pendulumGraphFit
-  };
-})();
+  root.OSCMeasurement = api;
+  if (typeof window !== 'undefined' && window !== root) {
+    window.OSCMeasurement = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);

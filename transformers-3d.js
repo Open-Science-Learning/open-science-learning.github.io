@@ -1,5 +1,5 @@
 /* Event-driven zero-WebGL 3D SVG renderer for transformers.html.
-   Consumes window.OSCStage7CModels.transformer state supplied by transformers.js. */
+   Consumes window.OSCElectromagnetism.transformer state supplied by transformers.js. */
 (() => {
 const NS = 'http://www.w3.org/2000/svg';
 

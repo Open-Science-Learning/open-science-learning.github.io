@@ -59,3 +59,47 @@
 - `E6-PROD`: **Verified against live `https://open-science-learning.github.io/`:**
   - `/lab-constants.js`: HTTP `200`, `3,703` bytes, exact SHA-256 match with `main` `4fa6e8bf` (`4fc70d2dee1cc553e1e14af70cd8799ddcd4892530c05d20c874f6eb24cb8f3c`).
   - `/stage7f1-models.js`: HTTP `404` (confirmed retired).
+
+## 3. Batch 12B-1: Domain Model Migration (`models/` Subdirectory)
+- **Status:** In Review on `stage-12/batch-12b-1` (branched from `main` `5b9033f0af4d404958394bbef998ece86cbbf22e`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Protected boundaries preserved untouched:** `lab-models.js` (and all 25 HTML consumers), `stage7b-ui.js`, `stage7b.css`, `lab-constants.js`, and all simulation physics, UI, CSS, copy, accessibility, and numerical constants.
+- **Helper duplication rationale:** The 5-line `requireFiniteRange` guard originally shared inside `stage7c-models.js` is duplicated verbatim in `models/thermal.js` and `models/electromagnetism.js` to avoid introducing a ninth utility module.
+- **`OSCStage7B` / `OSC7UI.model` coupling audit:** `stage7b-ui.js` remains untouched; its load-time `const model = window.OSCStage7B;` safely evaluates to `undefined` without throwing when `stage7b-models.js` is absent. All three prior consumers (`density-upthrust.js`, `motors-generators.js`, `uncertainties.js`) now bind directly to `window.OSCMechanics`, `window.OSCElectromagnetism`, and `window.OSCMeasurement`. Zero files in the repository access `OSC7UI.model` or `window.OSCStage7B` outside `stage7b-ui.js` line 5.
+
+### 3.1 Domain Module Mapping (8 New Modules, 7 Retired Legacy Files)
+| Domain Module | Browser Global | CommonJS | Migrated Exports | HTML Consumers |
+| --- | --- | --- | --- | --- |
+| `models/mechanics.js` | `OSCMechanics` | `module.exports` | `buoyancy` | `density-upthrust.html` |
+| `models/measurement.js` | `OSCMeasurement` | `module.exports` | `quantise`, `measurements`, `statistics`, `propagation`, `gradients`, `pendulumPeriod`, `pendulumGravity`, `pendulumTrialPeriod`, `pendulumSummary`, `pendulumUncertainty`, `pendulumStopwatchReading`, `pendulumGraphFit` | `uncertainties.html` |
+| `models/thermal.js` | `OSCThermal` | `module.exports` | `STEFAN_BOLTZMANN`, `celsiusToKelvin`, `kelvinToCelsius`, `conduction`, `convection`, `radiation` | `thermal-transfer.html` |
+| `models/electromagnetism.js` | `OSCElectromagnetism` | `module.exports` | `machine`, `motorStep`, `generatorLoad`, `transformer`, `transformerWave` | `motors-generators.html`, `transformers.html` |
+| `models/circuits.js` | `OSCCircuits` | `module.exports` | `potentiometerState`, `metreBridge`, `wheatstoneBridge`, `evalBranch`, `stepFuseDose`, `lampBrightness`, `ledBrightness`, `solveNetwork`, `particleSpeed`, `samplePolyline`, `findCycleWires` | `potentiometer.html`, `circuit-builder.html` |
+| `models/medical-nuclear.js` | `OSCMedicalNuclear` | `module.exports` | `createRng`, `intersectRing`, `binToDetector`, `detectorPoint`, `pointToLineDistance`, `sampleEvent`, `createBackprojectionGrid`, `accumulateLOR`, `gridStats`, `findTopPeaks`, `requireEvenDetectors`, `requireGridSize`, `requireBatchCount` | `pet-scanning.html` |
+| `models/astrophysics.js` | `OSCAstrophysics` | `module.exports` | `TRACKS`, `getTrack`, `getStage`, `sampleTrack`, `planckianRgb`, `limbDarkeningFactor`, `limbDarkeningStops` | `stellar-life-cycle.html`, `stellar-radius.html` |
+| `models/modern-physics.js` | `OSCModernPhysics` | `module.exports` | `HC_KEV_PM`, `XRAY_TARGETS`, `xrayCutoffPm`, `xrayHalfValueLayer`, `xrayCharacteristicLines`, `xraySpectrumIntensity` | `xray.html` |
+
+- **Retired legacy files (7):** `stage7b-models.js`, `stage7c-models.js`, `stage7d-models.js`, `stage7e-models.js`, `stage7f2-models.js`, `stage7g-models.js`, `stage8b-models.js`.
+
+### 3.2 Migrated Test Suite Inventory (12 Existing Suites + 1 New Contract Suite)
+| Test Suite | Before (on `main` `5b9033f0`) | After (on `stage-12/batch-12b-1`) |
+| --- | --- | --- |
+| `tests/stage7b-models.mjs` | `117` numerical + contract checks | `117` numerical + contract checks (unchanged) |
+| `tests/stage7c-models.mjs` | `46` numerical + contract checks | `46` numerical + contract checks (unchanged) |
+| `tests/stage7d-models.mjs` | `23` numerical + contract checks | `23` numerical + contract checks (unchanged) |
+| `tests/stage7e-models.mjs` | `4,949` assertions | `4,949` assertions (unchanged) |
+| `tests/stage7f1-models.mjs` | `51` assertions | `51` assertions (unchanged) |
+| `tests/stage7f2-models.mjs` | `55` assertions | `55` assertions (unchanged) |
+| `tests/stage7g-models.mjs` | `56` assertions | `56` assertions (unchanged) |
+| `tests/stage8a-models.mjs` | Pass (Stage 8A integrity suite) | Pass (unchanged assertion set) |
+| `tests/stage8b-models.mjs` | Pass (Stage 8B integrity suite) | Pass (checks `models/modern-physics.js` + `models/astrophysics.js`) |
+| `tests/stage10c-models.mjs` | `8,003` assertions (`16` labs) | `8,003` assertions (`16` labs, unchanged) |
+| `tests/stage11-models.mjs` | `53,265` assertions | `53,265` assertions (unchanged) |
+| `tests/stage12a-constants.mjs` | `175` assertions | `178` assertions (`+3`: `G_LAB` verified in both `models/mechanics.js` and `models/measurement.js`) |
+| `tests/stage12b1-models.mjs` (new) | N/A | `1,287` assertions (exports, dual loading, script order, `OSC7UI` safety, retirement scan, `lab-models.js` 25-consumer guard) |
+
+### 3.3 Verification Status (`E1-SOURCE` through `E6-PROD`)
+- `E1-SOURCE`: Verified exact structural migration across 8 new `models/*.js` modules, 11 HTML pages, 8 JS controllers, 12 migrated test suites, 1 new contract suite, 7 retired `stage*-models.js` files, workflow, and docs; `lab-models.js`, `stage7b-ui.js`, and `stage7b.css` untouched; zero em dashes in added lines.
+- `E2-AUTO`: Verified locally across all 21 suites (all exit code `0`).
+- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
+- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 8 `models/*.js` files and HTTP `404` for all 7 retired `stage*-models.js` files).

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import models from '../stage7e-models.js';
+import models from '../models/medical-nuclear.js';
 
 const {
   createRng,

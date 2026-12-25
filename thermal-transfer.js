@@ -1,6 +1,6 @@
 window.addEventListener('DOMContentLoaded', () => {
   const { $, text, tabs } = window.OSC7UI;
-  const model = window.OSCStage7CModels;
+  const model = window.OSCThermal;
   const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const T_AMBIENT = 300;
@@ -48,7 +48,7 @@ window.addEventListener('DOMContentLoaded', () => {
     return Number($('heat-temp').value);
   }
 
-  // --- CONDUCTION STATE (genuine Kelvin temperatures driven by Fourier's law in stage7c-models.js) ---
+  // --- CONDUCTION STATE (genuine Kelvin temperatures driven by Fourier's law in models/thermal.js) ---
   const COLS = 11;
   const ROWS = 3;
   const BAR_AREA = 0.01;       // m^2
@@ -135,7 +135,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- CONVECTION STATE (simplified buoyancy particle model driven by stage7c-models.js convection) ---
+  // --- CONVECTION STATE (simplified buoyancy particle model driven by models/thermal.js convection) ---
   const PARTICLE_RADIUS = 6.5;
   let fluidParticles = [];
   let lastConvectionState = { circulation: 'none', heatRateAtTime: 0, fluidTempAtTime: T_AMBIENT };
@@ -231,7 +231,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- RADIATION STATE (Stefan-Boltzmann T^4 model in stage7c-models.js) ---
+  // --- RADIATION STATE (Stefan-Boltzmann T^4 model in models/thermal.js) ---
   const RAD_AREA = 0.05;        // m^2
   const ABS_HEAT_CAP = 120;     // J/K effective absorber plate heat capacity
   const VIEW_FACTOR = 0.55;     // geometric view factor across vacuum gap

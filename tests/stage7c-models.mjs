@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
 const window = {};
-runInNewContext(await readFile(new URL('../stage7c-models.js', import.meta.url), 'utf8'), { window });
-const m = window.OSCStage7CModels;
+runInNewContext(await readFile(new URL('../models/thermal.js', import.meta.url), 'utf8'), { window });
+runInNewContext(await readFile(new URL('../models/electromagnetism.js', import.meta.url), 'utf8'), { window });
+const m = { ...window.OSCThermal, ...window.OSCElectromagnetism };
 
 let checks = 0;
 function near(actual, expected, label) {
