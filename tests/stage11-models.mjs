@@ -108,6 +108,7 @@ for (const third of [false, true]) {
 const html = readFileSync('polarization.html', 'utf8');
 const js3d = readFileSync('lab-3d.js', 'utf8');
 const jsPol3d = readFileSync('polarization-3d.js', 'utf8');
+const jsPolCtrl = readFileSync('polarization.js', 'utf8');
 
 assert.ok(
   html.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
@@ -121,7 +122,8 @@ const strippedHtml = html
 assert.ok(!strippedHtml.includes('\u2014'), 'polarization.html must have zero visible em dashes');
 assert.ok(!js3d.includes('\u2014'), 'lab-3d.js must have zero em dashes');
 assert.ok(!jsPol3d.includes('\u2014'), 'polarization-3d.js must have zero em dashes');
-checks += 3;
+assert.ok(!jsPolCtrl.includes('\u2014'), 'polarization.js must have zero em dashes');
+checks += 4;
 
 for (const id of ['view3d', 'view2d', 'camIso', 'camEnd', 'camTop', 'camReset', 'camHint', 'viz', 'malusGraph', 'showMalus']) {
   assert.ok(html.includes(`id="${id}"`), `polarization.html must contain id="${id}"`);
@@ -550,6 +552,7 @@ for (let deg = 0; deg < 360; deg += 10) {
 
 /* 14. Static hygiene for Stage 11.4 induction.html & induction-3d.js */
 const indHtml = readFileSync('induction.html', 'utf8');
+const indCtrlJs = readFileSync('induction.js', 'utf8');
 const indJs = readFileSync('induction-3d.js', 'utf8');
 assert.ok(
   indHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
@@ -560,10 +563,11 @@ const strippedIndHtml = indHtml
   .replace(/<meta name="twitter:image:alt"[^>]*>/g, '');
 assert.ok(!strippedIndHtml.includes('—'), 'induction.html must have zero visible em dashes');
 assert.ok(!indJs.includes('—'), 'induction-3d.js must have zero em dashes');
+assert.ok(!indCtrlJs.includes('\u2014'), 'induction.js must have zero em dashes');
 assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(indJs), 'Stage 11.4 must not require WebGL');
 assert.ok(!/requestAnimationFrame/.test(indJs), 'induction-3d.js must not add a second animation loop');
 assert.ok(!/Math\.exp/.test(indJs), 'induction-3d.js must consume OSCModels.inductionValues() rather than duplicating Gaussian flux math');
-checks += 6;
+checks += 7;
 
 for (const id of ['view3d', 'view2d', 'camIso', 'camSide', 'camEnd', 'camReset', 'showLenz', 'viz3d', 'apparatus', 'magnet', 'graph', 'turns', 'strength', 'speed', 'pos', 'emfScale', 'slower', 'faster', 'run', 'freeze', 'restart', 'reset', 'clearGraph', 'result']) {
   assert.ok(indHtml.includes(`id="${id}"`), `induction.html must contain id="${id}"`);

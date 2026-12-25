@@ -68,7 +68,8 @@ const checks = [
   ['acoustic-impedance.html', ['id="sendPulse"', 'id="gelLayer"', 'data-pulse-packet', 'Math.sqrt(z1*z2)', '1-c1.R*c2.R', 'primary pass only', 'data-graph-marker', "'base-'+key", "'gel-'+key"]],
   ['double-slit.html', ['id="showEnvelope"', 'data-diffraction-envelope']],
   ['refraction.html', ['devicePixelRatio', 'id="fresnelScale"', 'Fresnel: R =']],
-  ['lenses.html', ['devicePixelRatio', 'id="showThirdRay"', '#6957a5']]
+  ['lenses.html', ['devicePixelRatio', 'id="showThirdRay"', 'src="lenses.js"']],
+  ['lenses.js', ['#6957a5']]
 ];
 
 // Batch 15H (F15H-1): confirm perceptualGamma control was removed from double-slit.html
@@ -84,6 +85,13 @@ for (const [file, tokens] of checks) {
     assert.ok(src.includes(tok), `${file}: missing expected Stage 10B token "${tok}"`);
     assertions++;
   }
+}
+{
+  const lensesJs = fs.readFileSync('lenses.js', 'utf8');
+  assert.ok(!lensesJs.includes('\u2014'), 'lenses.js: zero em dashes');
+  assertions++;
+  new vm.Script(lensesJs, { filename: 'lenses.js' });
+  assertions++;
 }
 
 // Mathematical sanity checks for Stage 10B physics cues

@@ -28,14 +28,17 @@ assert.match(energy, /0 to 500 J/, 'energy scale options must show physical unit
 assert.doesNotMatch(energy, /230\*vals\[j\]\/E/, 'energy bars must not autoscale by total energy E');
 assert.match(energy, /Exceeds '\+eMax\+' J bar scale/, 'energy must display out-of-range indicator');
 
-// 4. induction.html: manual #emfScale replacing dynamic nice(Math.max(...)) Y-autoscaling
+// 4. induction.html + induction.js: manual #emfScale replacing dynamic nice(Math.max(...)) Y-autoscaling
 const ind = read('induction.html');
+const indCtrlJs = read('induction.js');
 assert.match(ind, /<select id="emfScale">/, 'induction must have #emfScale select');
 assert.match(ind, /±0\.5 V/, 'induction EMF scale must show physical units');
-assert.match(ind, /Y=n\('emfScale'\)/, 'induction must set Y strictly from #emfScale');
-assert.doesNotMatch(ind, /Y=nice\(/, 'induction must not dynamically autoscale Y axis');
+assert.match(ind, /<script src="induction\.js"><\/script>/, 'induction.html must load induction.js');
+assert.match(indCtrlJs, /Y=n\('emfScale'\)/, 'induction.js must set Y strictly from #emfScale');
+assert.doesNotMatch(indCtrlJs, /Y=nice\(/, 'induction.js must not dynamically autoscale Y axis');
 assert.match(ind, /id="emfClip"/, 'induction must clip trace within plot bounds');
-assert.match(ind, /data-out-of-range/, 'induction must render visual out-of-range badge');
+assert.match(indCtrlJs, /data-out-of-range/, 'induction.js must render visual out-of-range badge');
+assert.doesNotMatch(indCtrlJs, /\u2014/, 'induction.js must contain zero visible em dashes');
 
 // 5. internal-resistance.html: tuned 10 A default + visual out-of-range indicator
 const ir = read('internal-resistance.html');

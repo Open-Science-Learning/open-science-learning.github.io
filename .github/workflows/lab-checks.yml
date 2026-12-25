@@ -210,6 +210,8 @@ jobs:
         run: node tests/stage12b2-ui.mjs
       - name: Stage 12C-1 inline script extraction contract checks
         run: node tests/stage12c1-scripts.mjs
+      - name: Stage 12C-2 inline script extraction contract checks
+        run: node tests/stage12c2-scripts.mjs
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
