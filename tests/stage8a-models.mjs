@@ -8,9 +8,9 @@ function loadBrowserScript(filePath, sandbox) {
 }
 
 const sandbox = { window: {} };
-loadBrowserScript('stage7c-models.js', sandbox);
+loadBrowserScript('models/thermal.js', sandbox);
 loadBrowserScript('lab-models.js', sandbox);
-const m7c = sandbox.window.OSCStage7CModels;
+const m7c = sandbox.window.OSCThermal;
 const mBase = sandbox.window.OSCModels;
 
 function near(a, b, eps = 1e-9, msg = '') {
@@ -45,12 +45,12 @@ assert.equal(convTop.circulation, 'stratified');
 assert.equal(convEq.circulation, 'none');
 near(convEq.heatRateAtTime, 0, 1e-12, 'convection equilibrium');
 
-// (d) thermal-transfer.html loads stage7c-models.js, has zero <math>, and thermal-transfer.js uses constant radius & genuine Kelvin state
+// (d) thermal-transfer.html loads models/thermal.js, has zero <math>, and thermal-transfer.js uses constant radius & genuine Kelvin state
 const ttHtml = fs.readFileSync('thermal-transfer.html', 'utf8');
 const ttJs = fs.readFileSync('thermal-transfer.js', 'utf8');
-assert.match(ttHtml, /stage7c-models\.js\?v=2/);
+assert.match(ttHtml, /models\/thermal\.js/);
 assert.doesNotMatch(ttHtml, /<math\b/);
-assert.match(ttJs, /window\.OSCStage7CModels/);
+assert.match(ttJs, /window\.OSCThermal/);
 assert.match(ttJs, /const PARTICLE_RADIUS = 6\.5;/);
 assert.doesNotMatch(ttJs, /6\.2 \+ p\.temp \* 2\.2/);
 assert.match(ttJs, /radWaves = \[\];/);

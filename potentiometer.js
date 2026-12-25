@@ -7,7 +7,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const s = $('viz');
   const { el, line, text, dot } = window.OSCSvg.create(NS, () => s);
   const result = window.OSCUtils.setResult;
-  const m7d = window.OSCStage7DModels;
+  const m7d = window.OSCCircuits;
 
   let activeTab = 'potentiometer';
   let mbRevealed = false;

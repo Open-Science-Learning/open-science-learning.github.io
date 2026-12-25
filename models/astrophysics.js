@@ -1,19 +1,7 @@
-/* Stage 7G: Animated Stellar Life Cycle model (birth to death across 5 masses).
- * Covers core secondary astrophysics concepts: interstellar cloud, protostar,
- * stable star force balance, hydrogen depletion, red giant / red supergiant,
- * planetary nebula + white dwarf, supernova + neutron star / black hole, and
- * recycling of supernova nebulae into new stars with orbiting planets.
- */
-(function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) {
-    module.exports = api;
-  }
-  if (root) {
-    root.OSCStage7G = api;
-  }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+/* Domain scientific models: Astrophysics (stellar life cycle tracks, Planckian RGB, limb darkening). */
+((root) => {
   'use strict';
+
 
   const TRACKS = Object.freeze([
     {
@@ -434,10 +422,60 @@
     };
   }
 
-  return {
-    TRACKS: TRACKS,
-    getTrack: getTrack,
-    getStage: getStage,
-    sampleTrack: sampleTrack
-  };
-});
+  // Physically calibrated Planckian blackbody RGB approximation (CIE 1931 2-deg locus, D65 white ~6500 K)
+  // Guaranteed never to turn green at solar/intermediate temperatures.
+  function planckianRgb(tempK) {
+    const T = Math.max(1000, Math.min(40000, tempK)) / 100;
+    let r, g, b;
+    if (T <= 66) {
+      r = 255;
+      g = 99.4708025861 * Math.log(T) - 161.1195681661;
+      b = T <= 19 ? 0 : 138.5177312231 * Math.log(T - 10) - 305.0447927307;
+    } else {
+      r = 329.698727446 * Math.pow(T - 60, -0.1332047592);
+      g = 288.1221695283 * Math.pow(T - 60, -0.0755148492);
+      b = 255;
+    }
+    const clamp255 = v => Math.max(0, Math.min(255, Math.round(v)));
+    return { r: clamp255(r), g: clamp255(g), b: clamp255(b) };
+  }
+
+  // Linear limb-darkening law: I(mu)/I(1) = 1 - u * (1 - mu), where mu = sqrt(1 - rNorm^2)
+  function limbDarkeningFactor(rNorm, u = 0.6) {
+    const rn = Math.max(0, Math.min(1, rNorm));
+    const mu = Math.sqrt(Math.max(0, 1 - rn * rn));
+    return 1 - u * (1 - mu);
+  }
+
+  function limbDarkeningStops(tempK, u = 0.6) {
+    const base = planckianRgb(tempK);
+    const radii = [0, 0.4, 0.7, 0.9, 1.0];
+    return radii.map(rNorm => {
+      const f = limbDarkeningFactor(rNorm, u);
+      // Slight gamma perception lift so limb stays clearly visible against background
+      const scale = Math.pow(f, 0.75);
+      const r = Math.max(0, Math.min(255, Math.round(base.r * scale)));
+      const g = Math.max(0, Math.min(255, Math.round(base.g * scale)));
+      const b = Math.max(0, Math.min(255, Math.round(base.b * scale)));
+      return { offset: `${Math.round(rNorm * 100)}%`, color: `rgb(${r},${g},${b})`, factor: f };
+    });
+  }
+
+  const api = Object.freeze({
+    TRACKS,
+    getTrack,
+    getStage,
+    sampleTrack,
+    planckianRgb,
+    limbDarkeningFactor,
+    limbDarkeningStops
+  });
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.OSCAstrophysics = api;
+  if (typeof window !== 'undefined' && window !== root) {
+    window.OSCAstrophysics = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);

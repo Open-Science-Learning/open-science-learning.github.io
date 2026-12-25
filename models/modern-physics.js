@@ -1,4 +1,7 @@
-(() => {
+/* Domain scientific models: Modern physics (X-ray tube spectrum and attenuation). */
+((root) => {
+  'use strict';
+
   // CODATA 2022 exact SI constants:
   // h = 6.62607015e-34 J*s, c = 299792458 m/s, e = 1.602176634e-19 C
   // hc / e = 1.2398419843320026e-6 V*m = 1239.8419843320026 keV*pm
@@ -79,54 +82,20 @@
     return brem + charPeak;
   }
 
-  // Physically calibrated Planckian blackbody RGB approximation (CIE 1931 2-deg locus, D65 white ~6500 K)
-  // Guaranteed never to turn green at solar/intermediate temperatures.
-  function planckianRgb(tempK) {
-    const T = Math.max(1000, Math.min(40000, tempK)) / 100;
-    let r, g, b;
-    if (T <= 66) {
-      r = 255;
-      g = 99.4708025861 * Math.log(T) - 161.1195681661;
-      b = T <= 19 ? 0 : 138.5177312231 * Math.log(T - 10) - 305.0447927307;
-    } else {
-      r = 329.698727446 * Math.pow(T - 60, -0.1332047592);
-      g = 288.1221695283 * Math.pow(T - 60, -0.0755148492);
-      b = 255;
-    }
-    const clamp255 = v => Math.max(0, Math.min(255, Math.round(v)));
-    return { r: clamp255(r), g: clamp255(g), b: clamp255(b) };
-  }
-
-  // Linear limb-darkening law: I(mu)/I(1) = 1 - u * (1 - mu), where mu = sqrt(1 - rNorm^2)
-  function limbDarkeningFactor(rNorm, u = 0.6) {
-    const rn = Math.max(0, Math.min(1, rNorm));
-    const mu = Math.sqrt(Math.max(0, 1 - rn * rn));
-    return 1 - u * (1 - mu);
-  }
-
-  function limbDarkeningStops(tempK, u = 0.6) {
-    const base = planckianRgb(tempK);
-    const radii = [0, 0.4, 0.7, 0.9, 1.0];
-    return radii.map(rNorm => {
-      const f = limbDarkeningFactor(rNorm, u);
-      // Slight gamma perception lift so limb stays clearly visible against background
-      const scale = Math.pow(f, 0.75);
-      const r = Math.max(0, Math.min(255, Math.round(base.r * scale)));
-      const g = Math.max(0, Math.min(255, Math.round(base.g * scale)));
-      const b = Math.max(0, Math.min(255, Math.round(base.b * scale)));
-      return { offset: `${Math.round(rNorm * 100)}%`, color: `rgb(${r},${g},${b})`, factor: f };
-    });
-  }
-
-  window.OSCStage8BModels = {
+  const api = Object.freeze({
     HC_KEV_PM,
     XRAY_TARGETS,
     xrayCutoffPm,
     xrayHalfValueLayer,
     xrayCharacteristicLines,
-    xraySpectrumIntensity,
-    planckianRgb,
-    limbDarkeningFactor,
-    limbDarkeningStops
-  };
-})();
+    xraySpectrumIntensity
+  });
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.OSCModernPhysics = api;
+  if (typeof window !== 'undefined' && window !== root) {
+    window.OSCModernPhysics = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);

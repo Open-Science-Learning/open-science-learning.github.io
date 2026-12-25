@@ -3,7 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const M = require(path.resolve('stage7g-models.js'));
+const M = require(path.resolve('models/astrophysics.js'));
 
 let checks = 0;
 function check(cond, msg) {

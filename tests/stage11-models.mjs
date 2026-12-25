@@ -813,15 +813,15 @@ for (const id of ['view3d', 'view2d', 'camIso', 'camTop', 'camSide', 'camReset',
 }
 
 /* === Stage 11.6: transformers.html (3D laminated-core transformer) === */
-loadScript('stage7c-models.js', ctx);
+loadScript('models/electromagnetism.js', ctx);
 loadScript('transformers-3d.js', ctx);
-const S7C = ctx.OSCStage7CModels;
+const S7C = ctx.OSCElectromagnetism;
 const TR3D = ctx.OSCTransformers3D;
-assert.ok(S7C && typeof S7C.transformer === 'function', 'OSCStage7CModels.transformer must be loaded');
+assert.ok(S7C && typeof S7C.transformer === 'function', 'OSCElectromagnetism.transformer must be loaded');
 assert.ok(TR3D && typeof TR3D.buildCamera === 'function' && typeof TR3D.visualTurns === 'function', 'OSCTransformers3D must be loaded');
 checks += 2;
 
-/* 20. Actual stage7c-models.js transformer() verification: AC step-up, step-down, isolation, Vp=0, DC nonzero & DC zero */
+/* 20. Actual models/electromagnetism.js transformer() verification: AC step-up, step-down, isolation, Vp=0, DC nonzero & DC zero */
 const trStepUp = S7C.transformer('ac', 100, 200, 6, 50, null);
 assert.equal(trStepUp.mode, 'ac');
 assert.equal(trStepUp.type, 'step-up');
@@ -955,15 +955,15 @@ for (const id of ['transformer-scene', 'transformer-status', 'tr3dMobileHud', 'v
 
 
 /* === Stage 11.7: motors-generators.html (360° 3D + 2D end-on cross-section) === */
-loadScript('stage7b-models.js', ctx);
+loadScript('models/electromagnetism.js', ctx);
 loadScript('motors-generators-3d.js', ctx);
-const S7B = ctx.OSCStage7B;
+const S7B = ctx.OSCElectromagnetism;
 const MG3D = ctx.OSCMotorsGenerators3D;
-assert.ok(S7B && typeof S7B.machine === 'function' && typeof S7B.motorStep === 'function', 'OSCStage7B must be loaded');
+assert.ok(S7B && typeof S7B.machine === 'function' && typeof S7B.motorStep === 'function', 'OSCElectromagnetism must be loaded');
 assert.ok(MG3D && typeof MG3D.buildCamera === 'function' && typeof MG3D.wrapYaw === 'function', 'OSCMotorsGenerators3D must be loaded');
 checks += 2;
 
-/* 24. Actual stage7b-models.js machine() & motorStep() verification across all 3 modes */
+/* 24. Actual models/electromagnetism.js machine() & motorStep() verification across all 3 modes */
 const mgMotor90Fwd = S7B.machine('motor', 90, 0.5, 20, 0.01, 2, 1);
 near(mgMotor90Fwd.torque, 0.2, 1e-12, 'DC motor 90° forward torque = 0.2 N·m');
 near(mgMotor90Fwd.coilCurrent, -2, 1e-12, 'DC motor 90° forward coilCurrent = -2 A');

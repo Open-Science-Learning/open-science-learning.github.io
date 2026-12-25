@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const { $, model, number, fmt, text, results, line, label, marker } = OSC7UI;
+  const { $, number, fmt, text, results, line, label, marker } = OSC7UI;
+  const model = window.OSCMeasurement;
 
   const G_REF = 9.81;
   const DEFAULT_LENGTH = 1.00;

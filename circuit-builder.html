@@ -137,8 +137,8 @@
   <li><a href="ohms-law.html">Ohm’s Law</a></li>
 </ul>
 </nav>
-</main><footer></footer><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="stage7f2-models.js?v=1"></script><script>
-const $=id=>document.getElementById(id),svg=$('board'),NS='http://www.w3.org/2000/svg',F2=window.Stage7F2Models;
+</main><footer></footer><script src="site-footer.js" defer></script><script src="site-analytics.js" defer></script><script src="models/circuits.js"></script><script>
+const $=id=>document.getElementById(id),svg=$('board'),NS='http://www.w3.org/2000/svg',F2=window.OSCCircuits;
 let parts=[],wires=[],mode='edit',pending=null,gesture=null,selectedWire=null,selectedPart=null,undoStack=[],sliderDirty=false;
 const bends=new WeakMap();
 const types=['Battery','Resistor','Switch','Lamp','LED','Buzzer','Fuse','Ammeter','Voltmeter'];

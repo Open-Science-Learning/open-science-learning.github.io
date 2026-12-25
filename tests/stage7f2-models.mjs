@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const M = require('../stage7f2-models.js');
+const M = require('../models/circuits.js');
 
 let checks = 0;
 function approx(actual, expected, tol = 1e-6, label = '') {

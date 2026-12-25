@@ -1,5 +1,5 @@
 (function () {
-  const M = window.Stage7EModels;
+  const M = window.OSCMedicalNuclear;
   const $ = window.OSCUtils.$;
   const n = window.OSCUtils.number;
   const clamp = window.OSCUtils.clamp;

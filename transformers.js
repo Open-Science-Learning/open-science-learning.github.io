@@ -1,6 +1,6 @@
 window.addEventListener('DOMContentLoaded', () => {
   const { $, fmt, text, label } = window.OSC7UI;
-  const model = window.OSCStage7CModels;
+  const model = window.OSCElectromagnetism;
   const renderer3d = window.OSCTransformers3D || null;
   const D = window.OSC3D || null;
 

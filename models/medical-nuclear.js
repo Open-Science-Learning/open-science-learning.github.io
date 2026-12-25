@@ -1,4 +1,7 @@
-(function (root) {
+/* Domain scientific models: Medical & nuclear physics (PET scanning reconstruction). */
+((root) => {
+  'use strict';
+
   function requireFinite(name, val) {
     if (typeof val !== 'number' || !Number.isFinite(val)) {
       throw new RangeError(name + ' must be a finite number');
@@ -266,7 +269,7 @@
     return chosen;
   }
 
-  const api = {
+  const api = Object.freeze({
     createRng,
     intersectRing,
     binToDetector,
@@ -279,11 +282,14 @@
     findTopPeaks,
     requireEvenDetectors,
     requireGridSize,
-    requireBatchCount,
-  };
+    requireBatchCount
+  });
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-  root.Stage7EModels = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+  root.OSCMedicalNuclear = api;
+  if (typeof window !== 'undefined' && window !== root) {
+    window.OSCMedicalNuclear = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);

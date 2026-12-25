@@ -8,9 +8,9 @@ function loadScript(file, sandbox) {
 
 const sandbox = { window: {}, globalThis: {} };
 loadScript('lab-models.js', sandbox);
-loadScript('stage7d-models.js', sandbox);
+loadScript('models/circuits.js', sandbox);
 const M = sandbox.window.OSCModels;
-const M7D = sandbox.window.OSCStage7DModels || sandbox.globalThis.OSCStage7DModels;
+const M7D = sandbox.window.OSCCircuits || sandbox.globalThis.OSCCircuits;
 
 let assertions = 0;
 function check(cond, msg) {

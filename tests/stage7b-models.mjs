@@ -3,8 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
 const window = {};
-runInNewContext(await readFile(new URL('../stage7b-models.js', import.meta.url), 'utf8'), { window });
-const { quantise, measurements, statistics, propagation, gradients, buoyancy, machine } = window.OSCStage7B;
+for (const rel of ['../models/mechanics.js', '../models/measurement.js', '../models/electromagnetism.js']) {
+  runInNewContext(await readFile(new URL(rel, import.meta.url), 'utf8'), { window });
+}
+const { quantise, measurements, statistics, propagation, gradients } = window.OSCMeasurement;
+const { buoyancy } = window.OSCMechanics;
+const { machine } = window.OSCElectromagnetism;
 let assertions = 0;
 function near(actual, expected) {
   assert.ok(Math.abs(actual - expected) <= Math.max(1e-9, Math.abs(expected) * 1e-6), `${actual} differs from ${expected}`);
@@ -107,7 +111,7 @@ const {
   pendulumUncertainty,
   pendulumStopwatchReading,
   pendulumGraphFit
-} = window.OSCStage7B;
+} = window.OSCMeasurement;
 
 near(pendulumPeriod(1), 2 * Math.PI / Math.sqrt(9.81));
 near(pendulumPeriod(0.25, 9.81), Math.PI / Math.sqrt(9.81));
@@ -182,7 +186,7 @@ assert.throws(() => pendulumTrialPeriod(Infinity, 1), rangeError);
 assert.throws(() => pendulumStopwatchReading(-0.1, 0.1, 0), rangeError);
 
 
-const { motorStep, generatorLoad } = window.OSCStage7B;
+const { motorStep, generatorLoad } = window.OSCElectromagnetism;
 for (const deadAngle of [0, 180]) {
   const stalled = motorStep(deadAngle, 0, 0.5, 20, 0.01, 2, 1, 0.02);
   assert.equal(stalled.stalled, true);

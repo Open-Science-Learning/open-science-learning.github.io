@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import models from '../stage7f2-models.js';
+import models from '../models/circuits.js';
 
-// Stage 12A migration: stage7f1-models.js retired after parity verification against stage7f2-models.js.
+// Stage 12B-1 migration: circuit-builder models moved into models/circuits.js.
 const key = (x, y) => `${x},${y}`;
 const { solveNetwork, particleSpeed, samplePolyline } = models;
 

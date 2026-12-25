@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const { $, model, number, fmt, text, tabs, line, label, marker } = OSC7UI;
+  const { $, number, fmt, text, tabs, line, label, marker } = OSC7UI;
+  const model = window.OSCElectromagnetism;
   const renderer = window.OSCMotorsGenerators3D;
   const COL_POS = '#c62828';
   const COL_FIELD = '#147d78';
