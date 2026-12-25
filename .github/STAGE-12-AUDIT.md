@@ -182,6 +182,6 @@
 ### 5.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
 - `E1-SOURCE`: Verified exact boundary (4 new `.js` files, 4 modified `.html` files, 4 updated test suites, 1 new contract suite, workflow, docs; 0 Batch 12C-2 labs modified; 0 em dashes in added lines).
 - `E2-AUTO`: All 23 local Node suites and `python3 tests/seo-checks.py` passed (`rc=0`), including `tests/stage12c1-scripts.mjs` (`195` assertions) with zero lost assertions across every existing suite.
-- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E3-BROWSER`: Pre-merge PR [#106](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/106) HEAD `3b912d22b13bf4744ddb20bf58182c47b7e64cdd`: [Run #51736160150](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51736160150) passed **3/3 on attempt 1** (`browser (chromium)` `159936175366`, `browser (firefox)` `159936175734`, `browser (webkit)` `159936175783`; `0` failed, `0` cancelled, `0` skipped).
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
 - `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 4 modified HTML files and 4 new JS files).
