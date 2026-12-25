@@ -107,8 +107,8 @@ const srSigma = extractNumber('stellar-radius.html', /4\*Math\.PI\*([\d.eE+-]+)\
 ok(Object.is(srSigma, C.VALUES.SIGMA_SB), 'stellar-radius.html sigma matches SIGMA_SB');
 
 // K_COULOMB_2018 (N*m^2/C^2)
-const efHtmlK = extractNumber('electric-field.html', /K=([\d.eE+-]+);/, 'electric-field.html K');
-ok(Object.is(efHtmlK, C.VALUES.K_COULOMB_2018), 'electric-field.html K matches K_COULOMB_2018');
+const efJsK = extractNumber('electric-field.js', /K=([\d.eE+-]+);/, 'electric-field.js K');
+ok(Object.is(efJsK, C.VALUES.K_COULOMB_2018), 'electric-field.js K matches K_COULOMB_2018');
 const ef3dK = extractNumber('electric-field-3d.js', /const K_DEFAULT=([\d.eE+-]+);/, 'electric-field-3d.js K_DEFAULT');
 ok(Object.is(ef3dK, C.VALUES.K_COULOMB_2018), 'electric-field-3d.js K_DEFAULT matches K_COULOMB_2018');
 const lmK = extractNumber('lab-models.js', /electricField3D\(pos,charges,K=([\d.eE+-]+)\)/, 'lab-models.js K');

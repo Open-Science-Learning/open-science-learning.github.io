@@ -111,8 +111,8 @@ const HTML_CONSUMERS = [
   ['transformers.html', 'models/electromagnetism.js', 'transformers.js'],
   ['potentiometer.html', 'models/circuits.js', 'potentiometer.js'],
   ['pet-scanning.html', 'models/medical-nuclear.js', 'pet-scanning.js'],
-  ['circuit-builder.html', 'models/circuits.js', 'window.OSCCircuits'],
-  ['stellar-life-cycle.html', 'models/astrophysics.js', 'window.OSCAstrophysics'],
+  ['circuit-builder.html', 'models/circuits.js', 'circuit-builder.js'],
+  ['stellar-life-cycle.html', 'models/astrophysics.js', 'stellar-life-cycle.js'],
   ['stellar-radius.html', 'models/astrophysics.js', 'window.OSCAstrophysics'],
   ['xray.html', 'models/modern-physics.js', 'window.OSCModernPhysics'],
 ];
@@ -124,6 +124,14 @@ for (const [htmlFile, modelScript, controllerToken] of HTML_CONSUMERS) {
   ok(modelIdx >= 0, `${htmlFile} must load ${modelScript}`);
   ok(ctrlIdx >= 0, `${htmlFile} must reference ${controllerToken}`);
   ok(modelIdx < ctrlIdx, `${htmlFile} must load ${modelScript} before ${controllerToken}`);
+}
+
+for (const [jsFile, globalToken] of [
+  ['circuit-builder.js', 'window.OSCCircuits'],
+  ['stellar-life-cycle.js', 'window.OSCAstrophysics'],
+]) {
+  const src = fs.readFileSync(path.join(ROOT, jsFile), 'utf8');
+  ok(src.includes(globalToken), `${jsFile} must reference ${globalToken}`);
 }
 
 // 3. lab-ui.js exposes OSCUI/OSC7UI without legacy model property, and no consumer reads OSC7UI.model
