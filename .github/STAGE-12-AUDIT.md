@@ -157,3 +157,31 @@
     - `/lab-ui.js` (`3,816` B, SHA-256 `80d615ba9544b0b31aad75d2fd934ab65367789f38bb4f7ccc0f101c7439f94c`)
     - `/lab-components.css` (`7,494` B, SHA-256 `2bbdc21733565a7ccbe4bba5e7d9b763b407ab4c688f54c09994367a29754c81`)
   - Both retired legacy assets returned HTTP `404`: `/stage7b-ui.js`, `/stage7b.css`.
+
+## 5. Batch 12C-1: Large Inline Script Extraction (Group 1 of 2, `> 10 KB` Tier)
+- **Status:** In Review on `stage-12/batch-12c-1` (branched from `main` `f2fe93d9e94690cc6fd6f0e00d869d181b0ddc98`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Authorised scope and design:**
+  - Extracted the four largest inline `<script>` bodies verbatim into standalone scripts with zero logic, physics, UI, CSS, copy, accessibility, or scoping changes:
+    - `circuit-builder.html` -> `circuit-builder.js` (`38,289` B, `617` lines)
+    - `stellar-life-cycle.html` -> `stellar-life-cycle.js` (`20,485` B, `479` lines)
+    - `electric-field.html` -> `electric-field.js` (`17,592` B, `302` lines; companion `electric-field-3d.js` untouched)
+    - `ac-rlc.html` -> `ac-rlc.js` (`13,752` B, `135` lines)
+  - Replaced each inline `<script>...</script>` block in place with synchronous `<script src="<lab>.js"></script>` (no `defer`), preserving exact dependency script ordering and DOM readiness before `<script src="lab-common.js" defer></script>`.
+  - Protected boundaries untouched: `electric-field-3d.js`, all `models/*.js`, `lab-*.js`, `lab-*.css`, and all four Batch 12C-2 labs (`induction.html`, `polarization.html`, `lenses.html`, `bridge-rectifier.html`).
+
+### 5.1 Test Inventory (Before & After)
+| Test Suite | Before (`main` `f2fe93d9`) | After (`stage-12/batch-12c-1`) |
+| --- | --- | --- |
+| `tests/stage10c-models.mjs` | `8,003` assertions | `8,005` assertions (`+2`: parses and checks zero em dashes on `ac-rlc.js` and `electric-field.js`) |
+| `tests/stage11-models.mjs` | `53,265` assertions | `53,267` assertions (`+2`: checks zero em dashes and zero `requestAnimationFrame` on `electric-field.js`) |
+| `tests/stage12a-constants.mjs` | `178` assertions | `178` assertions (unchanged; reads `K` from `electric-field.js`) |
+| `tests/stage12b1-models.mjs` | `1,294` assertions | `1,331` assertions (`+37`: verifies `circuit-builder.js` / `stellar-life-cycle.js` HTML ordering and global references plus repo scan of new scripts) |
+| `tests/stage12b2-ui.mjs` | `575` assertions | `590` assertions (`+15`: repo scan covers new scripts and `tests/stage12c1-scripts.mjs`) |
+| `tests/stage12c1-scripts.mjs` (new) | N/A | `195` assertions (syntax, size, zero em dashes, zero non-JSON-LD inline scripts, exact script order and `defer`/sync attributes, Batch 12C-2 boundary guard) |
+
+### 5.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
+- `E1-SOURCE`: Verified exact boundary (4 new `.js` files, 4 modified `.html` files, 4 updated test suites, 1 new contract suite, workflow, docs; 0 Batch 12C-2 labs modified; 0 em dashes in added lines).
+- `E2-AUTO`: All 23 local Node suites and `python3 tests/seo-checks.py` passed (`rc=0`), including `tests/stage12c1-scripts.mjs` (`195` assertions) with zero lost assertions across every existing suite.
+- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
+- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 4 modified HTML files and 4 new JS files).

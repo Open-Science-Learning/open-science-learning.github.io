@@ -790,6 +790,7 @@ checks++;
 
 /* 19. Static hygiene for Stage 11.5 electric-field.html & electric-field-3d.js */
 const efHtml = readFileSync('electric-field.html', 'utf8');
+const efCtrlJs = readFileSync('electric-field.js', 'utf8');
 const efJs = readFileSync('electric-field-3d.js', 'utf8');
 assert.ok(
   efHtml.includes('<meta name="viewport" content="width=device-width,initial-scale=1">'),
@@ -803,9 +804,11 @@ assert.ok(!efJs.includes('—'), 'electric-field-3d.js must have zero em dashes'
 assert.ok(!/getContext\s*\(\s*['"]webgl/i.test(efJs), 'Stage 11.5 must not require WebGL');
 assert.ok(!/requestAnimationFrame/.test(efJs), 'electric-field-3d.js must be strictly event-driven (0 rAF)');
 assert.ok(!/requestAnimationFrame/.test(efHtml), 'electric-field.html must be strictly event-driven (0 rAF)');
+assert.ok(!efCtrlJs.includes('\u2014'), 'electric-field.js must have zero em dashes');
+assert.ok(!/requestAnimationFrame/.test(efCtrlJs), 'electric-field.js must be strictly event-driven (0 rAF)');
 assert.ok(!/data-probe/.test(efJs), 'electric-field-3d.js must never emit data-probe (reserved for 1D graph contract)');
 assert.ok(efJs.includes('M.electricField3D'), 'electric-field-3d.js must consume OSCModels.electricField3D');
-checks += 8;
+checks += 10;
 
 for (const id of ['view3d', 'view2d', 'camIso', 'camTop', 'camSide', 'camReset', 'showSurface3d', 'showField3d', 'viz3d', 'ef3dStatus', 'fieldGraphs', 'q1', 'q2', 'a', 'b', 'separation', 'scale', 'manualRange', 'vmax', 'emax', 'reference', 'showComponents', 'p', 'result', 'calculation', 'calculationTitle', 'calculationTable', 'calculationNote']) {
   assert.ok(efHtml.includes(`id="${id}"`), `electric-field.html must contain id="${id}"`);
