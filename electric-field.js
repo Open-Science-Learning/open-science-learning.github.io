@@ -1,4 +1,5 @@
 
+
 const $=window.OSCUtils.$,n=window.OSCUtils.number,NS='http://www.w3.org/2000/svg',s=$('fieldGraphs'),viz3d=$('viz3d'),K=8.9875517923e9;
 const left=86,right=687,width=right-left,X=x=>left+(x+4)/8*width,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=v=>scientificDisplay(v,6);
 let scene=s;

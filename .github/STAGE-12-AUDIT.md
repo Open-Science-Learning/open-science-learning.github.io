@@ -162,10 +162,10 @@
 - **Status:** In Review on `stage-12/batch-12c-1` (branched from `main` `f2fe93d9e94690cc6fd6f0e00d869d181b0ddc98`; PR open and unmerged awaiting independent review and merge authorisation).
 - **Authorised scope and design:**
   - Extracted the four largest inline `<script>` bodies verbatim into standalone scripts with zero logic, physics, UI, CSS, copy, accessibility, or scoping changes:
-    - `circuit-builder.html` -> `circuit-builder.js` (`38,289` B, `617` lines)
-    - `stellar-life-cycle.html` -> `stellar-life-cycle.js` (`20,485` B, `479` lines)
-    - `electric-field.html` -> `electric-field.js` (`17,592` B, `302` lines; companion `electric-field-3d.js` untouched)
-    - `ac-rlc.html` -> `ac-rlc.js` (`13,752` B, `135` lines)
+    - `circuit-builder.html` -> `circuit-builder.js` (`38,290` B, `38,269` chars, byte-for-byte identical to original inline script)
+    - `stellar-life-cycle.html` -> `stellar-life-cycle.js` (`20,486` B, `20,486` chars, byte-for-byte identical to original inline script)
+    - `electric-field.html` -> `electric-field.js` (`17,593` B, `17,577` chars, byte-for-byte identical to original inline script; companion `electric-field-3d.js` untouched)
+    - `ac-rlc.html` -> `ac-rlc.js` (`13,751` B, `13,693` chars, byte-for-byte identical to original inline script)
   - Replaced each inline `<script>...</script>` block in place with synchronous `<script src="<lab>.js"></script>` (no `defer`), preserving exact dependency script ordering and DOM readiness before `<script src="lab-common.js" defer></script>`.
   - Protected boundaries untouched: `electric-field-3d.js`, all `models/*.js`, `lab-*.js`, `lab-*.css`, and all four Batch 12C-2 labs (`induction.html`, `polarization.html`, `lenses.html`, `bridge-rectifier.html`).
 

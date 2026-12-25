@@ -1,3 +1,4 @@
+
 const $=id=>document.getElementById(id),svg=$('board'),NS='http://www.w3.org/2000/svg',F2=window.OSCCircuits;
 let parts=[],wires=[],mode='edit',pending=null,gesture=null,selectedWire=null,selectedPart=null,undoStack=[],sliderDirty=false;
 const bends=new WeakMap();
