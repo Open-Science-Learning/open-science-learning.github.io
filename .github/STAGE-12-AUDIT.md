@@ -204,7 +204,7 @@
     - `/ac-rlc.js` (`13,751` B, SHA-256 `e7986b5ddfa9a8362a75cd5ff5c208e371f08255a69f3795c3852b993ba4e8d0`)
 
 ## 6. Batch 12C-2: Large Inline Script Extraction (Group 2 of 2, `> 10 KB` Tier)
-- **Status:** In Review on `stage-12/batch-12c-2` (branched from `main` `83348909f9bd1fbdf007543132a4bf3e35342ac1`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Status:** Formally Closed upon merge of docs-only closure PR (implementation merged via PR [#108](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/108) into `main` at `0e27109a355ef2a7f7058f90186b08bdc136c58d`, parent `83348909f9bd1fbdf007543132a4bf3e35342ac1`; deployed and production-verified).
 - **Authorised scope and design (Option A approved for `lenses.html`):**
   - Extracted the four remaining `> 10 KB` inline `<script>` bodies byte-for-byte verbatim (including boundary whitespace and original scoping) into classic synchronous external scripts:
     - `induction.html` -> `induction.js` (`13,265` B, `13,259` chars, SHA-256 `bd33e7fb06d11b391c55f900c99a254bcda6cf38d9938d7cd5cb34cd0c45e0a9`; companion `induction-3d.js` untouched)
@@ -229,7 +229,25 @@
 ### 6.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
 - `E1-SOURCE`: Verified exact 17-file boundary (4 new `.js` files byte-for-byte identical to original inline bodies, 4 modified `.html` files, 5 updated test suites, 1 new contract suite, workflow, docs; 0 `< 10 KB` labs modified; 0 em dashes in added lines).
 - `E2-AUTO`: All 24 local Node suites and `python3 tests/seo-checks.py` passed (`rc=0`), including `tests/stage12c2-scripts.mjs` (`206` assertions).
-- `E3-BROWSER`: Pre-merge PR [#108](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/108) implementation HEAD `6e4c810335cd3e49877c0ed25ae0d802eb0b98b8`: [Run #51752467715](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51752467715) passed **3/3 on attempt 1** (`browser (chromium)` `159988303381`, `browser (firefox)` `159988302856`, `browser (webkit)` `159988303177`; `0` failed, `0` cancelled, `0` skipped).
+- `E3-BROWSER`:
+  - Pre-merge PR [#108](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/108) implementation HEAD `6e4c810335cd3e49877c0ed25ae0d802eb0b98b8`: [Run #51752467715](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51752467715) passed **3/3 on attempt 1** (`browser (chromium)` `159988303381`, `browser (firefox)` `159988302856`, `browser (webkit)` `159988303177`; `0` failed, `0` cancelled, `0` skipped).
+  - Pre-merge PR [#108](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/108) docs-updated HEAD `f2a457a33f2aff7ea61f986811fdfb95346cff41`: [Run #51755784949](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51755784949) passed **3/3 on attempt 1** (`browser (chromium)` `159999105038`, `browser (firefox)` `159999104661`, `browser (webkit)` `159999104891`; `0` failed, `0` cancelled, `0` skipped).
+  - Post-merge `main` `0e27109a355ef2a7f7058f90186b08bdc136c58d`:
+    - GitHub Pages deployment: [Run #51758370536](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51758370536) passed on attempt 1 (`build` `160007465958`, `report-build-status` `160007651612`, `deploy` `160007651638`).
+    - Production verification: [Run #51758372089](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51758372089) passed on attempt 1 (`verify` `160007462934`).
+    - Laboratory regression checks: [Run #51758372106](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51758372106) passed **3/3 on attempt 1** (`browser (chromium)` `160007463660`, `browser (firefox)` `160007463606`, `browser (webkit)` `160007463206`; `0` failed, `0` cancelled, `0` skipped).
+    - Historical Stage 3 comparison failures (`#51758372023`, `#51758372083`) retained as separate non-blocking qualifications.
 - `E4-VISUAL`: Not directly inspected with new screenshots for this extraction-only batch; only `<script>` elements in the four HTML files were changed to load the verbatim external scripts, while rendered page structure, CSS, and drawing logic were left unchanged with no visual redesign.
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
-- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 4 modified HTML files, 4 new JS files, and untouched `induction-3d.js` / `polarization-3d.js`).
+- `E6-PROD`: **Verified against live `https://open-science-learning.github.io/`:**
+  - All 4 modified HTML files, all 4 extracted JS files, and untouched `induction-3d.js` / `polarization-3d.js` (10/10 assets) returned HTTP `200` and exact SHA-256 match with `main` `0e27109a`:
+    - `/induction.html` (`16,030` B, SHA-256 `3fcefc74b68ff8189c995bbd2f50010e440d11442ff22146dead9ece0103336e`)
+    - `/induction.js` (`13,265` B, SHA-256 `bd33e7fb06d11b391c55f900c99a254bcda6cf38d9938d7cd5cb34cd0c45e0a9`)
+    - `/induction-3d.js` (`21,325` B, SHA-256 `5c7222497831e2c0bbc5105c765d8b65b3c1cb1c2a0eb8b0868e7c4fa3724fd6`)
+    - `/polarization.html` (`13,883` B, SHA-256 `a8c6c9c2532326800be892f92a052836a783ab899d5ad181bdcbead10e5723fd`)
+    - `/polarization.js` (`11,473` B, SHA-256 `3393377e895ead3a511a7360a46a6c082b58c213e1aaeffc865c8b2d947baa72`)
+    - `/polarization-3d.js` (`14,964` B, SHA-256 `a257e5fd9cfbafb26e9dc869c734c7dfac1c7eafffbb0abc1b1e16b9d5e47a6c`)
+    - `/lenses.html` (`11,993` B, SHA-256 `3e34a9f90e1b79a2639b6d6ea481cf6d7ad819f4e4630ec564cc25cb4044fa2e`)
+    - `/lenses.js` (`10,255` B, SHA-256 `e89397645d2cf17efe4d26ef66d5e8b49fcafe09b804dfb603d82cea2d19838f`)
+    - `/bridge-rectifier.html` (`9,912` B, SHA-256 `7e3ab4425618a20ed9ff727b909ce2806a83b70b03adc7951285bf469abe43a7`)
+    - `/bridge-rectifier.js` (`10,485` B, SHA-256 `f2e44b3019109460150db668cea9771cb135243453b57985d953a4f0a2082f7a`)
