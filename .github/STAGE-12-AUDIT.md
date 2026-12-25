@@ -229,7 +229,7 @@
 ### 6.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
 - `E1-SOURCE`: Verified exact 17-file boundary (4 new `.js` files byte-for-byte identical to original inline bodies, 4 modified `.html` files, 5 updated test suites, 1 new contract suite, workflow, docs; 0 `< 10 KB` labs modified; 0 em dashes in added lines).
 - `E2-AUTO`: All 24 local Node suites and `python3 tests/seo-checks.py` passed (`rc=0`), including `tests/stage12c2-scripts.mjs` (`206` assertions).
-- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
-- `E4-VISUAL`: No CSS, HTML markup, or rendering logic changed (pure script extraction).
+- `E3-BROWSER`: Pre-merge PR [#108](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/108) implementation HEAD `6e4c810335cd3e49877c0ed25ae0d802eb0b98b8`: [Run #51752467715](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51752467715) passed **3/3 on attempt 1** (`browser (chromium)` `159988303381`, `browser (firefox)` `159988302856`, `browser (webkit)` `159988303177`; `0` failed, `0` cancelled, `0` skipped).
+- `E4-VISUAL`: Not directly inspected with new screenshots for this extraction-only batch; only `<script>` elements in the four HTML files were changed to load the verbatim external scripts, while rendered page structure, CSS, and drawing logic were left unchanged with no visual redesign.
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
 - `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 4 modified HTML files, 4 new JS files, and untouched `induction-3d.js` / `polarization-3d.js`).
