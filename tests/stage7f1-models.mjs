@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import models from '../stage7f1-models.js';
+import models from '../stage7f2-models.js';
 
-const { key, solveNetwork, particleSpeed, samplePolyline } = models;
+// Stage 12A migration: stage7f1-models.js retired after parity verification against stage7f2-models.js.
+const key = (x, y) => `${x},${y}`;
+const { solveNetwork, particleSpeed, samplePolyline } = models;
 
 let checks = 0;
 function near(actual, expected, tol = 1e-6, msg = '') {
@@ -130,7 +132,7 @@ function near(actual, expected, tol = 1e-6, msg = '') {
   near(res.partCurrents[0], 600, 1e-6, 'shorted battery 6V/0.01ohm');
   near(res.wireCurrents[0], 600, 1e-6, 'shorting wire carries 600 A');
   near(res.kclMaxResidual, 0, 1e-6, 'short circuit KCL');
-  assert.ok(particleSpeed(600) <= 115 && particleSpeed(600) > 100, 'bounded speed on short');
+  assert.ok(particleSpeed(600) <= 160 && particleSpeed(600) > 100, 'bounded speed on short (stage7f2 cap 160)');
   checks++;
 }
 
@@ -167,7 +169,9 @@ function near(actual, expected, tol = 1e-6, msg = '') {
   const s2 = particleSpeed(1.0);
   const s3 = particleSpeed(5.0);
   const s4 = particleSpeed(500);
-  assert.ok(s1 > 0 && s1 < s2 && s2 < s3 && s3 < s4 && s4 <= 115, 'strictly monotonic bounded speed');
+  assert.ok(s1 > 0 && s1 < s2 && s2 < s3 && s3 < s4 && s4 <= 160, 'strictly monotonic bounded speed (stage7f2 cap 160)');
+  near(particleSpeed(Number.NaN), 0, 1e-12, 'non-finite NaN -> 0 speed');
+  near(particleSpeed(Number.POSITIVE_INFINITY), 0, 1e-12, 'non-finite Infinity -> 0 speed');
   checks++;
 }
 
@@ -181,7 +185,8 @@ function near(actual, expected, tol = 1e-6, msg = '') {
   near(samples[2].x, 50, 1e-9, 'sample 2 x after corner');
   near(samples[2].y, 10, 1e-9, 'sample 2 y after corner');
   near(samples[3].y, 35, 1e-9, 'sample 3 y');
-  checks++;
+  assert.deepEqual(samplePolyline([[0, 0], [3, 0]], 25, 0), [], 'short segment below 6px returns empty array');
+  checks += 2;
 }
 
 console.log(`stage7f1-models passed (${checks} assertions)`);

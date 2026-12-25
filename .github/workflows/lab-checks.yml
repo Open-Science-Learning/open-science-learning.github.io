@@ -202,6 +202,8 @@ jobs:
           name: stage15h-screenshots-chromium
           path: stage15h-screenshots/
           if-no-files-found: ignore
+      - name: Stage 12A shared constants checks
+        run: node tests/stage12a-constants.mjs
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}
