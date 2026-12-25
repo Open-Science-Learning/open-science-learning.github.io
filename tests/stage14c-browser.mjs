@@ -80,7 +80,7 @@ try {
   const indexPage = await indexCtx.newPage();
   await isolateThirdParty(indexPage, base);
   await indexPage.goto(base + 'index.html', { waitUntil: 'domcontentloaded' });
-  const labPaths = await indexPage.locator('a.tile').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  const labPaths = [...new Set(await indexPage.locator('a.tile').evaluateAll((links) => links.map((a) => a.getAttribute('href'))))];
   assert.equal(labPaths.length, 49, 'Stage 14C suite must cover all 49 laboratories');
   assertions++;
   await indexCtx.close();

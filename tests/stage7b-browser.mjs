@@ -183,8 +183,8 @@ try {
     assert.equal(graphTableCheck.pageOverflow, false, 'Document has no horizontal overflow at ' + viewport.width + 'px');
     assert.match(await page.locator('#graph-results').innerText(), /Best-fit gradient m/);
     assert.match(await page.locator('#graph-results').innerText(), /s²\/m/);
-    assert.match(await page.locator('#graph-results').innerText(), /Fitted line equation/);
-    assert.match(await page.locator('#graph-results').innerText(), /Theoretical gradient/);
+    assert.doesNotMatch(await page.locator('#graph-results').innerText(), /Fitted line equation/);
+    assert.doesNotMatch(await page.locator('#graph-results').innerText(), /Theoretical gradient/);
     assert.match(await page.locator('#graph-results').innerText(), /Steepest \/ shallowest gradients/);
     await page.locator('#graph-zoom-in').click();
     assert.equal(await page.locator('#graph-zoom-level').innerText(), '2×');

@@ -26,8 +26,8 @@ try{
  assert.ok(await generalFeedback.isVisible(),'Homepage feedback link must be visible on mobile');
  assert.ok(await footerFeedback.isVisible(),'Footer feedback link must be visible on mobile');
  await page.setViewportSize({width:1280,height:900});
- const paths=await page.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
- assert.equal(paths.length,49);assert.equal(new Set(paths).size,49);
+ const paths=[...new Set(await page.locator('a.tile').evaluateAll(a=>a.map(x=>x.getAttribute('href'))))];
+ assert.equal(paths.length,49);
  const catalogueOrder=await page.locator('.domain').evaluateAll(ds=>ds.map(d=>({name:d.querySelector('.domain-name').textContent.trim(),titles:[...d.querySelectorAll('.tile h3')].map(t=>t.textContent.trim())})));
  const alphabetical=xs=>[...xs].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
  assert.equal(catalogueOrder.length,9);assert.deepEqual(catalogueOrder.map(d=>d.name),alphabetical(catalogueOrder.map(d=>d.name)));
@@ -35,7 +35,7 @@ try{
 
  // Stage 5A: preserve catalogue browsing context across combined filters.
  const openGroups=()=>page.locator('.domain').evaluateAll(ds=>ds.map(d=>d.open));
- const visibleTiles=()=>page.locator('.tile:not([hidden])').count();
+ const visibleTiles=()=>page.locator('.tile:not([hidden])').evaluateAll(els=>new Set(els.map(x=>x.getAttribute('href'))).size);
  await mkdir('stage5a-screenshots',{recursive:true});
  const initialOpen=await openGroups();
  assert.deepEqual(initialOpen,Array(9).fill(false),'Every domain starts collapsed');
@@ -88,7 +88,7 @@ try{
    ['traveling wave','wave-explorer.html','intro']
  ]){
    await search.fill(query);
-   const tile=page.locator(`a.tile[href="${path}"]`);
+   const tile=page.locator(`a.tile[href="${path}"]:not([data-cross-listed])`);
    assert.ok(await tile.isVisible(),query);
    const actualLevel=await tile.getAttribute('data-level');
    assert.equal(actualLevel,suggestedLevel,query);

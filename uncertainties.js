@@ -13,9 +13,9 @@
     analogue: {
       name: 'Analogue stopwatch',
       display: 'analogue',
-      leastCount: 0.02,
-      decimals: 2,
-      note: 'Fine 0.02 s dial resolution. Reduces rounding ties so genuine trial-to-trial spread from human reaction time remains visible.'
+      leastCount: 0.001,
+      decimals: 3,
+      note: 'Fine 0.001 s dial resolution. Reduces rounding ties so genuine trial-to-trial spread from human reaction time remains visible.'
     },
     'digital-fine': {
       name: 'Digital stopwatch (fine)',
@@ -807,16 +807,9 @@
       return;
     }
 
-    const theoSlope = (4 * Math.PI * Math.PI) / G_REF;
-    const cSign = fit.nominal.intercept >= 0 ? '+' : '−';
-    const eqText = `T² = ${fmt(fit.nominal.slope, 3)} L ${cSign} ${fmt(Math.abs(fit.nominal.intercept), 3)} s²`;
-    const slopePctDiff = ((fit.nominal.slope - theoSlope) / theoSlope) * 100;
-    const diffSign = slopePctDiff >= 0 ? '+' : '';
     const graphEntries = [
       ['Best-fit gradient m', `${fmt(fit.nominal.slope, 3)} s²/m`],
-      ['Fitted line equation', eqText],
-      ['Gravity from gradient', fit.gravity ? `g = 4π² / ${fmt(fit.nominal.slope, 3)} = ${fmt(fit.gravity, 2)} m/s²` : 'Undefined (m ≤ 0)'],
-      ['Theoretical gradient (g = 9.81 m/s²)', `${fmt(theoSlope, 3)} s²/m (${diffSign}${fmt(slopePctDiff, 1)}% vs fit)`]
+      ['Gravity from gradient', fit.gravity ? `g = 4π² / ${fmt(fit.nominal.slope, 3)} = ${fmt(fit.gravity, 2)} m/s²` : 'Undefined (m ≤ 0)']
     ];
     if (fit.extremes) {
       graphEntries.push(
