@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
-const engine = process.env.PW_BROWSER || 'chromium';
-const browser = await { chromium, firefox, webkit }[engine].launch();
-const context = await browser.newContext({ serviceWorkers: 'block' });
-const origin = new URL(base).origin;
-await context.route('**/*', route => {
-  return new URL(route.request().url()).origin === origin ? route.continue() : route.abort();
-});
+const base = resolveBaseUrl();
+const engine = resolveBrowserName();
+const browser = await launchBrowser({ browserName: engine });
+const context = await createIsolatedContext(browser, { serviceWorkers: 'block', baseUrl: base });
 const viewports = [
   { width: 1440, height: 1000 },
   { width: 768, height: 1024 },

@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, launchBrowser, resolveBrowserName } from './test-harness.mjs';
 
 const root = process.cwd();
-const engineName = (process.env.PW_BROWSER || 'chromium').toLowerCase();
-const engine = { chromium, firefox, webkit }[engineName];
-assert.ok(engine, `Unsupported browser engine: ${engineName}`);
+const engineName = resolveBrowserName();
 
 const outDir = path.join(root, 'stage7g-screenshots');
 fs.mkdirSync(outDir, { recursive: true });
@@ -40,11 +38,11 @@ function startServer() {
 }
 
 const { server, url } = await startServer();
-const browser = await engine.launch();
+const browser = await launchBrowser({ browserName: engineName });
 
 try {
   // Desktop 1440px checks
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  const ctx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 960 }, baseUrl: url });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -53,7 +51,6 @@ try {
       errors.push(m.text());
     }
   });
-  await page.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await page.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
 
   // Pinch-to-zoom viewport preserved & zero visible em dashes
@@ -143,9 +140,8 @@ try {
   await ctx.close();
 
   // Reduced motion check: play button disabled and #stageSvg interaction is a clean no-op
-  const rmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const rmCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', baseUrl: url });
   const rmPage = await rmCtx.newPage();
-  await rmPage.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
   await rmPage.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
   assert.equal(await rmPage.locator('#playPause').isDisabled(), true, 'Play disabled under prefers-reduced-motion: reduce');
   assert.equal(await rmPage.locator('#stageSvg').getAttribute('aria-disabled'), 'true', '#stageSvg marked aria-disabled under reduced motion');
@@ -161,9 +157,8 @@ try {
 
   // Tablet 768px & Mobile 390px layout screenshots
   for (const [w, h] of [[768, 1024], [390, 844]]) {
-    const mCtx = await browser.newContext({ viewport: { width: w, height: h } });
+    const mCtx = await createIsolatedContext(browser, { viewport: { width: w, height: h }, baseUrl: url });
     const mPage = await mCtx.newPage();
-    await mPage.route('**/*', (r) => (r.request().url().startsWith(url) ? r.continue() : r.abort()));
     await mPage.goto(`${url}/stellar-life-cycle.html`, { waitUntil: 'networkidle' });
     await mPage.locator('#stageTicks button[data-stage-index="2"]').click();
     const ov = await mPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

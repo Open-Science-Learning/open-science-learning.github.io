@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
-import { attachFailureDiagnostics, createDiagnostics, isolateThirdParty } from './test-network.mjs';
+import { attachFailureDiagnostics, createDiagnostics, createIsolatedContext, launchBrowser, resolveBrowserName } from './test-harness.mjs';
 
 const ROOT = process.cwd();
-const BROWSER_NAME = (process.env.PW_BROWSER || 'chromium').toLowerCase();
+const BROWSER_NAME = resolveBrowserName();
 const SHOT_DIR = process.env.STAGE14B_SHOT_DIR || '';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -151,8 +150,7 @@ async function snap(page, svgSel, filename) {
 async function run() {
   const { server, port } = await startServer();
   const baseUrl = `http://127.0.0.1:${port}`;
-  const launcher = BROWSER_NAME === 'firefox' ? firefox : BROWSER_NAME === 'webkit' ? webkit : chromium;
-  const browser = await launcher.launch();
+  const browser = await launchBrowser({ browserName: BROWSER_NAME });
 
   try {
     const viewports = [
@@ -162,9 +160,8 @@ async function run() {
     ];
 
     for (const vp of viewports) {
-      const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       const diag = createDiagnostics();
-      await isolateThirdParty(ctx, baseUrl, diag);
+      const ctx = await createIsolatedContext(browser, { viewport: { width: vp.width, height: vp.height }, baseUrl, diagnostics: diag });
       const page = await ctx.newPage();
       attachFailureDiagnostics(page, baseUrl, `stage14b-${vp.tag}`, diag);
 

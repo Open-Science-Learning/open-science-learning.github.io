@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000/';
-const BROWSER_NAME = process.env.PW_BROWSER || 'chromium';
+const BASE = resolveBaseUrl();
+const BROWSER_NAME = resolveBrowserName();
 const SHOT_DIR = process.env.STAGE15G_SHOT_DIR || '';
-const browserType = { chromium, firefox, webkit }[BROWSER_NAME];
-if (!browserType) throw new Error(`Unsupported PW_BROWSER=${BROWSER_NAME}`);
 if (SHOT_DIR && BROWSER_NAME === 'chromium') mkdirSync(SHOT_DIR, { recursive: true });
 
 let assertions = 0;
@@ -42,12 +40,12 @@ async function snap(page, name) {
   }
 }
 
-const browser = await browserType.launch();
+const browser = await launchBrowser({ browserName: BROWSER_NAME });
 try {
   // =========================================================================
   // 1. diffraction-grating.html
   // =========================================================================
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  const ctx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 960 }, baseUrl: BASE });
   const page = await ctx.newPage();
   const dgErrors = [];
   page.on('pageerror', e => dgErrors.push(String(e)));
@@ -268,7 +266,7 @@ try {
   // =========================================================================
   // 2. lenses.html
   // =========================================================================
-  const lCtx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  const lCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 960 }, baseUrl: BASE });
   const lPage = await lCtx.newPage();
   const lErrors = [];
   lPage.on('pageerror', e => lErrors.push(String(e)));

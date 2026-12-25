@@ -1,12 +1,12 @@
-import {chromium,firefox,webkit} from 'playwright';
+import { createIsolatedPage, launchBrowser, resolveBrowserName } from './test-harness.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const engine=process.env.PW_BROWSER||'chromium',browser=await ({chromium,firefox,webkit}[engine]).launch(),dir='stage4f-screenshots/'+engine;
+const engine=resolveBrowserName(),browser=await launchBrowser({browserName:engine}),dir='stage4f-screenshots/'+engine;
 await mkdir(dir,{recursive:true});
 const evidence=[],near=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b);
 try{for(const [viewportName,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
-const page=await browser.newPage({viewport,reducedMotion:'reduce',hasTouch:viewportName==='mobile'});
+const page=await createIsolatedPage(browser,{viewport,reducedMotion:'reduce',hasTouch:viewportName==='mobile'});
 await page.addInitScript(()=>{let seed=12345;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)});
 for(const lab of ['first-law','rms-speed','gas-laws']){
 await page.goto('http://127.0.0.1:8000/'+lab+'.html');await page.locator('#result').waitFor();

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
-const engine = process.env.PW_BROWSER || 'chromium';
-const browser = await { chromium, firefox, webkit }[engine].launch();
+const base = resolveBaseUrl();
+const engine = resolveBrowserName();
+const browser = await launchBrowser({ browserName: engine });
 const directory = 'stage7c-screenshots';
 await mkdir(directory, { recursive: true });
 const viewports = [{ width: 1440, height: 1000 }, { width: 768, height: 1024 }, { width: 390, height: 844 }];
@@ -50,9 +50,7 @@ async function audit(page, name, width) {
 try {
   for (const viewport of viewports) {
     const touch = viewport.width <= 768;
-    const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
-    const origin = new URL(base).origin;
-    await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const context = await createIsolatedContext(browser, { viewport, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block', baseUrl: base });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));

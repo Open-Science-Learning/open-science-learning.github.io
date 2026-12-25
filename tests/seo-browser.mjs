@@ -1,17 +1,16 @@
 import { verifySocial, verifyPreview } from './seo-social.mjs';
 import { contentPaths, verifyNavigation } from './seo-navigation.mjs';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, launchBrowser, resolveBaseUrl } from './test-harness.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-const base='http://127.0.0.1:8000/';
+const base=resolveBaseUrl();
 const sitemap=await readFile('sitemap.xml','utf8');
 const paths=[...sitemap.matchAll(/<loc>https:\/\/open-science-learning\.github\.io\/([^<]*)<\/loc>/g)].map(m=>m[1]);
 assert.deepEqual(paths.map(path=>path||'index.html').sort(),[...contentPaths].sort());
-const browser=await ({chromium,firefox,webkit}[process.env.PW_BROWSER||'chromium']).launch();
+const browser=await launchBrowser();
 const titles=new Set(), descriptions=new Set();
 try {
- const context=await browser.newContext();
- await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+ const context=await createIsolatedContext(browser,{baseUrl:base});
  await verifyPreview(context,base);
  const fixturePage=await context.newPage();
  try {

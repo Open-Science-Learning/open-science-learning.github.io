@@ -1,13 +1,10 @@
-import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createDiagnostics, isolateThirdParty, attachFailureDiagnostics } from './test-network.mjs';
+import { attachFailureDiagnostics, createDiagnostics, createIsolatedContext, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
-const types = { chromium, firefox, webkit };
-const browserName = process.env.PW_BROWSER || 'chromium';
-if (!types[browserName]) throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
+const base = resolveBaseUrl();
+const browserName = resolveBrowserName();
 const shotDir = process.env.STAGE14C_SHOT_DIR || '';
 if (shotDir && browserName === 'chromium') fs.mkdirSync(shotDir, { recursive: true });
 
@@ -66,19 +63,15 @@ const SHOT_TARGETS = new Map([
   ['uncertainties.html', new Set([768, 390])],
 ]);
 
-const browser = await types[browserName].launch({
-  headless: true,
-  executablePath: browserName === 'chromium' ? process.env.CHROMIUM_PATH || undefined : undefined,
-});
+const browser = await launchBrowser({ browserName });
 
 let assertions = 0;
 const problems = [];
 
 try {
   // Discover all 49 laboratory URLs from index.html.
-  const indexCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const indexCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: base });
   const indexPage = await indexCtx.newPage();
-  await isolateThirdParty(indexPage, base);
   await indexPage.goto(base + 'index.html', { waitUntil: 'domcontentloaded' });
   const labPaths = [...new Set(await indexPage.locator('a.tile').evaluateAll((links) => links.map((a) => a.getAttribute('href'))))];
   assert.equal(labPaths.length, 49, 'Stage 14C suite must cover all 49 laboratories');
@@ -88,10 +81,9 @@ try {
   const pages = ['index.html', ...labPaths];
 
   for (const vp of VIEWPORTS) {
-    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
-    const page = await ctx.newPage();
     const diag = createDiagnostics();
-    await isolateThirdParty(page, base, diag);
+    const ctx = await createIsolatedContext(browser, { viewport: { width: vp.width, height: vp.height }, baseUrl: base, diagnostics: diag });
+    const page = await ctx.newPage();
     attachFailureDiagnostics(page, base, `stage14c-${vp.name}`, diag);
 
     for (const relPath of pages) {

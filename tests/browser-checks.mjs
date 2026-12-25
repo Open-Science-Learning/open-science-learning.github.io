@@ -1,12 +1,9 @@
-import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { createDiagnostics, isolateThirdParty, attachFailureDiagnostics } from './test-network.mjs';
-const base=process.env.OSC_BASE||'http://127.0.0.1:8000/';
-const browserTypes={chromium,firefox,webkit};
-const browserName=process.env.PW_BROWSER||'chromium';
-if(!browserTypes[browserName])throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
-const browser=await browserTypes[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
+import { attachFailureDiagnostics, createDiagnostics, isolateThirdParty, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
+const base=resolveBaseUrl();
+const browserName=resolveBrowserName();
+const browser=await launchBrowser({browserName});
 const errors=[];let count=0;const netDiag=createDiagnostics();
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900}});

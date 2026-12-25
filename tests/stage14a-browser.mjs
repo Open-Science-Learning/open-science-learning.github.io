@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000';
-const ENGINE = (process.env.PW_BROWSER || process.env.BROWSER_ENGINE || 'chromium').toLowerCase();
+const BASE = resolveBaseUrl({ trailingSlash: false });
+const ENGINE = resolveBrowserName();
 const SHOT_DIR = process.env.STAGE14A_SHOT_DIR || '';
-const browserType = ENGINE === 'firefox' ? firefox : ENGINE === 'webkit' ? webkit : chromium;
 
 const LABS = [
   {
@@ -86,12 +85,9 @@ function check(cond, msg) {
 
 async function run() {
   if (SHOT_DIR) fs.mkdirSync(SHOT_DIR, { recursive: true });
-  const browser = await browserType.launch();
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const browser = await launchBrowser({ browserName: ENGINE });
+  const context = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   const page = await context.newPage();
-  await page.route('https://static.cloudflareinsights.com/**', r =>
-    r.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
-  );
 
   for (const lab of LABS) {
     const errors = [];
