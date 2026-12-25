@@ -61,7 +61,7 @@ const potJs = fs.readFileSync('potentiometer.js', 'utf8');
 check(!potJs.includes('—'), 'potentiometer.js: zero em dashes');
 new vm.Script(potJs, { filename: 'potentiometer.js' });
 assertions++;
-for (const extJs of ['ac-rlc.js', 'electric-field.js']) {
+for (const extJs of ['ac-rlc.js', 'electric-field.js', 'polarization.js', 'bridge-rectifier.js']) {
   const src = fs.readFileSync(extJs, 'utf8');
   check(!src.includes('\u2014'), `${extJs}: zero em dashes`);
   new vm.Script(src, { filename: extJs });

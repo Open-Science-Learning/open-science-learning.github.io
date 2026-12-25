@@ -202,3 +202,34 @@
     - `/electric-field-3d.js` (`25,040` B, SHA-256 `2040a8b81144d1ac97fe7c770bf4cf4f1006d651e626fc449c48e8c47f8986b2`)
     - `/ac-rlc.html` (`15,864` B, SHA-256 `b2aabc756f78b93ddad37537f907a9807510dfd60e21f79e535efde9df28e539`)
     - `/ac-rlc.js` (`13,751` B, SHA-256 `e7986b5ddfa9a8362a75cd5ff5c208e371f08255a69f3795c3852b993ba4e8d0`)
+
+## 6. Batch 12C-2: Large Inline Script Extraction (Group 2 of 2, `> 10 KB` Tier)
+- **Status:** In Review on `stage-12/batch-12c-2` (branched from `main` `83348909f9bd1fbdf007543132a4bf3e35342ac1`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Authorised scope and design (Option A approved for `lenses.html`):**
+  - Extracted the four remaining `> 10 KB` inline `<script>` bodies byte-for-byte verbatim (including boundary whitespace and original scoping) into classic synchronous external scripts:
+    - `induction.html` -> `induction.js` (`13,265` B, `13,259` chars, SHA-256 `bd33e7fb06d11b391c55f900c99a254bcda6cf38d9938d7cd5cb34cd0c45e0a9`; companion `induction-3d.js` untouched)
+    - `polarization.html` -> `polarization.js` (`11,473` B, `11,459` chars, SHA-256 `3393377e895ead3a511a7360a46a6c082b58c213e1aaeffc865c8b2d947baa72`; companion `polarization-3d.js` untouched)
+    - `lenses.html` -> `lenses.js` (`10,255` B, `10,250` chars, SHA-256 `e89397645d2cf17efe4d26ef66d5e8b49fcafe09b804dfb603d82cea2d19838f`; Option A: retains the `346`-byte canvas DPR setup IIFE inline before `lenses.js`)
+    - `bridge-rectifier.html` -> `bridge-rectifier.js` (`10,485` B, `10,446` chars, SHA-256 `f2e44b3019109460150db668cea9771cb135243453b57985d953a4f0a2082f7a`)
+  - Replaced each extracted block in place with synchronous `<script src="<lab>.js"></script>` (no `defer`, `async`, or `type="module"`), preserving exact dependency script ordering and position before `<script src="lab-common.js" defer></script>`.
+  - Protected boundaries untouched: `induction-3d.js`, `polarization-3d.js`, all `models/*.js`, `lab-*.js`, `lab-*.css`, all Batch 12C-1 files, and all `< 10 KB` labs (`diffraction-grating.html` and below).
+
+### 6.1 Test Inventory (Before & After)
+| Test Suite | Before (`main` `83348909`) | After (`stage-12/batch-12c-2`) |
+| --- | --- | --- |
+| `tests/stage10a-models.mjs` | Pass | Pass (`+2`: checks `induction.js` load tag and zero em dashes while preserving all `#emfScale` / `emfClip` / `data-out-of-range` checks) |
+| `tests/stage10b-models.mjs` | `146` assertions | `148` assertions (`+2`: checks `src="lenses.js"`, `#6957a5`, zero em dashes, and syntax on `lenses.js` while retaining `devicePixelRatio` and `showThirdRay` on `lenses.html`) |
+| `tests/stage10c-models.mjs` | `8,005` assertions | `8,007` assertions (`+2`: parses and em-dash-checks `polarization.js` and `bridge-rectifier.js`) |
+| `tests/stage11-models.mjs` | `53,267` assertions | `53,269` assertions (`+2`: zero-em-dash checks on `polarization.js` and `induction.js`) |
+| `tests/stage12b1-models.mjs` | `1,331` assertions | `1,366` assertions (`+35`: automatic repo scan of new scripts) |
+| `tests/stage12b2-ui.mjs` | `590` assertions | `605` assertions (`+15`: automatic repo scan of new scripts and `tests/stage12c2-scripts.mjs`) |
+| `tests/stage12c1-scripts.mjs` | `195` assertions | `187` assertions (`-8`: removed temporary pre-12C-2 "must not exist yet" Group 2 guard, now superseded by `tests/stage12c2-scripts.mjs`) |
+| `tests/stage12c2-scripts.mjs` (new) | N/A | `206` assertions (syntax, size, zero em dashes, exact script ordering and `defer`/sync/no-module attributes, Option A `346` B DPR IIFE check on `lenses.html`, `< 10 KB` tier boundary guard) |
+
+### 6.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
+- `E1-SOURCE`: Verified exact 17-file boundary (4 new `.js` files byte-for-byte identical to original inline bodies, 4 modified `.html` files, 5 updated test suites, 1 new contract suite, workflow, docs; 0 `< 10 KB` labs modified; 0 em dashes in added lines).
+- `E2-AUTO`: All 24 local Node suites and `python3 tests/seo-checks.py` passed (`rc=0`), including `tests/stage12c2-scripts.mjs` (`206` assertions).
+- `E3-BROWSER`: Pre-merge PR [#108](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/108) implementation HEAD `6e4c810335cd3e49877c0ed25ae0d802eb0b98b8`: [Run #51752467715](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51752467715) passed **3/3 on attempt 1** (`browser (chromium)` `159988303381`, `browser (firefox)` `159988302856`, `browser (webkit)` `159988303177`; `0` failed, `0` cancelled, `0` skipped).
+- `E4-VISUAL`: Not directly inspected with new screenshots for this extraction-only batch; only `<script>` elements in the four HTML files were changed to load the verbatim external scripts, while rendered page structure, CSS, and drawing logic were left unchanged with no visual redesign.
+- `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
+- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 4 modified HTML files, 4 new JS files, and untouched `induction-3d.js` / `polarization-3d.js`).

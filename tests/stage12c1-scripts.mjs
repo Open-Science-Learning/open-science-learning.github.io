@@ -162,24 +162,4 @@ for (const spec of EXTRACTED) {
   }
 }
 
-// 3. Batch 12C-2 boundary guard: Group 2 labs remain untouched with inline scripts
-const GROUP_2 = [
-  ['induction.html', 'induction.js'],
-  ['polarization.html', 'polarization.js'],
-  ['lenses.html', 'lenses.js'],
-  ['bridge-rectifier.html', 'bridge-rectifier.js'],
-];
-
-for (const [htmlFile, futureJs] of GROUP_2) {
-  ok(!fs.existsSync(path.join(ROOT, futureJs)), `${futureJs} must not exist yet (gated for Batch 12C-2)`);
-  const html = fs.readFileSync(path.join(ROOT, htmlFile), 'utf8');
-  let inlineBytes = 0;
-  for (const m of html.matchAll(SCRIPT_RE)) {
-    const attrs = m[1] || '';
-    if (/application\/ld\+json/i.test(attrs) || /\bsrc\s*=/i.test(attrs)) continue;
-    inlineBytes += Buffer.byteLength(m[2] || '', 'utf8');
-  }
-  ok(inlineBytes > 10000, `${htmlFile} must retain its >10 KB inline script until Batch 12C-2 (got ${inlineBytes} B)`);
-}
-
 console.log(`stage12c1-scripts passed (${checks} assertions)`);
