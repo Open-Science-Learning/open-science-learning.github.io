@@ -1,20 +1,19 @@
-import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
+import { createIsolatedPage, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const base=process.env.OSC_BASE||'http://127.0.0.1:8000/';
-const types={chromium,firefox,webkit},browserName=process.env.PW_BROWSER||'chromium';
-if(!types[browserName])throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
-const browser=await types[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
+const base=resolveBaseUrl();
+const browserName=resolveBrowserName();
+const browser=await launchBrowser({browserName});
 const problems=[];let checks=0;
 try{
- const home=await browser.newPage({viewport:{width:1280,height:900}});
+ const home=await createIsolatedPage(browser,{viewport:{width:1280,height:900},baseUrl:base});
  await home.goto(base+'index.html',{waitUntil:'domcontentloaded'});
  const paths=[...new Set(await home.locator('a.tile').evaluateAll(links=>links.map(a=>a.getAttribute('href'))))];
  assert.equal(paths.length,49,'Accessibility suite visits all 49 laboratories');
  const pages=['index.html',...paths];
  for(const path of pages){
    for(const viewport of [{width:1280,height:900},{width:390,height:844}]){
-     const page=await browser.newPage({viewport});
+     const page=await createIsolatedPage(browser,{viewport,baseUrl:base});
      await page.goto(base+path,{waitUntil:'domcontentloaded'});
      if(path!=='index.html')await page.locator('.osc-nav').waitFor();
      const result=await page.evaluate(()=>{

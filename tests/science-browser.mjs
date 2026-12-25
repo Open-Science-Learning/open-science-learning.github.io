@@ -1,16 +1,11 @@
-import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
-import { createDiagnostics, isolateThirdParty, attachFailureDiagnostics } from './test-network.mjs';
-const base=process.env.OSC_BASE||'http://127.0.0.1:8000/';
-const browserTypes={chromium,firefox,webkit};
-const browserName=process.env.PW_BROWSER||'chromium';
-if(!browserTypes[browserName])throw new Error('PW_BROWSER must be chromium, firefox, or webkit');
-const browser=await browserTypes[browserName].launch({headless:true,executablePath:browserName==='chromium'?process.env.CHROMIUM_PATH||undefined:undefined});
-const page=await browser.newPage({reducedMotion:'reduce'});
+import { createDiagnostics, createIsolatedPage, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
+const base=resolveBaseUrl();
+const browserName=resolveBrowserName();
+const browser=await launchBrowser({browserName});
 // Isolate laboratory calculations from all third-party network dependencies (analytics, video embeds).
 const diag=createDiagnostics();
-await isolateThirdParty(page,base,diag);
-attachFailureDiagnostics(page,base,'science-browser',diag);
+const page=await createIsolatedPage(browser,{reducedMotion:'reduce',baseUrl:base,diagnostics:diag,label:'science-browser'});
 let count=0, failures=[], coverage=new Set();
 const pageErrors=[];
 page.on('pageerror',e=>pageErrors.push(page.url()+': '+e.message));

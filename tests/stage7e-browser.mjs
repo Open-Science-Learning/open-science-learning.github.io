@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedPage, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const base = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
-const engine = process.env.PW_BROWSER || 'chromium';
-const browser = await { chromium, firefox, webkit }[engine].launch();
+const base = resolveBaseUrl();
+const engine = resolveBrowserName();
+const browser = await launchBrowser({ browserName: engine });
 const dir = 'stage7e-screenshots';
 await mkdir(dir, { recursive: true });
 const viewports = [
@@ -43,12 +43,7 @@ async function audit(page, name, width) {
 
 try {
   for (const vp of viewports) {
-    const page = await browser.newPage({ viewport: vp });
-    await page.route('**/*', r =>
-      new URL(r.request().url()).origin === new URL(base).origin
-        ? r.continue()
-        : r.fulfill({ status: 200, contentType: 'application/javascript', body: '' })
-    );
+    const page = await createIsolatedPage(browser, { viewport: vp, baseUrl: base });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

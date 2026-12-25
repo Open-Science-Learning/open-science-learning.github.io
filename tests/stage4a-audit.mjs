@@ -1,14 +1,14 @@
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedPage, launchBrowser, resolveBrowserName } from './test-harness.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const engine=process.env.PW_BROWSER||'chromium';
-const browser=await ({chromium,firefox,webkit}[engine]).launch();
+const engine=resolveBrowserName();
+const browser=await launchBrowser({browserName:engine});
 const names=['motion-graphs','projectile-motion','forces','moments','collisions','momentum-2d','energy'];
 const dir='stage4a-screenshots/'+engine;
 await mkdir(dir,{recursive:true});
 try {
 for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
- const page=await browser.newPage({viewport,deviceScaleFactor:1});
+ const page=await createIsolatedPage(browser,{viewport,deviceScaleFactor:1});
  for(const name of names){
  await page.goto('http://127.0.0.1:8000/'+name+'.html');
  await page.locator('main').waitFor();

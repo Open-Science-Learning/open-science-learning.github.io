@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
-import { createDiagnostics, isolateThirdParty, attachFailureDiagnostics } from './test-network.mjs';
+import { attachFailureDiagnostics, createDiagnostics, isolateThirdParty, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const BASE = process.env.OSC_BASE || process.env.BASE_URL || 'http://127.0.0.1:8000/';
-const ENGINE = (process.env.PW_BROWSER || process.env.BROWSER_ENGINE || 'chromium').toLowerCase();
+const BASE = resolveBaseUrl();
+const ENGINE = resolveBrowserName();
 const SHOT_DIR = process.env.WEBKIT_REL_SHOT_DIR || '';
-const browserType = ENGINE === 'firefox' ? firefox : ENGINE === 'webkit' ? webkit : chromium;
 
 let assertions = 0;
 function check(cond, msg) {
@@ -17,10 +15,7 @@ function check(cond, msg) {
 
 async function run() {
   if (SHOT_DIR) fs.mkdirSync(SHOT_DIR, { recursive: true });
-  const browser = await browserType.launch({
-    headless: true,
-    executablePath: ENGINE === 'chromium' ? process.env.CHROMIUM_PATH || undefined : undefined
-  });
+  const browser = await launchBrowser({ browserName: ENGINE });
 
   try {
     /* Part A: first-law.html third-party isolation & YouTube embed integrity across 1280, 768, 390 px */

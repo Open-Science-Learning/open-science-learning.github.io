@@ -251,3 +251,20 @@
     - `/lenses.js` (`10,255` B, SHA-256 `e89397645d2cf17efe4d26ef66d5e8b49fcafe09b804dfb603d82cea2d19838f`)
     - `/bridge-rectifier.html` (`9,912` B, SHA-256 `7e3ab4425618a20ed9ff727b909ce2806a83b70b03adc7951285bf469abe43a7`)
     - `/bridge-rectifier.js` (`10,485` B, SHA-256 `f2e44b3019109460150db668cea9771cb135243453b57985d953a4f0a2082f7a`)
+
+## 7. Batch 12D: Shared Playwright Test-Harness Consolidation
+- **Status:** In Review on `stage-12/batch-12d` (branched from `main` `8a6b20eb37285f85c51a9c8d30a479c2ea9f0f39`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Authorised scope and design (Option A: full 30-suite CI migration):**
+  - Added `tests/test-harness.mjs` as the shared zero-dependency ES module for Playwright browser resolution (`BROWSER_TYPES`, `resolveBrowserName`, `getBrowserType`), URL normalisation (`resolveBaseUrl`), browser launch with optional `CHROMIUM_PATH` support (`launchBrowser`), third-party-isolated context/page creation (`createIsolatedContext`, `createIsolatedPage`), control input helpers (`setControlValue`), and directory creation (`ensureDir`).
+  - Preserved `tests/test-network.mjs` completely untouched and re-exported `createDiagnostics`, `isolateThirdParty`, and `attachFailureDiagnostics` verbatim from `tests/test-harness.mjs`.
+  - Migrated all **30** CI-wired Playwright suites in `.github/workflows/lab-checks.yml` to import from `./test-harness.mjs`, removing duplicated `{ chromium, firefox, webkit }` engine-lookup boilerplate and bringing uniform third-party network isolation (`isolateThirdParty`) across all 30 CI browser suites.
+  - Added `tests/stage12d-harness.mjs` and wired it into `.github/workflows/lab-checks.yml`.
+  - Protected boundaries untouched: **0** production site files (`.html`, `.css`, root `.js`, `models/*.js`) modified; **0** test files deleted; **0** screenshot artifact upload contracts modified; all **7** non-CI diagnostic/performance/production scripts (`motion-webkit-*`, `performance-*`, `production-verification.mjs`) untouched.
+
+### 7.1 Verification Status (`E1-SOURCE` through `E6-PROD`)
+- `E1-SOURCE`: Verified exact test/CI/docs-only boundary (0 production `.html`/`.css`/`.js` files changed; 30/30 CI Playwright suites migrated; 7/7 non-CI Playwright scripts untouched; 0 deleted test files; 0 em dashes in added lines).
+- `E2-AUTO`: All 25 local Node suites (including `tests/stage12d-harness.mjs`) and `python3 tests/seo-checks.py` passed (`rc=0`).
+- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E4-VISUAL`: Not directly inspected with new screenshots; zero production HTML, CSS, or runtime JS files were modified in this test-harness batch.
+- `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
+- `E6-PROD`: Pending authorised merge and deployment (no production assets modified; post-merge Pages deployment, Production verification, and 3-engine regression required prior to Stage 12 formal closure).

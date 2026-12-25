@@ -1,19 +1,14 @@
-import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { createIsolatedContext, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const BASE = process.env.OSC_BASE || 'http://127.0.0.1:8000/';
-const BROWSER_NAME = process.env.PW_BROWSER || 'chromium';
-const TYPES = { chromium, firefox, webkit };
-if (!TYPES[BROWSER_NAME]) throw new Error(`Unsupported PW_BROWSER: ${BROWSER_NAME}`);
+const BASE = resolveBaseUrl();
+const BROWSER_NAME = resolveBrowserName();
 
 const SAVE_SHOTS = BROWSER_NAME === 'chromium';
 if (SAVE_SHOTS) await mkdir('stage11-screenshots', { recursive: true });
 
-const browser = await TYPES[BROWSER_NAME].launch({
-  headless: true,
-  executablePath: BROWSER_NAME === 'chromium' ? process.env.CHROMIUM_PATH || undefined : undefined
-});
+const browser = await launchBrowser({ browserName: BROWSER_NAME });
 
 const VIEWPORTS = [
   { width: 1440, height: 900, tag: '1440' },
@@ -26,12 +21,11 @@ let checks = 0;
 
 try {
   /* 1. Full 3-viewport layout, geometric, physical, fallback, and accessibility suite */
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
   page.on('console', m => { if (m.type() === 'error') errors.push(`console.error: ${m.text()}`); });
-  await page.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 
   await page.goto(BASE + 'polarization.html', { waitUntil: 'domcontentloaded' });
   await page.locator('.osc-nav').waitFor({ timeout: 5000 });
@@ -261,7 +255,7 @@ try {
   await ctx.close();
 
   /* 2. Reduced-motion & zero idle rAF loop verification (Criterion 4) */
-  const rmCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const rmCtx = await createIsolatedContext(browser, { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', baseUrl: BASE });
   await rmCtx.addInitScript(() => {
     window.__rafCount = 0;
     const orig = window.requestAnimationFrame.bind(window);
@@ -271,7 +265,6 @@ try {
     };
   });
   const rmPage = await rmCtx.newPage();
-  await rmPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await rmPage.goto(BASE + 'polarization.html', { waitUntil: 'domcontentloaded' });
   await rmPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   assert.equal((await rmPage.locator('#pause').innerText()).trim(), 'Resume', 'Reduced-motion must start paused');
@@ -297,12 +290,11 @@ try {
 
   /* === Stage 11.2: magnetic-force.html (3D motor-effect apparatus) === */
   const mfViewports = new Set();
-  const mfCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const mfCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   const mfPage = await mfCtx.newPage();
   const mfErrors = [];
   mfPage.on('pageerror', e => mfErrors.push(`pageerror: ${e.message}`));
   mfPage.on('console', m => { if (m.type() === 'error') mfErrors.push(`console.error: ${m.text()}`); });
-  await mfPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 
   await mfPage.goto(BASE + 'magnetic-force.html', { waitUntil: 'domcontentloaded' });
   await mfPage.locator('.osc-nav').waitFor({ timeout: 5000 });
@@ -627,14 +619,13 @@ try {
   await mfCtx.close();
 
   /* Strictly 0 rAF calls on magnetic-force.html under reduced-motion */
-  const mfRmCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const mfRmCtx = await createIsolatedContext(browser, { viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', baseUrl: BASE });
   await mfRmCtx.addInitScript(() => {
     window.__rafCount = 0;
     const orig = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = cb => { window.__rafCount++; return orig(cb); };
   });
   const mfRmPage = await mfRmCtx.newPage();
-  await mfRmPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await mfRmPage.goto(BASE + 'magnetic-force.html', { waitUntil: 'domcontentloaded' });
   await mfRmPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   await mfRmPage.waitForTimeout(300);
@@ -645,12 +636,11 @@ try {
 
   /* === Stage 11.3 / Batch 15B (F15B-4): hubble-law.html (animated expanding universe, wave stretching & galaxy selection) === */
   const hlViewports = new Set();
-  const hlCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const hlCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   const hlPage = await hlCtx.newPage();
   const hlErrors = [];
   hlPage.on('pageerror', e => hlErrors.push(`pageerror: ${e.message}`));
   hlPage.on('console', m => { if (m.type() === 'error') hlErrors.push(`console.error: ${m.text()}`); });
-  await hlPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 
   await hlPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
   await hlPage.locator('.osc-nav').waitFor({ timeout: 5000 });
@@ -894,9 +884,8 @@ try {
   await hlCtx.close();
 
   /* 6. Touch-tap galaxy selection on mobile touch context */
-  const hlTouchCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const hlTouchCtx = await createIsolatedContext(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, baseUrl: BASE });
   const hlTouchPage = await hlTouchCtx.newPage();
-  await hlTouchPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await hlTouchPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
   await hlTouchPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   await hlTouchPage.locator('#playPause').tap();
@@ -907,14 +896,13 @@ try {
   await hlTouchCtx.close();
 
   /* 7. Reduced-motion: starts paused at a = 1.00 with strictly 0 idle rAF calls; user can still click Play */
-  const hlRmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const hlRmCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', baseUrl: BASE });
   await hlRmCtx.addInitScript(() => {
     window.__rafCount = 0;
     const orig = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = cb => { window.__rafCount++; return orig(cb); };
   });
   const hlRmPage = await hlRmCtx.newPage();
-  await hlRmPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await hlRmPage.goto(BASE + 'hubble-law.html', { waitUntil: 'domcontentloaded' });
   await hlRmPage.locator('.osc-nav').waitFor({ timeout: 5000 });
   await hlRmPage.waitForTimeout(300);
@@ -931,12 +919,11 @@ try {
   await hlRmCtx.close();
 
     /* === Stage 11.4: induction.html === */
-  const indCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const indCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   const indPage = await indCtx.newPage();
   const indErrors = [];
   indPage.on('pageerror', err => indErrors.push(err.message));
   indPage.on('console', msg => { if (msg.type() === 'error') indErrors.push(msg.text()); });
-  await indPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: '' }));
   await indPage.goto(BASE + 'induction.html', { waitUntil: 'load' });
   await indPage.locator('.osc-nav').waitFor({ timeout: 5000 });
 
@@ -1206,12 +1193,11 @@ try {
   /* ============================================================================
      Stage 11.5: Electric Field & Potential 3D (electric-field.html)
      ============================================================================ */
-  const efCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const efCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   const efPage = await efCtx.newPage();
   const efErrors = [];
   efPage.on('pageerror', e => efErrors.push(`pageerror: ${e.message}`));
   efPage.on('console', m => { if (m.type() === 'error') efErrors.push(`console.error: ${m.text()}`); });
-  await efPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
   await efPage.addInitScript(() => {
     window.__efRafCount = 0;
     const origRaf = window.requestAnimationFrame;
@@ -1584,7 +1570,7 @@ try {
 
 
   /* === Stage 11.6: transformers.html (3D laminated-core transformer) === */
-  const trCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const trCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   await trCtx.addInitScript(() => {
     window.__trRafCount = 0;
     const orig = window.requestAnimationFrame.bind(window);
@@ -1594,7 +1580,6 @@ try {
   const trErrors = [];
   trPage.on('pageerror', e => trErrors.push(`pageerror: ${e.message}`));
   trPage.on('console', m => { if (m.type() === 'error') trErrors.push(`console.error: ${m.text()}`); });
-  await trPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 
   await trPage.goto(BASE + 'transformers.html', { waitUntil: 'domcontentloaded' });
   await trPage.locator('.osc-nav').waitFor({ timeout: 5000 });
@@ -1998,7 +1983,7 @@ try {
 
 
   /* === Stage 11.7: motors-generators.html (360° 3D + 2D end-on cross-section) === */
-  const mgCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const mgCtx = await createIsolatedContext(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
   await mgCtx.addInitScript(() => {
     window.__mgRafCount = 0;
     const orig = window.requestAnimationFrame.bind(window);
@@ -2008,7 +1993,6 @@ try {
   const mgErrors = [];
   mgPage.on('pageerror', e => mgErrors.push(`pageerror: ${e.message}`));
   mgPage.on('console', m => { if (m.type() === 'error') mgErrors.push(`console.error: ${m.text()}`); });
-  await mgPage.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
 
   await mgPage.goto(BASE + 'motors-generators.html', { waitUntil: 'domcontentloaded' });
   await mgPage.locator('.osc-nav').waitFor({ timeout: 5000 });

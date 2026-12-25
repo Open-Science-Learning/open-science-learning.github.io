@@ -1,20 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
+import { createIsolatedContext, createIsolatedPage, launchBrowser, resolveBaseUrl, resolveBrowserName } from './test-harness.mjs';
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:8000/';
-const BROWSER_NAME = process.env.PW_BROWSER || 'chromium';
+const BASE = resolveBaseUrl();
+const BROWSER_NAME = resolveBrowserName();
 const OUT_DIR = path.resolve('stage10c-screenshots');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-const engines = { chromium, firefox, webkit };
-const browserType = engines[BROWSER_NAME];
-assert.ok(browserType, `Unknown PW_BROWSER: ${BROWSER_NAME}`);
-
-const browser = await browserType.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-await page.route(/cloudflareinsights|googletagmanager|google-analytics/, r => r.abort());
+const browser = await launchBrowser({ browserName: BROWSER_NAME });
+const page = await createIsolatedPage(browser, { viewport: { width: 1440, height: 900 }, baseUrl: BASE });
 const errors = [];
 page.on('pageerror', err => errors.push(err.message));
 
@@ -561,12 +556,12 @@ try {
   await snapAllViewports('hubble-law');
 
   // === EXPLICIT REDUCED-MOTION VERIFICATION (8 animated / time-dependent Stage 10C labs) ===
-  const rmContext = await browser.newContext({
+  const rmContext = await createIsolatedContext(browser, {
     viewport: { width: 1440, height: 900 },
-    reducedMotion: 'reduce'
+    reducedMotion: 'reduce',
+    baseUrl: BASE
   });
   const rmPage = await rmContext.newPage();
-  await rmPage.route(/cloudflareinsights|googletagmanager|google-analytics/, r => r.abort());
   rmPage.on('pageerror', err => errors.push(`reduced-motion: ${err.message}`));
 
   const rmSpecs = [

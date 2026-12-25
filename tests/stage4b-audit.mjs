@@ -1,11 +1,11 @@
-import {chromium,firefox,webkit} from 'playwright';
+import { createIsolatedPage, launchBrowser, resolveBrowserName } from './test-harness.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
-const engine=process.env.PW_BROWSER||'chromium', browser=await ({chromium,firefox,webkit}[engine]).launch();
+const engine=resolveBrowserName(), browser=await launchBrowser({browserName:engine});
 const dir='stage4b-screenshots/'+engine;await mkdir(dir,{recursive:true});
 const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t, a+' != '+b);
 try{for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
-const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+const page=await createIsolatedPage(browser,{viewport,reducedMotion:'reduce'});
 for(const name of ['pendulum','damping','driven-resonance','standing-waves','wave-explorer','doppler','acoustic-impedance','interference']){
 await page.goto('http://127.0.0.1:8000/'+name+'.html');await page.locator('main').waitFor();
 await page.screenshot({path:dir+'/'+name+'-'+label+'.png',fullPage:true});
