@@ -22,6 +22,8 @@ export async function verifySocial(page,path,source=null){
    })),
    hasIcon:Boolean(doc.head.querySelector('link[rel="icon"][type="image/svg+xml"]')),
    hasManifest:Boolean(doc.head.querySelector('link[rel="manifest"]')),
+   eyebrow:doc.querySelector('.eyebrow')?.textContent.trim()||'',
+   youtubeEmbeds:[...doc.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]')].map(f=>f.getAttribute('src')||''),
   };
  },source);
  assert.ok(data.title&&data.description,path+': missing title or description for social metadata');
@@ -67,6 +69,14 @@ export async function verifySocial(page,path,source=null){
   const crumb=items.find(x=>x['@type']==='BreadcrumbList');
   assert.ok(res&&res.isAccessibleForFree===true&&res.offers?.price==='0'&&res.offers?.priceCurrency==='USD'&&res.educationalLevel&&res.teaches,path+': invalid LearningResource fields');
   assert.ok(crumb&&Array.isArray(crumb.itemListElement)&&crumb.itemListElement.length===2,path+': invalid BreadcrumbList');
+  assert.ok(!/^\d+\s*\//.test(data.eyebrow),path+': legacy numbered eyebrow '+data.eyebrow);
+  if(data.youtubeEmbeds.length){
+   const video=items.find(x=>x['@type']==='VideoObject');
+   const idMatch=data.youtubeEmbeds[0].match(/\/embed\/([A-Za-z0-9_-]+)/);
+   assert.ok(idMatch,path+': could not extract YouTube video id');
+   const vid=idMatch[1];
+   assert.ok(video&&video['@id']===url+'#video'&&video.name&&video.description&&Array.isArray(video.thumbnailUrl)&&video.thumbnailUrl.length>=1&&/^\d{4}-\d{2}-\d{2}T/.test(video.uploadDate||'')&&/^PT/.test(video.duration||'')&&video.contentUrl===`https://www.youtube.com/watch?v=${vid}`&&video.embedUrl===`https://www.youtube-nocookie.com/embed/${vid}`&&video.publisher?.['@id']===root+'#organization'&&video.isPartOf?.['@id']===url+'#resource',path+': invalid VideoObject JSON-LD');
+  }
  }
 }
 
