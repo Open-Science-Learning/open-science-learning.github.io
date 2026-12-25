@@ -124,7 +124,8 @@
   - All 7 retired legacy files returned HTTP `404`: `/stage7b-models.js`, `/stage7c-models.js`, `/stage7d-models.js`, `/stage7e-models.js`, `/stage7f2-models.js`, `/stage7g-models.js`, `/stage8b-models.js`.
 
 ## 4. Batch 12B-2: Shared UI & CSS Consolidation (`lab-ui.js` and `lab-components.css`)
-- **Status:** In Review on `stage-12/batch-12b-2` (branched from `main` `b5a102e7a9ea9651bdb2ed8480ebe701f04e5be8`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Status:** **Deployed and Production-Verified; Formal Closure Pending Closure PR Merge** (2026-12-25 NZDT).
+- **Merge record:** PR [#104](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/104) (`stage-12/batch-12b-2`, remote branch deleted) squash-merged into `main` at `b54c185865d49d7fde184b29401c4a46d4668568` (parent `b5a102e7a9ea9651bdb2ed8480ebe701f04e5be8`; reviewed HEAD `e43dd0bdd279cefe7928fc381a29620609ea2c96`).
 - **Authorised design decisions applied:**
   - All 6 JS controllers (`density-upthrust.js`, `motors-generators.js`, `potentiometer.js`, `thermal-transfer.js`, `transformers.js`, `uncertainties.js`) remain **completely untouched**, continuing to read `OSC7UI` via the strict identity alias `window.OSC7UI === window.OSCUI`.
   - `lab-ui.js` keeps its exported API object **mutable** (no `Object.freeze(api)`), preserving legacy UI-helper mutability while removing the dead `const model = window.OSCStage7B;` reference and obsolete `model` property.
@@ -143,6 +144,16 @@
 ### 4.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
 - `E1-SOURCE`: Verified exact boundary (2 new assets, 2 retired assets, 6 HTML pages, 1 updated test, 1 new test, workflow, docs; 0 JS controllers modified; 0 em dashes in added lines).
 - `E2-AUTO`: All 21 local Node suites passed (`rc=0`), including `tests/stage12b1-models.mjs` (`1,294` assertions) and `tests/stage12b2-ui.mjs` (`575` assertions).
-- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E3-BROWSER`:
+  - Pre-merge PR [#104](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/104) HEAD `e43dd0bdd279cefe7928fc381a29620609ea2c96`: [Run #51718338817](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51718338817) passed **3/3 on attempt 1** (`browser (chromium)` `159878681405`, `browser (firefox)` `159878681636`, `browser (webkit)` `159878681601`; `0` failed, `0` cancelled, `0` skipped).
+  - Post-merge `main` `b54c185865d49d7fde184b29401c4a46d4668568`:
+    - GitHub Pages deployment: [Run #51721038298](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51721038298) passed on attempt 1 (`build` `159887542572`, `report-build-status` `159887747823`, `deploy` `159887747836`).
+    - Production verification: [Run #51721039912](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51721039912) passed on attempt 1 (`verify` `159887540183`).
+    - Laboratory regression checks: [Run #51721039811](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51721039811) passed **3/3 on attempt 1** (`browser (chromium)` `159887540244`, `browser (firefox)` `159887540278`, `browser (webkit)` `159887539860`; `0` failed, `0` cancelled, `0` skipped).
+    - Historical Stage 3 comparison failures (`#51721039791`, `#51721039683`) retained as separate non-blocking qualifications.
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
-- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for `/lab-ui.js` and `/lab-components.css`, and HTTP `404` for retired `/stage7b-ui.js` and `/stage7b.css`).
+- `E6-PROD`: **Verified against live `https://open-science-learning.github.io/`:**
+  - Both replacement assets returned HTTP `200` and exact SHA-256 match with `main` `b54c1858`:
+    - `/lab-ui.js` (`3,816` B, SHA-256 `80d615ba9544b0b31aad75d2fd934ab65367789f38bb4f7ccc0f101c7439f94c`)
+    - `/lab-components.css` (`7,494` B, SHA-256 `2bbdc21733565a7ccbe4bba5e7d9b763b407ab4c688f54c09994367a29754c81`)
+  - Both retired legacy assets returned HTTP `404`: `/stage7b-ui.js`, `/stage7b.css`.
