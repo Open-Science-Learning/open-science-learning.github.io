@@ -159,7 +159,8 @@
   - Both retired legacy assets returned HTTP `404`: `/stage7b-ui.js`, `/stage7b.css`.
 
 ## 5. Batch 12C-1: Large Inline Script Extraction (Group 1 of 2, `> 10 KB` Tier)
-- **Status:** In Review on `stage-12/batch-12c-1` (branched from `main` `f2fe93d9e94690cc6fd6f0e00d869d181b0ddc98`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Status:** **Deployed and Production-Verified; Formal Closure Pending Closure PR Merge** (2026-12-25 NZDT).
+- **Merge record:** PR [#106](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/106) (`stage-12/batch-12c-1`, remote branch deleted) squash-merged into `main` at `ce9262b4d544bf2fd97dfbf418fd70db98d5bbec` (parent `f2fe93d9e94690cc6fd6f0e00d869d181b0ddc98`; reviewed implementation HEAD `3b912d22b13bf4744ddb20bf58182c47b7e64cdd`; docs-only E3 update HEAD `5b8bda9fba5a20bad4186cef869d3d6b1a789894`).
 - **Authorised scope and design:**
   - Extracted the four largest inline `<script>` bodies verbatim into standalone scripts with zero logic, physics, UI, CSS, copy, accessibility, or scoping changes:
     - `circuit-builder.html` -> `circuit-builder.js` (`38,290` B, `38,269` chars, byte-for-byte identical to original inline script)
@@ -182,6 +183,22 @@
 ### 5.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
 - `E1-SOURCE`: Verified exact boundary (4 new `.js` files, 4 modified `.html` files, 4 updated test suites, 1 new contract suite, workflow, docs; 0 Batch 12C-2 labs modified; 0 em dashes in added lines).
 - `E2-AUTO`: All 23 local Node suites and `python3 tests/seo-checks.py` passed (`rc=0`), including `tests/stage12c1-scripts.mjs` (`195` assertions) with zero lost assertions across every existing suite.
-- `E3-BROWSER`: Pre-merge PR [#106](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/106) HEAD `3b912d22b13bf4744ddb20bf58182c47b7e64cdd`: [Run #51736160150](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51736160150) passed **3/3 on attempt 1** (`browser (chromium)` `159936175366`, `browser (firefox)` `159936175734`, `browser (webkit)` `159936175783`; `0` failed, `0` cancelled, `0` skipped).
+- `E3-BROWSER`:
+  - Pre-merge PR [#106](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/106) HEAD `3b912d22b13bf4744ddb20bf58182c47b7e64cdd`: [Run #51736160150](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51736160150) passed **3/3 on attempt 1** (`browser (chromium)` `159936175366`, `browser (firefox)` `159936175734`, `browser (webkit)` `159936175783`; `0` failed, `0` cancelled, `0` skipped).
+  - Post-merge `main` `ce9262b4d544bf2fd97dfbf418fd70db98d5bbec`:
+    - GitHub Pages deployment: [Run #51738480914](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51738480914) passed on attempt 1 (`build` `159943622117`, `report-build-status` `159943829177`, `deploy` `159943829201`).
+    - Production verification: [Run #51738482379](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51738482379) passed on attempt 1 (`verify` `159943622355`).
+    - Laboratory regression checks: [Run #51738482349](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51738482349) passed **3/3 on attempt 2** (`browser (chromium)` `159955917326`, `browser (firefox)` `159955915919`, `browser (webkit)` `159955976384`; attempt 1 `browser (chromium)` `159943621314` and `browser (webkit)` `159943621359` passed while `browser (firefox)` `159943620850` hung in `Install browser` and was cancelled and re-run).
+    - Historical Stage 3 comparison failures (`#51738482409`, `#51738482393`) retained as separate non-blocking qualifications.
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
-- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 4 modified HTML files and 4 new JS files).
+- `E6-PROD`: **Verified against live `https://open-science-learning.github.io/`:**
+  - All 4 modified HTML files, all 4 extracted JS files, and untouched `electric-field-3d.js` returned HTTP `200` and exact SHA-256 match with `main` `ce9262b4`:
+    - `/circuit-builder.html` (`14,480` B, SHA-256 `8b900075623b006677ec12f97c61da1c9b95acb5f93d335225e613a83ce29808`)
+    - `/circuit-builder.js` (`38,290` B, SHA-256 `e33d75177c060a5a3741abb904661e7a2220405b23390fca41ef0f567935fe95`)
+    - `/stellar-life-cycle.html` (`12,875` B, SHA-256 `4103d8efd274fc61b08368db49574572cd5f8b175379d4ed1a229b2740c0a93a`)
+    - `/stellar-life-cycle.js` (`20,486` B, SHA-256 `27fb956b36f95a24014a1f1d9d4a90db12e96e249da32e3d26c87c9ca4993c0d`)
+    - `/electric-field.html` (`16,611` B, SHA-256 `4e69e23747e3d6261678c951e895da71a4976b6c6d3387a29d1ed3298e823ec0`)
+    - `/electric-field.js` (`17,593` B, SHA-256 `afd1ea739805fe7144a916031b2a8046a4f0ba7cd08f34592f12791da44d4dcf`)
+    - `/electric-field-3d.js` (`25,040` B, SHA-256 `2040a8b81144d1ac97fe7c770bf4cf4f1006d651e626fc449c48e8c47f8986b2`)
+    - `/ac-rlc.html` (`15,864` B, SHA-256 `b2aabc756f78b93ddad37537f907a9807510dfd60e21f79e535efde9df28e539`)
+    - `/ac-rlc.js` (`13,751` B, SHA-256 `e7986b5ddfa9a8362a75cd5ff5c208e371f08255a69f3795c3852b993ba4e8d0`)
