@@ -61,7 +61,9 @@
   - `/stage7f1-models.js`: HTTP `404` (confirmed retired).
 
 ## 3. Batch 12B-1: Domain Model Migration (`models/` Subdirectory)
-- **Status:** In Review on `stage-12/batch-12b-1` (branched from `main` `5b9033f0af4d404958394bbef998ece86cbbf22e`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Status:** **Deployed and Production-Verified; Formal Closure Pending Closure PR Merge** (2026-12-25 NZDT).
+- **Merge record:** PR [#102](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/102) (`stage-12/batch-12b-1`, remote branch deleted) squash-merged into `main` at `5836071e171e8df0e605d9bc8e9daa9a97379d6a` (parent `5b9033f0af4d404958394bbef998ece86cbbf22e`; reviewed HEAD `2c61db079e90105a0928f84d6737b18347f1605a`).
+- **Approved API-hardening decision (Option 2, explicitly authorised 2026-12-25):** All 8 `models/*.js` API namespaces intentionally retain `Object.freeze(api)` (previously only `stage7d-models.js` was frozen while the other 6 legacy files exported mutable objects). No existing consumer or test mutates these namespaces; freezing establishes a uniform read-only contract across `models/` matching `lab-constants.js` without reproducing historical inconsistency, and the `Object.isFrozen` assertions in `tests/stage12b1-models.mjs` are intentionally retained.
 - **Protected boundaries preserved untouched:** `lab-models.js` (and all 25 HTML consumers), `stage7b-ui.js`, `stage7b.css`, `lab-constants.js`, and all simulation physics, UI, CSS, copy, accessibility, and numerical constants.
 - **Helper duplication rationale:** The 5-line `requireFiniteRange` guard originally shared inside `stage7c-models.js` is duplicated verbatim in `models/thermal.js` and `models/electromagnetism.js` to avoid introducing a ninth utility module.
 - **`OSCStage7B` / `OSC7UI.model` coupling audit:** `stage7b-ui.js` remains untouched; its load-time `const model = window.OSCStage7B;` safely evaluates to `undefined` without throwing when `stage7b-models.js` is absent. All three prior consumers (`density-upthrust.js`, `motors-generators.js`, `uncertainties.js`) now bind directly to `window.OSCMechanics`, `window.OSCElectromagnetism`, and `window.OSCMeasurement`. Zero files in the repository access `OSC7UI.model` or `window.OSCStage7B` outside `stage7b-ui.js` line 5.
@@ -100,6 +102,23 @@
 ### 3.3 Verification Status (`E1-SOURCE` through `E6-PROD`)
 - `E1-SOURCE`: Verified exact structural migration across 8 new `models/*.js` modules, 11 HTML pages, 8 JS controllers, 12 migrated test suites, 1 new contract suite, 7 retired `stage*-models.js` files, workflow, and docs; `lab-models.js`, `stage7b-ui.js`, and `stage7b.css` untouched; zero em dashes in added lines.
 - `E2-AUTO`: Verified locally across all 21 suites (all exit code `0`).
-- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E3-BROWSER`:
+  - Pre-merge PR [#102](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/102) HEAD `2c61db079e90105a0928f84d6737b18347f1605a`: [Run #51711019450](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51711019450) passed **3/3 on attempt 1** (`browser (chromium)` `159854963790`, `browser (firefox)` `159854963382`, `browser (webkit)` `159854963686`; `0` failed, `0` cancelled, `0` skipped).
+  - Post-merge `main` `5836071e171e8df0e605d9bc8e9daa9a97379d6a`:
+    - GitHub Pages deployment: [Run #51714090247](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51714090247) passed on attempt 1 (`build` `159864867872`, `deploy` `159865061832`, `report-build-status` `159865061828`).
+    - Production verification: [Run #51714092079](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51714092079) passed on attempt 1 (`verify` `159864867841`).
+    - Laboratory regression checks: [Run #51714092074](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51714092074) passed **3/3 on attempt 1** (`browser (chromium)` `159864868405`, `browser (firefox)` `159864868100`, `browser (webkit)` `159864868332`; `0` failed, `0` cancelled, `0` skipped).
+    - Historical Stage 3 comparison failures (`#51714092199`, `#51714092066`) retained as separate non-blocking qualifications.
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
-- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for all 8 `models/*.js` files and HTTP `404` for all 7 retired `stage*-models.js` files).
+- `E6-PROD`: **Verified against live `https://open-science-learning.github.io/`:**
+  - All 8 new `models/*.js` modules returned HTTP `200` and exact SHA-256 match with `main` `5836071e`:
+    - `/models/mechanics.js` (`1,259` B, SHA-256 `4a5f9e2a52eec9e0e1ea393261a1999c98b1cbd965e33e68f1bc9b8c4b4e15dd`)
+    - `/models/measurement.js` (`10,873` B, SHA-256 `18165b61ff66a824ef8bbd6434afb03bc9a3098ada2a07988c895b9212ac638f`)
+    - `/models/thermal.js` (`4,253` B, SHA-256 `bb0a9cdd360829cb70f18e2391fa15c95d93bca0440099b49a87b8751468d3dd`)
+    - `/models/electromagnetism.js` (`5,375` B, SHA-256 `b01a9c9c7ae3ff17edcb76943b5ec812691b1d21f78dad06e80010e11ee56618`)
+    - `/models/circuits.js` (`25,828` B, SHA-256 `2de6f1db1519ae540544ddbd79f4e9adacc7bda1469e7dafff975526aebfab55`)
+    - `/models/medical-nuclear.js` (`9,787` B, SHA-256 `93805182ecbe175851413c1beb9b6e883e9a96a7926174caa73126ab2bec3278`)
+    - `/models/astrophysics.js` (`19,390` B, SHA-256 `197ef4e1b77aa0e8e9064962824ef432076110daf4243633fefc2d09147b01ae`)
+    - `/models/modern-physics.js` (`3,790` B, SHA-256 `b1c4b86307d2b61b42c8e4118e95d775fbdf0145398d5e0addb2511f64c5e016`)
+  - Protected files confirmed untouched at HTTP `200` with exact SHA-256 match: `/lab-models.js` (`7,211` B, SHA-256 `92f61c2ce5b986db4a12f985f0b6dc40ee4cf89cd7515dc5933c8665ffab1e81`) and `/stage7b-ui.js` (`3,641` B, SHA-256 `172ecd3797e6bc79c45c1e69cf24eb9f846cd159637534249d00532dcbe58b5f`).
+  - All 7 retired legacy files returned HTTP `404`: `/stage7b-models.js`, `/stage7c-models.js`, `/stage7d-models.js`, `/stage7e-models.js`, `/stage7f2-models.js`, `/stage7g-models.js`, `/stage8b-models.js`.
