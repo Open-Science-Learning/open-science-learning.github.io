@@ -122,3 +122,27 @@
     - `/models/modern-physics.js` (`3,790` B, SHA-256 `b1c4b86307d2b61b42c8e4118e95d775fbdf0145398d5e0addb2511f64c5e016`)
   - Protected files confirmed untouched at HTTP `200` with exact SHA-256 match: `/lab-models.js` (`7,211` B, SHA-256 `92f61c2ce5b986db4a12f985f0b6dc40ee4cf89cd7515dc5933c8665ffab1e81`) and `/stage7b-ui.js` (`3,641` B, SHA-256 `172ecd3797e6bc79c45c1e69cf24eb9f846cd159637534249d00532dcbe58b5f`).
   - All 7 retired legacy files returned HTTP `404`: `/stage7b-models.js`, `/stage7c-models.js`, `/stage7d-models.js`, `/stage7e-models.js`, `/stage7f2-models.js`, `/stage7g-models.js`, `/stage8b-models.js`.
+
+## 4. Batch 12B-2: Shared UI & CSS Consolidation (`lab-ui.js` and `lab-components.css`)
+- **Status:** In Review on `stage-12/batch-12b-2` (branched from `main` `b5a102e7a9ea9651bdb2ed8480ebe701f04e5be8`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Authorised design decisions applied:**
+  - All 6 JS controllers (`density-upthrust.js`, `motors-generators.js`, `potentiometer.js`, `thermal-transfer.js`, `transformers.js`, `uncertainties.js`) remain **completely untouched**, continuing to read `OSC7UI` via the strict identity alias `window.OSC7UI === window.OSCUI`.
+  - `lab-ui.js` keeps its exported API object **mutable** (no `Object.freeze(api)`), preserving legacy UI-helper mutability while removing the dead `const model = window.OSCStage7B;` reference and obsolete `model` property.
+  - All 13 helper implementations (`$`, `number`, `fmt`, `text`, `results`, `tabs`, `updateRange`, `setMaximum`, `drag`, `line`, `label`, `arrow`, `marker`) are preserved verbatim.
+  - `lab-components.css` is byte-for-byte identical to retired `stage7b.css` (`7,494` bytes, `93` lines), preserving every `.s7-*` selector, media query, and focus-visible token.
+  - All 6 HTML consumers (`density-upthrust.html`, `motors-generators.html`, `potentiometer.html`, `thermal-transfer.html`, `transformers.html`, `uncertainties.html`) replace asset paths in place while preserving exact stylesheet/script order (including `lab-ui.js` before `models/thermal.js` on `thermal-transfer.html`), `defer` vs. synchronous loading, and existing cache-busting query strings (`?v=10`, `?v=6`).
+- **Retired legacy files (2):** `stage7b-ui.js`, `stage7b.css`.
+- **Protected boundaries untouched:** All 6 JS controllers, `lab-base.css`, `lab-utils.js`, `lab-common.js`, `lab-models.js`, `lab-constants.js`, and all 8 `models/*.js` modules.
+
+### 4.1 Test Inventory (Before & After)
+| Test Suite | Before (`main` `b5a102e7`) | After (`stage-12/batch-12b-2`) |
+| --- | --- | --- |
+| `tests/stage12b1-models.mjs` | `1,287` assertions | `1,294` assertions (`+7`: loads `lab-ui.js` and scans `tests/stage12b2-ui.mjs`) |
+| `tests/stage12b2-ui.mjs` (new) | N/A | `575` assertions (all 13 helpers + functional behaviour, `OSCUI === OSC7UI` alias, mutability, no `model`/`OSCStage7B`, 6 HTML asset contracts, repository-wide live-reference scan excluding its own negative assertions) |
+
+### 4.2 Verification Status (`E1-SOURCE` through `E6-PROD`)
+- `E1-SOURCE`: Verified exact boundary (2 new assets, 2 retired assets, 6 HTML pages, 1 updated test, 1 new test, workflow, docs; 0 JS controllers modified; 0 em dashes in added lines).
+- `E2-AUTO`: All 21 local Node suites passed (`rc=0`), including `tests/stage12b1-models.mjs` (`1,294` assertions) and `tests/stage12b2-ui.mjs` (`575` assertions).
+- `E3-BROWSER`: Pending 3-engine `Laboratory regression checks` run on PR HEAD.
+- `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
+- `E6-PROD`: Pending authorised merge and deployment (must verify HTTP `200` + SHA-256 parity for `/lab-ui.js` and `/lab-components.css`, and HTTP `404` for retired `/stage7b-ui.js` and `/stage7b.css`).
