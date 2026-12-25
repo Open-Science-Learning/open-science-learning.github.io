@@ -253,7 +253,7 @@
     - `/bridge-rectifier.js` (`10,485` B, SHA-256 `f2e44b3019109460150db668cea9771cb135243453b57985d953a4f0a2082f7a`)
 
 ## 7. Batch 12D: Shared Playwright Test-Harness Consolidation
-- **Status:** In Review on `stage-12/batch-12d` (branched from `main` `8a6b20eb37285f85c51a9c8d30a479c2ea9f0f39`; PR open and unmerged awaiting independent review and merge authorisation).
+- **Status:** Formally Closed upon merge of docs-only Stage 12 closure PR (implementation merged via PR [#110](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/110) into `main` at `a662556fb6cfb07cddbeb8aaf90d4cc00d3c2b9c`, parent `8a6b20eb37285f85c51a9c8d30a479c2ea9f0f39`; deployed and post-merge verified).
 - **Authorised scope and design (Option A: full 30-suite CI migration):**
   - Added `tests/test-harness.mjs` as the shared zero-dependency ES module for Playwright browser resolution (`BROWSER_TYPES`, `resolveBrowserName`, `getBrowserType`), URL normalisation (`resolveBaseUrl`), browser launch with optional `CHROMIUM_PATH` support (`launchBrowser`), third-party-isolated context/page creation (`createIsolatedContext`, `createIsolatedPage`), control input helpers (`setControlValue`), and directory creation (`ensureDir`).
   - Preserved `tests/test-network.mjs` completely untouched and re-exported `createDiagnostics`, `isolateThirdParty`, and `attachFailureDiagnostics` verbatim from `tests/test-harness.mjs`.
@@ -267,6 +267,24 @@
 - `E3-BROWSER`:
   - Implementation verification (PR [#110](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/110) implementation HEAD `aa363f19fba8c32df121e710ce9aed0a962037e7`): [Run #51764183063](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51764183063) passed **3/3 on attempt 1** (`browser (chromium)` `160026112729`, `browser (firefox)` `160026112330`, `browser (webkit)` `160026112682`; `0` failed, `0` cancelled, `0` skipped).
   - Final-head verification (PR [#110](https://github.com/Open-Science-Learning/open-science-learning.github.io/pull/110) docs-updated HEAD `341225ab62f053cbafb9b8e69bbc18093c9f124a`): [Run #51766028015](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51766028015) passed **3/3 on attempt 1** (`browser (chromium)` `160032066158`, `browser (firefox)` `160032066577`, `browser (webkit)` `160032066560`; `0` failed, `0` cancelled, `0` skipped).
+  - Pre-merge docs-reconciled HEAD `68a63c52abf539ce530c781aacda778a7b794490`: [Run #51768829183](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51768829183) passed **3/3 on attempt 1** (`browser (chromium)` `160041070885`, `browser (firefox)` `160041071212`, `browser (webkit)` `160041071108`; `0` failed, `0` cancelled, `0` skipped).
+  - Post-merge `main` `a662556fb6cfb07cddbeb8aaf90d4cc00d3c2b9c`:
+    - GitHub Pages deployment: [Run #51775614390](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51775614390) passed on attempt 1 (`build` `160062946319`, `report-build-status` `160063154630`, `deploy` `160063154769`).
+    - Production verification: [Run #51775615599](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51775615599) passed on attempt 1 (`verify` `160062944663`).
+    - Laboratory regression checks: [Run #51775615556](https://github.com/Open-Science-Learning/open-science-learning.github.io/actions/runs/51775615556) passed **3/3 on attempt 1** (`browser (chromium)` `160062945040`, `browser (firefox)` `160062944687`, `browser (webkit)` `160062944961`; `0` failed, `0` cancelled, `0` skipped).
+    - Historical Stage 3 comparison failures (`#51775615620`, `#51775615558`) retained as separate non-blocking qualifications.
 - `E4-VISUAL`: Not directly inspected with new screenshots; zero production HTML, CSS, or runtime JS files were modified in this test-harness batch.
 - `E5-DEVICE`: **Not performed; no physical-device evidence was collected.**
-- `E6-PROD`: Pending authorised merge and deployment (no production assets modified; post-merge Pages deployment, Production verification, and 3-engine regression required prior to Stage 12 formal closure).
+- `E6-PROD`: Not applicable to modified site assets (0 production HTML, CSS, or runtime JS files changed); post-merge Pages deployment (`#51775614390`) and Production verification (`#51775615599`) succeeded on attempt 1.
+
+## 8. Stage 12 Formal Closure Summary
+- **Status:** **Stage 12 (Architecture Refactoring)** is **Formally Closed** by user authorisation upon merge of this docs-only closure PR.
+- **Baseline to final implementation:** Opened from `main` `d5b26655c11db057da721471a1921f197ebddf75` and completed through `main` `a662556fb6cfb07cddbeb8aaf90d4cc00d3c2b9c` across six independently reviewed, deployed, and verified batches:
+  - **12A:** `lab-constants.js` + `stage7f1-models.js` retirement (PR `#100` `4fa6e8bf`, closure PR `#101` `5b9033f0`).
+  - **12B-1:** 8 frozen domain modules under `models/*.js` + 7 legacy `stage*-models.js` retirements (PR `#102` `5836071e`, closure PR `#103` `b5a102e7`).
+  - **12B-2:** Mutable `lab-ui.js` (`OSCUI === OSC7UI`) + `lab-components.css` + retirement of `stage7b-ui.js` / `stage7b.css` (PR `#104` `b54c1858`, closure PR `#105` `f2fe93d9`).
+  - **12C-1:** Verbatim extraction of Group 1 `> 10 KB` inline scripts (`circuit-builder.js`, `stellar-life-cycle.js`, `electric-field.js`, `ac-rlc.js`) (PR `#106` `ce9262b4`, closure PR `#107` `83348909`).
+  - **12C-2:** Verbatim extraction of Group 2 `> 10 KB` inline scripts (`induction.js`, `polarization.js`, `lenses.js` under Option A, `bridge-rectifier.js`) (PR `#108` `0e27109a`, closure PR `#109` `8a6b20eb`).
+  - **12D:** Shared Playwright harness `tests/test-harness.mjs` + full 30-suite CI migration + `tests/stage12d-harness.mjs` (PR `#110` `a662556f`, closed with Stage 12 via this closure PR).
+- **Preserved invariants:** 50 canonical URLs / 49 interactive physics laboratories intact, zero-dependency vanilla HTML/CSS/JS architecture preserved, zero deleted test files, zero lost assertions, and all five deliberate design boundaries untouched.
+- **Explicit limitations retained:** `E5-DEVICE` physical-device testing was not performed across Stage 12; separate historical Stage 3 comparison workflow failures remain non-blocking qualifications; optional follow-up noted during Batch 12D review to add direct unit assertions for `setControlValue()` and `ensureDir()` in `tests/stage12d-harness.mjs`.
