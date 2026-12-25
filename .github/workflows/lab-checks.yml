@@ -206,6 +206,8 @@ jobs:
         run: node tests/stage12a-constants.mjs
       - name: Stage 12B-1 domain model contract checks
         run: node tests/stage12b1-models.mjs
+      - name: Stage 12B-2 shared UI and CSS contract checks
+        run: node tests/stage12b2-ui.mjs
       - name: WebKit reliability and network isolation checks
         env:
           PW_BROWSER: ${{ matrix.browser }}

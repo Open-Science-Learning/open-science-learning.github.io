@@ -1,8 +1,7 @@
-/* Shared presentation and input helpers for the Stage 7B laboratories. */
-(() => {
+/* Shared presentation and input helpers for Open Science Learning laboratories. */
+((root) => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const model = window.OSCStage7B;
   const number = id => $(id).valueAsNumber;
   const fmt = (value, digits = 3) => (Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value).toFixed(digits);
   const text = (id, value) => { $(id).textContent = value; };
@@ -99,5 +98,12 @@
     return `<circle cx="${x}" cy="${y}" r="4.5" fill="${fill}" stroke="white"/>`;
   }
 
-  window.OSC7UI = { $, model, number, fmt, text, results, tabs, updateRange, setMaximum, drag, line, label, arrow, marker };
-})();
+
+  const api = { $, number, fmt, text, results, tabs, updateRange, setMaximum, drag, line, label, arrow, marker };
+  root.OSCUI = api;
+  root.OSC7UI = api;
+  if (typeof window !== 'undefined' && window !== root) {
+    window.OSCUI = api;
+    window.OSC7UI = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : window);

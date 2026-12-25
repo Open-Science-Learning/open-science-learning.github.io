@@ -126,15 +126,15 @@ for (const [htmlFile, modelScript, controllerToken] of HTML_CONSUMERS) {
   ok(modelIdx < ctrlIdx, `${htmlFile} must load ${modelScript} before ${controllerToken}`);
 }
 
-// 3. stage7b-ui.js loads cleanly without window.OSCStage7B, and no consumer reads OSC7UI.model
+// 3. lab-ui.js exposes OSCUI/OSC7UI without legacy model property, and no consumer reads OSC7UI.model
 {
-  const uiSrc = fs.readFileSync(path.join(ROOT, 'stage7b-ui.js'), 'utf8');
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'lab-ui.js'), 'utf8');
   const sandbox = { document: { getElementById: () => null, querySelector: () => null } };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
-  vm.runInNewContext(uiSrc, sandbox, { filename: 'stage7b-ui.js' });
-  ok(sandbox.window.OSC7UI && typeof sandbox.window.OSC7UI.$ === 'function', 'stage7b-ui.js loads cleanly without OSCStage7B');
-  ok(sandbox.window.OSC7UI.model === undefined, 'OSC7UI.model is safely undefined when OSCStage7B is absent');
+  vm.runInNewContext(uiSrc, sandbox, { filename: 'lab-ui.js' });
+  ok(sandbox.window.OSC7UI && typeof sandbox.window.OSC7UI.$ === 'function', 'lab-ui.js loads cleanly and exposes OSC7UI alias');
+  ok(sandbox.window.OSC7UI === sandbox.window.OSCUI && !('model' in sandbox.window.OSC7UI), 'OSC7UI aliases OSCUI with no obsolete model property');
 
   const uiConsumers = [
     'density-upthrust.js', 'motors-generators.js', 'potentiometer.js',
