@@ -47,7 +47,7 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' && !m.text().includes('cloudflareinsights') && !m.text().includes('Failed to load resource')) {
+    if (m.type() === 'error' && !m.text().includes('umami.is') && !m.text().includes('Failed to load resource')) {
       errors.push(m.text());
     }
   });

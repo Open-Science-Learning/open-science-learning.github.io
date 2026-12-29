@@ -1,10 +1,10 @@
-/* Project-owned Cloudflare Web Analytics. Failure to load it is non-blocking. */
+/* Project-owned Umami Web Analytics. Failure to load it is non-blocking. */
 (()=>{
- if(document.querySelector('script[data-cf-beacon]'))return;
- const beacon=document.createElement('script');
- beacon.type='module';
- beacon.src='https://static.cloudflareinsights.com/beacon.min.js';
- beacon.dataset.cfBeacon=JSON.stringify({token:'31aa2017f59545979f5ee699ec0c229c'});
- beacon.onerror=()=>{};
- document.head.append(beacon);
+ if(document.querySelector('script[data-website-id]'))return;
+ const script=document.createElement('script');
+ script.defer=true;
+ script.src='https://cloud.umami.is/script.js';
+ script.dataset.websiteId='224b160e-d7a0-4689-8c38-46b9debd3e21';
+ script.onerror=()=>{};
+ document.head.append(script);
 })();
